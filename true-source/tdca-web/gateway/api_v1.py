@@ -870,8 +870,17 @@ def genie_compute(req: GenieComputeRequest, request: Request,
     """
     if not req.query.strip():
         raise HTTPException(400, "query 不可为空")
-    from genie import run_genie
-    from llm import CircuitOpen, KimiLLM, LLMCallError, LLMConfigError
+    try:
+        from genie import run_genie
+        from llm import CircuitOpen, KimiLLM, LLMCallError, LLMConfigError
+    except ImportError as e:
+        # FIX-001 段B（D-7）：导入线失败（genie/llm 无源）⟹ 503 fail-closed——
+        # 原恒 500（ModuleNotFoundError 不属既有三档异常）；⛔ 裸露 500、⛔ 吞异常装成功。
+        # 异常原文只进日志（L1SI153 段三①），⛔ 不回显。
+        _ERR_LOG.exception("genie/llm 包缺失，端点 fail-closed 503: %s", e)
+        raise HTTPException(
+            503, "外部服务暂不可用：治理计算包 genie/llm 未安装"
+                 "（GENIE_PKG_UNAVAILABLE；fail-closed，不降级、不猜测）")
     try:
         llm = KimiLLM(model=req.model)
     except LLMConfigError as e:
