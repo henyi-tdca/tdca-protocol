@@ -195,8 +195,11 @@ def test_issue_rotates_old_active():
     r1 = client.post(f"/api/v1/agent-channel/{reg_no}/promotion-token",
                      json=_four(run_ref, who), headers=hdr)
     t1 = r1.json()["data"]["token_no"]
+    # FIX-001 段A：幂等闸在役——同体 60s 窗内再投即拒（409），设计内轮换以
+    # 不同签批时点（approved_at）区体：二次签发携新时点走正常轮换路径。
     r2 = client.post(f"/api/v1/agent-channel/{reg_no}/promotion-token",
-                     json=_four(run_ref, who), headers=hdr)
+                     json=_four(run_ref, who, approved_at="2026-10-23T00:01:00Z"),
+                     headers=hdr)
     assert r2.status_code == 201, r2.text[:300]
     assert r2.json()["data"]["rotated"] == [t1]
     with get_session() as s:
