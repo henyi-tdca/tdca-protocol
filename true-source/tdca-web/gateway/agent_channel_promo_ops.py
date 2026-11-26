@@ -23,7 +23,7 @@ import secrets
 import time
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict
 
 from db import get_session, get_sessionmaker  # noqa: E402
@@ -32,8 +32,14 @@ from api_v1 import (_nca_append, _nca_watermark,  # noqa: E402
                     _require_session_user, _client_ip, _utc)
 from ops_auth_gate import require_write_privilege  # noqa: E402  AUTHFOUR-001/D-1
 from agent_channel_ops import gate_assert, _step_state  # noqa: E402
+from idempotency_ops import guard_begin, guard_done, guard_failed  # noqa: E402  FIX-001 段A
 
 router = APIRouter(prefix="/api/v1/agent-channel", tags=["agent-channel-promo"])
+
+# FIX-001 段A（D-6）：转正令牌签发补幂等闸——照 grants／deposits 既有闸同源口径
+# （idempotency_ops）：同键同体 ⟹ 回落 201＋Idempotent-Replayed: true＋同令牌号，
+# ⛔ 重复请求再落 NCA 链节；同键异参 ⟹ 422。令牌语义／四要件／轮换规则零改动。
+_IDEM_EP_PROMO = "POST /api/v1/agent-channel/{reg_no}/promotion-token"
 
 
 def _token_no() -> str:
@@ -67,8 +73,14 @@ class PromoTokenIssueReq(BaseModel):
 
 
 @router.post("/{reg_no}/promotion-token", status_code=201)
-def issue_promo_token(reg_no: str, req: PromoTokenIssueReq, request: Request):
-    """转正令牌签发（官方沙盒签批口径；fail-closed：四要件不齐／出盒判据未达即拒）。"""
+def issue_promo_token(reg_no: str, req: PromoTokenIssueReq, request: Request,
+                      response: Response):
+    """转正令牌签发（官方沙盒签批口径；fail-closed：四要件不齐／出盒判据未达即拒）。
+
+    FIX-001 段A（D-6）：幂等闸（Idempotency-Key 头／无键 60s 指纹窗）——同键同体重放
+    回落首成回执（同令牌号、链节 Δ=0），「签发即轮换」之设计内轮换保留，惟同键
+    重放不得再签（-628 观测：无闸时同键重放签出第二张、旧证被轮换）。
+    """
     v = _require_session_user(request)
     actor = v["username"]
     with get_session() as s:
@@ -76,58 +88,71 @@ def issue_promo_token(reg_no: str, req: PromoTokenIssueReq, request: Request):
         if row.owner_username != actor:
             raise HTTPException(403, "人类签名权不可绕：仅登记主体本人可为其智能体"
                                      "申领转正令牌（⛔ 智能体不得代签代持）")
-        missing = [k for k, val in (("人（approver）", req.approver),
-                                    ("时（approved_at）", req.approved_at),
-                                    ("物（sandbox_approval_ref）", req.sandbox_approval_ref),
-                                    ("意（approval_intent）", req.approval_intent))
-                   if not val.strip()]
-        if missing:
-            raise HTTPException(400, "沙盒签批四要件不齐（人／时／物／意），缺："
-                                     + "／".join(missing) + "（fail-closed）")
-        if req.approver.strip() != actor:
-            raise HTTPException(400, "四要件·人须等于本会话主体（单一责任锚点）："
-                                     f"approver={req.approver.strip()!r} ≠ {actor!r}")
-        # 物：沙盒签批记录须真实在册（闸步表 sandbox 行 result_ref 引用绑定）
-        sb = s.get(M.SiteAgentAdmission, (reg_no, "sandbox"))
-        if sb is None or sb.state != "passed" or not sb.result_ref:
-            raise HTTPException(403, "无在册沙盒签批记录（④沙盒验证未过或无运行号引用）"
-                                     "——⛔ 签转正令牌（fail-closed）")
-        if req.sandbox_approval_ref.strip() != sb.result_ref:
-            raise HTTPException(400, "四要件·物与在册沙盒签批记录不符："
-                                     f"须等于闸步表 sandbox 行 result_ref（{sb.result_ref}）")
-        # 出盒判据达标：③负空间审查 与 ④沙盒验证 皆 passed（六步硬序同向叠加，⛔ 旁路）
-        if _step_state(s, reg_no, "ns-review") != "passed":
-            raise HTTPException(403, "出盒判据未达：③负空间审查未过"
-                                     "（⛔ 签转正令牌，fail-closed）")
-        if sb.state != "passed":
-            raise HTTPException(403, "出盒判据未达：④沙盒验证未过"
-                                     "（⛔ 签转正令牌，fail-closed）")
-        old_actives = [t for t in s.query(M.SiteAgentPromoToken)
-                       .filter_by(reg_no=reg_no, status="active")]
-    token_value = "TDCA-PRT-" + secrets.token_urlsafe(32)
-    fingerprint = hashlib.sha256(token_value.encode("utf-8")).hexdigest()
-    session_fp = hashlib.sha256(
-        request.headers.get("authorization", "").strip().encode("utf-8")).hexdigest()
-    token_no = _token_no()
-    nca_ref = _nca_append("AGENT_CHANNEL_PROMO_TOKEN_ISSUE", actor,
-                          artifact_path=f"agent-channel:{reg_no}/promo:{token_no}",
-                          prov="real")
-    now = _utc()
-    with get_sessionmaker().begin() as s:
-        for t in old_actives:   # 签发即轮换：旧 active 全置 revoked
-            t2 = s.get(M.SiteAgentPromoToken, t.token_no)
-            if t2 is None:
-                raise HTTPException(409, "CONFLICT: 旧令牌行竞态消失（轮换中止，事务回滚）")
-            t2.status = "revoked"
-            t2.rotated_at = now
-        s.add(M.SiteAgentPromoToken(
-            token_no=token_no, reg_no=reg_no, token_fingerprint=fingerprint,
-            status="active", approver=actor, approved_at=req.approved_at.strip(),
-            sandbox_approval_ref=req.sandbox_approval_ref.strip(),
-            approval_intent=req.approval_intent.strip(),
-            issued_at=now, issuer_session=session_fp, nca_ref=nca_ref,
-            data_provenance="real", created_at=now))
-    return _nca_watermark({
+    g = guard_begin(subject=actor, endpoint=_IDEM_EP_PROMO, reg_no=reg_no,
+                    idem_key=(request.headers.get("Idempotency-Key") or "").strip()
+                    or None,
+                    body=req.model_dump())
+    if g.replayed:
+        response.status_code = g.replay_status
+        response.headers["Idempotent-Replayed"] = "true"
+        return g.replay_body
+    try:
+        with get_session() as s:
+            missing = [k for k, val in (("人（approver）", req.approver),
+                                        ("时（approved_at）", req.approved_at),
+                                        ("物（sandbox_approval_ref）", req.sandbox_approval_ref),
+                                        ("意（approval_intent）", req.approval_intent))
+                       if not val.strip()]
+            if missing:
+                raise HTTPException(400, "沙盒签批四要件不齐（人／时／物／意），缺："
+                                         + "／".join(missing) + "（fail-closed）")
+            if req.approver.strip() != actor:
+                raise HTTPException(400, "四要件·人须等于本会话主体（单一责任锚点）："
+                                         f"approver={req.approver.strip()!r} ≠ {actor!r}")
+            # 物：沙盒签批记录须真实在册（闸步表 sandbox 行 result_ref 引用绑定）
+            sb = s.get(M.SiteAgentAdmission, (reg_no, "sandbox"))
+            if sb is None or sb.state != "passed" or not sb.result_ref:
+                raise HTTPException(403, "无在册沙盒签批记录（④沙盒验证未过或无运行号引用）"
+                                         "——⛔ 签转正令牌（fail-closed）")
+            if req.sandbox_approval_ref.strip() != sb.result_ref:
+                raise HTTPException(400, "四要件·物与在册沙盒签批记录不符："
+                                         f"须等于闸步表 sandbox 行 result_ref（{sb.result_ref}）")
+            # 出盒判据达标：③负空间审查 与 ④沙盒验证 皆 passed（六步硬序同向叠加，⛔ 旁路）
+            if _step_state(s, reg_no, "ns-review") != "passed":
+                raise HTTPException(403, "出盒判据未达：③负空间审查未过"
+                                         "（⛔ 签转正令牌，fail-closed）")
+            if sb.state != "passed":
+                raise HTTPException(403, "出盒判据未达：④沙盒验证未过"
+                                         "（⛔ 签转正令牌，fail-closed）")
+            old_actives = [t for t in s.query(M.SiteAgentPromoToken)
+                           .filter_by(reg_no=reg_no, status="active")]
+        token_value = "TDCA-PRT-" + secrets.token_urlsafe(32)
+        fingerprint = hashlib.sha256(token_value.encode("utf-8")).hexdigest()
+        session_fp = hashlib.sha256(
+            request.headers.get("authorization", "").strip().encode("utf-8")).hexdigest()
+        token_no = _token_no()
+        nca_ref = _nca_append("AGENT_CHANNEL_PROMO_TOKEN_ISSUE", actor,
+                              artifact_path=f"agent-channel:{reg_no}/promo:{token_no}",
+                              prov="real")
+        now = _utc()
+        with get_sessionmaker().begin() as s:
+            for t in old_actives:   # 签发即轮换：旧 active 全置 revoked
+                t2 = s.get(M.SiteAgentPromoToken, t.token_no)
+                if t2 is None:
+                    raise HTTPException(409, "CONFLICT: 旧令牌行竞态消失（轮换中止，事务回滚）")
+                t2.status = "revoked"
+                t2.rotated_at = now
+            s.add(M.SiteAgentPromoToken(
+                token_no=token_no, reg_no=reg_no, token_fingerprint=fingerprint,
+                status="active", approver=actor, approved_at=req.approved_at.strip(),
+                sandbox_approval_ref=req.sandbox_approval_ref.strip(),
+                approval_intent=req.approval_intent.strip(),
+                issued_at=now, issuer_session=session_fp, nca_ref=nca_ref,
+                data_provenance="real", created_at=now))
+    except HTTPException:
+        guard_failed(subject=actor, endpoint=_IDEM_EP_PROMO, key=g.used_key)
+        raise
+    result = _nca_watermark({
         "issued": True, "token_no": token_no, "reg_no": reg_no, "status": "active",
         "fingerprint_sha256_16": fingerprint[:16],
         "token_value": token_value,   # 至多一次性回显（⛔ 不入库不入日志）
@@ -138,6 +163,9 @@ def issue_promo_token(reg_no: str, req: PromoTokenIssueReq, request: Request):
         "note": "转正令牌（沙盒签批）：⛔ 非执行令牌；⛔ 转授／复合／跨场景复用；"
                 "⛔ 作身份凭证；只存指纹；签发即轮换；吊销即时"},
         nature="real")
+    guard_done(subject=actor, endpoint=_IDEM_EP_PROMO, key=g.used_key, fp=g.fp,
+               http_code=201, body=result, nca_seq=nca_ref)
+    return result
 
 
 class PromoTokenVerifyReq(BaseModel):
