@@ -172,8 +172,8 @@ SANDBOX = {
             "资产沉淀：四基准对照（独立干沉淀为零、协作效用、跨场景增量）",
             "市场管理挂出之演练例外（仅沙盒演练，例外不旁路闸门）",
         ], "evidence": [
-            {"type": "件哈希", "label": "嵌套场景模型沙盒记录", "sha256_16": "D2E737109CB19DDF", "ref": "TDCA-SANDBOX-L1SI214-NESTED-001", "volume": "sandbox", "note": "14 断言通过"},
-            {"type": "存证号", "label": "MCP 桥匿名写落证（熔断整改首证）", "sha256_16": None, "ref": "NCA-MCP-20261104-021", "volume": "records", "note": "三态接入令 §一 在册引用"},
+            {"type": "件哈希", "label": "嵌套场景模型沙盒记录", "sha256_16": "D2E737109CB19DDF", "ref": "TDCA-SANDBOX-L1SI214-NESTED-001", "volume": "sandbox", "commit": "fefd7722", "note": "14 断言通过"},
+            {"type": "存证号", "label": "MCP 桥匿名写落证（熔断整改首证）", "sha256_16": None, "ref": "NCA-MCP-20261104-021", "volume": "records", "commit": "fefd7722", "note": "三态接入令 §一 在册引用"},
         ], "unsolved": ""},
         {"key": "security", "name": "安全", "reads": [
             "写先落沙盒分卷，与正空间面分卷（物理卷或逻辑前缀，限流参数可配）",
@@ -182,15 +182,15 @@ SANDBOX = {
             "出盒须过验证周期并留人类签位（正空间段人类签署一律 Not-Required，保留熔断位）",
             "转正前置：效用保金有效额闸（配置缺失即关闭，fail-closed）",
         ], "evidence": [
-            {"type": "件哈希", "label": "资产沉淀增益沙盒记录", "sha256_16": "3F570C4BDE44483C", "ref": "TDCA-SANDBOX-L1SI214-SEDIMENT-001", "volume": "sandbox", "note": "含首版口径更正（如实）"},
-            {"type": "件哈希", "label": "非原生通道三空间接入施工令", "sha256_16": "625753737FC5EE37", "ref": "TDCA-HANDOFF-EXEC-L1SI194-TRISPACE-001", "volume": "handoffs", "note": "A1-A10 逐项可验"},
+            {"type": "件哈希", "label": "资产沉淀增益沙盒记录", "sha256_16": "3F570C4BDE44483C", "ref": "TDCA-SANDBOX-L1SI214-SEDIMENT-001", "volume": "sandbox", "commit": "fefd7722", "note": "含首版口径更正（如实）"},
+            {"type": "件哈希", "label": "非原生通道三空间接入施工令", "sha256_16": "625753737FC5EE37", "ref": "TDCA-HANDOFF-EXEC-L1SI194-TRISPACE-001", "volume": "handoffs", "commit": "fefd7722", "note": "A1-A10 逐项可验"},
         ], "unsolved": ""},
         {"key": "performance", "name": "性能", "reads": [
             "限流：沙盒写分卷限流参数可配（速率参数走配置，不写死）",
             "计量字段：调用计数与信用台账字段机读可查",
             "本站读数：sea-status 接口匿名实测 200 在役（2026-11-24 实测）",
         ], "evidence": [
-            {"type": "实测", "label": "GET /api/v1/sandbox/sea-status 匿名 200", "sha256_16": None, "ref": "", "volume": "", "note": "2026-11-24 02:xx 匿名 curl 实测"},
+            {"type": "实测", "label": "GET /api/v1/sandbox/sea-status 匿名 200", "sha256_16": None, "ref": "", "volume": "", "commit": "fefd7722", "note": "2026-11-24 02:xx 匿名 curl 实测"},
         ], "unsolved": "吞吐量与时延基准值：本批无解——在册无沙盒性能基准件；建议制度侧立项补基准（走追加制）。"},
         {"key": "compliance", "name": "合规", "reads": [
             "四判出证：类型声明完整性、禁止操作符覆盖度、法律负空间绝对化、最小化合——四判过出带有效期之判定证书",
@@ -198,7 +198,7 @@ SANDBOX = {
             "人签位：出盒留人类签署位；正空间段件人类签署一律 Not-Required（保留熔断位）",
             "存证语义：未过验证者不计入正式存证语义；跨空间同链连续",
         ], "evidence": [
-            {"type": "件哈希", "label": "非原生通道三空间接入施工令（四判与门槛口径）", "sha256_16": "625753737FC5EE37", "ref": "TDCA-HANDOFF-EXEC-L1SI194-TRISPACE-001", "volume": "handoffs", "note": "§三 门槛照原定，内外一致"},
+            {"type": "件哈希", "label": "非原生通道三空间接入施工令（四判与门槛口径）", "sha256_16": "625753737FC5EE37", "ref": "TDCA-HANDOFF-EXEC-L1SI194-TRISPACE-001", "volume": "handoffs", "commit": "fefd7722", "note": "§三 门槛照原定，内外一致"},
         ], "unsolved": "门槛采值：待实例——现值为制度占位（创始人原词照原定），映射方法待创始人一句。"},
     ],
 }
