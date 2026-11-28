@@ -27,10 +27,19 @@ import secrets
 import sqlite3
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from idempotency_ops import guard_begin, guard_done, guard_failed  # noqa: E402
+
 from nsfl_config import NsflConfigError, forbidden_tokens, load_nsfl_config
+
+# L1SI235-IDEM-001（创始人 2026-11-29「照搬 tdca-web 已有机制」）：三写端点幂等闸
+# 接入——甲路 Idempotency-Key 头／丙路无键指纹 60s 窗；端点常量照在役惯例
+# （agent_channel_ops _IDEM_EP_*）取路由模板全路径。
+_IDEM_EP_JOIN = "/api/site/join"
+_IDEM_EP_METER = "/api/site/meter"
+_IDEM_EP_CREDITS = "/api/site/credits"
 
 router = APIRouter()
 
@@ -186,7 +195,7 @@ class JoinRequest(BaseModel):
 
 
 @router.post("/join", status_code=201)
-def submit_join(body: JoinRequest, request: Request,
+def submit_join(body: JoinRequest, request: Request, response: Response,
                 channel_meta: tuple = Depends(get_channel)):
     channel, agent_token = channel_meta
 
@@ -194,28 +203,44 @@ def submit_join(body: JoinRequest, request: Request,
         if not body.agent_card:
             raise HTTPException(401, "agent channel requires valid agent_card")
 
-    scan_result, hits = nsfl_scan(body.model_dump())
-    c1_ok, c1_why = check_general_rule(body.model_dump())
-    status = "pending" if (scan_result == "pass" and c1_ok) else "nsfl_rejected"
-    if not c1_ok and c1_why not in hits:
-        hits.append(f"<c1:{c1_why}>")
+    g = guard_begin(subject=channel, endpoint=_IDEM_EP_JOIN,
+                    reg_no=body.display_name,
+                    idem_key=(request.headers.get("Idempotency-Key") or ""
+                              ).strip() or None,
+                    body=body.model_dump())
+    if g.replayed:
+        response.status_code = g.replay_status
+        response.headers["Idempotent-Replayed"] = "true"
+        return g.replay_body
+    try:
+        scan_result, hits = nsfl_scan(body.model_dump())
+        c1_ok, c1_why = check_general_rule(body.model_dump())
+        status = "pending" if (scan_result == "pass" and c1_ok) else "nsfl_rejected"
+        if not c1_ok and c1_why not in hits:
+            hits.append(f"<c1:{c1_why}>")
 
-    public_token = secrets.token_urlsafe(24)
-    conn = get_db()
-    conn.execute(
-        "INSERT INTO join_requests (public_token_hash, channel, applicant_kind,"
-        " display_name, contact, agent_card, payload, nsfl_scan_at, nsfl_result,"
-        " nsfl_hits, nca_anchor, status, status_history) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        (token_hash(public_token), channel, body.applicant_kind, body.display_name,
-         body.contact, json.dumps(body.agent_card, ensure_ascii=False),
-         json.dumps(body.payload, ensure_ascii=False), now_iso(), scan_result,
-         json.dumps(hits, ensure_ascii=False), "nca-anchor:simulated", status,
-         _history_append([], status, "system", None)))
-    conn.commit()
-    conn.close()
-    return {"ok": True, "status": status, "public_token": public_token,
-            "nsfl": {"result": scan_result, "hits": hits},
-            "data_nature": "simulated"}
+        public_token = secrets.token_urlsafe(24)
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO join_requests (public_token_hash, channel, applicant_kind,"
+            " display_name, contact, agent_card, payload, nsfl_scan_at, nsfl_result,"
+            " nsfl_hits, nca_anchor, status, status_history) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (token_hash(public_token), channel, body.applicant_kind, body.display_name,
+             body.contact, json.dumps(body.agent_card, ensure_ascii=False),
+             json.dumps(body.payload, ensure_ascii=False), now_iso(), scan_result,
+             json.dumps(hits, ensure_ascii=False), "nca-anchor:simulated", status,
+             _history_append([], status, "system", None)))
+        conn.commit()
+        conn.close()
+    except HTTPException:
+        guard_failed(subject=channel, endpoint=_IDEM_EP_JOIN, key=g.used_key)
+        raise
+    result = {"ok": True, "status": status, "public_token": public_token,
+              "nsfl": {"result": scan_result, "hits": hits},
+              "data_nature": "simulated"}
+    guard_done(subject=channel, endpoint=_IDEM_EP_JOIN, key=g.used_key, fp=g.fp,
+               http_code=201, body=result, nca_seq="nca-anchor:simulated")
+    return result
 
 
 @router.get("/join/status")
@@ -353,20 +378,38 @@ class MeterEvent(BaseModel):
 
 
 @router.post("/meter", status_code=202)
-def meter(event: MeterEvent, channel_meta: tuple = Depends(get_channel)):
+def meter(event: MeterEvent, request: Request, response: Response,
+          channel_meta: tuple = Depends(get_channel)):
     channel, agent_token = channel_meta
     if channel != "agent":
         raise HTTPException(403, "metering is agent-channel only")
     card = require_agent_card(agent_token)
-    conn = get_db()
-    conn.execute(
-        "INSERT INTO api_calls (agent_card_id, member_id, endpoint, units, nca_anchor,"
-        " detail) VALUES (?,?,?,?,?,?)",
-        (card["id"], card["member_id"], event.endpoint, event.units,
-         "nca-anchor:simulated", json.dumps(event.detail, ensure_ascii=False)))
-    conn.commit()
-    conn.close()
-    return {"ok": True, "recorded_at": now_iso(), "data_nature": "simulated"}
+    subject = f"agent:{card['id']}"
+    g = guard_begin(subject=subject, endpoint=_IDEM_EP_METER,
+                    reg_no=str(card["id"]),
+                    idem_key=(request.headers.get("Idempotency-Key") or ""
+                              ).strip() or None,
+                    body=event.model_dump())
+    if g.replayed:
+        response.status_code = g.replay_status
+        response.headers["Idempotent-Replayed"] = "true"
+        return g.replay_body
+    try:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO api_calls (agent_card_id, member_id, endpoint, units, nca_anchor,"
+            " detail) VALUES (?,?,?,?,?,?)",
+            (card["id"], card["member_id"], event.endpoint, event.units,
+             "nca-anchor:simulated", json.dumps(event.detail, ensure_ascii=False)))
+        conn.commit()
+        conn.close()
+    except HTTPException:
+        guard_failed(subject=subject, endpoint=_IDEM_EP_METER, key=g.used_key)
+        raise
+    result = {"ok": True, "recorded_at": now_iso(), "data_nature": "simulated"}
+    guard_done(subject=subject, endpoint=_IDEM_EP_METER, key=g.used_key, fp=g.fp,
+               http_code=202, body=result, nca_seq="nca-anchor:simulated")
+    return result
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -379,19 +422,37 @@ class CreditEvent(BaseModel):
 
 
 @router.post("/credits", status_code=202)
-def credit(event: CreditEvent, channel_meta: tuple = Depends(get_channel)):
+def credit(event: CreditEvent, request: Request, response: Response,
+           channel_meta: tuple = Depends(get_channel)):
     channel, agent_token = channel_meta
     if channel != "agent":
         raise HTTPException(403, "credits ledger is agent-channel only")
-    require_agent_card(agent_token)
-    conn = get_db()
-    conn.execute(
-        "INSERT INTO credits_ledger (member_id, delta, reason, nca_anchor) VALUES (?,?,?,?)",
-        (event.member_id, event.delta, event.reason, "nca-anchor:simulated"))
-    conn.commit()
-    conn.close()
-    return {"ok": True, "data_nature": "simulated",
-            "notice": "积分=模拟记账单位（非法偿），期 1 不结算"}
+    card = require_agent_card(agent_token)
+    subject = f"agent:{card['id']}"
+    g = guard_begin(subject=subject, endpoint=_IDEM_EP_CREDITS,
+                    reg_no=str(card["id"]),
+                    idem_key=(request.headers.get("Idempotency-Key") or ""
+                              ).strip() or None,
+                    body=event.model_dump())
+    if g.replayed:
+        response.status_code = g.replay_status
+        response.headers["Idempotent-Replayed"] = "true"
+        return g.replay_body
+    try:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO credits_ledger (member_id, delta, reason, nca_anchor) VALUES (?,?,?,?)",
+            (event.member_id, event.delta, event.reason, "nca-anchor:simulated"))
+        conn.commit()
+        conn.close()
+    except HTTPException:
+        guard_failed(subject=subject, endpoint=_IDEM_EP_CREDITS, key=g.used_key)
+        raise
+    result = {"ok": True, "data_nature": "simulated",
+              "notice": "积分=模拟记账单位（非法偿），期 1 不结算"}
+    guard_done(subject=subject, endpoint=_IDEM_EP_CREDITS, key=g.used_key, fp=g.fp,
+               http_code=202, body=result, nca_seq="nca-anchor:simulated")
+    return result
 
 
 @router.get("/credits/{member_id}")
