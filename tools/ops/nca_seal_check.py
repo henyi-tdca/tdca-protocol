@@ -7,10 +7,14 @@
      ①b 拆两值（OPS-002 题A，2026-11-28）：GAP 按记录日拆为
         GAP_CLOSED  跨已闭日漏封（= 时间戳日期早于今日之未封记录；真缺陷，非零告警）
         GAP_TODAY   当日待封（= 今日之未封记录；正常态，仅可见⛔告警）
-     「已闭日」界定未改①之判据：仅对未封记录按时间戳日期分类，日历日以本机当地日为准。
+     「已闭日」界定未改①之判据：仅对未封记录按时间戳日期分类；
+        「当日」一律以 +08 日为准（SEALGATE-001 定死：运行环境 TZ 非 +08 亦显式换算）。
+     差额所涉记录日期集合恰为一日且＝当日 ⟹ 输出 GAP-OPEN-TODAY（预期态，⛔计差）。
+     跨日未封（当日推进而批仍未封）⟹ 原差原样计入，⛔借「当日未闭」豁免。
   ② 重复块  ：同 prev + 同 root + 同区间 出现 ≥2 次                → DUP
   ③ 签名滞后：块未见于签名登记册                                  → UNSIGNED(n)
-  ④ 缺日    ：台账有记录之日，无块覆盖该日之记录（且未标当日无锚）  → MISSING_DAY(n)
+  ④ 缺日    ：台账有记录之日，无块覆盖该日之记录（当日除外——当日缺日
+     归 GAP-OPEN-TODAY 同源，单列不计差；SEALGATE-001）  → MISSING_DAY(n)
 
 退出码三分（⛔ 混）：
   0 = 全 OK（含仅有当日待封之正常态）
@@ -29,7 +33,7 @@ import glob
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 
 def load_blocks(nca):
@@ -128,7 +132,8 @@ def main():
             g = int(r["gseq"][5:])
             if int(b["f"][5:]) <= g <= int(b["t"][5:]):
                 covered.add(r["gseq"])
-    today = datetime.now().strftime("%Y-%m-%d")
+    # 「当日」一律以 +08 日为准（SEALGATE-001 §2.1：TZ 非 +08 亦显式换算）
+    today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
     tail_n = int(tail_to[5:]) if tail_to else 0
     gap_today, gap_closed, gap_closed_days = 0, 0, {}
     for r in recs:
@@ -143,6 +148,8 @@ def main():
     res["GAP_CLOSED"] = gap_closed
     res["GAP_CLOSED_DAYS"] = gap_closed_days
     res["GAP_TODAY"] = gap_today
+    # 差额所涉记录日期集合恰为一日（＝当日）⟹ GAP-OPEN-TODAY 预期态标签（SEALGATE-001）
+    res["GAP_OPEN_TODAY"] = gap_today if (res["GAP"] > 0 and gap_closed == 0) else 0
 
     # ② 重复块
     seen, dup = {}, []
@@ -170,6 +177,8 @@ def main():
             days.setdefault(r["ts"][:10], []).append(r["gseq"])
     missday = {}
     for d, gs in sorted(days.items()):
+        if d == today:
+            continue  # 当日缺日＝当日待封同源（GAP-OPEN-TODAY），单列不计差（SEALGATE-001）
         if not any(g in covered for g in gs):
             missday[d] = len(gs)
     res["MISSING_DAY"] = missday
@@ -201,6 +210,9 @@ def main():
         print("[%s] GAP=%d = 跨已闭日漏封 %d -> 告警 %d | 当日待封 %d 正常态" % (
               "OK" if res["GAP_CLOSED_NEW"] == 0 else "GAP",
               res["GAP"], res["GAP_CLOSED"], res["GAP_CLOSED_NEW"], res["GAP_TODAY"]))
+        if res["GAP_OPEN_TODAY"]:
+            print("[OK] GAP-OPEN-TODAY=%d（差额全属当日 · 预期态 · ⛔计差 · +08 日 %s）"
+                  % (res["GAP_OPEN_TODAY"], today))
         print("[%s] DUP=%d (新 %d / 已知 %d) %s" % ("OK" if not res["DUP_NEW"] else "DUP",
               len(res["DUP"]), len(res["DUP_NEW"]), len(res["DUP_KNOWN"]),
               res["DUP_NEW"] if res["DUP_NEW"] else ""))
