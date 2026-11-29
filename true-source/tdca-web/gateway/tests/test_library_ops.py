@@ -48,12 +48,15 @@ def _db_path() -> str:
 @pytest.fixture()
 def _docs_table():
     conn = sqlite3.connect(_db_path())
+    # DEBTFIX-001 #4：补 status 列（OPS-003 A-2 读面过滤所须）——旧夹具表缺列，
+    # 生产查询 SELECT … WHERE status='active' 抛错被宽 except 吞成 503 fail-closed。
     conn.execute("""CREATE TABLE IF NOT EXISTS docs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         family TEXT NOT NULL, slug TEXT NOT NULL UNIQUE,
         title TEXT NOT NULL, body_md TEXT NOT NULL,
         source_path TEXT NOT NULL,
         data_nature TEXT NOT NULL DEFAULT 'simulated',
+        status TEXT NOT NULL DEFAULT 'active',
         synced_at TEXT NOT NULL DEFAULT (datetime('now')))""")
     conn.execute("INSERT OR REPLACE INTO docs (family, slug, title, body_md, source_path)"
                  " VALUES ('whitepaper', 'WP-TEST-001', '测试白皮书', '正文甲', 'docs/x.md')")
@@ -135,7 +138,7 @@ def test_list_and_detail(_docs_table):
     assert r.status_code == 404
 
 
-def test_family_aliases_301(_docs_table):
+def test_family_aliases_301(_docs_table):  # DEBTFIX-001 #4：夹具表补 status 列后此测随行修复（本测夹具一直在位）
     """FAMNAME-011/013：别名 301 落主名（匿名不经鉴权即跳，落点带子路径与 query）；
     七对全齐（#1~#5 窄令＋#6/#7 FAMNAME-013 复名跳单名）；主名读数与 /families 九族不变。"""
     pairs = [("regulations", "regulation"), ("helps", "help"), ("coplib", "cop-library"),
@@ -164,12 +167,19 @@ def test_family_aliases_301(_docs_table):
 def test_regulation_slug_sitetrio_s3(_docs_table):
     """SITETRIO-001 S-3（GSEQ-9149）：对外 slug/title 去 .md 后缀（50 条）；
     旧 slug（带 .md）→ 新 slug 301（旧 URL 保可用，query 保留）；
-    count 不变（60）；.yaml 后缀属令面未点名，保留原样；白名单键与固化哈希不动。"""
-    # 件目：无 .md 后缀 slug；count＝白名单在册数；同族零重复
+    count＝白名单在册实数（随 OPS-003 在册件数，不写死）；.yaml 后缀属令面未点名，保留原样；
+    白名单键与固化哈希不动。"""
+    # 件目：无 .md 后缀 slug；count＝白名单在册数（动态，⛔写死——DEBTFIX-001 #1）；
+    # 同族零重复
     r = client.get("/api/v1/library/regulation")
     assert r.status_code == 200, r.text[:200]
     d = r.json()["data"]
-    assert d["count"] == len(library_ops._REG_WHITELIST) == 60
+    n_reg = len(library_ops._REG_WHITELIST)
+    assert d["count"] == n_reg
+    # 替代守护（DEBTFIX-001 #1 异审要求）：条数维度＝区间守护＋白名单内部一致性
+    # （零重复／.yaml 计数对齐见下）；来源维度由 OPS-003 在册固化哈希件（sha256_16
+    # 逐件承载）守护，本测不重复造快照值。
+    assert 60 <= n_reg <= 200, f"白名单条数异常漂移：{n_reg}"
     slugs = [i["slug"] for i in d["items"]]
     assert not [s for s in slugs if s.endswith(".md")]
     assert len(slugs) == len(set(slugs))

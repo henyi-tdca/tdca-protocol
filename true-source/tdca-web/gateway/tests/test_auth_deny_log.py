@@ -130,7 +130,13 @@ def test_rotate_failure_alerts_not_raises(denylog, monkeypatch, tmp_path, capsys
     """R-1 补网：轮转失败（现档被置为目录占位）不阻断、不抛，降级告警。"""
     import auth_deny_log
     monkeypatch.setattr(auth_deny_log, "_SIZE_LIMIT", 8)
-    denylog.mkdir()  # 同名目录 → stat 成功但轮转 rename 必失败
+    denylog.mkdir()  # 现档为目录占位：stat 成功、open 必败
+    # DEBTFIX-001 #3（定性：测试构造失真）：真令 rename 失败须预置同名【非空】目录 .1——
+    # p.rename(.1) 必抛 OSError(ENOTEMPTY)。原构「目录 rename 必失败」在 POSIX 不成立
+    # （目录可 rename，轮转反而"成功"、写落新档，告警永不发、计数不起——CI 十红之一根因）。
+    blocker = denylog.with_name(denylog.name + ".1")
+    blocker.mkdir()
+    (blocker / "occupy").write_text("x", encoding="utf-8")
     auth_deny_log.log_deny(path="/p", method="GET", http_code=401, subject="",
                            code="C", source="middleware")
     d = _dropped(tmp_path, monkeypatch)
