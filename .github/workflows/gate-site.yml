@@ -30,6 +30,10 @@ jobs:
       - name: 构建（硬门：build-search-index fail-closed，产物须成）
         working-directory: true-source/tdca-site
         run: npm run build
+      - name: 发布源白名单校验（TREE-ISOLATE-001 块C-1·白名单外一律拦）
+        run: bash deploy/check-publish-source.sh true-source/tdca-site
+      - name: 产物归属核验（TREE-ISOLATE-001 块C-2·以内容特征判树别·⛔ 目录名）
+        run: python3 deploy/check-artifact-attribution.py true-source/tdca-site/dist
   g9-contract-gate:
     name: G9 数据契约闸（正本比对，单列一行）
     runs-on: ubuntu-latest
