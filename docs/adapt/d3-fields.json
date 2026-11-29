@@ -1,0 +1,72 @@
+{
+  "deliverable": "登记信息模板包",
+  "version": "V1.0",
+  "revision_rule": "改一处即升版（小数位）；涉字段增删或口径变更升整数位；修订回写本行，不改历史行",
+  "fields": [
+    {
+      "name": "asset_id",
+      "label": "资产标识",
+      "type": "字符串",
+      "required": true,
+      "note": "唯一标注，⛔ 含内部编号"
+    },
+    {
+      "name": "work_title",
+      "label": "作品名",
+      "type": "字符串",
+      "required": true,
+      "note": "对外可公示"
+    },
+    {
+      "name": "right_holder",
+      "label": "权利人标识",
+      "type": "字符串",
+      "required": true,
+      "note": "脱敏口径：法人全称；自然人仅留主体代号"
+    },
+    {
+      "name": "expression_form",
+      "label": "表达形式",
+      "type": "枚举",
+      "required": true,
+      "note": "内容／知识图谱／技能件／智能合约／思维协议"
+    },
+    {
+      "name": "scene_constraint",
+      "label": "场景约束",
+      "type": "字符串",
+      "required": true,
+      "note": "⛔ 留空（成立三要件之一）"
+    },
+    {
+      "name": "content_sha256_16",
+      "label": "内容哈希",
+      "type": "字符串(16)",
+      "required": true,
+      "note": "前 16 位大写，可复算"
+    },
+    {
+      "name": "nca_ref",
+      "label": "存证引用",
+      "type": "字符串",
+      "required": true,
+      "note": "对外仅给引用编号，不给内部链号"
+    },
+    {
+      "name": "registered_at",
+      "label": "登记时点",
+      "type": "日期时间",
+      "required": true,
+      "note": "ISO 8601 含时区"
+    },
+    {
+      "name": "status",
+      "label": "状态",
+      "type": "枚举",
+      "required": true,
+      "note": "在册／暂停／除名（或：受理／驳回）"
+    }
+  ],
+  "required_count": 9,
+  "gate": "字段不缺；示例两件可对着填写；不得含内部编号或凭据"
+}

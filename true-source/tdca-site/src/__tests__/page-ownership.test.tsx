@@ -39,4 +39,14 @@ describe('F1 橱窗层页面接线 · 所有权市场', () => {
     expect(registry).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
+
+  it('所有权市场：接入适配包区块在场且 18 链接齐（ADAPT-SOURCE-002 附条件④）', () => {
+    render(<OwnershipPage />)
+    const pack = screen.getByTestId('ownership-adapt-pack')
+    expect(pack).toBeInTheDocument()
+    expect(screen.getByText('接入适配包（只读 · 自助下载）')).toBeInTheDocument()
+    const links = pack.querySelectorAll('a[href^="/api/public/docs/adapt/"]')
+    expect(links.length).toBe(18)
+    expect(links[0].getAttribute('href')).toContain(encodeURIComponent('版权确权规则一致性清单.md'))
+  })
 })
