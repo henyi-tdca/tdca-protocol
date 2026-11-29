@@ -1,0 +1,94 @@
+{
+  "deliverable": "交易信息公开范围与回传数据字典",
+  "version": "V1.0",
+  "revision_rule": "改一处即升版（小数位）；涉字段增删或口径变更升整数位；修订回写本行，不改历史行",
+  "fields": [
+    {
+      "name": "标的名称",
+      "type": "string",
+      "public": "公开",
+      "reason": "交易标的名，属交易信息本体"
+    },
+    {
+      "name": "交易类型",
+      "type": "enum",
+      "public": "公开",
+      "reason": "转让／许可／质押等，属交易信息本体"
+    },
+    {
+      "name": "成交时点",
+      "type": "date-time",
+      "public": "公开",
+      "reason": "交易信息本体"
+    },
+    {
+      "name": "对价金额",
+      "type": "number",
+      "public": "公开",
+      "reason": "照「交易信息全文公开含对价」定标"
+    },
+    {
+      "name": "币种",
+      "type": "enum",
+      "public": "公开",
+      "reason": "对价之必要限定"
+    },
+    {
+      "name": "转出方",
+      "type": "string(法人名)",
+      "public": "公开",
+      "reason": "法人主体名称可公示"
+    },
+    {
+      "name": "转入方",
+      "type": "string(法人名)",
+      "public": "公开",
+      "reason": "同上"
+    },
+    {
+      "name": "凭证哈希前16",
+      "type": "string(16)",
+      "public": "公开",
+      "reason": "可核且不可反推内容"
+    },
+    {
+      "name": "自然人姓名",
+      "type": "string",
+      "public": "不公开",
+      "reason": "自然人敏感信息（不公开四条之三）"
+    },
+    {
+      "name": "证件号",
+      "type": "string",
+      "public": "不公开",
+      "reason": "自然人敏感信息"
+    },
+    {
+      "name": "联系方式",
+      "type": "string",
+      "public": "不公开",
+      "reason": "自然人敏感信息"
+    },
+    {
+      "name": "内部标识或链号",
+      "type": "string",
+      "public": "不公开",
+      "reason": "不公开四条之一（内部编号）"
+    },
+    {
+      "name": "密钥或凭据",
+      "type": "string",
+      "public": "不公开",
+      "reason": "不公开四条之二"
+    },
+    {
+      "name": "负空间禁项词面",
+      "type": "string",
+      "public": "不公开",
+      "reason": "不公开四条之四（按具体禁项词面清单判）"
+    }
+  ],
+  "public_count": 8,
+  "private_count": 6,
+  "constraint": "公开不得破不公开四条"
+}

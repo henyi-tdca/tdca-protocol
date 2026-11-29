@@ -1,0 +1,63 @@
+{
+  "deliverable": "交易信息公开范围与回传数据字典",
+  "version": "V1.0",
+  "revision_rule": "改一处即升版（小数位）；涉字段增删或口径变更升整数位；修订回写本行，不改历史行",
+  "fields": [
+    {
+      "name": "subject",
+      "type": "string",
+      "domain": "非空",
+      "freq": "逐笔",
+      "order": "变更即回传"
+    },
+    {
+      "name": "from_party",
+      "type": "string",
+      "domain": "法人全称或主体代号",
+      "freq": "逐笔",
+      "order": "1"
+    },
+    {
+      "name": "to_party",
+      "type": "string",
+      "domain": "法人全称或主体代号",
+      "freq": "逐笔",
+      "order": "2"
+    },
+    {
+      "name": "changed_at",
+      "type": "date-time",
+      "domain": "ISO 8601 含时区",
+      "freq": "逐笔",
+      "order": "3"
+    },
+    {
+      "name": "voucher_hash",
+      "type": "string(16)",
+      "domain": "^[0-9A-F]{16}$",
+      "freq": "逐笔",
+      "order": "4"
+    },
+    {
+      "name": "amount",
+      "type": "number",
+      "domain": "≥0",
+      "freq": "逐笔",
+      "order": "随笔"
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "domain": "CNY/USD/EUR",
+      "freq": "逐笔",
+      "order": "随笔"
+    },
+    {
+      "name": "period",
+      "type": "string",
+      "domain": "YYYY-MM",
+      "freq": "每月",
+      "order": "月结"
+    }
+  ]
+}

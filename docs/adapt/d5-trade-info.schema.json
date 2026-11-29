@@ -1,0 +1,56 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "交易信息",
+ "version": "V1.0",
+ "revision_rule": "改一处即升版（小数位）；涉字段增删或口径变更升整数位；修订回写本行，不改历史行",
+ "type": "object",
+ "properties": {
+  "subject": {
+   "type": "string",
+   "minLength": 1
+  },
+  "trade_type": {
+   "type": "string",
+   "minLength": 1
+  },
+  "traded_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "consideration_amount": {
+   "type": "number",
+   "minimum": 0
+  },
+  "consideration_currency": {
+   "type": "string",
+   "enum": [
+    "CNY",
+    "USD",
+    "EUR"
+   ]
+  },
+  "from_party": {
+   "type": "string",
+   "minLength": 1
+  },
+  "to_party": {
+   "type": "string",
+   "minLength": 1
+  },
+  "voucher_hash": {
+   "type": "string",
+   "pattern": "^[0-9A-F]{16}$"
+  }
+ },
+ "required": [
+  "subject",
+  "trade_type",
+  "traded_at",
+  "consideration_amount",
+  "consideration_currency",
+  "from_party",
+  "to_party",
+  "voucher_hash"
+ ],
+ "additionalProperties": false
+}

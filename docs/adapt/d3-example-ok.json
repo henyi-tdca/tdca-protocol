@@ -1,0 +1,11 @@
+{
+ "asset_id": "A-2026-0001",
+ "work_title": "示例作品甲",
+ "right_holder": "示例法人主体（示意）",
+ "expression_form": "内容",
+ "scene_constraint": "仅限在线展示与评估场景",
+ "content_sha256_16": "0123456789ABCDEF",
+ "nca_ref": "REF-0001",
+ "registered_at": "2026-11-27T10:00:00+08:00",
+ "status": "受理"
+}
