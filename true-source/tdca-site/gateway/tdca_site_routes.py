@@ -158,7 +158,9 @@ def get_channel(
 ) -> tuple[str, str | None]:
     if x_tdca_agent_token:
         return "agent", x_tdca_agent_token
-    if x_tdca_channel not in ("human", "agent"):
+    if x_tdca_channel == "agent":
+        raise HTTPException(401, "agent token required")
+    if x_tdca_channel != "human":
         raise HTTPException(400, "unknown channel")
     return "human", None
 
