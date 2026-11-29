@@ -239,8 +239,10 @@ class TestUiHints:
 
     def test_e1_e2_source_present(self):
         import pathlib
-        p = (pathlib.Path(__file__).resolve().parents[2]
-             / "tdca-frontend" / "src" / "pages" / "authorization-panel.tsx")
+        # DEBTFIX-001 #2：退役 V1 树（tdca-frontend 已移除）改指现役 tdca-site 对应件；
+        # E-1/E-2 句与 testid 经核在新页逐字在位（L197/L216 AuthorizationPanelPage.tsx）
+        p = (pathlib.Path(__file__).resolve().parents[3]
+             / "tdca-site" / "src" / "pages" / "AuthorizationPanelPage.tsx")
         src = p.read_text(encoding="utf-8")
         assert "此操作将生成一份授权件（法律性文件），须本人签名" in src   # E-1
         assert "e1-sign-notice" in src

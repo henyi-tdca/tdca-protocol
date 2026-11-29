@@ -86,7 +86,8 @@ def _docs_table():
         title TEXT NOT NULL, body_md TEXT NOT NULL,
         source_path TEXT NOT NULL,
         data_nature TEXT NOT NULL DEFAULT 'simulated',
-        synced_at TEXT NOT NULL DEFAULT (datetime('now')))""")
+        status TEXT NOT NULL DEFAULT 'active',
+        synced_at TEXT NOT NULL DEFAULT (datetime('now')))""")  # DEBTFIX-001 #4：补 status 列（OPS-003 A-2 读面过滤所须）
     conn.execute("INSERT OR REPLACE INTO docs (family, slug, title, body_md, source_path)"
                  " VALUES ('paper', 'paper-clean', '公开论文甲',"
                  " '# 标题\n\n本文提出协作架构的基础方法。\n\n第二段不返。',"
