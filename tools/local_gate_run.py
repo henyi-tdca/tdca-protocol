@@ -38,7 +38,9 @@ TARGETS = [
     ("ns-ops",              "tdca-ns-ops/backend",                "tdca-ns-ops/backend/requirements.txt",  "pytest"),
     ("flow-orchestrator",   "tdca-flow-orchestrator",             None,                                    "compile"),
     ("gateway",             "true-source/tdca-web/gateway",       None,                                    "pytest"),
-    ("frontend",            "true-source/tdca-web/tdca-frontend", None,                                    "npm"),
+    # TREE-ISOLATE-001：旧树 tdca-web/tdca-frontend 已归档禁发（archive/frontend-legacy/），
+    # 前端门改指唯一在役树 tdca-site；⛔ 回指归档路径
+    ("frontend",            "true-source/tdca-site",              None,                                    "npm"),
 ]
 
 
