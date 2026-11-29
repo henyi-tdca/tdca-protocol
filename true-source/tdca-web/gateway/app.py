@@ -338,6 +338,20 @@ from upload_ops import router as upload_ops_router  # noqa: E402
 app.include_router(upload_ops_router)
 
 
+# L1SI235-DEPS-ALIGN-001 复跑挂载（DDL-ALIGN-002 块A 前置·-674 三件套之第 3 件）：
+# tdca-site API 面（/api/site/*——缔约双通道/计量/积分/周讯/名录/docs 族）。
+# 码与 nsfl_config 由 compose 只读挂载注入 /app/tdca-site/gateway；idempotency_ops
+# 的 fp 版已在 main 树（!6xx 合并）。挂载缺失时不拖垮主网关（同 bridge 范式）。
+_SITE_GATEWAY_DIR = "/app/tdca-site/gateway"
+if _os.path.isdir(_SITE_GATEWAY_DIR) and _SITE_GATEWAY_DIR not in sys.path:
+    sys.path.insert(0, _SITE_GATEWAY_DIR)
+
+try:
+    from tdca_site_routes import router as site_router  # noqa: E402
+    app.include_router(site_router, prefix="/api/site")
+except Exception:  # pragma: no cover — site 挂载缺失时网关其余路由不受影响
+    site_router = None
+
 try:
     from pathlib import Path as _Path
     _mount_frontend()
