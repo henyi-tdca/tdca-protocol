@@ -131,10 +131,13 @@ def test_rotate_failure_alerts_not_raises(denylog, monkeypatch, tmp_path, capsys
     import auth_deny_log
     monkeypatch.setattr(auth_deny_log, "_SIZE_LIMIT", 8)
     denylog.mkdir()  # 现档为目录占位：stat 成功、open 必败
-    # DEBTFIX-001 #3（定性：测试构造失真）：真令 rename 失败须预置同名【非空】目录 .1——
-    # p.rename(.1) 必抛 OSError(ENOTEMPTY)。原构「目录 rename 必失败」在 POSIX 不成立
-    # （目录可 rename，轮转反而"成功"、写落新档，告警永不发、计数不起——CI 十红之一根因）。
-    blocker = denylog.with_name(denylog.name + ".1")
+    # DEBTFIX-001 #3 修正（二修，机验暴露一修缺陷）：真令轮转失败须卡死轮转链首步——
+    # 预置同名【非空】目录 .7（_KEEP 最旧份）：oldest.unlink() 对目录必抛
+    # OSError(EISDIR/EACCES，均非 FileNotFoundError），直落外层 except → 降级告警。
+    # 一修卡 .1 无效：轮转链先 .1→.2 滑动（dst 空即成功），堵点被顺移，最终 rename 照常成功、
+    # 告警永不发（POSIX 实跑证实）；Windows 下目录 st_size<8 跳过轮转、open 目录失败告警，
+    # 一修恰靠此侥幸通过——跨平台确定性须以链首为准，不以平台目录尺寸语义为准。
+    blocker = denylog.with_name(denylog.name + f".{auth_deny_log._KEEP}")
     blocker.mkdir()
     (blocker / "occupy").write_text("x", encoding="utf-8")
     auth_deny_log.log_deny(path="/p", method="GET", http_code=401, subject="",
