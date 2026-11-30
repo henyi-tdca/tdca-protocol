@@ -146,7 +146,8 @@ export default function Home() {
             本站负责所有权层的登记、计量与机器可读打通。
           </p>
           {/* 移动修复批：小屏按钮列排全宽，sm 起横排（治 390 视口横滚溢出） */}
-          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-4">
+          {/* NAVFIX-001 §二.1：入口目标数 2→6——补回 /docs／/overview／/auth／/me 四目标，保留 /register／/agents */}
+          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
             <Link
               to="/register"
               className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 sm:w-auto"
@@ -158,6 +159,30 @@ export default function Home() {
               className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
             >
               <Bot className="h-4 w-4" /> 智能体通道
+            </Link>
+            <Link
+              to="/docs"
+              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
+            >
+              <FileText className="h-4 w-4" /> 文档库
+            </Link>
+            <Link
+              to="/overview"
+              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
+            >
+              <Scale className="h-4 w-4" /> 制度总览
+            </Link>
+            <Link
+              to="/auth"
+              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
+            >
+              <KeyRound className="h-4 w-4" /> 登录
+            </Link>
+            <Link
+              to="/me"
+              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
+            >
+              <Users className="h-4 w-4" /> 我的
             </Link>
           </div>
 
