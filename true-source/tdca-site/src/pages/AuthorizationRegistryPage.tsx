@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { api } from '@/lib/client'
 import { PageShell } from '@/components/PageShell'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
+import { StateFaceBadge } from '@/components/StateFaceBadge'
 
 interface RuleView {
   registry_split: { ownership: string; authorization: string }
@@ -241,7 +242,8 @@ export function AuthorizationRegistryPage() {
                 {[r.four_requirements.scene_ok, r.four_requirements.five_forms_ok,
                   r.four_requirements.full_grant_ok, r.four_requirements.legal_signature_ok]
                   .map((x) => (x ? '✓' : '✗')).join('')}；
-                NCA：{r.nca_ref}）
+                NCA：{r.nca_ref}；
+                状态面：<StateFaceBadge assetId={r.asset_ref} />)
               </li>
             ))}
           </ul>

@@ -9,6 +9,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { api } from '@/lib/client'
 import { PageShell } from '@/components/PageShell'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
+import { StateFaceBadge } from '@/components/StateFaceBadge'
 
 interface RuleView {
   entry: string
@@ -199,6 +200,8 @@ export function OwnershipRegistryPage() {
                 <tr className="text-left text-gray-500">
                   <th className="py-1 pr-2">登记号</th>
                   <th className="py-1 pr-2">状态</th>
+                  {/* DEPLOY-002 步7：状态面列（读 /api/v1/state/asset 取单，DEPLOY-002 授权） */}
+                  <th className="py-1 pr-2">状态面</th>
                   <th className="py-1 pr-2">登记对象</th>
                   <th className="py-1 pr-2">权利人</th>
                   <th className="py-1 pr-2">法域分支</th>
@@ -218,6 +221,9 @@ export function OwnershipRegistryPage() {
                         {r.status === 'registered'
                           ? <span className="rounded bg-green-50 px-1.5 py-0.5 text-[10px] text-green-700">{STATUS_LABEL.registered}</span>
                           : <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-400">{STATUS_LABEL[r.status] ?? r.status}</span>}
+                      </td>
+                      <td className="py-1 pr-2" data-testid={`or-stateface-${r.record_id}`}>
+                        <StateFaceBadge assetId={r.record_id} />
                       </td>
                       <td className="py-1 pr-2">{r.work_title}</td>
                       <td className="py-1 pr-2">{r.owner_ref}</td>
@@ -241,7 +247,7 @@ export function OwnershipRegistryPage() {
                     </tr>
                     {expandedId === r.record_id && (
                       <tr className="border-t border-gray-100 bg-gray-50/60" data-testid={`or-timeline-row-${r.record_id}`}>
-                        <td colSpan={10} className="px-3 py-2">
+                        <td colSpan={11} className="px-3 py-2">
                           {!histories[r.record_id] && <p className="text-xs text-gray-500">载入中…</p>}
                           {histories[r.record_id] && (
                             <div className="flex flex-wrap gap-6">
