@@ -23,8 +23,8 @@ services:
       - /root/tdca/docs/regulations:/docs/regulations:ro
       - /root/tdca-site/gateway-channel-cc0c5fd:/app/tdca-web/gateway:ro
       - /root/tdca-site/gateway:/app/tdca-site/gateway:ro
-      # DEPLOY-002 项4：CI 挂载缺口——deploy/ 入网关容器（只读）；test_p5_ci 以 parents[4]/deploy 解析
-      - /root/tdca/deploy:/app/deploy:ro
+      # DEPLOY-002 项4补正：挂载目标 /deploy（只读）——容器内 tests 位于 /app/tdca-web/gateway/tests，parents[4] 实测解析为 /（非 /app），test_p5_ci 据此 insert /deploy；原挂 /app/deploy 与解析点不符，套件 collection 报 No module named 'backup_db'
+      - /root/tdca/deploy:/deploy:ro
     restart: always
   mcp-bridge:
     build:
