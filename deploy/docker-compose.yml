@@ -25,6 +25,9 @@ services:
       - /root/tdca/docs/contracts:/docs/contracts:ro
       - /root/tdca-site/gateway-channel-cc0c5fd:/app/tdca-web/gateway:ro
       - /root/tdca-site/gateway:/app/tdca-site/gateway:ro
+      # CLSMOUNT-001 挂①②（S-1：整树扫出 letsencrypt privkey/nginx TLS/.htpasswd 凭据形态件，停整树挂 /root/tdca-site:/app/tdca-site:ro，改精确子目录两处只读）——机读件容器内解析点 SITE_ROOT=parents[1]/tdca-site（endpoint_map_export.py 实证）
+      - /root/tdca-site/docs/site/endpoint-map:/app/tdca-site/docs/site/endpoint-map:ro
+      - /root/tdca-site/src/pages:/app/tdca-site/src/pages:ro
       # DEPLOY-002 项4补正：挂载目标 /deploy（只读）——容器内 tests 位于 /app/tdca-web/gateway/tests，parents[4] 实测解析为 /（非 /app），test_p5_ci 据此 insert /deploy；原挂 /app/deploy 与解析点不符，套件 collection 报 No module named 'backup_db'
       - /root/tdca/deploy:/deploy:ro
     restart: always
