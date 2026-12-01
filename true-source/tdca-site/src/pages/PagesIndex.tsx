@@ -55,6 +55,7 @@ export const PAGE_META: PageMeta[] = [
   { path: '/start', title: '新手指引 · 六步上手 TDCA', layer: 'L0', dataSource: '机读三表（单一事实源·仓内单源 ?raw 进包）', permission: '公开', description: 'S1~S6 六步了解 TDCA：每步挂接该步制度件，缺口步如实标「待补」；目录四维筛选与 147 条术语检索同读机读三表。' },
   { path: '/nca-guide', title: '存证（NCA）说明', layer: 'L0', dataSource: '静态文案（站内审定口径，依在册 NCA 格式标准）', permission: '公开', description: 'NCA 存证格式＝全站唯一标准：每一场景皆存、官方与用户一致、人类与智能体一致——十三字段／带链／义务块六键／合规六条之公众说明面。' },
   { path: '/rules', title: '制度地图', layer: 'L0', dataSource: '机读表 doc-map-rules.yaml（页面与检索同一源·仓内单源 ?raw 进包）', permission: '公开', description: '主表 57 件制度件（旧记 56，以实读原字节为准）按五类分组、五态如实标、S1~S6 六步导航；五态与版本以在册机读表为唯一口径。' },
+  { path: '/closed-loop-settlement', title: '闭环结算', layer: 'L0', dataSource: '在册六件人读版（对外白名单只读面 /api/public/docs/regulation/）', permission: '公开', description: '闭环结算专栏：六部制度（人读版·已生效）一栏查阅，逐件点开即读原文；题名净名，制度正文以在册件为唯一口径。' },
   { path: '/help', title: '帮助与联系', layer: 'L0', dataSource: 'GET /api/site/docs/help（只读面）', permission: '公开', description: '站点帮助与官方联系入口；帮助族未入站则如实空栏（空栏为常态，不预置）。' },
   { path: '/negativespace', title: '负空间 · 什么不能做', layer: 'L0', dataSource: '静态文案（站内审定口径）', permission: '公开', description: 'TDCA 三空间之一：负空间管「什么不能做」——只讲原则与类别，是拒绝清单面向公众的说明面。' },
   { path: '/academy/outline', title: '教材目录（纲要）', layer: 'L0', dataSource: '静态文案（照贴）', permission: '公开', description: '商学院教材目录（纲要）：五卷 35 章编排（原文明载「章」），正文不入站。' },
@@ -86,7 +87,7 @@ export function PagesIndexPage() {
   return (
     <PageShell
       title="站点地图"
-      dataSource="静态元数据（PAGE_META 38 条）"
+      dataSource="静态元数据（PAGE_META 39 条·MERGEALL-001 D组 +1 闭环结算专栏）"
       permission="公开"
       description="本站各面索引：每面标注数据源与访问权限；未收录面不登记。"
     >
