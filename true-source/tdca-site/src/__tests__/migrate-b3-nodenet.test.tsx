@@ -64,13 +64,15 @@ describe('公域四块：可视图 / 状态栏 / 接口信息 / 条例入口', (
     expect(links).toEqual(['制度同构', '未适配'])
   })
 
-  it('状态栏：数据截至 HH:MM、一节点一行、无心跳固定句、零「实时」字样', () => {
+  it('状态栏：数据截至 HH:MM、一节点一行、心跳未实现固定句、零「实时」字样', () => {
     render(<MemoryRouter><NodeNetPage /></MemoryRouter>)
     const stamp = screen.getByTestId('nn-status-stamp').textContent ?? ''
     expect(stamp).toMatch(/数据截至 \d{2}:\d{2}/)
     expect(screen.getAllByTestId('nn-status-row')).toHaveLength(1)
     const row = screen.getByTestId('nn-status-row').textContent ?? ''
-    expect(row).toContain('尚无心跳 · 待节点首次上报')
+    // EXTFIX-001 二之五：心跳上报机制未实现（仅 WS ping 为前端断线检测）——如实标「未实现」，⛔「待首次上报」误导
+    expect(row).toContain('未实现')
+    expect(row).not.toContain('待节点首次上报')
     expect(row).toContain('待复算')
     expect(row).toContain('V1.0')
     // 全页零「实时」
