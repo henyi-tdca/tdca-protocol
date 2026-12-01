@@ -64,6 +64,8 @@ const ToolshelfPage = lazy(() => import('./pages/ToolshelfPage').then((m) => ({ 
 const NotifierPage = lazy(() => import('./pages/NotifierPage').then((m) => ({ default: m.NotifierPage })))
 const SandboxPage = lazy(() => import('./pages/SandboxPage').then((m) => ({ default: m.SandboxPage })))
 const RulesMapPage = lazy(() => import('./pages/rules/rules').then((m) => ({ default: m.RulesMapPage })))
+// MERGEALL-001 D组（L1SI238）：「闭环结算」专栏面（栏名净名·六件人读版·公开只读）
+const ClosedLoopSettlementPage = lazy(() => import('./pages/ClosedLoopSettlement').then((m) => ({ default: m.ClosedLoopSettlementPage })))
 const HelpPage = lazy(() => import('./pages/HelpPage').then((m) => ({ default: m.HelpPage })))
 const NegativeSpacePage = lazy(() => import('./pages/NegativeSpacePage').then((m) => ({ default: m.NegativeSpacePage })))
 const AcademyOutlinePage = lazy(() => import('./pages/academy/AcademyOutlinePage').then((m) => ({ default: m.AcademyOutlinePage })))
@@ -226,6 +228,8 @@ export default function App() {
         {/* 用组批（L1SI206-USE-GROUP-B1）：U-1 交素材（上传一件）→ U-2 代办登记（?u= 串接，两页互链） */}
         {/* 追平批B1：四面新增路由（现有路径不动） */}
         <Route path="/rules" element={<RulesMapPage />} />
+        {/* MERGEALL-001 D组（L1SI238）：闭环结算专栏（净名栏名·公开面） */}
+        <Route path="/closed-loop-settlement" element={<ClosedLoopSettlementPage />} />
         <Route path="/help" element={<HelpPage />} />
         <Route path="/negativespace" element={<NegativeSpacePage />} />
         <Route path="/academy/outline" element={<AcademyOutlinePage />} />

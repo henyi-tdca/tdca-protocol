@@ -31,6 +31,7 @@ const GROUPS: { name: string; items: { to: string; label: string }[] }[] = [
     name: '制度',
     items: [
       { to: '/rules', label: '制度地图' },
+      { to: '/closed-loop-settlement', label: '闭环结算' },
       { to: '/docs', label: '文档库' },
       { to: '/nca-guide', label: '存证说明' },
       { to: '/negativespace', label: '负空间' },
