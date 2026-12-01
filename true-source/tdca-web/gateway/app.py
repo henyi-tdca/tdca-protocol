@@ -144,6 +144,12 @@ app.include_router(dual_channel_ops_router)
 from three_state_ops import router as three_state_ops_router  # noqa: E402
 app.include_router(three_state_ops_router)
 
+# SITESTATE-002 D 段：站点状态面三态只读端点（/api/v1/state/{asset|event|anchor}——匿名只读；
+# ⭐ 端点登记凭据 TDCA-AMEND-HANDOFF-EXEC-L1SI237-SITESTATE-002 §二之三（在册不另建仓内端点表）⭐；
+# space 推导与三态映射照该件 §二，fail-closed 503 照 DESIGN-L1SI237-STATEFACE-001 §二之三）
+from state_ops import router as state_ops_router  # noqa: E402
+app.include_router(state_ops_router)
+
 # AUDIT-ANCHOR-001：账本锚点内部面（/api/v1/audit/anchors*——⛔ 对外暴露：仅当内部环境显式置旗才挂载；
 # 规格 TDCA-SPEC-AUDIT-ANCHOR-001 V1.0-FROZEN-INTERNAL；生产实例不置旗 ⟹ 路由不存在（404），非 401 泄露存在性）
 import os as _os  # noqa: E402
@@ -337,6 +343,20 @@ def _mount_frontend() -> None:
 from upload_ops import router as upload_ops_router  # noqa: E402
 app.include_router(upload_ops_router)
 
+
+# L1SI235-DEPS-ALIGN-001 复跑挂载（DDL-ALIGN-002 块A 前置·-674 三件套之第 3 件）：
+# tdca-site API 面（/api/site/*——缔约双通道/计量/积分/周讯/名录/docs 族）。
+# 码与 nsfl_config 由 compose 只读挂载注入 /app/tdca-site/gateway；idempotency_ops
+# 的 fp 版已在 main 树（!6xx 合并）。挂载缺失时不拖垮主网关（同 bridge 范式）。
+_SITE_GATEWAY_DIR = "/app/tdca-site/gateway"
+if _os.path.isdir(_SITE_GATEWAY_DIR) and _SITE_GATEWAY_DIR not in sys.path:
+    sys.path.insert(0, _SITE_GATEWAY_DIR)
+
+try:
+    from tdca_site_routes import router as site_router  # noqa: E402
+    app.include_router(site_router, prefix="/api/site")
+except Exception:  # pragma: no cover — site 挂载缺失时网关其余路由不受影响
+    site_router = None
 
 try:
     from pathlib import Path as _Path

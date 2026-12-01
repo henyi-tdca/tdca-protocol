@@ -15,7 +15,7 @@
 // =============================================================================
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { api } from '@/lib/client'
+import { api, sessionToken, BASE } from '@/lib/client'
 import { PageShell } from '@/components/PageShell'
 
 interface UploadRecord {
@@ -25,6 +25,13 @@ interface UploadRecord {
   original_filename: string
   accept_category: string
   uploaded_at: string
+}
+
+interface UploadResult extends UploadRecord {
+  sha256: string
+  owner: string
+  duplicate: boolean
+  note: string
 }
 
 interface RegisterResult {
@@ -60,6 +67,10 @@ export function UseAgentPage() {
   const [me, setMe] = useState('')
   const [rec, setRec] = useState<UploadRecord | null>(null)
   const [loadErr, setLoadErr] = useState('')
+  // NAVFIX-001 §二.3／步4 多页合一：收件（交素材）内联本页——上传成功即置 rec，⛔ 跳 /use/upload 页
+  const [inlineFile, setInlineFile] = useState<File | null>(null)
+  const [inlineBusy, setInlineBusy] = useState(false)
+  const [inlineErr, setInlineErr] = useState('')
   const [fields, setFields] = useState({
     workTitle: '', authorName: '', createdAt: '',
     sourceKey: '', expressionForm: '', jurisdiction: 'unspecified', note: '',
@@ -87,6 +98,33 @@ export function UseAgentPage() {
       setLoadErr(r.detail ?? '没查到这件——请先从「交素材」页上传。')
     })
   }, [uploadId])
+
+  // 内联收件（与 /use/upload 同口径：直传报文、令牌注入；⛔ 不走 multipart——照 U-1 令）
+  const onInlineUpload = async () => {
+    if (!inlineFile || inlineBusy) return
+    setInlineBusy(true)
+    setInlineErr('')
+    try {
+      const res = await fetch(`${BASE}/api/v1/use/upload`, {
+        method: 'POST',
+        headers: {
+          Authorization: sessionToken() ?? '',
+          'X-Upload-Filename': encodeURIComponent(inlineFile.name),
+        },
+        body: inlineFile,
+      })
+      const raw = (await res.json()) as { data?: UploadResult; detail?: string }
+      if (!res.ok) {
+        setInlineErr(raw.detail ?? '没传成——请换个文件再试，或联系站方。')
+        return
+      }
+      if (raw.data) setRec(raw.data)
+    } catch {
+      setInlineErr('网络没通——请稍后重试，或联系站方。')
+    } finally {
+      setInlineBusy(false)
+    }
+  }
 
   const missing = useMemo(() => {
     const m: string[] = []
@@ -165,8 +203,39 @@ export function UseAgentPage() {
       <div data-testid="use-agent" className="max-w-2xl space-y-4">
 
         {!uploadId && !rec && (
+          <section data-testid="use-agent-inline-upload" className="space-y-3 rounded-lg border border-gray-200 p-4 text-sm">
+            <h2 className="font-semibold text-gray-800">第 1 步 · 收件（在本页直接交素材）</h2>
+            <p className="text-gray-600">
+              选一件文件传上来（与<Link className="underline" to="/use/upload">交素材页</Link>同一入口，只是不再跳页）；
+              上传成功后本页直接继续登记，全程一页办完。
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                type="file"
+                data-testid="use-agent-inline-file"
+                className="block text-sm text-gray-600"
+                onChange={(e) => setInlineFile(e.target.files?.[0] ?? null)}
+              />
+              <button
+                type="button"
+                data-testid="use-agent-inline-submit"
+                disabled={!inlineFile || inlineBusy}
+                className="rounded-md border border-blue-600 bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-300"
+                onClick={() => void onInlineUpload()}
+              >
+                {inlineBusy ? '上传中…' : '上传并继续'}
+              </button>
+            </div>
+            {inlineErr && (
+              <p data-testid="use-agent-inline-reject" className="rounded bg-amber-50 p-3 text-amber-800" role="alert">
+                没传成：{inlineErr}
+              </p>
+            )}
+          </section>
+        )}
+        {uploadId && !rec && !loadErr && (
           <p className="rounded bg-amber-50 p-3 text-sm text-amber-800" role="alert">
-            还没有收件——请先到 <Link className="underline" to="/use/upload">交素材（上传一件）</Link> 把文件传上来，成功后再回这里继续登记。
+            收件查询中……
           </p>
         )}
         {uploadId && loadErr && (

@@ -226,12 +226,13 @@ def submit_join(body: JoinRequest, request: Request, response: Response,
         conn.execute(
             "INSERT INTO join_requests (public_token_hash, channel, applicant_kind,"
             " display_name, contact, agent_card, payload, nsfl_scan_at, nsfl_result,"
-            " nsfl_hits, nca_anchor, status, status_history) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " nsfl_hits, nca_ref, status, status_history, created_at, updated_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (token_hash(public_token), channel, body.applicant_kind, body.display_name,
              body.contact, json.dumps(body.agent_card, ensure_ascii=False),
              json.dumps(body.payload, ensure_ascii=False), now_iso(), scan_result,
              json.dumps(hits, ensure_ascii=False), "nca-anchor:simulated", status,
-             _history_append([], status, "system", None)))
+             _history_append([], status, "system", None), now_iso(), now_iso()))
         conn.commit()
         conn.close()
     except HTTPException:

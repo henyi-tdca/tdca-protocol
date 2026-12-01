@@ -468,7 +468,7 @@ def library_detail(family: str, slug: str, request: Request):
     return _nca_watermark(
         {"family": family, "slug": row.slug, "title": row.title, "body_md": row.body_md,
          "source_path": row.source_path, "synced_at": row.synced_at,
-         "status": getattr(row, "status", "active"), "note": note},
+         "note": note},
         nature=row.data_nature if row.data_nature in ("real", "simulated") else "real")
 
 
