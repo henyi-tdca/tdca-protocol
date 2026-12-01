@@ -22,7 +22,7 @@ export const NODES: NodeView[] = [
   {
     name: '创世节点',
     status: '运行中（以站点在架为据）',
-    heartbeat: '尚无心跳 · 待节点首次上报',
+    heartbeat: '未实现 · 心跳上报机制未建（照条例第 14 条：未实现即 ⛔ 开放）',
     regulationVersion: 'V1.0',
     sink: '待复算',
     phase: '未设置',
@@ -51,17 +51,25 @@ export const NODE_REGULATION = {
   changelog: '暂无',
 }
 
-/** 九类接口（照条例第 12 条逐类一行；能不能用照第 14 条空壳禁止：未实现即未开放） */
-export const NINE_APIS: { name: string; usable: boolean }[] = [
-  { name: '加入／注册', usable: false },
-  { name: '身份交换／协议加载', usable: false },
-  { name: '名录／发现', usable: false },
-  { name: '计量上报', usable: false },
-  { name: '额度／配额', usable: false },
-  { name: '令牌／锚定', usable: false },
-  { name: '文档／协议包分发', usable: true }, // 唯一可用：条例人读/机读可下载
-  { name: '心跳／状态', usable: false },
-  { name: '存证回传／校验', usable: false },
+/** 九类接口（照条例第 12 条逐类一行；三类标法照 TEXTFIX-001 实测归类，⛔ 混写「未实现／未开放」）：
+ *  open＝已开放（可用）；implemented＝已实现·⛔ 对外开放（照条例第 14 条）；unimplemented＝未实现。
+ *  归类依据（2026-12-01 公网实测＋源码直核）：
+ *  加入／注册→POST /api/site/join 401；身份交换→POST /api/site/agent-card/handshake 401；
+ *  名录／发现→GET /api/site/directory 200（空名录）；计量上报→POST /api/site/meter 401；
+ *  额度／配额→POST /api/site/credits 401；令牌／锚定→POST /api/v1/agent-channel/register 400（校验在）；
+ *  存证回传／校验→/api/v1/attestation/{meta,dynamic} 401（history／queue 读面匿名公开）；
+ *  心跳／状态→无节点心跳端点（仅 WS ping 为前端断线检测，api_v1 注「真实心跳待设备接入」）。 */
+export type NineApiStatus = 'open' | 'implemented' | 'unimplemented'
+export const NINE_APIS: { name: string; status: NineApiStatus }[] = [
+  { name: '加入／注册', status: 'implemented' },
+  { name: '身份交换／协议加载', status: 'implemented' },
+  { name: '名录／发现', status: 'implemented' },
+  { name: '计量上报', status: 'implemented' },
+  { name: '额度／配额', status: 'implemented' },
+  { name: '令牌／锚定', status: 'implemented' },
+  { name: '文档／协议包分发', status: 'open' }, // 唯一可用：条例人读/机读可下载
+  { name: '心跳／状态', status: 'unimplemented' },
+  { name: '存证回传／校验', status: 'implemented' },
 ]
 
 /** 卡1「我的节点」本机字段（实查无节点配置/身份/指纹/首启数据源 → 未设置） */

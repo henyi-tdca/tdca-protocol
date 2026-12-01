@@ -53,6 +53,8 @@ services:
       - "443:443"
     volumes:
       - /root/tdca-site/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      # EXTFIX-001 二之二：白名单反代块单源（.loc 与 default.conf 同批上站，缺一 nginx 拒启）
+      - /root/tdca-site/nginx/api-v1-whitelist.loc:/etc/nginx/conf.d/api-v1-whitelist.loc:ro
       - /root/tdca-site/nginx/.htpasswd:/etc/nginx/.htpasswd:ro
       - /root/tdca-site/nginx/tls:/etc/nginx/tls:ro
       - /root/tdca-site/dist:/usr/share/tdca-site:ro

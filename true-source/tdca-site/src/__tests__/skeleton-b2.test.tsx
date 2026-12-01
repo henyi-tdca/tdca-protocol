@@ -1,4 +1,5 @@
 // 批 2 骨架自证：两轴落位、频道首页就位、/ops 管理员入口归位
+// SITEFIX-001（L1SI238）处二丙案改判据：匿名态顶导不含 /ops 入口；登录后显、指向 /ops（不加门）
 import { describe, expect, it } from 'vitest'
 import { render, screen, waitFor} from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -31,10 +32,24 @@ describe('批 2 骨架：全局壳与两轴', () => {
     expect(screen.getByTestId('auth-login-link')).toBeInTheDocument()
   })
 
-  it('管理员入口归位：在顶部横轴右端，指向 /ops（不加门）', async () => {
+  it('SITEFIX-001 丙案：匿名态顶导不含指向 /ops 的链接', async () => {
+    localStorage.clear()
     await renderAt('/about')
-    const admin = screen.getByTestId('nav-admin')
-    expect(admin).toHaveAttribute('href', '/ops')
+    expect(screen.queryByTestId('nav-admin')).toBeNull()
+    const nav = screen.getByTestId('app-nav')
+    expect(nav.querySelectorAll('a[href="/ops"]')).toHaveLength(0)
+  })
+
+  it('SITEFIX-001 丙案：登录态 nav-admin 复显、指向 /ops（不加门；拦截语义不动）', async () => {
+    localStorage.setItem('tdca_auth_did', 'did:test-sitetfix')
+    localStorage.setItem('tdca_auth_token', 'test-token')
+    try {
+      await renderAt('/about')
+      const admin = screen.getByTestId('nav-admin')
+      expect(admin).toHaveAttribute('href', '/ops')
+    } finally {
+      localStorage.clear()
+    }
   })
 
   it('频道首页五路就位：以门户为例（一句话＋入口卡片＋协作环节）', async () => {
