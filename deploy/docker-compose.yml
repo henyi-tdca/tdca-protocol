@@ -23,6 +23,8 @@ services:
       - /root/tdca/docs/regulations:/docs/regulations:ro
       - /root/tdca-site/gateway-channel-cc0c5fd:/app/tdca-web/gateway:ro
       - /root/tdca-site/gateway:/app/tdca-site/gateway:ro
+      # DEPLOY-002 项4：CI 挂载缺口——deploy/ 入网关容器（只读）；test_p5_ci 以 parents[4]/deploy 解析
+      - /root/tdca/deploy:/app/deploy:ro
     restart: always
   mcp-bridge:
     build:
@@ -46,7 +48,7 @@ services:
       dockerfile: deploy/Dockerfile.web
     restart: always
   nginx:
-    image: deploy-nginx:frozen-1009
+    image: deploy-nginx:brotli-1317-20261201  # DEPLOY-002 项3：镜像切换（CFG-DIV-002 项5 已重打对齐）
     ports:
       - "127.0.0.1:8080:80"
       - "80:88"
