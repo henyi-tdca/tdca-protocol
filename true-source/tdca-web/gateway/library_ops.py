@@ -388,6 +388,16 @@ def library_families(request: Request):
                           nature="real")
 
 
+# EXTFIX-001 二之四（2026-12-01）：weekly 定态＝随 site 面一并退役（410 带说明）。
+# 此前本族无此路由，匿名 GET 落入 /{family} 鉴权墙返无说明 401（悬空）；
+# /api/site/weekly 已 410 先例（LIB-DOCS-SCOPE-001 D-2：周报呈现归并公告栏）。
+# 注册序须在 /{family} 之前（FastAPI 按注册序匹配）。
+@router.get("/weekly")
+def library_weekly_retired():
+    raise HTTPException(
+        410, "weekly 已退役：周报呈现已归并公告栏（LIB-DOCS-SCOPE-001 D-2）；同 GET /api/site/weekly")
+
+
 @router.get("/{family}")
 def library_list(family: str, request: Request):
     """族内件目（slug/title/synced_at；正文经 /{slug} 读取）。_OPEN_FAMILIES 九族匿名可读。
