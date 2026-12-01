@@ -17,8 +17,8 @@ const siteRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(siteRoot, 'dist')
 const shellPath = join(dist, 'index.html')
 
-// ── 一、sitemap 61 条（57＋/acceptance·L1SI218-ALIAS301-001＋/register /formal /market-sim·SITEA-RESIDUAL-001）（2026-11-12 线上实测 41 条核证口径照录＋PRERENDER-001 首扩 16 项）──
-// DUALCH-021（2026-11-23）：＋/dual-channel 双通道等价对照页（纯新增公域面）＝61 条
+// ── 一、sitemap 62 条（57＋/acceptance·L1SI218-ALIAS301-001＋/register /formal /market-sim·SITEA-RESIDUAL-001＋/closed-loop-settlement·L1SI238）（2026-11-12 线上实测 41 条核证口径照录＋PRERENDER-001 首扩 16 项）──
+// DUALCH-021（2026-11-23）：＋/dual-channel 双通道等价对照页（纯新增公域面）＝61 条；MERGEALL-001 D组（2026-12-01）＋/closed-loop-settlement＝62 条
 const SITEMAP_ROUTES = [
   '/', '/about', '/academy', '/academy/outline', '/announcements',
   '/attestation/history', '/audit', '/authorization-registry',
@@ -99,7 +99,7 @@ const errors = []
 for (const r of SITEMAP_ROUTES) if (!meta.has(r)) errors.push(`缺 meta：${r}`)
 for (const p of meta.keys()) if (!SITEMAP_ROUTES.includes(p)) { /* PAGE_META 私域面（/me/* 等）不入 sitemap、不预渲染，登记即可 */ }
 if (!existsSync(shellPath)) errors.push('dist/index.html 不存在（须在 vite build 之后运行）')
-if (SITEMAP_ROUTES.length !== 61) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 61（57+1+3−1＋DUALCH-021 /dual-channel 一条：L1SI218-ALIAS301-001 项2、SITEA-RESIDUAL-001 余项1/2 核证口径，变动须人工复核）`)
+if (SITEMAP_ROUTES.length !== 62) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 62（57+1+3−1＋DUALCH-021 /dual-channel 一条＋MERGEALL-001 D组 /closed-loop-settlement 一条：L1SI218-ALIAS301-001 项2、SITEA-RESIDUAL-001 余项1/2、L1SI238 核证口径，变动须人工复核）`)
 if (errors.length) { console.error('预渲染对账失败：\n' + errors.join('\n')); process.exit(1) }
 
 // ── 五、生成：每条路由独立 title/description/og ──
