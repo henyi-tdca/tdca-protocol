@@ -39,6 +39,8 @@ const SITEMAP_ROUTES = [
   '/acceptance',
   // SITEA-RESIDUAL-001 余项1（GSEQ-8809）：三公开页补 sitemap＋预渲染 58→61（三路匿名可达实证·题述照各页 PageShell 实读）
   '/register', '/formal', '/market-sim',
+  // MERGEALL-001 D组（L1SI238）：闭环结算专栏公开面入预渲染＋sitemap，61→62（三验：匿名可读·列表可点）
+  '/closed-loop-settlement',
 ]
 
 // ── 二、PAGE_META 真源直读（src/pages/PagesIndex.tsx，单一事实源，⛔手抄）──

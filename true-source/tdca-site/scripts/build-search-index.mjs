@@ -87,6 +87,13 @@ const RENAME_MAP_REG = {
   '配置权市场授权追认附记.md': 'TDCA-SIGNOFF-CONFIGMARKET-AUTH-001-追认附记.md',
   // MIGRATE 批2补件入仓（TDCA-HANDOFF-EXEC-L1SI206-CORPUS104-001）：白名单在册而仓内无源→补件
   '人机协作工作条例.md': 'TDCA-PUB-CORPUS-104-人机协作工作条例（V1.0已生效）.md',
+  // MERGEALL-001 D组（L1SI238）：闭环结算六件净名→盘名桥接（六件 V1.0-FROZEN 人读版已入仓 main 9e925f65）
+  '闭环结算条例.md': 'TDCA-REG-CLS-001-闭环结算条例（人读版）V1.0-FROZEN.md',
+  '闭环结算管理办法.md': 'TDCA-MGT-CLS-001-闭环结算管理办法（人读版）V1.0-FROZEN.md',
+  '闭环结算操作规范.md': 'TDCA-SPEC-CLS-OPS-001-闭环结算操作规范（人读版）V1.0-FROZEN.md',
+  '闭环结算流程.md': 'TDCA-FLOW-CLS-001-闭环结算流程（人读版）V1.0-FROZEN.md',
+  '闭环结算模板集.md': 'TDCA-TPL-CLS-001-闭环结算模板集（人读版）V1.0-FROZEN.md',
+  '闭环结算材料清单.md': 'TDCA-LIST-CLS-MAT-001-闭环结算材料清单（人读版）V1.0-FROZEN.md',
 }
 // 豁免缺件（⛔ 静默跳过）：白名单在册而仓内无源，逐件须有据并回报挂账。
 // 2026-11-09：人机协作工作条例已补件入仓（PUB-CORPUS-104），豁免条清零。
