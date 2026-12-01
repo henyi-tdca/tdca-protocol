@@ -22,7 +22,7 @@ export const NODES: NodeView[] = [
   {
     name: '创世节点',
     status: '运行中（以站点在架为据）',
-    heartbeat: '尚无心跳 · 待节点首次上报',
+    heartbeat: '未实现 · 心跳上报机制未建（照条例第 14 条：未实现即 ⛔ 开放）',
     regulationVersion: 'V1.0',
     sink: '待复算',
     phase: '未设置',
