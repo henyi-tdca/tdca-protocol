@@ -53,13 +53,11 @@ except Exception as exc:  # pragma: no cover
 
 router = APIRouter(prefix="/api/v1/state", tags=["state"])
 
-REGISTRY_REF = "TDCA-AMEND-HANDOFF-EXEC-L1SI237-SITESTATE-002"  # §二之三：登记以本件为凭
-
 
 def _unavailable(kind: str) -> JSONResponse:
     return JSONResponse(
         {"error": f"state source unavailable: {kind}", "detail": f"数据层载入失败：{_LOAD_ERROR}",
-         "code": f"TDCA-E-STATE-{kind.upper()}-UNAVAILABLE", "registry": REGISTRY_REF},
+         "code": f"TDCA-E-STATE-{kind.upper()}-UNAVAILABLE"},
         status_code=503,
     )
 
@@ -67,7 +65,7 @@ def _unavailable(kind: str) -> JSONResponse:
 def _db_error(kind: str, exc: Exception) -> JSONResponse:
     return JSONResponse(
         {"error": f"state source unavailable: {kind}", "detail": f"{type(exc).__name__}: {exc}",
-         "code": f"TDCA-E-STATE-{kind.upper()}-UNAVAILABLE", "registry": REGISTRY_REF},
+         "code": f"TDCA-E-STATE-{kind.upper()}-UNAVAILABLE"},
         status_code=503,
     )
 
@@ -166,10 +164,10 @@ def state_asset(asset_id: str | None = Query(default=None)):
     if asset_id:
         if not rows:
             return JSONResponse({"error": "asset not found", "asset_id": asset_id,
-                                 "code": "TDCA-E-STATE-ASSET-NOTFOUND", "registry": REGISTRY_REF},
+                                 "code": "TDCA-E-STATE-ASSET-NOTFOUND"},
                                 status_code=404)
-        return {**rows[0], "registry": REGISTRY_REF}
-    return {"items": rows, "summary": _summary(rows), "registry": REGISTRY_REF,
+        return {**rows[0]}
+    return {"items": rows, "summary": _summary(rows),
             "negative_source": "absent"}  # §二之二：负空间留痕现无专表，如实标空集 ⛔造数
 
 
@@ -196,10 +194,10 @@ def state_event(event_id: str | None = Query(default=None)):
         hit = [r for r in rows if r["event_id"] == event_id]
         if not hit:
             return JSONResponse({"error": "event not found", "event_id": event_id,
-                                 "code": "TDCA-E-STATE-EVENT-NOTFOUND", "registry": REGISTRY_REF},
+                                 "code": "TDCA-E-STATE-EVENT-NOTFOUND"},
                                 status_code=404)
-        return {**hit[0], "registry": REGISTRY_REF}
-    return {"items": rows, "summary": _summary(rows), "registry": REGISTRY_REF,
+        return {**hit[0]}
+    return {"items": rows, "summary": _summary(rows),
             "negative_source": "absent"}
 
 
@@ -219,8 +217,8 @@ def state_anchor(anchor_id: str | None = Query(default=None)):
     if anchor_id:
         if not rows:
             return JSONResponse({"error": "anchor not found", "anchor_id": anchor_id,
-                                 "code": "TDCA-E-STATE-ANCHOR-NOTFOUND", "registry": REGISTRY_REF},
+                                 "code": "TDCA-E-STATE-ANCHOR-NOTFOUND"},
                                 status_code=404)
-        return {**rows[0], "registry": REGISTRY_REF}
-    return {"items": rows, "summary": _summary(rows), "registry": REGISTRY_REF,
+        return {**rows[0]}
+    return {"items": rows, "summary": _summary(rows),
             "negative_source": "absent"}
