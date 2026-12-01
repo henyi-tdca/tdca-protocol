@@ -106,8 +106,9 @@ const LabPage = lazy(() => import('./pages/Lab').then((m) => ({ default: m.LabPa
 const DemoPage = lazy(() => import('./pages/Demo').then((m) => ({ default: m.DemoPage })))
 
 
-// SITE-001（L1SI226）T-2：/docs 四路客户端导航 title 同步（直载态预渲染 title 本就正确，
-// 缺的是 SPA 内跳转时 document.title 不跟随；此处补齐，⛔ 只此四路，⛔ 不动他路不动内容）
+// SITE-001（L1SI226）T-2＋SITEFIX-001（L1SI238）处一乙案：客户端导航 title 同步
+// （/docs 四路：直载态预渲染 title 本就正确，缺的是 SPA 内跳转时 document.title 不跟随；
+// /use 两路：无预渲染产物，直载态亦靠此处补齐；⛔ 不动他路不动内容不动预渲染脚本）
 function DocsTitleSync() {
   const { pathname } = useLocation()
   useEffect(() => {
