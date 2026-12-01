@@ -64,7 +64,7 @@ export function UseUploadPage() {
       title="交素材（上传一件）"
       dataSource="POST /api/v1/use/upload（登录后单件直传；哈希防重）"
       permission="登录 DID（未登录请先登录）"
-      description="把素材原件交给站方：选一件文件传上来，当场看到哈希与归属。同一件重复传不会重复收。">
+      description="把素材原件交给站方：选一件文件传上来，当场看到哈希与归属。同一件重复传不会重复收。上传通道仅此一处（POST /api/v1/use/upload，须登录）；其余上传路径未开放（照条例第 14 条，EXTFIX-001）。">
       <div data-testid="use-upload" className="max-w-xl space-y-4">
         <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-600">
           <li>点下面「选择文件」，挑一件素材（文档、数据、图像、音频、压缩包等常见类型）。</li>

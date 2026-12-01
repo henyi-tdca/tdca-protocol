@@ -6,6 +6,7 @@
 // 30 个对外公开栏目分五组直出（清单照 PagesIndex.tsx 筛公开者，⛔ 增删栏目＝⛔ 动路由表）
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { useAuth } from '@/lib/auth-context'
 
 const CHANNELS: { to: string; label: string }[] = [
   { to: '/channel/portal', label: '门户' },
@@ -76,6 +77,9 @@ const GROUPS: { name: string; items: { to: string; label: string }[] }[] = [
 
 export function TopNav() {
   const { pathname } = useLocation()
+  // SITEFIX-001（L1SI238）处二丙案：nav-admin 匿名态隐藏、登录后显（仅呈现门，
+  // ⛔ 不动权限模型；/ops 拦截语义 OPS-001 不动，无角色者登录后点入仍被在册拦截照守）
+  const { isAuthenticated } = useAuth()
   // 移动修复批：小屏汉堡收展态
   const [open, setOpen] = useState(false)
   const active = (to: string) =>
@@ -105,14 +109,16 @@ export function TopNav() {
           <Link to="/me" className="rounded px-3 py-1 text-muted-foreground hover:bg-muted/60">
             我的
           </Link>
-          {/* 管理员空间入口（只做归位，⛔ 不加门；门槛另案裁定） */}
-          <Link
-            to="/ops"
-            data-testid="nav-admin"
-            className="rounded px-3 py-1 text-muted-foreground hover:bg-muted/60"
-          >
-            管理员
-          </Link>
+          {/* 管理员空间入口（只做归位，⛔ 不加门；SITEFIX-001 丙案：匿名隐藏、登录后显） */}
+          {isAuthenticated && (
+            <Link
+              to="/ops"
+              data-testid="nav-admin"
+              className="rounded px-3 py-1 text-muted-foreground hover:bg-muted/60"
+            >
+              管理员
+            </Link>
+          )}
         </div>
       </div>
       {/* 桌面第二行：主要栏目五组直出（NAVFIX-001 §二.2；分组首层全可见，⛔ 折叠藏尽） */}
@@ -183,12 +189,14 @@ export function TopNav() {
             >
               我的
             </Link>
-            <Link
-              to="/ops"
-              className="block rounded px-3 py-2 text-sm text-muted-foreground hover:bg-muted/60"
-            >
-              管理员
-            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/ops"
+                className="block rounded px-3 py-2 text-sm text-muted-foreground hover:bg-muted/60"
+              >
+                管理员
+              </Link>
+            )}
           </div>
         )}
       </div>

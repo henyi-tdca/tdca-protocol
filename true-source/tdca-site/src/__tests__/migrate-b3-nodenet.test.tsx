@@ -2,7 +2,7 @@
 // TDCA 制度水印
 // FC-ID: TDCA-FC-FRONTEND-001 | 目标函数: L1SI206-MIGRATE-B3 节点网络公域四块＋私域两卡自测
 // 约束矩阵: NODE-NET-A-001 十条硬约束——真节点恰 1 个（⛔ 演示点）、零「实时」字样、九类接口齐、
-//   未实现一律「未开放」唯文档/协议包分发可用（ALPHA-C：去「建设中」禁语）、状态栏「数据截至 HH:MM」在、
+//   三类标法逐条可辨（TEXTFIX-001）：唯文档/协议包分发「可用」、七类「已实现·⛔ 对外开放」、心跳／状态「未实现」
 //   私域七字段无真值如实「未设置／待复算」、卡底固定句原文、三处同源（唯一数据模块）
 //   ＋ MIGRATE-B3-001 §四-3：私域卡未登录由接口 401/403 把守（前端隐藏 ⛔ 作据）
 // 并轨注记: MIGRATE 批3 自旧树 __tests__/node-net-a.test.tsx 迁移适配——
@@ -64,20 +64,22 @@ describe('公域四块：可视图 / 状态栏 / 接口信息 / 条例入口', (
     expect(links).toEqual(['制度同构', '未适配'])
   })
 
-  it('状态栏：数据截至 HH:MM、一节点一行、无心跳固定句、零「实时」字样', () => {
+  it('状态栏：数据截至 HH:MM、一节点一行、心跳未实现固定句、零「实时」字样', () => {
     render(<MemoryRouter><NodeNetPage /></MemoryRouter>)
     const stamp = screen.getByTestId('nn-status-stamp').textContent ?? ''
     expect(stamp).toMatch(/数据截至 \d{2}:\d{2}/)
     expect(screen.getAllByTestId('nn-status-row')).toHaveLength(1)
     const row = screen.getByTestId('nn-status-row').textContent ?? ''
-    expect(row).toContain('尚无心跳 · 待节点首次上报')
+    // EXTFIX-001 二之五：心跳上报机制未实现（仅 WS ping 为前端断线检测）——如实标「未实现」，⛔「待首次上报」误导
+    expect(row).toContain('未实现')
+    expect(row).not.toContain('待节点首次上报')
     expect(row).toContain('待复算')
     expect(row).toContain('V1.0')
     // 全页零「实时」
     expect(screen.getByTestId('node-net-page').textContent).not.toContain('实时')
   })
 
-  it('接口九类逐行：唯「文档／协议包分发」可用，余皆「未开放」', () => {
+  it('接口九类逐行：唯「文档／协议包分发」可用；七类已实现·⛔ 对外开放；「心跳／状态」未实现', () => {
     render(<MemoryRouter><NodeNetPage /></MemoryRouter>)
     const rows = screen.getAllByTestId('nn-api-row')
     expect(rows).toHaveLength(9)
@@ -85,8 +87,15 @@ describe('公域四块：可视图 / 状态栏 / 接口信息 / 条例入口', (
     for (const r of rows) {
       const t = r.textContent ?? ''
       if (t.includes('文档／协议包分发')) expect(t).toContain('可用')
-      else expect(t).toContain('未开放')
+      else if (t.includes('心跳／状态')) expect(t).toContain('未实现')
+      else {
+        expect(t).toContain('已实现')
+        expect(t).toContain('对外开放')
+      }
     }
+    // TEXTFIX-001 判据：三类标法逐条可辨，⛔「未实现」「未开放」混写
+    const page = screen.getByTestId('node-net-page').textContent ?? ''
+    expect(page).not.toContain('未开放（未实现')
   })
 
   it('条例入口：固定抬头＋三处互链条号', () => {

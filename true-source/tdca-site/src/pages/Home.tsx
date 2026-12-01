@@ -120,7 +120,7 @@ const ENDPOINTS: [string, string, string][] = [
   ['GET /api/site/join/status', '缔约进度查询', '在建'],
   ['POST /api/site/agent-card/handshake', '智能体首呼握手', '在建'],
   ['GET /api/site/agent-card/{id}', '对接卡公开查询', '在建'],
-  ['GET /api/site/directory', '名册摘要（脱敏）', '在建'],
+  ['GET /api/site/directory', '名册摘要（脱敏；名录为空＝尚无节点接入，仅创世节点）', '在建'],
   ['GET /api/site/docs/{family}', '文档目录', '在线（help 族未入站）'],
   ['POST /api/site/meter', '调用计量（仅智能体通道）', '在建'],
 ]
