@@ -35,7 +35,7 @@ describe('追平批B1：/rules 制度地图（机读表唯一源）', () => {
     expect(screen.getByTestId('step-gap-S5')).toBeTruthy()
     expect(screen.getByTestId('step-gap-S6')).toBeTruthy()
     const band = screen.getByTestId('count-band').textContent ?? ''
-    expect(band).toContain('主表 57 件') // 机读表实测主表 57 件（面表旧记 56，以表为准）
+    expect(band).toContain('主表 63 件') // 机读表实测主表 63 件（MERGEALL-001 D组 +6；面表旧记 56/57，以表为准）
     // 五态计数俱全
     for (const st of ['生效', '指引性', '草案', '对外候选', '非制度件', '待辨']) {
       expect(band).toContain(st)
@@ -179,7 +179,7 @@ describe('追平批B1·10a：首页五元拓扑 Ω（AMEND-1 必办）', () => {
 
 describe('追平批B1：站点地图入册（26→30）', () => {
   it('四面入册 ROUTE_PATHS（题名净名照旧版）', () => {
-    expect(PAGE_META).toHaveLength(38) /* 追平批B4：+1（/verify） */ /* SMALL2-001：+2（/me/compile /me/privacy 入册） */
+    expect(PAGE_META).toHaveLength(39) /* MERGEALL-001 D组：+1（/closed-loop-settlement 闭环结算专栏） */ /* 追平批B4：+1（/verify） */ /* SMALL2-001：+2（/me/compile /me/privacy 入册） */
     const titles: Record<string, string> = {
       '/rules': '制度地图',
       '/help': '帮助与联系',

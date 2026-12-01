@@ -1,5 +1,5 @@
-generated_at: '2026-10-22'
-version: V6.5-对外面状态标签（V6.4 全项不动·仅增 ext_label 呈现字段）
+generated_at: '2026-12-02'
+version: V6.6-闭环结算六件入表（V6.5 全项不动·仅增六件；表头计数以实项重算）
 states_def:
   生效: 件头版本行明载生效／effective／已签批
   对外候选: 自载「对外候选件」——版本号已有但未生效
@@ -7,19 +7,19 @@ states_def:
   指引性: 流程环节卡系列，无生效态概念
   非制度件: README／公告／生效注记
   待辨: 载 V1.0 但未载生效字样
-total: 59
+total: 63
 states:
   非制度件: 3
-  草案: 5
-  生效: 30
+  草案: 3
+  生效: 36
   指引性: 17
   对外候选: 4
 classes:
-  条例: 21
-  基本制度: 7
-  标准与流程: 17
-  规范与细则: 9
-  模板与表单: 5
+  条例: 20
+  基本制度: 8
+  标准与流程: 18
+  规范与细则: 10
+  模板与表单: 7
 undetermined: []
 items:
 - filename: README.md
@@ -1049,6 +1049,114 @@ items:
   page_visible: true
   integrity_basis: 本侧交件实测（bytes＋sha256_16）；入站后须复核
 
+- filename: TDCA-REG-CLS-001-闭环结算条例（人读版）V1.0-FROZEN.md
+  class: 条例
+  steps:
+  - S5
+  state: 生效
+  ext_label: '现行（凭证）'
+  version: V1.0-FROZEN
+  bytes: 9520
+  sha256_16: 2199C72BF117B8AA
+  in_public: true
+  in_repo: true
+  slug: ''
+  state_basis: 件头（载明已生效）
+  display_name: 闭环结算条例
+  state_note: 闭环结算条例·人读版在册件
+  step_note: ''
+  page_visible: true
+  integrity_basis: atomgit/main 9e925f65 实测（bytes＋sha256_16）
+- filename: TDCA-MGT-CLS-001-闭环结算管理办法（人读版）V1.0-FROZEN.md
+  class: 基本制度
+  steps:
+  - S5
+  state: 生效
+  ext_label: '现行（凭证）'
+  version: V1.0-FROZEN
+  bytes: 7916
+  sha256_16: E9AAECFD8AAB6A2C
+  in_public: true
+  in_repo: true
+  slug: ''
+  state_basis: 件头（载明已生效）
+  display_name: 闭环结算管理办法
+  state_note: 闭环结算管理办法·人读版在册件
+  step_note: ''
+  page_visible: true
+  integrity_basis: atomgit/main 9e925f65 实测（bytes＋sha256_16）
+- filename: TDCA-SPEC-CLS-OPS-001-闭环结算操作规范（人读版）V1.0-FROZEN.md
+  class: 规范与细则
+  steps:
+  - S5
+  state: 生效
+  ext_label: '现行（凭证）'
+  version: V1.0-FROZEN
+  bytes: 5758
+  sha256_16: 9877A50E845D9094
+  in_public: true
+  in_repo: true
+  slug: ''
+  state_basis: 件头（载明已生效）
+  display_name: 闭环结算操作规范
+  state_note: 闭环结算操作规范·人读版在册件
+  step_note: ''
+  page_visible: true
+  integrity_basis: atomgit/main 9e925f65 实测（bytes＋sha256_16）
+- filename: TDCA-FLOW-CLS-001-闭环结算流程（人读版）V1.0-FROZEN.md
+  class: 标准与流程
+  steps:
+  - S5
+  state: 生效
+  ext_label: '现行（凭证）'
+  version: V1.0-FROZEN
+  bytes: 4068
+  sha256_16: D76227DA9934EC50
+  in_public: true
+  in_repo: true
+  slug: ''
+  state_basis: 件头（载明已生效）
+  display_name: 闭环结算流程
+  state_note: 闭环结算流程件·人读版在册件
+  step_note: ''
+  page_visible: true
+  integrity_basis: atomgit/main 9e925f65 实测（bytes＋sha256_16）
+- filename: TDCA-TPL-CLS-001-闭环结算模板集（人读版）V1.0-FROZEN.md
+  class: 模板与表单
+  steps:
+  - S5
+  state: 生效
+  ext_label: '现行（凭证）'
+  version: V1.0-FROZEN
+  bytes: 6228
+  sha256_16: 880168ABABD9FC63
+  in_public: true
+  in_repo: true
+  slug: ''
+  state_basis: 件头（载明已生效）
+  display_name: 闭环结算模板集
+  state_note: 闭环结算模板集·人读版在册件
+  step_note: ''
+  page_visible: true
+  integrity_basis: atomgit/main 9e925f65 实测（bytes＋sha256_16）
+- filename: TDCA-LIST-CLS-MAT-001-闭环结算材料清单（人读版）V1.0-FROZEN.md
+  class: 模板与表单
+  steps:
+  - S5
+  state: 生效
+  ext_label: '现行（凭证）'
+  version: V1.0-FROZEN
+  bytes: 4516
+  sha256_16: 8951C83E37F2525B
+  in_public: true
+  in_repo: true
+  slug: ''
+  state_basis: 件头（载明已生效）
+  display_name: 闭环结算材料清单
+  state_note: 闭环结算材料清单·人读版在册件
+  step_note: ''
+  page_visible: true
+  integrity_basis: atomgit/main 9e925f65 实测（bytes＋sha256_16）
 state_def_note: 五态认定口径（本版）：以件头版本行／件内自载为据，⛔ 不以件名派生判；「已签批生效但件头仍旧 DRAFT」者按「生效」标并同条注明（创始人
   2026-10-21 取甲）
 v6_changes:
@@ -1114,3 +1222,12 @@ v6_4_changes:
   unchanged: 其余 58 项逐字节照 V6.3 不动
   api_note: gateway 清单须再追加一行（regulation 44→45，公开面总 59→60）
   rollback: 若入站未成，回退本表至 V6.3（46739B／28EDCA678ACA83A7）
+
+v6_6_changes:
+  reason: TDCA-HANDOFF-EXEC-L1SI238-MERGEALL-001 D组（站点设栏·入文档表）；C组六件 V1.0-FROZEN 人读版已入仓（!666·main 9e925f65）
+  added: 6 项（闭环结算条例／管理办法／操作规范／流程／模板集／材料清单·人读版·生效态·S5）
+  counts: 实项 57→63／生效 30→36／基本制度 7→8／标准与流程 17→18／规范与细则 9→10／模板与表单 5→7／in_public 45→51
+  note: V6.5 表头 total 载 59 与实项 57 之既有差异（表头 草案5/条例21 vs 实项 草案3/条例20），本版表头计数以实项重算（仅计数值，既有各项五态／五类／display_name 一律不改判）
+  unchanged: 其余 57 项逐字节照 V6.5 不动
+  api_note: gateway 公开清单同步追加六净名（public_docs_ops _PUBLIC_DOCS regulation，MERGEALL-001 D组依据位）
+  rollback: 回退本表至 V6.5（git 历史在位可复原）

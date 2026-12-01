@@ -187,6 +187,14 @@ _PUBLIC_DOCS = {
     "TDCA-PUB-CORPUS-104-人机协作工作条例（V1.0已生效）.md",
     "TDCA-REG-NODE-ACCESS-001-COMPILED（对外公开版·V1.0）.yaml",
     "TDCA-REG-NODE-ACCESS-001（对外公开版·V1.0）.md",
+    # TDCA-HANDOFF-EXEC-L1SI238-MERGEALL-001 D组（站点设栏·闭环结算六件人读版入册；件名净名照令「栏名净名」口径，
+    # 件体＝C组在册六件之净名衍生（剥件号头块与署名·三扫描零命中），已落站机 /root/tdca/docs/regulations/ 并逐件核 sha256_16）：
+    "闭环结算条例.md",
+    "闭环结算管理办法.md",
+    "闭环结算操作规范.md",
+    "闭环结算流程.md",
+    "闭环结算模板集.md",
+    "闭环结算材料清单.md",
     ),
     # L1SI154-010：白皮书 2 件全量（已全量扫六类内部编号零命中）
     "whitepapers": (
