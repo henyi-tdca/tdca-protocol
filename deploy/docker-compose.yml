@@ -21,6 +21,8 @@ services:
     volumes:
       - tdca-db:/data
       - /root/tdca/docs/regulations:/docs/regulations:ro
+      # CIRED-002/003 轨二③：契约模板入容器（只读）——anchor_ops 以 REPO_ROOT=parents[3]（容器内解析为 /）取 docs/contracts/；既有挂载无覆盖此路径者，复用查核结论＝确无，准新增一处（MERGEALL-001 A组）
+      - /root/tdca/docs/contracts:/docs/contracts:ro
       - /root/tdca-site/gateway-channel-cc0c5fd:/app/tdca-web/gateway:ro
       - /root/tdca-site/gateway:/app/tdca-site/gateway:ro
       # DEPLOY-002 项4补正：挂载目标 /deploy（只读）——容器内 tests 位于 /app/tdca-web/gateway/tests，parents[4] 实测解析为 /（非 /app），test_p5_ci 据此 insert /deploy；原挂 /app/deploy 与解析点不符，套件 collection 报 No module named 'backup_db'
