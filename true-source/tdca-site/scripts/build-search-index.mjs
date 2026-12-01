@@ -108,6 +108,8 @@ const resolveDiskName = (famKey, entry) =>
 // 动作页（/auth /register）与检索页自身（/search）不入栏目索引（照旧版口径）。
 const COLUMN_TITLES = {
   '/': '首页 · 三体可视化中心',
+  // MERGEALL-001 D组（L1SI238）：闭环结算专栏面入栏目索引（题名净名照栏名）
+  '/closed-loop-settlement': '闭环结算',
   '/overview': '制度总览 · 四层架构',
   '/about': '关于 · 一页看懂 TDCA',
   '/pages': '站点地图',
