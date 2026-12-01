@@ -801,6 +801,14 @@
       "一句话用途": "纸族匿名目录＋摘要（ S1-4）"
     },
     {
+      "path": "/api/v1/library/weekly",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "待补"
+    },
+    {
       "path": "/api/v1/library/{family}",
       "methods": [
         "DELETE",
@@ -1277,6 +1285,30 @@
       ],
       "鉴权要求": "匿名",
       "一句话用途": "ATTEST-SCRUB-001：白名单公开规格——只列检查项名称与公开结论"
+    },
+    {
+      "path": "/api/v1/state/anchor",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "锚态（⭐ 只读 ⭐）：user_anchors 逐条映射（五值全收，未定档→tier_norm=NA）；?anchor_id= 取单"
+    },
+    {
+      "path": "/api/v1/state/asset",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "资产态（⭐ 只读 ⭐）：ownership_records 逐条映射；?asset_id= 取单；源表不可用 503 fail-closed"
+    },
+    {
+      "path": "/api/v1/state/event",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "事件态（⭐ 只读 ⭐）：copyright_events／tax_events／governance_events 三源并出；?event_id= 取单"
     },
     {
       "path": "/api/v1/system/ops-alert",
