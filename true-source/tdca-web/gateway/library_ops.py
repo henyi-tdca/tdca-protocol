@@ -377,7 +377,9 @@ def library_families(request: Request):
             {"items": items, "total": len(items),
              "note": "匿名只读面：cop-library＋terms＋laws＋law-notes＋whitepaper＋paper "
                                      "＋help＋ops-guides＋regulation 九族开放（COP-LIB-OPEN-001／TERMS-OPEN-001／LAWINGEST-001／"
-                                     "CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001）"},
+                                     "CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001）。"
+                                     "分母口径：各族 count＝族全集（含未入站件）；"
+                                     "已入站公开件口径另见 GET /api/site/docs/help（TEXTFIX-001）"},
             nature="real")
     items = [{"family": k, "name": v, "count": counts.get(k, 0)} for k, v in _FAMILIES.items()]
     # API-SHAPE F-3 兼容期：新增 data.items/data.total 统一形态，旧键 families 保留 ≥1 版

@@ -1355,7 +1355,9 @@ def _list_docs(family: str = _FAMILY) -> JSONResponse:
         "family": family,
         "count": len(entries),
         "source": f"docs/{_FAMILY_DIRS.get(family, family)}（只读容器件·单一事实源）",
-        "principle": "只列已入站公开件；未入站与存证件不出现（fail-closed）",
+        "principle": f"只列已入站公开件（已入站公开件 {len(entries)} 件）；未入站与存证件不出现"
+                     "（fail-closed）。分母口径：本面 count＝已入站公开件；族全集计数（含未入站件）"
+                     "另见 GET /api/v1/library/families（TEXTFIX-001）",
         "documents": entries,
     })
 
