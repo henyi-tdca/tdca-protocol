@@ -87,9 +87,13 @@ def _punish(reg_no: str, hdr: dict, action: str, reason: str = "裁决测试理�
                        json={"action": action, "reason": reason}, headers=hdr)
 
 
-def _classify(reg_no: str, source: str, ref: str = "signal://test/0001"):
+def _classify(reg_no: str, source: str, ref: str = "signal://test/0001",
+              hdr: dict | None = None):
+    # CI-005 裁一走甲：判级为写口，TDCA_GATEWAY_AUTH=1 时 fail-closed 无凭证必 401；
+    # 故须随件携带既有有效会话凭证（各用例传登记主体本人 hdr，⛔ 伪造头/白名单/旁路）。
     return client.post("/api/v1/agent-channel/classifications",
-                       json={"reg_no": reg_no, "signal_source": source, "signal_ref": ref})
+                       json={"reg_no": reg_no, "signal_source": source, "signal_ref": ref},
+                       headers=hdr or {})
 
 
 def _status(reg_no: str) -> str:
@@ -118,7 +122,7 @@ def test_prs_classify_maps_band_and_never_writes_status():
     expect = {"sensor_warning": "轻度", "sensor_cryogenic": "中度",
               "sensor_blocked": "严重", "legal_matrix": "法律级"}
     for source, band in expect.items():
-        r = _classify(reg_no, source)
+        r = _classify(reg_no, source, hdr=owner_hdr)
         assert r.status_code == 201, r.text[:300]
         d = r.json()["data"]
         assert d["band"] == band and d["ruling_state"] == "pending" and d["nca_ref"]
@@ -126,13 +130,13 @@ def test_prs_classify_maps_band_and_never_writes_status():
     # ⛔ 调用方不得自报档位（extra=forbid）
     r = client.post("/api/v1/agent-channel/classifications",
                     json={"reg_no": reg_no, "signal_source": "sensor_warning",
-                          "signal_ref": "x", "band": "法律级"})
+                          "signal_ref": "x", "band": "法律级"}, headers=owner_hdr)
     assert r.status_code == 422
     # 闭集外信号源拒
-    r = _classify(reg_no, "unknown_source")
+    r = _classify(reg_no, "unknown_source", hdr=owner_hdr)
     assert r.status_code == 400
     # 幽灵主体不受理
-    r = _classify("SAR-NONEXIST0000", "sensor_warning")
+    r = _classify("SAR-NONEXIST0000", "sensor_warning", hdr=owner_hdr)
     assert r.status_code == 403 and "GATE_FAIL_CLOSED" in r.text
 
 
@@ -141,7 +145,7 @@ def test_prs_q03_ruling_closure_adopt_and_dismiss():
     _, owner_hdr = _auth()
     reg_no = _register(owner_hdr)
     fhdr = _founder()
-    r = _classify(reg_no, "sensor_blocked")
+    r = _classify(reg_no, "sensor_blocked", hdr=owner_hdr)
     event_id = r.json()["data"]["event_id"]
     # 裁决前施加未发生：status 不动
     assert _status(reg_no) == "正常"
@@ -157,7 +161,7 @@ def test_prs_q03_ruling_closure_adopt_and_dismiss():
     # 旁路存证不认（其它登记号/非惩罚存证）
     _, owner2 = _auth()
     reg2 = _register(owner2)
-    r = _classify(reg2, "sensor_warning")
+    r = _classify(reg2, "sensor_warning", hdr=owner2)
     ev2 = r.json()["data"]["event_id"]
     r = client.post(f"/api/v1/agent-channel/classifications/{ev2}/rule",
                     json={"decision": "adopt", "punish_nca_ref": punish_nca,
@@ -179,7 +183,7 @@ def test_prs_queue_founders_only():
     """待裁队列（裁决面只读）：founder 可见，余者 403。"""
     _, owner_hdr = _auth()
     reg_no = _register(owner_hdr)
-    _classify(reg_no, "sensor_warning")
+    _classify(reg_no, "sensor_warning", hdr=owner_hdr)
     fhdr = _founder()
     r = client.get("/api/v1/agent-channel/classifications/queue", headers=fhdr)
     assert r.status_code == 200, r.text[:300]
@@ -297,7 +301,7 @@ def test_prs_legal_level_recovery_forbidden():
     _, owner_hdr = _auth()
     reg_no = _register(owner_hdr)
     fhdr = _founder()
-    event_id = _classify(reg_no, "legal_matrix").json()["data"]["event_id"]
+    event_id = _classify(reg_no, "legal_matrix", hdr=owner_hdr).json()["data"]["event_id"]
     rp = _punish(reg_no, fhdr, "revoke", reason="法律级裁决施加")
     assert rp.status_code == 200, rp.text[:300]
     r = client.post(f"/api/v1/agent-channel/classifications/{event_id}/rule",
@@ -391,7 +395,7 @@ def test_prs_q07_revoked_no_self_revive_and_q12_no_auto_punish():
     reg_no = _register(owner_hdr)
     fhdr = _founder()
     # 法律级判级（最重组）自动落档：status 不动——无自动施加
-    r = _classify(reg_no, "legal_matrix")
+    r = _classify(reg_no, "legal_matrix", hdr=owner_hdr)
     assert r.status_code == 201
     assert _status(reg_no) == "正常"
     # 人类吊销后、未经重塑：无任何自行复活径（恢复径须逐步事实）
