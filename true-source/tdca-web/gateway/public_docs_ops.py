@@ -29,6 +29,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from error_codes import with_code  # L1SI153 段一：拒绝体仅增设 code 字段
+from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # SINGSRC-001 唯一源
 
 router = APIRouter(prefix="/api/public", tags=["public-docs"])
 # 别名路由：与主路由同一实现（同一处理函数），仅为前端不改（施工令 §二）
@@ -80,122 +81,10 @@ _PUBLIC_DOCS = {
     "TDCA-OPS-16-信用及遗产管理.md",
     "TDCA-OPS-17-争议裁决.md",
     ),
-    "regulation": (
-    # GENESIS-006（2026-11-08）：4 件纯改名（依据位同上），件名逐字照补办令。
-    # GENESIS-005（2026-11-08）：制度族 44 件净名改名（依据位同 library_ops 白名单注释），件名逐字照 NETNAME-001/002。
-    "配置权市场规范（单一权威稿·中文人读版V1.0（现行））.md",
-    "配置权市场规范（英文人读版V1.0（现行））.md",
-    "配置权市场规范（机读版V1.0（现行））.yaml",
-    "TDCA注册登记制度（中文人读版V1.0（现行））.md",
-    "TDCA注册登记制度（英文人读版V1.0（现行））.md",
-    "TDCA注册登记制度（机读版V1.0（现行））.yaml",
-    "场景线相遇专章对外版单独件（V1.0已生效·十七条）.md",
-    "可信协作宪法（对外可读版·V0.1·十条与序言四支柱）.md",
-    "可信协作宪法英文人读版（V0.1·十条与四支柱·逐条对应中文）.md",
-    "可信协作宪法机读版（V0.1·十条与四支柱·与中文英文互见）.yaml",
-    "身份可信等级认定条例对外版.md",
-    "身份可信等级认定条例英文人读版（十六条·V1.0·逐条对应中文）.md",
-    "身份可信等级认定条例机读版（四档与判定次序与三态·V1.0·互见）.yaml",
-    "智能体定义条例对外版（二十一条·V1.0已生效）.md",
-    "智能体定义条例英文人读版（二十一条·V1.0·逐条对应中文）.md",
-    "智能体定义条例机读版（本体与创世与主体与效用与生命周期·V1.0互见）.yaml",
-    "流程环节卡发现（五问·六类失败·第4张卡）.md",
-    "流程环节卡相遇（五问·六类失败·第5张卡）.md",
-    "流程环节卡握手（五问·七类失败·第6张卡）.md",
-    "流程环节卡签约（五问·七类失败·第7张卡）.md",
-    "流程环节卡交付（五问·七类失败·第8张卡）.md",
-    "流程环节卡验收（五问·七类失败·第9张卡）.md",
-    "卷四治理卷对外版（谁定规则与怎么改与怎么监督与争议边界·首件）.md",
-    "卷五同构卷对外版（制度与技术同构与本体同构与场景嵌套·移植四步·边界四条）.md",
-    "卷六助手与入口对外版（三类入口与助手四步接入与代签红线）.md",
-    # L1SI155-INGEST-002：十五件入册（A 三已生效条例 ＋ B 治理规范 ＋ E 卷三卡十一）＋ AMEND-1 授权件模板对外版（第 16 件）
-    "惩罚三态与守门器对外纯版（二十五条与AB九条·V1.0已生效2026-10-16）.md",
-    "租户与环境作用域凭证绑定条例对外纯版（三规则一通路一分层·V1.0已生效2026-09-25）.md",
-    "IP版权资产评估管理办法对外纯版（三十一条齐·V1.0已生效2026-09-30）.md",
-    "制度治理规范对外纯版（六判据链）.md",
-    "流程环节卡注册缔约（五问·七类失败·三句固定·第三张卡）.md",
-    "流程环节卡授权配置（五问·七类失败·第1张卡）.md",
-    "流程环节卡结算计税（五问·七类失败·第2张卡）.md",
-    "流程环节卡谈判（五问·七类失败·第10张卡）.md",
-    "流程环节卡试错（五问·七类失败·第11张卡）.md",
-    "流程环节卡验证（五问·七类失败·第12张卡）.md",
-    "流程环节卡履约准备（五问·七类失败·第13张卡）.md",
-    "流程环节卡履约（五问·七类失败·第14张卡）.md",
-    "流程环节卡结算分配（五问·七类失败·第15张卡）.md",
-    "流程环节卡信用及遗产管理（五问·七类失败·第16张卡）.md",
-    "流程环节卡争议裁决（五问·七类失败·第17张卡）.md",
-    "授权件模板对外版（中文人读·V1.0（现行）·八字段与四要件）.md",
-    # L1SI164-NCA-EXT-INSITE-001（AMEND-2 授权追加）：存证（NCA）制度对外节选版 R2 件——regulation 42→43
-    "存证（NCA）制度·对外节选版（V1.1）.md",
-    # L1SI164-NCA-GENESIS-REG-INSITE-001（授权追加）：官方可信认知资产登记件（对外节选版）——regulation 43→44
-    "官方可信认知资产登记·创世认知资产区块（V1.0·已登记）.md",
-    # L1SI164-NCA-GENESIS-REG-INSITE-001-AMEND-1（授权追加）：创世区块完整证据件（对外版）——regulation 44→45
-    "TDCA-PUB-NCA-GENESIS-EVID-001-官方可信认知资产·创世区块完整证据（三块·算法·签批·自验）-对外版.md",
-    # L1SI180-TERMS-004/005 甲案（创始人逐字「一并上·授权重启」）：入站批 2 三件上站（复扫零命中·磁盘已与树逐字节符）——regulation 44→47
-    # TDCA-HANDOFF-EXEC-L1SI204-ANONREAD-NET-001（创始人逐字「按推荐进行」）：追认附记净面纳回——
-    # 题名净名《配置权市场授权追认附记》、内部标识处置、句意零改动（三扫描零命中）；件改名净名——regulation 在册 49 不变
-    "配置权市场授权追认附记.md",
-    "TDCA-SIGNOFF-SCENE-ENCOUNTER-001-场景线·相遇专章·签批记录（条例·创始人签批·V1.0生效）.md",
-    "TDCA-TEMPLATE-AUTH-001-生效注记.md",
-    # L1SI181-REG-NODE-ACCESS-PUB-001（创始人逐字「节点条例可以入仓对外公开入站」；条文一字不改）：
-    # 《业务端节点接入与同构契约条例》对外公开版 人读＋机读两件入册——regulation 47→49
-    "业务端节点接入与同构契约条例（对外公开版·V1.0）.md",
-    "业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）.yaml",
-    # TDCA-HANDOFF-EXEC-L1SI204-REG-PUBLISH-001（创始人逐字「按推荐办」；-160 所报 S-1 解停：仅清单加行与重启）：
-    # 《人机协作工作条例》净名版进站（题名净名、头块六行剥除、三处册位括注剔除、署名剔除，
-    # 句意零改动；GSEQ-／TDCA-REG-／十六位hex 三扫描零命中）——regulation 49→50
-    "人机协作工作条例.md",
-    "TDCA-RELEASE-ENCOUNTER-001-相遇·公开说明（中文人读版·对外·脱敏）.md",
-    # ENCNAME-002（L1SI226，创始人取甲）：EN/机读两件改净名上册，旧名退出扫描面（甲：不列索引不报闸门）
-    "regulation-相遇公开说明-en.md",
-    "regulation-相遇公开说明.yaml",
-    # TDCA-HANDOFF-EXEC-L1SI213-REG-COMPLETE-001（创始人逐字「按建议办，继续下一步」；乙案补白名单）：
-    # 制度规范区索引页 README 与 NSFL 协作级约束公示摘编入册（二者皆应可读，缺点仅为未列入）——regulation 53→55
-    "README.md",
-    "TDCA-NSFL-COLLAB-NOTICE-V0.3.md",
-    # TDCA-HANDOFF-EXEC-L1SI220-WHITELIST-BACKFILL-001（制度6＋论文证据7；甲6 RELEASE-ENCOUNTER 机读 yaml 经预检已含⟹净增5）：
-    "TDCA-PUB-CORPUS-043-Constitution-EN-可信协作宪法英文人读版（V0.1·十条与四支柱·逐条对应中文）.md",
-    "TDCA-PUB-CORPUS-044-Constitution-MACHINE-可信协作宪法机读版（V0.1·十条与四支柱·与中文英文互见）.yaml",
-    "TDCA-STD-SCENE-ENCOUNTER-001-场景线·相遇专章（机读版·V1.0已生效）.yaml",
-    "TDCA-TEMPLATE-AUTH-001-授权件模板（机读版V1.0-FROZEN）.yaml",
-    "TDCA-TEMPLATE-AUTH-001-授权件模板（英文人读版V1.0-FROZEN）.md",
-    # OPS-003 B-3（2026-11-27，依 OPS-003）＋INGEST-004：26 件 corpus 全名入册（60→86）；
-    # 件体写进容器在役 /docs/regulations/，sha256_16 与库面白名单同批逐件核过
-    "TDCA-PUB-CORPUS-046-IdentityTier-MACHINE-身份可信等级认定条例机读版（四档与判定次序与三态·V1.0·互见）.yaml",
-    "TDCA-PUB-CORPUS-058-流程环节卡注册缔约（五问·七类失败·三句固定·第三张卡）.md",
-    "TDCA-PUB-CORPUS-059-场景线相遇专章对外版单独件（V1.0已生效·十七条·供站上替换旧草案版）.md",
-    "TDCA-PUB-CORPUS-083-流程环节卡发现（五问·六类失败·第4张卡）.md",
-    "TDCA-PUB-CORPUS-084-流程环节卡相遇（五问·六类失败·第5张卡）.md",
-    "TDCA-PUB-CORPUS-085-流程环节卡握手（五问·七类失败·第6张卡）.md",
-    "TDCA-PUB-CORPUS-086-流程环节卡签约（五问·七类失败·第7张卡）.md",
-    "TDCA-PUB-CORPUS-087-流程环节卡交付（五问·七类失败·第8张卡）.md",
-    "TDCA-PUB-CORPUS-088-流程环节卡验收（五问·七类失败·第9张卡）.md",
-    "TDCA-PUB-CORPUS-090-卷四治理卷对外版（谁定规则与怎么改与怎么监督与争议边界·首件）.md",
-    "TDCA-PUB-CORPUS-091-卷五同构卷对外版（制度与技术同构与本体同构与场景嵌套·移植四步·边界四条）.md",
-    "TDCA-PUB-CORPUS-092-卷六助手与入口对外版（三类入口与助手四步接入与代签红线）.md",
-    "TDCA-PUB-CORPUS-093-流程环节卡履约（五问·七类失败·第14张卡）.md",
-    "TDCA-PUB-CORPUS-094-流程环节卡结算分配（五问·七类失败·第15张卡）.md",
-    "TDCA-PUB-CORPUS-095-流程环节卡信用及遗产管理（五问·七类失败·第16张卡）.md",
-    "TDCA-PUB-CORPUS-096-流程环节卡争议裁决（五问·七类失败·第17张卡）.md",
-    "TDCA-PUB-CORPUS-097-流程环节卡谈判（五问·七类失败·第10张卡）.md",
-    "TDCA-PUB-CORPUS-098-流程环节卡试错（五问·七类失败·第11张卡）.md",
-    "TDCA-PUB-CORPUS-099-流程环节卡验证（五问·七类失败·第12张卡）.md",
-    "TDCA-PUB-CORPUS-100-流程环节卡履约准备（五问·七类失败·第13张卡）.md",
-    "TDCA-PUB-CORPUS-101-流程环节卡授权配置（五问·七类失败·第1张卡补五问版）.md",
-    "TDCA-PUB-CORPUS-102-流程环节卡结算计税（五问·七类失败·第2张卡补五问版）.md",
-    "TDCA-PUB-CORPUS-103-授权件模板对外版（中文人读·V1.0-FROZEN按签批更正版本面貌·八字段与四要件）.md",
-    "TDCA-PUB-CORPUS-104-人机协作工作条例（V1.0已生效）.md",
-    "TDCA-REG-NODE-ACCESS-001-COMPILED（对外公开版·V1.0）.yaml",
-    "TDCA-REG-NODE-ACCESS-001（对外公开版·V1.0）.md",
-    # TDCA-HANDOFF-EXEC-L1SI238-MERGEALL-001 D组（站点设栏·闭环结算六件人读版入册；件名净名照令「栏名净名」口径，
-    # 件体＝C组在册六件之净名衍生（剥件号头块与署名·三扫描零命中），已落站机 /root/tdca/docs/regulations/ 并逐件核 sha256_16）：
-    "闭环结算条例.md",
-    "闭环结算管理办法.md",
-    "闭环结算操作规范.md",
-    "闭环结算流程.md",
-    "闭环结算模板集.md",
-    "闭环结算材料清单.md",
-    ),
+    # SINGSRC-001（2026-12-02）：本面改由唯一源 reg_docs_manifest.REG_DOCS 派生
+    # （件名序＝源序，与库面同一事实源，⛔再各写一套）；上方沿革注释保留；
+    # 对账断言见 tests/test_reg_corpus_singsrc.py（两面件数差须 0，异即构建失败）。
+    "regulation": tuple(_fname for _fname, _sha in _REG_DOCS_SRC),
     # L1SI154-010：白皮书 2 件全量（已全量扫六类内部编号零命中）
     "whitepapers": (
     "TDCA-AI-GOVERNANCE-WP-001.md",
