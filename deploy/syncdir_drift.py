@@ -19,7 +19,14 @@ syncdir_drift —— SYNCDIR-001 单向同步漂移表检测器（增一路·日
 用法（全程只读，⛔零写远端）：
   python syncdir_drift.py --repo-dir <仓> --rev atomgit/main \
       --remote root@47.76.42.139 --remote-dir /root/tdca-site/gateway-channel-cc0c5fd
-退出码：0＝零差异；1＝有差异；2＝清单采集失败。
+退出码：0＝零差异；1＝有差异；2＝清单采集失败；3＝浅克隆命中防浅闸（⛔出数）。
+
+防浅闸（SHALLOWGATE-001 §二）：仓为浅克隆时 main 历史窗不全，D/R 历史判别
+不可信。起手即双路判别（git rev-parse --is-shallow-repository ＋ .git/shallow
+首行边界），命中打印「○ 无从查（浅克隆·边界 <sha>）」并以退出码 3 拒绝出数，
+⛔产出任何 M/R/D 读数；先 git fetch --unshallow 复原后复跑即恢复。
+R 逐件只报不改判：每行附「史窗命中 0（窗 ≤50）＋ 末入仓短哈希与日期」自证，
+便于人核「未命中」是真空窗而非取数失败。
 SPDX-License-Identifier: TDCA-Internal
 """
 from __future__ import annotations
@@ -27,6 +34,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -159,6 +167,37 @@ def history_match(repo_dir: str, rev: str, prefix: str, rel: str,
     return None
 
 
+def last_commit_info(repo_dir: str, rev: str, prefix: str,
+                     rel: str) -> tuple[str, str]:
+    """R 自证：该件末次入仓提交（短哈希＋日期）；取不到则 ('-','-')。"""
+    try:
+        out = _git(repo_dir, "log", "-1", "--format=%H %cs", rev, "--",
+                   prefix + rel).strip()
+    except subprocess.CalledProcessError:
+        return "-", "-"
+    if not out:
+        return "-", "-"
+    sha, _, date = out.partition(" ")
+    return sha[:8], date
+
+
+def shallow_state(repo_dir: str) -> tuple[bool, str]:
+    """浅克隆双路判别：rev-parse ＋ .git/shallow 首行边界；返回 (是否浅, 边界sha)。"""
+    try:
+        flag = _git(repo_dir, "rev-parse",
+                    "--is-shallow-repository").strip()
+    except subprocess.CalledProcessError:
+        flag = "false"
+    shallow = flag == "true"
+    boundary = ""
+    shallow_file = os.path.join(repo_dir, ".git", "shallow")
+    if os.path.isfile(shallow_file):
+        with open(shallow_file, encoding="utf-8", errors="replace") as fh:
+            boundary = fh.readline().strip()
+        shallow = True
+    return shallow, boundary
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-dir", default="")
@@ -175,6 +214,25 @@ def main() -> int:
     ap.add_argument("--extra-host", default="",
                     help="兜底 host 件 JSON 清单（已逐件经智库确认之相对路径）")
     args = ap.parse_args()
+
+    # 起手闸（⛔先于任何清单采集/远端动作）：浅克隆命中即拒绝出数
+    shallow, boundary, branch, head = False, "", "", ""
+    if args.repo_dir:
+        shallow, boundary = shallow_state(args.repo_dir)
+        try:
+            branch = _git(args.repo_dir, "rev-parse",
+                          "--abbrev-ref", "HEAD").strip()
+            head = _git(args.repo_dir, "rev-parse", "HEAD").strip()[:8]
+        except subprocess.CalledProcessError:
+            pass
+    b8 = boundary[:8] or "无"
+    if shallow:
+        print(f"[syncdir] 取数自证：浅=true｜边界={b8}｜支={branch}｜HEAD={head}")
+        print(f"○ 无从查（浅克隆·边界 {b8}）")
+        print("[syncdir] 防浅闸（SHALLOWGATE-001 §二）：历史窗不全，D/R 判别"
+              "不可信，拒绝出数；git fetch --unshallow 复原后复跑。")
+        return 3
+    print(f"[syncdir] 取数自证：浅=false｜边界={b8}｜支={branch}｜HEAD={head}")
 
     extra = set(json.loads(args.extra_host)) if args.extra_host else set()
 
@@ -241,7 +299,10 @@ def main() -> int:
     if R:
         print("[syncdir] R 逐件（当日回仓义务）：")
         for rel in sorted(R):
-            print(f"  - {rel}")
+            sha8, date = (last_commit_info(args.repo_dir, args.rev,
+                                           REPO_PREFIX, rel)
+                          if args.repo_dir else ("-", "-"))
+            print(f"  - {rel}｜史窗命中 0（窗 ≤50）｜末入仓 {sha8}（{date}）")
     if D:
         print("[syncdir] D 逐件（待刷机）：")
         for rel, tag in sorted(D):
