@@ -1,0 +1,103 @@
+# TDCA-STD-INSTITUTION-GOVERNANCE-001 V2.1 · 机读版
+# 制度治理规范 · 十四判据合并定版（取代四旧版与 V2.0）
+# 与人读版同批双版本；本文件为机读唯一件，语义以人读版为准
+
+document:
+  id: 'TDCA-STD-INSTITUTION-GOVERNANCE-001'
+  version: 'V2.1'
+  date: '2026-12-05'
+  timezone: '+08'
+  session: 'L1-SI-240'
+  author: 'Reasonix'
+  type: 'Standard'
+  family: 'STD'
+  status: 'PENDING-SIGNOFF'
+  authoritative_scope: 'internal'
+  human_readable: 'TDCA-STD-INSTITUTION-GOVERNANCE-001-V2.1-制度治理规范十四判据合并定版（人读版·取代四旧版与V2.0）.md'
+  machine_readable: 'TDCA-STD-INSTITUTION-GOVERNANCE-001-V2.1-机读版.yaml'
+  supersedes:
+    - 'V1.0'
+    - 'V1.1'
+    - 'V1.2-COMPILED'
+    - 'V1.3-COMPILED'
+    - 'V2.0'
+  supersede_effective: 'on_signoff'
+  no_rewrite: true
+  merged_from:
+    - {ref: 'V2.0-制度治理规范合并定版', provides: ['C-1', 'C-2', 'C-3', 'C-4', 'C-5', 'C-6']}
+    - {ref: 'V2.0-九判据追加机读版', provides: ['C-7', 'C-8', 'C-9']}
+    - {ref: 'TDCA-SIGNOFF-L1SI240-GOVLIFE-001', provides: ['C-10', 'C-11', 'C-12', 'C-13', 'C-14']}
+
+chain_structure:
+  total: 14
+  base_ids: ['C-1', 'C-2', 'C-3', 'C-4', 'C-5', 'C-6']
+  appended_ids: ['C-7', 'C-8', 'C-9']
+  lifecycle_ids: ['C-10', 'C-11', 'C-12', 'C-13', 'C-14']
+  equal_effect: true
+  parent_child:
+    - parent: 'C-7'
+      child: 'C-3'
+      relation: 'C-3 即 C-7 之第 3 步'
+      citation_rule: '判「证明或断言」引 C-3；判「够不够格」引 C-7；不作两条独立门槛'
+
+criteria_chain:
+  - {id: 'C-1',  name: '是不是制度性',            question: '九类＋六类⟹制度性；另五类亦制度性但仅人读', state: 'EFFECTIVE'}
+  - {id: 'C-2',  name: '须不须双版本',            question: '硬约束⟹人读＋机读；其余仅人读', state: 'EFFECTIVE'}
+  - {id: 'C-3',  name: '形式化证明或可机验断言',  question: '二者其一；断言须断言＋机验命令＋预期结果', state: 'EFFECTIVE', also: 'C-7.step3'}
+  - {id: 'C-4',  name: '沙盒验证',                question: '通过后出条例', state: 'EFFECTIVE'}
+  - {id: 'C-5',  name: '必要性审',                question: '在册有无覆盖／冲突／空白', state: 'EFFECTIVE'}
+  - {id: 'C-6',  name: '阶位与收敛',              question: '制度层＞提案层＞操作层；同位阶后出者为准', state: 'EFFECTIVE'}
+  - {id: 'C-7',  name: '够不够格当正式制度',      question: '未成条例只能算草案或提案；转正四步齐', state: 'EFFECTIVE'}
+  - {id: 'C-8',  name: '经济性',                  question: '全 TDCA 口径；执行成本不大于解决系统问题之成本；局部亏全局赚仍为经济', state: 'EFFECTIVE'}
+  - {id: 'C-9',  name: '制度性收入',              question: '资产专用税：协议层免费＋资产配置收费', state: 'EFFECTIVE'}
+  - {id: 'C-10', name: '废',                      question: '因无法解决问题而废', state: 'EFFECTIVE'}
+  - {id: 'C-11', name: '延续',                    question: '因可持续解决问题而延续', state: 'EFFECTIVE'}
+  - {id: 'C-12', name: '悬置',                    question: '因不能执行而悬置', state: 'EFFECTIVE'}
+  - {id: 'C-13', name: '静默',                    question: '因不处罚而静默', state: 'EFFECTIVE'}
+  - {id: 'C-14', name: '错误运用',                question: '因错误运用而产生损害', state: 'EFFECTIVE'}
+
+c7_promotion_four_steps:
+  steps:
+    - {step: 1, name: '过智库',        evidence: 'V2.0 定版＋九判据追加＋GOVLIFE-001 签批件'}
+    - {step: 2, name: '过研发治理包',  evidence: 'TDCA-STD-GOV-KIT-APPLY-001 挂门＋REFORM-001 十八项改造记录'}
+    - {step: 3, name: '证明或断言',    evidence: 'C-1~C-14 十四条断言式（见 assertions 段）'}
+    - {step: 4, name: '沙盒验证',      evidence: '236 件分诊实跑＋74 件三分初判（checks/ 三份）'}
+  steps_complete: 4
+  signoff_rule: '四步齐即可报签批（创始人逐字）'
+
+assertions:
+  - {id: 'A-1',  criterion: 'C-1',  assert: '任一制度性文件必可归入九类＋六类之一，或归入手册/指引/指南/细则/流程而标仅人读', verify: 'python .tdca-nca/scripts/_preflight_check_v3.py <件>', expect: 'FAIL 0'}
+  - {id: 'A-2',  criterion: 'C-2',  assert: '硬约束件必同时存在同件号人读版与机读版', verify: 'python .tdca-nca/scripts/_scan_dual_version_gap_v3.py', expect: '缺机读版件数如实列出'}
+  - {id: 'A-3',  criterion: 'C-3',  assert: '断言须同时具断言语句、机验命令与预期结果三样', verify: '本段 assertions 每行字段齐全', expect: '三字段齐'}
+  - {id: 'A-4',  criterion: 'C-4',  assert: '沙盒验证记录须存在且含通过结论', verify: 'governance/checks/ 沙盒记录件可点', expect: '存在且含结论'}
+  - {id: 'A-5',  criterion: 'C-5',  assert: '立件前必有家底速查记录', verify: 'python .tdca-nca/scripts/_ruling_precheck_v1.py <关键词>', expect: 'RESULT 输出（HIT 须先读件）'}
+  - {id: 'A-6',  criterion: 'C-6',  assert: '冲突对须有成对适用顺序', verify: 'python .tdca-nca/scripts/_precedence_check_v1.py <件A> <件B>', expect: '给出位阶判定'}
+  - {id: 'A-7',  criterion: 'C-7',  assert: '未过四步者件内须自标草案或提案', verify: 'grep 状态行', expect: '非 EFFECTIVE'}
+  - {id: 'A-8',  criterion: 'C-8',  assert: '经济性判须给全 TDCA 口径边界', verify: '件内经济性段在场', expect: '含边界字段'}
+  - {id: 'A-9',  criterion: 'C-9',  assert: '制度性收入须为资产专用税且协议层免费', verify: '件内收入段在场', expect: '含两层表述'}
+  - {id: 'A-10', criterion: 'C-10', assert: '判废须具「无法解决之问题」具名', verify: '件内废因段在场', expect: '问题具名'}
+  - {id: 'A-11', criterion: 'C-11', assert: '判延续须具「持续解决之问题」具名', verify: '件内延续段在场', expect: '问题具名'}
+  - {id: 'A-12', criterion: 'C-12', assert: '判悬置须具「不能执行之因」具名', verify: '件内悬置段在场', expect: '因由具名'}
+  - {id: 'A-13', criterion: 'C-13', assert: '判静默须具「未处罚之实」具名', verify: '件内静默段在场', expect: '事实具名'}
+  - {id: 'A-14', criterion: 'C-14', assert: '判错误运用须具损害事实具名', verify: '件内损害段在场', expect: '损害具名'}
+
+categories:
+  naming_rule: '类目取件名前缀（PRINCIPLE/CHARTER/RULES/STD/REG/DISCIPLINE/SPEC/FORMULA/CONTRACT/MAN/GUIDE/FLOW/DETAIL…）'
+  nature_line_rule: '性质行只载对内/对外，不载类目'
+  four_layers:
+    - {layer: 'L-1', name: '制度件',          counts_as_institutional_asset: true}
+    - {layer: 'L-2', name: '工件',            counts_as_institutional_asset: false, note: '工件增删不改制度数'}
+    - {layer: 'L-3', name: '工件技术说明',    counts_as_institutional_asset: false, note: '效力来自工件本身，不独立生效态'}
+    - {layer: 'L-4', name: '适配兼容',        counts_as_institutional_asset: false, note: '效力两源（外部标准＋内部制度），暂不对外'}
+
+unified_lists:
+  - {name: '判据库',             ref: 'TDCA-LIST-CRITERION-*'}
+  - {name: '待改造清单',         ref: 'TDCA-LIST-L1SI240-REFORM-001'}
+  - {name: '制度执行性文件',     ref: 'TDCA-LIST-L1SI240-EXECTABLE-001'}
+  - {name: '四层分类',           ref: 'ARTIFACTDOC-001 + ADAPTER-001'}
+  - {name: '教训归位',           ref: 'TDCA-STD-LESSONS-INDEX-001'}
+
+limits:
+  - 'C-10~C-14 底句系创始人逐字，本侧只作规则化'
+  - '步 4 以分诊实跑充沙盒，严格义之沙盒环境未另建'
+  - '本件未签批，签批前不得主张取代效力'
