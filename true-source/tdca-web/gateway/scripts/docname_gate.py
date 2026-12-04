@@ -76,9 +76,42 @@ def classify_a(rel: str) -> list[str]:
     return hits
 
 
+_UNIQUE_SRC = "_REG_DOCS_SRC"  # public_docs_ops.py 中 REG_DOCS 之导入别名（SINGSRC-001 唯一源）
+
+
+def _names_from_manifest(base: Path) -> list[str]:
+    """FIXTWO-001 点1：SINGSRC-001 唯一源取数——reg_docs_manifest.py 之 REG_DOCS 字面量
+    （(名, sha) 元组序，系静态字面量，ast 直取，⛔ import 服务代码、⛔ 立第二源）。
+    与 public_docs_ops.py 运行时派生同一事实源。"""
+    src = (base / "reg_docs_manifest.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    nodes = list(tree.body)
+    for node in tree.body:  # AnnAssign 并入同扫（samesource_check !677 同手法）
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            nodes.append(node)
+    for node in nodes:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            if isinstance(node, ast.Assign):
+                hits = [t.id for t in node.targets
+                        if isinstance(t, ast.Name) and t.id == "REG_DOCS"]
+            else:
+                hits = [node.target.id] if node.target.id == "REG_DOCS" else []
+            if hits and node.value is not None:
+                pairs = ast.literal_eval(node.value)
+                return [fname for fname, _sha in pairs]
+    raise SystemExit("WHITELIST_UNAVAILABLE: reg_docs_manifest.REG_DOCS 未找到，fail-closed 中止")
+
+
+def _uses_unique_src(value_node) -> bool:
+    """该值表达式是否引用唯一源别名（SINGSRC-001 派生形态）。"""
+    return any(isinstance(n, ast.Name) and n.id == _UNIQUE_SRC
+               for n in ast.walk(value_node))
+
+
 def load_registry(gateway_dir: Path | None = None):
     """读同层 public_docs_ops.py 之 _PUBLIC_DOCS 与 _DISPLAY_NAME（ast 直取，不 import 服务代码）。
-    任一缺失即 fail-closed 中止（闸不可用＝全拒，⛔裸放）。"""
+    字面族 literal_eval 直取；唯一源派生族（FIXTWO-001 点1）改取 reg_docs_manifest.REG_DOCS。
+    任一缺失即 fail-closed 中止（闸不可用＝全拒，⛔裸放）；⛔ 放宽 fail-closed。"""
     base = gateway_dir or Path(__file__).resolve().parent.parent
     src = (base / "public_docs_ops.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
@@ -87,7 +120,20 @@ def load_registry(gateway_dir: Path | None = None):
         if isinstance(node, ast.Assign):
             tid = getattr(node.targets[0], "id", "")
             if tid == "_PUBLIC_DOCS":
-                docs = ast.literal_eval(node.value)
+                if not isinstance(node.value, ast.Dict):
+                    raise SystemExit("WHITELIST_UNAVAILABLE: _PUBLIC_DOCS 非字面 dict，fail-closed 中止")
+                docs = {}
+                for k_node, v_node in zip(node.value.keys, node.value.values):
+                    family = ast.literal_eval(k_node)
+                    try:
+                        docs[family] = list(ast.literal_eval(v_node))
+                    except (ValueError, SyntaxError):
+                        if v_node is not None and _uses_unique_src(v_node):
+                            docs[family] = _names_from_manifest(base)
+                        else:
+                            raise SystemExit(
+                                f"WHITELIST_UNAVAILABLE: _PUBLIC_DOCS[{family}] "
+                                "非字面量且非唯一源派生，fail-closed 中止")
             elif tid == "_DISPLAY_NAME":
                 display = ast.literal_eval(node.value)
     if docs is None:
