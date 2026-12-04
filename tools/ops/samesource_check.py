@@ -7,6 +7,8 @@
 判据（令面 §一写死）：
   C-1 族级取数：对 _FAMILY_DIRS 各族逐一 GET /api/public/docs/{family}
   C-2 仓侧取数：git show <rev>:true-source/tdca-web/gateway/public_docs_ops.py 之 _PUBLIC_DOCS
+      （SAMESRC-001 起：字面族 literal_eval 直取；唯一源派生族改取
+       reg_docs_manifest.REG_DOCS，两态分离 ⛔ 依赖字面量）
   C-3 站有仓无 STATION_ONLY（空 ⟹ 该族过）
   C-4 仓有站无 REPO_ONLY（空 ⟹ 该族过；说明未部署或白名单未生效）
   C-5 count 与 documents 长度不等 ⟹ COUNT_MISMATCH
@@ -37,6 +39,8 @@ import urllib.parse
 import urllib.request
 
 OPS_PATH = "true-source/tdca-web/gateway/public_docs_ops.py"
+MANIFEST_PATH = "true-source/tdca-web/gateway/reg_docs_manifest.py"  # SINGSRC-001 唯一源
+UNIQUE_SRC_NAME = "_REG_DOCS_SRC"  # public_docs_ops.py 中 REG_DOCS 之导入别名
 DOCS_PREFIX = "docs"  # 白名单条目相对 docs/{family_dir}/ 落点（同 _docs_dir 口径）
 SAMPLE_N = 2  # C-6：每族抽样件数（首/末）
 
@@ -53,8 +57,47 @@ def git_blob(rev, path):
     return r.stdout
 
 
+def _names_from_unique_src(rev):
+    """SINGSRC-001 唯一源取数：reg_docs_manifest.REG_DOCS 字面量（(名, sha) 元组序）。
+
+SAMESRC-001（2026-12-04）：_PUBLIC_DOCS 之 regulation 族改由唯一源运行时派生
+（ast.Call，literal_eval 不可得）；闸侧改取唯一源件之 REG_DOCS 字面量，
+与运行时派生同一事实源（⛔ 依赖 public_docs_ops.py 字面量）。"""
+    src = git_blob(rev, MANIFEST_PATH)
+    if src is None:
+        raise RuntimeError(f"git 对象不可读：{rev}:{MANIFEST_PATH}")
+    tree = ast.parse(src.decode("utf-8"))
+    nodes = list(tree.body)
+    for node in tree.body:  # AnnAssign（如 REG_DOCS: tuple[...] = (...)）并入同扫
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            nodes.append(node)
+    for node in nodes:
+        if isinstance(node, ast.Assign):
+            targets = [(t, t.id) for t in node.targets if isinstance(t, ast.Name)]
+            value = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            targets = [(node.target, node.target.id)]
+            value = node.value
+        else:
+            continue
+        for _t, name in targets:
+            if name == "REG_DOCS" and value is not None:
+                pairs = ast.literal_eval(value)
+                return [fname for fname, _sha in pairs]
+    raise RuntimeError("REG_DOCS 定位失败（⛔ 猜）")
+
+
+def _uses_unique_src(value_node):
+    """该值表达式是否引用唯一源别名（SINGSRC-001 派生形态）。"""
+    return any(isinstance(n, ast.Name) and n.id == UNIQUE_SRC_NAME
+               for n in ast.walk(value_node))
+
+
 def load_repo_state(rev):
-    """返回 (family_dirs, public_docs)。读不到 ⟹ 抛异常（由主流程判 UNKNOWN）。"""
+    """返回 (family_dirs, public_docs)。读不到 ⟹ 抛异常（由主流程判 UNKNOWN）。
+
+两态分离（SAMESRC-001）：源件不可解析／唯一源取数失败 ⟹ 抛异常（exit 2，
+确实无法取数）；取数成功而比对不一致 ⟹ 主流程 exit 1。⛔ 混为 UNKNOWN 出数。"""
     src = git_blob(rev, OPS_PATH)
     if src is None:
         raise RuntimeError(f"git 对象不可读：{rev}:{OPS_PATH}")
@@ -69,7 +112,19 @@ def load_repo_state(rev):
             if t.id == "_FAMILY_DIRS":
                 fam_dirs = ast.literal_eval(node.value)
             elif t.id == "_PUBLIC_DOCS":
-                pub = {k: list(v) for k, v in ast.literal_eval(node.value).items()}
+                pub = {}
+                if not isinstance(node.value, ast.Dict):
+                    raise RuntimeError("_PUBLIC_DOCS 非字面 dict 且未标派生（⛔ 猜）")
+                for k_node, v_node in zip(node.value.keys, node.value.values):
+                    family = ast.literal_eval(k_node)
+                    try:
+                        pub[family] = list(ast.literal_eval(v_node))
+                    except (ValueError, SyntaxError):
+                        if v_node is not None and _uses_unique_src(v_node):
+                            pub[family] = _names_from_unique_src(rev)
+                        else:
+                            raise RuntimeError(
+                                f"_PUBLIC_DOCS[{family}] 非字面量且非唯一源派生（⛔ 猜）")
     if fam_dirs is None or pub is None:
         raise RuntimeError("_FAMILY_DIRS / _PUBLIC_DOCS 定位失败（⛔ 猜）")
     return fam_dirs, pub
