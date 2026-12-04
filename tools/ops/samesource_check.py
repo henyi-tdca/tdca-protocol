@@ -67,12 +67,22 @@ SAMESRC-001（2026-12-04）：_PUBLIC_DOCS 之 regulation 族改由唯一源运�
     if src is None:
         raise RuntimeError(f"git 对象不可读：{rev}:{MANIFEST_PATH}")
     tree = ast.parse(src.decode("utf-8"))
-    for node in tree.body:
-        if not isinstance(node, ast.Assign):
+    nodes = list(tree.body)
+    for node in tree.body:  # AnnAssign（如 REG_DOCS: tuple[...] = (...)）并入同扫
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            nodes.append(node)
+    for node in nodes:
+        if isinstance(node, ast.Assign):
+            targets = [(t, t.id) for t in node.targets if isinstance(t, ast.Name)]
+            value = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            targets = [(node.target, node.target.id)]
+            value = node.value
+        else:
             continue
-        for t in node.targets:
-            if isinstance(t, ast.Name) and t.id == "REG_DOCS":
-                pairs = ast.literal_eval(node.value)
+        for _t, name in targets:
+            if name == "REG_DOCS" and value is not None:
+                pairs = ast.literal_eval(value)
                 return [fname for fname, _sha in pairs]
     raise RuntimeError("REG_DOCS 定位失败（⛔ 猜）")
 
