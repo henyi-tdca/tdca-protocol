@@ -27,6 +27,11 @@ syncdir_drift —— SYNCDIR-001 单向同步漂移表检测器（增一路·日
 ⛔产出任何 M/R/D 读数；先 git fetch --unshallow 复原后复跑即恢复。
 R 逐件只报不改判：每行附「史窗命中 0（窗 ≤50）＋ 末入仓短哈希与日期」自证，
 便于人核「未命中」是真空窗而非取数失败。
+执行面登记（SAMESRC-001 B，2026-12-04）：本件之执行面＝TDCA 站点日巡独立硬定时
+（08:52，SYNCDIR-001 检测点），非 CI workflow——①取数须 SSH 站机＋在册私钥
+（CI runner 无此凭据面）；②D/R 历史判别须本地全史仓（防浅闸起手即为此设）。
+与 .github/scripts/dualcopy_drift_check.py 分工并存：彼管仓内双副本对拍（CI 面），
+本件管站机↔仓漂移（日巡面）；同名「drift」而异对象异面，未挂 workflow 系设计如此。
 SPDX-License-Identifier: TDCA-Internal
 """
 from __future__ import annotations
