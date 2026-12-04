@@ -11,7 +11,7 @@ document:
   author: 'Reasonix'
   type: 'Standard'
   family: 'STD'
-  status: 'PENDING-SIGNOFF'
+  status: 'EFFECTIVE'
   authoritative_scope: 'internal'
   human_readable: 'TDCA-STD-INSTITUTION-GOVERNANCE-001-V2.1-制度治理规范十四判据合并定版（人读版·取代四旧版与V2.0）.md'
   machine_readable: 'TDCA-STD-INSTITUTION-GOVERNANCE-001-V2.1-机读版.yaml'
