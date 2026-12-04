@@ -20,6 +20,9 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const GATEWAY = join(ROOT, 'true-source', 'tdca-web', 'gateway', 'public_docs_ops.py')
+// FIXTWO-001 点2（法①）：SINGSRC-001 唯一源件——REG_DOCS 系静态字面量（已实证），
+// 文本直取之（⛔ 立第二源、⛔ 固化导出产物——每次构建从源重新生成）。
+const MANIFEST = join(ROOT, 'true-source', 'tdca-web', 'gateway', 'reg_docs_manifest.py')
 const DOCS = join(ROOT, 'docs')
 const TERMS_YAML = join(ROOT, 'docs', 'terms', 'TDCA-TERMINOLOGY-REGISTRY-V1.0-EXPORT-20261027-151条机读快照.yaml')
 const APP_TSX = join(ROOT, 'true-source', 'tdca-site', 'src', 'App.tsx')
@@ -236,6 +239,20 @@ const latinTokens = (s) => {
 const decodeEntities = (s) => s.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
 
 // ---------------------------------------------------------------- 白名单读取（唯一权威源，只读旧树文件 ⛔不改）
+// FIXTWO-001 点2（法①）：唯一源派生族（regulation，SINGSRC-001）在 public_docs_ops.py
+// 中已非字面形（`tuple(_fname for … in _REG_DOCS_SRC)`，键形 `"regulation": (` 失配），
+// 改自唯一源件 reg_docs_manifest.py 之 REG_DOCS 静态字面量取件名序（与运行时同一事实源）。
+// fail-closed 保持：键失配且唯一源取数失败 ⟹ 硬失败，⛔ 默认空表、⛔ 静默跳过。
+function readRegDocsManifestNames() {
+  const src = readFileSync(MANIFEST, 'utf8')
+  if (src.indexOf('REG_DOCS') < 0) throw new Error('reg_docs_manifest.py: REG_DOCS 未找到')
+  const pairs = [...src.matchAll(/\('([^'\n]+)',\s*'([0-9A-F]{16})'\)/g)]
+  if (pairs.length === 0) throw new Error('reg_docs_manifest.py: REG_DOCS 字面量解析得零件（⛔猜）')
+  const names = pairs.map((m) => m[1])
+  if (new Set(names).size !== names.length) throw new Error('reg_docs_manifest.py: REG_DOCS 件名重复（fail-closed）')
+  return names
+}
+
 function readWhitelist() {
   const src = readFileSync(GATEWAY, 'utf8')
   const start = src.indexOf('_PUBLIC_DOCS = {')
@@ -245,7 +262,11 @@ function readWhitelist() {
   for (const fam of Object.keys(FAMILY_DIRS)) {
     const key = `"${fam}": (`
     const k = src.indexOf(key, i)
-    if (k < 0) throw new Error(`public_docs_ops.py: 族 ${fam} 未找到`)
+    if (k < 0) {
+      // FIXTWO-001 点2：字面键失配——允为唯一源派生族，回退唯一源取数；取数亦败 ⟹ 硬失败。
+      out[fam] = readRegDocsManifestNames()
+      continue
+    }
     let depth = 1
     let j = k + key.length
     while (depth > 0 && j < src.length) {
