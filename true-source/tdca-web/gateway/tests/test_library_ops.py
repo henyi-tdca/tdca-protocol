@@ -168,14 +168,19 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     """SITETRIO-001 S-3（GSEQ-9149）：对外 slug/title 去 .md 后缀（50 条）；
     旧 slug（带 .md）→ 新 slug 301（旧 URL 保可用，query 保留）；
     count＝白名单在册实数（随 OPS-003 在册件数，不写死）；.yaml 后缀属令面未点名，保留原样；
-    白名单键与固化哈希不动。"""
-    # 件目：无 .md 后缀 slug；count＝白名单在册数（动态，⛔写死——DEBTFIX-001 #1）；
+    白名单键与固化哈希不动。
+    SITE3-001 事1（L1SI242）：count＝len(REG_DOCS)−len(_REG_LIST_EXCLUDED)（剔 README 非制度件，
+    文件本体仍在站）；闭环结算六部在列；README 不在件目（仍经 /regulation/README 可读＝正文面不动）。"""
+    # 件目：无 .md 后缀 slug；count＝REG_DOCS 全量−明列非制度件（动态，⛔写死——DEBTFIX-001 #1）；
     # 同族零重复
     r = client.get("/api/v1/library/regulation")
     assert r.status_code == 200, r.text[:200]
     d = r.json()["data"]
-    n_reg = len(library_ops._REG_WHITELIST)
+    n_reg = len(library_ops._REG_WHITELIST) - len(library_ops._REG_LIST_EXCLUDED)
     assert d["count"] == n_reg
+    # 可复算式（SITE3-001 事1-c）：族端点条目数＝REG_DOCS 条数−明列非制度件数，差额须恰为剔出件
+    assert len(library_ops._REG_DOCS_SRC) - len(library_ops._REG_LIST_EXCLUDED) == n_reg
+    assert set(library_ops._REG_LIST_EXCLUDED) <= set(library_ops._REG_WHITELIST)
     # 替代守护（DEBTFIX-001 #1 异审要求）：条数维度＝区间守护＋白名单内部一致性
     # （零重复／.yaml 计数对齐见下）；来源维度由 OPS-003 在册固化哈希件（sha256_16
     # 逐件承载）守护，本测不重复造快照值。
@@ -187,6 +192,15 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     # .yaml 后缀保留（令面未点名，⛔ 不动）
     assert sum(1 for s in slugs if s.endswith(".yaml")) == \
         sum(1 for k in library_ops._REG_WHITELIST if k.endswith(".yaml"))
+    # SITE3-001 事1：README 不在件目；闭环结算六部在列且 slug 可点（has_content）
+    assert "README" not in slugs
+    for fname in ("闭环结算条例", "闭环结算管理办法", "闭环结算操作规范",
+                  "闭环结算流程", "闭环结算模板集", "闭环结算材料清单"):
+        assert fname in slugs, f"闭环结算六部缺件：{fname}"
+    listed = {i["slug"]: i for i in d["items"]}
+    assert all(listed[f]["has_content"] for f in
+               ("闭环结算条例", "闭环结算管理办法", "闭环结算操作规范",
+                "闭环结算流程", "闭环结算模板集", "闭环结算材料清单"))
     # 旧 slug（白名单键形）→ 301 且落点＝去 .md 新 slug
     r2 = client.get("/api/v1/library/regulation/README.md", follow_redirects=False)
     assert r2.status_code == 301, (r2.status_code, r2.text[:200])

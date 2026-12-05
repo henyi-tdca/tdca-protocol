@@ -80,6 +80,18 @@ for _fname in _REG_WHITELIST:
         raise RuntimeError(f"SITETRIO-001 S-3: 去 .md 后 slug 冲突 {_dslug!r}（fail-closed，⛔ 静默覆盖）")
     _REG_DISPLAY[_dslug] = _fname
 
+# ── SITE3-001 事1（L1SI242，依 TDCA-HANDOFF-EXEC-L1SI242-SITE3-001 §一＋
+# TDCA-RULING-L1SI242-DEFAULT2-001「非制度件剔出制度族」GSEQ-9924）──
+# 族端点件目派生自 REG_DOCS 单一权威源（TRIFACE-001 同源同口径），明列非制度件剔出族列表：
+# ① README.md——照 TDCA-RECORD-L1SI241-DOCID-BASE-003「README ⛔ 制度件」；
+#   文件本体仍在站（⛔删、⛔改公开题名、⛔动正文面），仅从族端点件目不列。
+# ② §1.2 六件（SIGNOFF-SCENE-ENCOUNTER-001 签批记录／RELEASE-ENCOUNTER-001／
+#   regulation-相遇公开说明 中·英·机读三件／NSFL-COLLAB-NOTICE-V0.3）——令面「只登记、不动」，
+#   去留另候创始人裁（智库 P3 挂账），本批仍在列、⛔动。
+# 可复算式（族端点条目数）＝ len(REG_DOCS) − len(_REG_LIST_EXCLUDED)
+#                      ＝ 92 − 1（README）＝ 91；差额构成＝明列非制度件（README 一件）。
+_REG_LIST_EXCLUDED: tuple[str, ...] = ("README.md",)
+
 
 def _reg_read(slug: str):
     """制度族白名单读路径：仅白名单 slug；文件现算哈希须与固化值一致（fail-closed）。"""
@@ -301,14 +313,19 @@ def library_list(family: str, request: Request):
     if redir is not None:
         return redir
     if family == "regulation":
-        # SITETRIO-001 S-3：slug/title 去 .md 后缀呈现（白名单键不动；count 仍＝在册 60）
+        # SITETRIO-001 S-3：slug/title 去 .md 后缀呈现（白名单键不动）
+        # SITE3-001 事1：件目＝REG_DOCS 全量 − _REG_LIST_EXCLUDED（明列非制度件，现＝README 一件）；
+        # 闭环结算六部随 SINGSRC-001 入源即在列；§1.2 六件只登记不动（见上方注释）。
         items = [{"slug": _reg_display_slug(slug), "title": _reg_display_slug(slug),
                   "synced_at": None, "has_content": True}
-                 for slug in sorted(_REG_WHITELIST)]
+                 for slug in sorted(_REG_WHITELIST)
+                 if slug not in _REG_LIST_EXCLUDED]
         return _nca_watermark(
             {"family": "regulation", "name": _FAMILIES["regulation"], "count": len(items),
              "items": items,
-             "note": "制度族匿名只读面（ANON-READ-001）：白名单 86 件，正文经 /regulation/{slug} 读取"},
+             "note": "制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 单一权威源 "
+                     "（92 件）−明列非制度件（1 件＝README）＝91 件（SITE3-001 事1，L1SI242）；"
+                     "正文经 /regulation/{slug} 读取"},
             nature="real")
     _session_or_open(request, family)
     _check_family(family)
