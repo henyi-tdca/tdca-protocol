@@ -65,8 +65,12 @@ from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # noqa: E402
 from reg_docs_manifest import REG_LIST_EXCLUDED as _REG_LIST_EXCLUDED_SRC  # noqa: E402
 
 _REG_WHITELIST = {_fname: _sha for _fname, _sha in _REG_DOCS_SRC}
-# 制度族视图之排除键（公开清单口径不受影响：README 仍在 _REG_WHITELIST／公开面 92 内）
+# 制度族视图之排除键（READMETOP-001：README 已撤出 REG_DOCS，本键现为空元组；
+# 结构保留随源表，⛔ 端点层自写排除 S-7）
 _REG_LIST_EXCLUDED: tuple[str, ...] = tuple(_fname for _fname, _why in _REG_LIST_EXCLUDED_SRC)
+# READMETOP-001-AMEND-1（GSEQ-9938·彻底撤）：读路径单源＝_REG_WHITELIST——
+# 曾试「可读不列表＋并集」被本件撤销（撤即撤净·⛔ 为保可读再造第三张表 U-1）：
+# README 读端点随 404（/api/v1/library/regulation/README 与旧 .md URL 同），文件本体仍在。
 
 
 # ── SITETRIO-001 S-3（GSEQ-9149，2026-11-26）：族内 slug 形制——对外 slug 去 .md 后缀 ──
@@ -91,7 +95,8 @@ for _fname in _REG_WHITELIST:
 
 
 def _reg_read(slug: str):
-    """制度族白名单读路径：仅白名单 slug；文件现算哈希须与固化值一致（fail-closed）。"""
+    """制度族白名单读路径：仅白名单 slug；文件现算哈希须与固化值一致（fail-closed）。
+    （READMETOP-001-AMEND-1·彻底撤：README 不在白名单，其读端点 404——单源无例外。）"""
     if (not slug or "/" in slug or "\\" in slug or ".." in slug
             or slug not in _REG_WHITELIST):
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
@@ -311,8 +316,10 @@ def library_list(family: str, request: Request):
         return redir
     if family == "regulation":
         # SITETRIO-001 S-3：slug/title 去 .md 后缀呈现（白名单键不动）
-        # SITE3-001 事1：件目＝REG_DOCS 全量 − _REG_LIST_EXCLUDED（明列非制度件，现＝README 一件）；
-        # 闭环结算六部随 SINGSRC-001 入源即在列；§1.2 六件只登记不动（见上方注释）。
+        # SITE3-001 事1：件目＝REG_DOCS 全量 − _REG_LIST_EXCLUDED（明列非制度件）；
+        # READMETOP-001（GSEQ-9936 创始人裁定撤出）：README 已自 REG_DOCS 撤出、
+        # 排除表清零，件目＝91 − 0 ＝ 91（两口径合一）；
+        # 闭环结算六部随 SINGSRC-001 入源即在列；§1.2 其余非制度件只登记不动（见上方注释）。
         items = [{"slug": _reg_display_slug(slug), "title": _reg_display_slug(slug),
                   "synced_at": None, "has_content": True}
                  for slug in sorted(_REG_WHITELIST)
@@ -321,8 +328,8 @@ def library_list(family: str, request: Request):
             {"family": "regulation", "name": _FAMILIES["regulation"], "count": len(items),
              "items": items,
              "note": "制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 单一权威源 "
-                     "（公开清单口径 92）−源层共享表 REG_LIST_EXCLUDED 明列非制度件（1 件＝README）"
-                     "＝91（SITE3-001 事1＋AMEND-2 两视图口径，L1SI242）；"
+                     "（公开清单口径 91·READMETOP-001 撤出 README）−源层共享表 "
+                     "REG_LIST_EXCLUDED 明列非制度件（现 0 件）＝91（两口径合一）；"
                      "正文经 /regulation/{slug} 读取"},
             nature="real")
     _session_or_open(request, family)
