@@ -266,3 +266,16 @@ def test_notice_family_noticeFam_001(_docs_table):
         rx = client.get(f"/api/v1/library/notice/{s}", follow_redirects=False)
         assert rx.status_code == 200, (s, rx.status_code, rx.text[:200])
         assert rx.json()["data"]["body_md"], f"{s} 正文为空"
+
+
+def test_notice_family_families_badge_noticeFam_001(_docs_table):
+    """NOTICEFAM-001 部署复测回归（DEPLOY-003 丙组实证曾现页签角标 0）：
+    匿名 /families 的 notice 族 count＝5（源层分类唯一源），与 /notice 件目同源；
+    其余九族角标仍取 docs 表计数（口径不动）。"""
+    r = client.get("/api/v1/library/families")
+    assert r.status_code == 200, r.text[:200]
+    items = {x["family"]: x for x in r.json()["data"]["items"]}
+    assert set(items) == set(library_ops._OPEN_FAMILIES)
+    assert items["notice"]["count"] == 5 == len(library_ops._NOTICE_WHITELIST)
+    d = client.get("/api/v1/library/notice").json()["data"]
+    assert items["notice"]["count"] == d["count"]
