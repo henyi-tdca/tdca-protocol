@@ -91,7 +91,8 @@ def test_families_endpoint_matches_open_families(_docs_table):
     assert r.status_code == 200, r.text[:200]
     items = r.json()["data"]["items"]
     assert {e["family"] for e in items} == set(library_ops._OPEN_FAMILIES)
-    assert len(items) == len(library_ops._OPEN_FAMILIES) == 9
+    # NOTICEFAM-001（GSEQ-9943）：notice 族随源层另编入开放集，九族→十族
+    assert len(items) == len(library_ops._OPEN_FAMILIES) == 10
 
 
 def test_family_closed_set(_docs_table):
@@ -169,9 +170,10 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     旧 slug（带 .md）→ 新 slug 301（旧 URL 保可用，query 保留）；
     count＝白名单在册实数（随 OPS-003 在册件数，不写死）；.yaml 后缀属令面未点名，保留原样；
     白名单键与固化哈希不动。
-    SITE3-001 事1（L1SI242）：count＝len(REG_DOCS)−len(_REG_LIST_EXCLUDED)（剔 README 非制度件，
-    文件本体仍在站）；闭环结算六部在列；README 不在件目。
-    READMETOP-001-AMEND-1（GSEQ-9938 彻底撤）：README 读端点随 404（单源无例外）。"""
+    SITE3-001 事1（L1SI242）：count＝len(REGULATION_DOCS)−len(_REG_LIST_EXCLUDED)
+    （剔 README 非制度件，文件本体仍在站）；闭环结算六部在列；README 不在件目。
+    READMETOP-001-AMEND-1（GSEQ-9938 彻底撤）：README 读端点随 404（单源无例外）。
+    NOTICEFAM-001（GSEQ-9943）：五件非制度件源层另编 notice 族（86＝91−5）。"""
     # 件目：无 .md 后缀 slug；count＝REG_DOCS 全量−明列非制度件（动态，⛔写死——DEBTFIX-001 #1）；
     # 同族零重复
     r = client.get("/api/v1/library/regulation")
@@ -179,11 +181,16 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     d = r.json()["data"]
     n_reg = len(library_ops._REG_WHITELIST) - len(library_ops._REG_LIST_EXCLUDED)
     assert d["count"] == n_reg
-    # 可复算式（SITE3-001 事1-c）：族端点条目数＝REG_DOCS 条数−明列非制度件数，差额须恰为剔出件
-    assert len(library_ops._REG_DOCS_SRC) - len(library_ops._REG_LIST_EXCLUDED) == n_reg
+    # 可复算式（SITE3-001 事1-c·随 NOTICEFAM-001 改口径）：族端点条目数＝源层分类
+    # REGULATION_DOCS 条数−明列非制度件数，差额须恰为剔出件
+    assert len(library_ops._REGULATION_DOCS_SRC) - len(library_ops._REG_LIST_EXCLUDED) == n_reg
+    # NOTICEFAM-001：另编恒等式 len(REG_DOCS)＝len(REGULATION_DOCS)＋len(NOTICE_DOCS)＝91
+    assert (len(library_ops._REG_DOCS_SRC)
+            == len(library_ops._REGULATION_DOCS_SRC) + len(library_ops._NOTICE_DOCS_SRC) == 91)
     assert set(library_ops._REG_LIST_EXCLUDED) <= set(library_ops._REG_WHITELIST)
-    # AMEND-2 事3 机检差额（结构断言·⛔ 靠人记）：len(REG_DOCS) − len(族视图 items) ＝ len(排除表)
-    assert len(library_ops._REG_DOCS_SRC) - len(d["items"]) == len(library_ops._REG_LIST_EXCLUDED)
+    # AMEND-2 事3 机检差额（结构断言·⛔ 靠人记·随 NOTICEFAM-001 改口径）：
+    # len(REGULATION_DOCS) − len(族视图 items) ＝ len(排除表)
+    assert len(library_ops._REGULATION_DOCS_SRC) - len(d["items"]) == len(library_ops._REG_LIST_EXCLUDED)
     # 替代守护（DEBTFIX-001 #1 异审要求）：条数维度＝区间守护＋白名单内部一致性
     # （零重复／.yaml 计数对齐见下）；来源维度由 OPS-003 在册固化哈希件（sha256_16
     # 逐件承载）守护，本测不重复造快照值。
@@ -218,3 +225,44 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
                       follow_redirects=False).status_code == 404
     assert client.get("/api/v1/library/regulation/NO-SUCH-REG",
                       follow_redirects=False).status_code == 404
+
+
+def test_notice_family_noticeFam_001(_docs_table):
+    """NOTICEFAM-001（GSEQ-9943）：五件非制度件另编 notice 族——件目 5、slug 去 .md、
+    五件逐件点名在列；旧 slug（带 .md）→ 301；白名单外 404；写方法 403；
+    制度族件目不含五件（86·源层分类非端点剔除）。"""
+    r = client.get("/api/v1/library/notice")
+    assert r.status_code == 200, r.text[:200]
+    d = r.json()["data"]
+    assert d["count"] == 5 == len(library_ops._NOTICE_WHITELIST)
+    slugs = [i["slug"] for i in d["items"]]
+    assert len(slugs) == len(set(slugs))
+    assert not [s for s in slugs if s.endswith(".md")]
+    assert set(slugs) == {
+        "TDCA-SIGNOFF-SCENE-ENCOUNTER-001-场景线·相遇专章·签批记录（条例·创始人签批·V1.0生效）",
+        "TDCA-RELEASE-ENCOUNTER-001-相遇·公开说明（中文人读版·对外·脱敏）",
+        "regulation-相遇公开说明-en",
+        "regulation-相遇公开说明.yaml",
+        "TDCA-NSFL-COLLAB-NOTICE-V0.3",
+    }
+    # 旧 slug（带 .md，白名单键形）→ 新 slug 301（同 regulation 先例）
+    r301 = client.get("/api/v1/library/notice/TDCA-NSFL-COLLAB-NOTICE-V0.3.md",
+                      follow_redirects=False)
+    assert r301.status_code == 301, (r301.status_code, r301.text[:200])
+    # 白名单外 fail-closed 404
+    assert client.get("/api/v1/library/notice/NO-SUCH",
+                      follow_redirects=False).status_code == 404
+    # 写方法只读 403
+    assert client.post("/api/v1/library/notice/x").status_code == 403
+    # 制度族件目不含五件（86＝91−5·另编非撤除）
+    rr = client.get("/api/v1/library/regulation")
+    assert rr.json()["data"]["count"] == 86
+    assert not (set(slugs) & {i["slug"] for i in rr.json()["data"]["items"]})
+    # 五件逐件可读（须 docs 实目录在场；缺席则跳过——同 test_reg_corpus_manifest_files_exist_on_station 口径）
+    reg_dir = os.environ.get("TDCA_REG_DIR", "/docs/regulations")
+    if not os.path.isdir(reg_dir):
+        pytest.skip(f"docs 实目录不可达：{reg_dir}（件目/结构断言已全数生效）")
+    for s in slugs:
+        rx = client.get(f"/api/v1/library/notice/{s}", follow_redirects=False)
+        assert rx.status_code == 200, (s, rx.status_code, rx.text[:200])
+        assert rx.json()["data"]["body_md"], f"{s} 正文为空"
