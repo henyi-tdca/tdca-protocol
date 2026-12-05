@@ -516,7 +516,9 @@ for (const [famKey, items] of Object.entries(whitelist)) {
       family: label,
       summary: meta.summary,
       keywords: latinTokens(`${meta.title} ${entry.split('/').pop()}`),
-      url: `/docs/${famKey}/${entry}`,
+      // IDXURL-001（L1SI243）：url 末段去扩展名（.md/.yaml），与 slugFromEntry 之
+      // `\.(md|yaml)$` 同一口径；保留子目录路径形（公开 slug 含子目录，如 stratagems/…）。
+      url: `/docs/${famKey}/${entry.replace(/\.(md|yaml)$/, '')}`,
       slug: slugFromEntry(entry),
       version: meta.version,
       nature: meta.nature,
