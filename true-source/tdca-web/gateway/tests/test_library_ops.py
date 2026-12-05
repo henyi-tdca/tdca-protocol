@@ -199,9 +199,11 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     assert not [s for s in slugs if s.endswith(".md")]
     assert len(slugs) == len(set(slugs))
     assert all(i["title"] == i["slug"] for i in d["items"])
-    # .yaml 后缀保留（令面未点名，⛔ 不动）
-    assert sum(1 for s in slugs if s.endswith(".yaml")) == \
-        sum(1 for k in library_ops._REG_WHITELIST if k.endswith(".yaml"))
+    # IDXURL-001（L1SI243）：.yaml 同 .md 一律去后缀（与公开面 _display_slug 同口径，
+    # 废止 SITETRIO-001「.yaml 保留原样」之旧裁——旧裁前提「令面未点名」已被 IDXURL-001 覆盖）；
+    # 双侧计数对齐：件目 slug 无一带 .md/.yaml 后缀。
+    assert sum(1 for s in slugs if s.endswith(".yaml")) == 0
+    assert sum(1 for s in slugs if s.endswith(".md")) == 0
     # SITE3-001 事1：README 不在件目；闭环结算六部在列且 slug 可点（has_content）
     assert "README" not in slugs
     for fname in ("闭环结算条例", "闭环结算管理办法", "闭环结算操作规范",
@@ -242,7 +244,8 @@ def test_notice_family_noticeFam_001(_docs_table):
         "TDCA-SIGNOFF-SCENE-ENCOUNTER-001-场景线·相遇专章·签批记录（条例·创始人签批·V1.0生效）",
         "TDCA-RELEASE-ENCOUNTER-001-相遇·公开说明（中文人读版·对外·脱敏）",
         "regulation-相遇公开说明-en",
-        "regulation-相遇公开说明.yaml",
+        # IDXURL-001（L1SI243）：.yaml 那件读出去后缀（与公开面同口径；旧「带 .yaml」呈现废止）
+        "regulation-相遇公开说明",
         "TDCA-NSFL-COLLAB-NOTICE-V0.3",
     }
     # 旧 slug（带 .md，白名单键形）→ 新 slug 301（同 regulation 先例）
@@ -295,3 +298,29 @@ def test_tailclean001_family_badge_equals_items_all_ten(_docs_table):
         data = rl.json()["data"]
         assert badges[fam] == len(data["items"]), (
             fam, "badge", badges[fam], "items", len(data["items"]))
+
+
+def test_idxurl001_notice_slug_extensionless_readout(_docs_table, monkeypatch):
+    """IDXURL-001（L1SI243）：库面 notice slug 去扩展名口径收敛（读出面派生，⛔ 改存储值）——
+    ① 列表 slug 无一以 .md/.yaml 结尾（.yaml 那件「regulation-相遇公开说明」呈现无后缀）；
+    ② 新 slug 读层映射正确（打桩 _reg_read 证 fname 映射，本地无 /docs/regulations 实体，
+       站机实读 200 由部署复测项守）；③ 旧带扩展名 slug 301→新 slug（落点编码形断言）。"""
+    import urllib.parse as _up
+    rl = client.get("/api/v1/library/notice")
+    assert rl.status_code == 200, rl.text[:200]
+    items = rl.json()["data"]["items"]
+    assert not [s["slug"] for s in items if s["slug"].endswith((".md", ".yaml"))], (
+        [s["slug"] for s in items])
+    hits = [s["slug"] for s in items if s["slug"] == "regulation-相遇公开说明"]
+    assert hits, [s["slug"] for s in items]
+    slug = hits[0]
+    seen = {}
+    monkeypatch.setattr(library_ops, "_reg_read",
+                        lambda f, whitelist=None: seen.setdefault("f", f) or "BODY")
+    r_new = client.get(f"/api/v1/library/notice/{_up.quote(slug)}")
+    assert r_new.status_code == 200, r_new.text[:200]
+    assert seen.get("f") == "regulation-相遇公开说明.yaml", seen  # 新 slug→.yaml 文件名映射
+    r_old = client.get(f"/api/v1/library/notice/{_up.quote(slug + '.yaml')}",
+                       follow_redirects=False)
+    assert r_old.status_code == 301, (r_old.status_code, r_old.text[:200])
+    assert _up.quote(slug) in r_old.headers["location"], r_old.headers.get("location")
