@@ -60,11 +60,18 @@ _REG_DIR = Path("/docs/regulations")
 # 固化哈希亦出自本源，⛔再各写一套）；批次依据注释已随件迁入源件；件名与内容零改动。
 # 对账断言：tests/test_reg_corpus_singsrc.py（两面件数差须 0，异即构建失败）。
 from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # noqa: E402
+# NOTICEFAM-001（GSEQ-9943）：源层分类派生——制度族 86／notice 5（唯一源内派生，
+# ⛔ 端点层各自再算）；两族读路径同一目录 /docs/regulations（另编非撤除·⛔ 移文件）。
+from reg_docs_manifest import REGULATION_DOCS as _REGULATION_DOCS_SRC  # noqa: E402
+from reg_docs_manifest import NOTICE_DOCS as _NOTICE_DOCS_SRC  # noqa: E402
 # SITE3-001 事1＋AMEND-2（GSEQ-9930）：明列非制度件取源层共享表 REG_LIST_EXCLUDED
 # （唯一源件内定义，含两视图口径同表与「不在源层」之由；⛔ 端点层自写排除 S-7）。
 from reg_docs_manifest import REG_LIST_EXCLUDED as _REG_LIST_EXCLUDED_SRC  # noqa: E402
 
-_REG_WHITELIST = {_fname: _sha for _fname, _sha in _REG_DOCS_SRC}
+# 制度族白名单（NOTICEFAM-001 起＝REGULATION_DOCS 86 件）；notice 族白名单（5 件）——
+# 两族同源同目录，class 分类在源件，本面只派生（⛔ 端点层自写分类 S-7）。
+_REG_WHITELIST = {_fname: _sha for _fname, _sha in _REGULATION_DOCS_SRC}
+_NOTICE_WHITELIST = {_fname: _sha for _fname, _sha in _NOTICE_DOCS_SRC}
 # 制度族视图之排除键（READMETOP-001：README 已撤出 REG_DOCS，本键现为空元组；
 # 结构保留随源表，⛔ 端点层自写排除 S-7）
 _REG_LIST_EXCLUDED: tuple[str, ...] = tuple(_fname for _fname, _why in _REG_LIST_EXCLUDED_SRC)
@@ -82,23 +89,36 @@ def _reg_display_slug(fname: str) -> str:
     return fname[:-3] if fname.endswith(".md") else fname
 
 
-_REG_DISPLAY: dict[str, str] = {}  # 对外 slug（去 .md）→ 白名单文件名
+_REG_DISPLAY: dict[str, str] = {}  # 对外 slug（去 .md）→ 白名单文件名（制度族）
 for _fname in _REG_WHITELIST:
     _dslug = _reg_display_slug(_fname)
     if _dslug in _REG_DISPLAY:
         raise RuntimeError(f"SITETRIO-001 S-3: 去 .md 后 slug 冲突 {_dslug!r}（fail-closed，⛔ 静默覆盖）")
     _REG_DISPLAY[_dslug] = _fname
+# NOTICEFAM-001：notice 族同款 slug 表（两族间查重，fail-closed）
+_NOTICE_DISPLAY: dict[str, str] = {}
+for _fname in _NOTICE_WHITELIST:
+    _dslug = _reg_display_slug(_fname)
+    if _dslug in _NOTICE_DISPLAY or _dslug in _REG_DISPLAY:
+        raise RuntimeError(f"NOTICEFAM-001: notice slug 冲突 {_dslug!r}（fail-closed，⛔ 静默覆盖）")
+    _NOTICE_DISPLAY[_dslug] = _fname
 
-# §1.2 六件（TDCA-SIGNOFF-SCENE-ENCOUNTER-001 签批记录／TDCA-RELEASE-ENCOUNTER-001／
-# regulation-相遇公开说明 中·英·机读三件／TDCA-NSFL-COLLAB-NOTICE-V0.3）——令面「只登记、
-# 不动」：去留另候创始人裁（智库 P3 挂账），本批仍在列、⛔ 动（登记于 SITE3-001 §1.2）。
+# NOTICEFAM-001（L1SI242，GSEQ-9943 创始人「一并处置」）：原 SITE3-001 §1.2 登记件
+# 中五件（签批记录／相遇公开说明 中（TDCA-RELEASE-ENCOUNTER-001）·英·机读／NSFL 协作通知）
+# 另编 notice 族——
+# 源层分类（reg_docs_manifest.REG_CLASS_NOTICE）已在源件标注，本面按分类派生；
+# ⛔ 移文件（仍在 docs/regulations/）、⛔ 改五件正文、⛔ 按「相遇」字样批量
+# （§1.2 五件制度本体：场景线相遇专章对外版／PUB-CORPUS-059／STD 机读版／
+# 流程环节卡相遇／PUB-CORPUS-084——一律留制度族）。
 
 
-def _reg_read(slug: str):
-    """制度族白名单读路径：仅白名单 slug；文件现算哈希须与固化值一致（fail-closed）。
+def _reg_read(slug: str, whitelist: dict[str, str] | None = None):
+    """制度族/notice 族白名单读路径（同一物理目录、各用各的白名单）：
+    仅白名单 slug；文件现算哈希须与固化值一致（fail-closed）。
     （READMETOP-001-AMEND-1·彻底撤：README 不在白名单，其读端点 404——单源无例外。）"""
+    wl = _REG_WHITELIST if whitelist is None else whitelist
     if (not slug or "/" in slug or "\\" in slug or ".." in slug
-            or slug not in _REG_WHITELIST):
+            or slug not in wl):
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     path = _REG_DIR / slug
     try:
@@ -106,7 +126,7 @@ def _reg_read(slug: str):
     except OSError:
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     digest = hashlib.sha256(body).hexdigest().upper()[:16]
-    if digest != _REG_WHITELIST[slug]:
+    if digest != wl[slug]:
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     return body.decode("utf-8", "replace")
 
@@ -122,6 +142,11 @@ _FAMILIES: dict[str, str] = {
     # ANON-READ-001（依 TDCA-RULING-PUBLIC-CORPUS-055·治理件库·decisions——
     # 「对外公开制度不需要注册可见」取甲）：制度族入闭集，匿名只读面见下
     "regulation": "制度（regulation）",
+    # NOTICEFAM-001（L1SI242，GSEQ-9943·创始人「一并处置」）：notice（说明与通知）
+    # 族入闭集——五件非制度件源层另编（reg_docs_manifest.REG_CLASS_NOTICE），
+    # 文件仍在 docs/regulations/、读路径同 regulation（另编非撤除）；
+    # FAMNAME-011/013「⛔ 动闭集」之禁由本令明示覆盖（新令优先）
+    "notice": "说明与通知（notice）",
     # SITE2-LIBOPEN-001（L1SI213，依 TDCA-WITNESS-L1SI213-SITE2-G2-001 §四取「改」）：
     # help/ops-guides 两族入资料库闭集（名与索引族名一致：帮助／操作指引）
     "help": "帮助",
@@ -212,7 +237,10 @@ def paper_catalog(request: Request):
 #           = 本令目标；族内件目/正文仍走本文件 regulation 专属分支——件目白名单 86 件（OPS-003 B-3 后；此前 49 件）、
 #           正文 _reg_read 白名单＋sha256 固化 fail-closed——不随本追加改变）
 _OPEN_FAMILIES = ("cop-library", "terms", "laws", "law-notes", "whitepaper", "paper",
-                  "help", "ops-guides", "regulation")
+                  "help", "ops-guides", "regulation",
+                  # NOTICEFAM-001（GSEQ-9943）：notice 族随源层另编开放匿名只读
+                  #（同 regulation 先例·读路径 fail-closed 同 _reg_read）
+                  "notice")
 
 # FAMNAME-011（L1SI227，2026-11-23，依 TDCA-HANDOFF-EXEC-L1SI227-FAMNAME-011 窄令放行）：
 # 族名两写·别名 301 层——仅 #1~#5 五对（#6 paper/papers、#7 whitepaper/whitepapers
@@ -282,8 +310,8 @@ def library_families(request: Request):
         return _nca_watermark(
             {"items": items, "total": len(items),
              "note": "匿名只读面：cop-library＋terms＋laws＋law-notes＋whitepaper＋paper "
-                                     "＋help＋ops-guides＋regulation 九族开放（COP-LIB-OPEN-001／TERMS-OPEN-001／LAWINGEST-001／"
-                                     "CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001）。"
+                                     "＋help＋ops-guides＋regulation＋notice 十族开放（COP-LIB-OPEN-001／TERMS-OPEN-001／LAWINGEST-001／"
+                                     "CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001／NOTICEFAM-001）。"
                                      "分母口径：各族 count＝族全集（含未入站件）；"
                                      "已入站公开件口径另见 GET /api/site/docs/help（TEXTFIX-001）"},
             nature="real")
@@ -318,8 +346,9 @@ def library_list(family: str, request: Request):
         # SITETRIO-001 S-3：slug/title 去 .md 后缀呈现（白名单键不动）
         # SITE3-001 事1：件目＝REG_DOCS 全量 − _REG_LIST_EXCLUDED（明列非制度件）；
         # READMETOP-001（GSEQ-9936 创始人裁定撤出）：README 已自 REG_DOCS 撤出、
-        # 排除表清零，件目＝91 − 0 ＝ 91（两口径合一）；
-        # 闭环结算六部随 SINGSRC-001 入源即在列；§1.2 其余非制度件只登记不动（见上方注释）。
+        # 排除表清零；NOTICEFAM-001（GSEQ-9943）：五件非制度件源层另编 notice 族，
+        # 件目＝REGULATION_DOCS 86 − 0 ＝ 86（class:regulation 派生·⛔ 端点层自剔）；
+        # 闭环结算六部随 SINGSRC-001 入源即在列。
         items = [{"slug": _reg_display_slug(slug), "title": _reg_display_slug(slug),
                   "synced_at": None, "has_content": True}
                  for slug in sorted(_REG_WHITELIST)
@@ -327,10 +356,23 @@ def library_list(family: str, request: Request):
         return _nca_watermark(
             {"family": "regulation", "name": _FAMILIES["regulation"], "count": len(items),
              "items": items,
-             "note": "制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 单一权威源 "
-                     "（公开清单口径 91·READMETOP-001 撤出 README）−源层共享表 "
-                     "REG_LIST_EXCLUDED 明列非制度件（现 0 件）＝91（两口径合一）；"
+             "note": "制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 源层分类 "
+                     "（class:regulation·86·NOTICEFAM-001 五件另编 notice 族）−源层共享表 "
+                     "REG_LIST_EXCLUDED 明列非制度件（现 0 件）＝86；"
                      "正文经 /regulation/{slug} 读取"},
+            nature="real")
+    if family == "notice":
+        # NOTICEFAM-001（GSEQ-9943）：notice 族匿名只读面——五件非制度件（签批记录／
+        # 相遇公开说明 中·英·机读／NSFL 协作通知）源层分类另编；文件仍在 docs/regulations/、
+        # 读路径同 regulation（另编非撤除·⛔ 移文件）；slug 同样去 .md 呈现。
+        items = [{"slug": _reg_display_slug(slug), "title": _reg_display_slug(slug),
+                  "synced_at": None, "has_content": True}
+                 for slug in sorted(_NOTICE_WHITELIST)]
+        return _nca_watermark(
+            {"family": "notice", "name": _FAMILIES["notice"], "count": len(items),
+             "items": items,
+             "note": "notice 族匿名只读面（NOTICEFAM-001·GSEQ-9943）：件目派生自 "
+                     "REG_DOCS 源层分类（class:notice·5）＝5；正文经 /notice/{slug} 读取"},
             nature="real")
     _session_or_open(request, family)
     _check_family(family)
@@ -370,6 +412,20 @@ def library_detail(family: str, slug: str, request: Request):
              "source_path": f"docs/regulations/{_REG_DISPLAY.get(slug, slug)}", "synced_at": None,
              "note": "本站为内部阅读面；⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
             nature="real")
+    if family == "notice":
+        # NOTICEFAM-001（GSEQ-9943）：旧 slug（带 .md）→ 新 slug 301（同 regulation 先例）
+        if slug.endswith(".md") and slug in _NOTICE_WHITELIST:
+            qs = f"?{request.url.query}" if request.url.query else ""
+            return RedirectResponse(f"/api/v1/library/notice/{_reg_display_slug(slug)}{qs}",
+                                    status_code=301)
+        fname = _NOTICE_DISPLAY.get(slug, slug)
+        body_md = _reg_read(fname, whitelist=_NOTICE_WHITELIST)
+        return _nca_watermark(
+            {"family": "notice", "slug": slug, "title": slug, "body_md": body_md,
+             "source_path": f"docs/regulations/{fname}", "synced_at": None,
+             "note": "notice 族（NOTICEFAM-001）；本站为内部阅读面；"
+                     "⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
+            nature="real")
     _session_or_open(request, family)
     _check_family(family)
     try:
@@ -404,8 +460,8 @@ _WRITE_METHODS = ("POST", "PUT", "PATCH", "DELETE")
 
 
 def _write_guard(family: str):
-    if family == "regulation":
-        raise HTTPException(403, "REGULATION_READ_ONLY: 制度族匿名只读，写方法一律拒绝")
+    if family in ("regulation", "notice"):
+        raise HTTPException(403, "REGULATION_READ_ONLY: 制度族与 notice 族匿名只读，写方法一律拒绝")
     raise HTTPException(405, "METHOD_NOT_ALLOWED: 该族只定义 GET", headers={"Allow": "GET"})
 
 

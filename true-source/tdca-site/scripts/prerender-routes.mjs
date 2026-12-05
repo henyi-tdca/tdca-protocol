@@ -23,7 +23,7 @@ const SITEMAP_ROUTES = [
   '/', '/about', '/academy', '/academy/outline', '/announcements',
   '/attestation/history', '/audit', '/authorization-registry',
   '/channel', '/contribute', '/curation', '/demo', '/disclosure', '/docs',
-  '/docs/papers', '/docs/regulation', '/docs/whitepapers', '/five-orders', '/help',
+  '/docs/papers', '/docs/regulation', '/docs/notice', '/docs/whitepapers', '/five-orders', '/help',
   '/lab', '/library', '/market', '/nca-guide', '/negativespace', '/nodes',
   '/notifier', '/official-assets', '/ownership', '/private', '/process',
   '/public-face', '/registrations', '/rules', '/sandbox', '/search', '/start',
@@ -59,6 +59,8 @@ const SUPPLEMENT = {
   // SITEA-RESIDUAL-001 余项2：/authorization/panel 为 RequireAuth 受护面，移出 sitemap 与预渲染（登录门保留不动）
   '/docs/papers': { title: '论文族文档', description: '论文族站内索引：中英双版论文与实证材料入口。' },
   '/docs/regulation': { title: '条例族文档', description: '条例族站内索引：在册规则与判据件入口。' },
+  // NOTICEFAM-001（L1SI242，GSEQ-9943）：/docs/notice 人读族页入预渲染＋sitemap（另编非制度件 5 件入口）
+  '/docs/notice': { title: '说明与通知族文档', description: '说明与通知族站内索引：另编非制度件（notice 族 5 件）入口。' },
   '/docs/whitepapers': { title: '白皮书族文档', description: '白皮书族站内索引：公开白皮书入口。' },
   '/library': { title: '知识库（全族文档索引）', description: '知识库总入口：制度、白皮书、论文、术语、法律、帮助、操作指引、素材库与知识图谱（族索引动态取自接口，KB-TABS-001）。' },
   '/market': { title: '配置权市场（L2）', description: '配置权市场公开面：只读展示，不含任何交易入口。' },
@@ -99,7 +101,7 @@ const errors = []
 for (const r of SITEMAP_ROUTES) if (!meta.has(r)) errors.push(`缺 meta：${r}`)
 for (const p of meta.keys()) if (!SITEMAP_ROUTES.includes(p)) { /* PAGE_META 私域面（/me/* 等）不入 sitemap、不预渲染，登记即可 */ }
 if (!existsSync(shellPath)) errors.push('dist/index.html 不存在（须在 vite build 之后运行）')
-if (SITEMAP_ROUTES.length !== 62) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 62（57+1+3−1＋DUALCH-021 /dual-channel 一条＋MERGEALL-001 D组 /closed-loop-settlement 一条：L1SI218-ALIAS301-001 项2、SITEA-RESIDUAL-001 余项1/2、L1SI238 核证口径，变动须人工复核）`)
+if (SITEMAP_ROUTES.length !== 63) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 63（62＋NOTICEFAM-001 /docs/notice 一条：57+1+3−1＋DUALCH-021 /dual-channel 一条＋MERGEALL-001 D组 /closed-loop-settlement 一条＋NOTICEFAM-001 /docs/notice 一条，变动须人工复核）`)
 if (errors.length) { console.error('预渲染对账失败：\n' + errors.join('\n')); process.exit(1) }
 
 // ── 五、生成：每条路由独立 title/description/og ──

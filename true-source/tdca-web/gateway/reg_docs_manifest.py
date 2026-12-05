@@ -134,18 +134,43 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     ('闭环结算材料清单.md', '49DB35AE43795E7A'),
 )
 
+# ── NOTICEFAM-001（L1SI242，依 TDCA-RULING-L1SI242-NOTICEFAM-001·GSEQ-9943
+#    创始人「一并处置」）────────────────────────────────────────────
+# ⭐ 源层分类（另编非撤除）：五件非制度件另编 notice 族——REG_DOCS 条数仍 91、
+#   ⛔ 删文件（五件正文仍可读）、⛔ 端点排除表（U-1／A-2 之禁）；分类标注为本源
+#   唯一分类场（class 体例），库面／公开面／检索索引／prerender-manifest 一律
+#   按本分类派生（⛔ 端点层自写排除 S-7、⛔ 各自手写 S-8）。
+# 五件逐件点名（⛔ 按「相遇」字样批量剔——NOTICEFAM-001 §1.2 五件制度本体必留制度族）。
+REG_CLASS_NOTICE: tuple[tuple[str, str], ...] = (
+    ('TDCA-SIGNOFF-SCENE-ENCOUNTER-001-场景线·相遇专章·签批记录（条例·创始人签批·V1.0生效）.md', '78E74B3A96DDF87A'),
+    ('TDCA-RELEASE-ENCOUNTER-001-相遇·公开说明（中文人读版·对外·脱敏）.md', '97D7F39F4560B0EF'),
+    ('regulation-相遇公开说明-en.md', '530ECAC210AB45CA'),
+    ('regulation-相遇公开说明.yaml', '8825B7253D954174'),
+    ('TDCA-NSFL-COLLAB-NOTICE-V0.3.md', '926B1A1EFA2A776F'),
+)
+_NOTICE_FNS = {f for f, _ in REG_CLASS_NOTICE}
+# import 即验（fail-closed）：五件必须真在 REG_DOCS（分类不造新件、不掩护缺件）
+for _f, _s in REG_CLASS_NOTICE:
+    if (_f, _s) not in REG_DOCS:
+        raise RuntimeError(f"NOTICEFAM-001: 分类件不在 REG_DOCS 或固化哈希不符 {_f!r}（fail-closed）")
+del _f, _s
+# 派生口径（唯一源内派生·⛔ 端点层各自再算）：制度族 86 ＝ 91 − 5；notice 5。
+REGULATION_DOCS: tuple[tuple[str, str], ...] = tuple(x for x in REG_DOCS if x[0] not in _NOTICE_FNS)  # 86
+NOTICE_DOCS: tuple[tuple[str, str], ...] = tuple(x for x in REG_DOCS if x[0] in _NOTICE_FNS)  # 5
+
 # ── SITE3-001 事1（L1SI242）＋ AMEND-1（GSEQ-9927）／AMEND-2（GSEQ-9930）
 #    ＋ READMETOP-001（GSEQ-9936·创始人裁定撤出）──────────────────────────
-# ⭐ 两视图口径·合一为 91（READMETOP-001）：README.md 自 REG_DOCS 撤出——
-#   公开清单口径 ＝ len(REG_DOCS) ＝ 91；制度族视图口径 ＝ 91 − len(REG_LIST_EXCLUDED ＝ 0) ＝ 91；
-#   两口径合一，差额恒 0。排除表结构保留、本体置空（⛔ 删表 T-2），以备后用。
-#   消费者（/api/public/docs 面、检索索引、prerender-manifest、/api/v1/library/regulation）
+# ⭐ 两视图口径（READMETOP-001 起）：README.md 已自 REG_DOCS 撤出；NOTICEFAM-001 起
+#   制度族口径 ＝ len(REGULATION_DOCS) ＝ 86；notice 族口径 ＝ len(NOTICE_DOCS) ＝ 5；
+#   两族各自合一，族内差额恒 0。排除表结构保留、本体置空（⛔ 删表 T-2），以备后用。
+#   消费者（/api/public/docs 面、检索索引、prerender-manifest、/api/v1/library 两面）
 #   一律由本表派生（⛔ 端点层自写排除 S-7、⛔ 各自手写 S-8）。
 # 「撤出之由」（照录裁定）：TDCA-RULING-L1SI242-READMETOP-001（GSEQ-9936）——创始人逐字
 #   「如果在技术上构成妨碍，就撤了」；P3 挂账（README 制度族去留）随本裁定销。
 #   ⛔ 删站上 README 文件（正文面仍 200 可读）、⛔ 动仓内 README.md（仓库说明不在令范围）。
-# 机检差额断言（AMEND-2 事3·仍旧成立）：len(REG_DOCS) − len(族视图 items) ＝ len(REG_LIST_EXCLUDED)
-#   （现 91 − 91 ＝ 0 ＝ len(空表)），不达即测试失败——见 tests/test_library_ops.py::test_regulation_slug_sitetrio_s3。
+# 机检差额断言（AMEND-2 事3·随 NOTICEFAM-001 改口径）：len(REGULATION_DOCS) −
+#   len(族视图 items) ＝ len(REG_LIST_EXCLUDED)（现 86 − 86 ＝ 0 ＝ len(空表)），
+#   另断言 len(REG_DOCS) ＝ 91 ＝ 86 ＋ 5（另编非撤除）——不达即测试失败。
 REG_LIST_EXCLUDED: tuple[tuple[str, str], ...] = (
     # (件名, 明列非制度件之由)——READMETOP-001 起清零（结构保留·⛔ 删表）；
     # 上一版唯一明列件：README.md（之由见 READMETOP-001 裁定照录，本表不再载）。

@@ -56,7 +56,7 @@ export default function DocsHome() {
     <div className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-2xl font-bold">文档库</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        内部试运行版 · 制度 / 帮助二族内容已入库，点开即读
+        内部试运行版 · 制度 / 帮助 / 操作指引 / 说明与通知四族内容已入库，点开即读
       </p>
       <div className="mt-4 rounded-md border bg-muted/50 px-4 py-3 text-sm">
         <strong>怎么用</strong>
@@ -71,10 +71,12 @@ export default function DocsHome() {
         <strong>受邀进入：</strong>建设期站点凭邀请码进入。邀请码凭人工发放——按 TDCA 管理方 指令由系统生成，由 TDCA 管理方 转交受邀者；到期失效，不回收。
       </p>
       <div className="mt-6 rounded-md border px-4 py-3 text-sm">
-        <strong>本库两族</strong>
+        <strong>本库四族</strong>
         <ul className="mt-1 space-y-1 text-muted-foreground">
           <li><strong>制度</strong>：生效中的条例、办法、协议与登记规则。</li>
           <li><strong>帮助</strong>：说明与示例。</li>
+          <li><strong>操作指引</strong>：步骤／做法／操作指引。</li>
+          <li><strong>说明与通知</strong>：另编非制度件（notice 族），公告类说明与通知。</li>
         </ul>
         <p className="mt-2 text-muted-foreground">
           ⭐ 要照着办的进文档库；要读懂为什么的进知识库 ⭐ —— 白皮书／论文／素材库／周刊请走「知识库」（/library，路由不变）。
