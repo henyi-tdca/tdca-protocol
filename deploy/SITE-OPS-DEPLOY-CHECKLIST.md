@@ -132,6 +132,19 @@
       ③ 换发目标件是否已双备份（例六口径）。
       三步缺一即停手补做，⛔「先删后补」。补口：nginx 访问日志已随 daily-db-backup 日备。
 
+- [ ] **例九（-792）内容面变更后同批重建检索索引与预渲染清单**（SITE3-001 事3，L1SI242）：
+      现象——`public/prerender-manifest.json` 停在 2026-11-06（regulation 49／total 74），
+      12-01／12-02 的生效与合并未跟，计数与库面脱节约一个月；`search-index.json` 术语源
+      曾钉死 20261027 旧快照（39 天）；两件产物皆「构建期全量派生」，内容面一动即成旧账；
+      做法——凡**内容面变更**（新增件／生效／合并）后**同批**重跑
+      `node true-source/tdca-site/scripts/build-search-index.mjs`（一次同产
+      `search-index.json` 清单＋九分段＋`prerender-manifest.json`；缺件非空即 exit 1、
+      stderr 逐条具名，⛔ 空数组掩盖漏）；发布清单加两项验收：
+      ① `GET /search-index.json` 之 `sources.terms` exported_at＝当批日期、
+      `sources` 各类条数可与他处核；② `GET /prerender-manifest.json` 之
+      `generated_at`＝当批日期且 `total`＝制度＋白皮书＋论文在册实数（现口径
+      92／2／35＝129，随在册漂移）。
+
 ## 挂账
 
 - 自动 CI 门禁待白名单（期一后半再补）；GitHub 端账号冻结已解除（2026-11 更正），镜像端＝AtomGit＋Gitee＋GitHub 三端，GitHub 同步照 align-tree 法（树同头不同属）。
