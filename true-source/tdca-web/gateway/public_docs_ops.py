@@ -1094,6 +1094,35 @@ _DENY_SET = frozenset(n for names in _DENY_PATHS.values() for n in names)
 _PUBLIC_SET = frozenset(n for names in _PUBLIC_DOCS.values() for n in names)
 _PUBLIC_FAMILY = {n: fam for fam, names in _PUBLIC_DOCS.items() for n in names}
 
+# TAILCLEAN-001 项1（L1SI242，依 TDCA-RULING-L1SI242-TAILCLEAN-001/GSEQ-9949
+# 创始人「把剩下的小事清掉，不要留尾巴」）：slug 跨族统一——documents[].slug
+# 一律去 .md/.yaml 后缀（.json 机读件不在令面·保留原样）；
+# 白名单键（文件名）一字不动：_read_doc 仍以文件名取件 fail-closed；
+# 旧形态（带扩展名）→ 新 slug 之 301 见 _get_doc（照 SITETRIO-001/ROLEMASK-001
+# 先例：路由面跳转非内容响应，落点保留 query；旧 URL 与书签保可用）。
+_SLUG_EXTS = (".md", ".yaml")
+
+
+def _display_slug(fname: str) -> str:
+    """文件名 → 对外 slug：仅去 .md/.yaml 后缀（⛔ 动 .json；⛔ 动白名单键）。"""
+    for _e in _SLUG_EXTS:
+        if fname.endswith(_e):
+            return fname[: -len(_e)]
+    return fname
+
+
+# 族 → 对外 slug（去扩展名）→ 文件名；逐族查重，冲突即启动失败（fail-closed）。
+_FAMILY_SLUGS: dict[str, dict[str, str]] = {}
+for _fam, _names in _PUBLIC_DOCS.items():
+    _slug_map: dict[str, str] = {}
+    for _fn in _names:
+        _ds = _display_slug(_fn)
+        if _ds in _slug_map:
+            raise RuntimeError(
+                f"TAILCLEAN-001 项1: 去扩展名后 slug 冲突 {_fam}/{_ds!r}（fail-closed，⛔ 静默覆盖）")
+        _slug_map[_ds] = _fn
+    _FAMILY_SLUGS[_fam] = _slug_map
+
 # L1SI154-011 段C：清单显示名映射（⛔ 只改显示名，路径与 slug 一字不改，防断链）。
 # 背景：008 段A 只换了六件内容、件名未变，文件名里的 V0.1-DRAFT 与内容面貌（V1.0-FROZEN已生效）
 # 不符；相遇专章按 L1SI176 REPO-MAIN-SETTLE-001 §三取甲更正：对外通用件 CORPUS-059 真名在册，
@@ -1234,7 +1263,7 @@ def _entry(filename: str, raw: bytes, sha: str, family: str) -> dict:
     text = raw.decode("utf-8", "replace")
     return {
         "family": family,
-        "slug": filename,
+        "slug": _display_slug(filename),  # TAILCLEAN-001 项1：对外 slug 去 .md/.yaml
         "filename": filename,
         "display_name": _DISPLAY_NAME.get(filename, filename),  # 仅显示层；路径/slug 不改
         "version": _version_of(filename, text),
@@ -1273,8 +1302,9 @@ def _list_docs(family: str = _FAMILY) -> JSONResponse:
 # 素材族审查请求函文件名去角色名——旧 slug（含角色名）→ 新 slug 之 301（路由面跳转非内容响应，
 # 照 SITETRIO-001 先例；落点保留 query；两挂载 /api/public 与 /api/site 同行为）。
 _LEGACY_DOC_ALIASES = {
+    # TAILCLEAN-001 项1：落点改去扩展名新 slug（一步直达 200；旧两跳 301 收敛为一跳）。
     ("cop-library", "engineering-three/TDCA-REVIEW-REQUEST-20260830-REASONIX.md"):
-        "engineering-three/TDCA-REVIEW-REQUEST-20260830.md",
+        "engineering-three/TDCA-REVIEW-REQUEST-20260830",
 }
 
 
@@ -1282,7 +1312,24 @@ def _get_doc(slug: str, family: str | None = None, request: Request | None = Non
     # L1SI213-REG-FAMMAP-001：族校验改二元组判定——该件不在所请求族之白名单集即 404
     # （fail-closed 语义不变）；family 未给保留旧行为（_PUBLIC_FAMILY 单值回退）。
     if family is not None:
-        if slug not in _PUBLIC_DOCS.get(family, ()):
+        if slug in _FAMILY_SLUGS.get(family, {}):
+            # TAILCLEAN-001 项1：新 slug（去扩展名）直读（映射回白名单文件名）
+            slug = _FAMILY_SLUGS[family][slug]
+        elif slug in _PUBLIC_DOCS.get(family, ()):
+            # TAILCLEAN-001 项1：旧形态（带 .md/.yaml）→ 新 slug 301（旧 URL 保可用）。
+            # 路径按 URL 编码形截取替换（slug 可含 CJK/子路径，⛔ 明文 replace 对编码路径失效）。
+            if request is not None:
+                qs = f"?{request.url.query}" if request.url.query else ""
+                # request.url.path 为解码形（可含 CJK/子路径）：按后缀截取替换。
+                # 响应 location 经客户端以百分号编码读回，断言侧按 quote 形比对。
+                path = request.url.path
+                if not path.endswith(slug):
+                    # 路由路径与 slug 不符：fail-closed 不落跳转
+                    return JSONResponse(with_code({"detail": "该文档不存在或未公开"}, 404), status_code=404)
+                new_path = path[: -len(slug)] + _display_slug(slug)
+                return RedirectResponse(f"{new_path}{qs}", status_code=301)
+            # request 为 None（内部直调）：按文件名直读，不跳转
+        else:
             # ROLEMASK-001 段A：旧 slug（含角色名）→ 新 slug 301（旧 URL 保可用；
             # 白名单外旧名仅此一路径可达，aliases 之外仍 fail-closed 404）。
             new_slug = _LEGACY_DOC_ALIASES.get((family, slug))
