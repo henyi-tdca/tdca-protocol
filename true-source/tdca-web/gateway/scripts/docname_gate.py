@@ -78,11 +78,22 @@ def classify_a(rel: str) -> list[str]:
 
 _UNIQUE_SRC = "_REG_DOCS_SRC"  # public_docs_ops.py 中 REG_DOCS 之导入别名（SINGSRC-001 唯一源）
 
+# NOTICEFAM-001（GSEQ-9943）：源层分类派生别名 → 族键映射
+#（public_docs_ops.py 中 REGULATION_DOCS/NOTICE_DOCS 之导入别名；classification 唯一源派生）。
+_CLASSIFY_SRC = {"_REGULATION_DOCS_SRC": "regulation", "_NOTICE_DOCS_SRC": "notice"}
 
-def _names_from_manifest(base: Path) -> list[str]:
-    """FIXTWO-001 点1：SINGSRC-001 唯一源取数——reg_docs_manifest.py 之 REG_DOCS 字面量
-    （(名, sha) 元组序，系静态字面量，ast 直取，⛔ import 服务代码、⛔ 立第二源）。
-    与 public_docs_ops.py 运行时派生同一事实源。"""
+
+def _classify_src_used(value_node) -> str | None:
+    """该值表达式是否引用源层分类派生别名（NOTICEFAM-001 派生形态）；命中返回对应族键。"""
+    for n in ast.walk(value_node):
+        if isinstance(n, ast.Name) and n.id in _CLASSIFY_SRC:
+            return _CLASSIFY_SRC[n.id]
+    return None
+
+
+def _manifest_pairs(base: Path, varname: str) -> list[tuple[str, str]]:
+    """读 reg_docs_manifest.py 之 Assign/AnnAssign 字面量 (名, sha) 元组序，ast 直取，
+    ⛔ import 服务代码、⛔ 立第二源。未找到即 fail-closed 中止。"""
     src = (base / "reg_docs_manifest.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
     nodes = list(tree.body)
@@ -93,13 +104,36 @@ def _names_from_manifest(base: Path) -> list[str]:
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
             if isinstance(node, ast.Assign):
                 hits = [t.id for t in node.targets
-                        if isinstance(t, ast.Name) and t.id == "REG_DOCS"]
+                        if isinstance(t, ast.Name) and t.id == varname]
             else:
-                hits = [node.target.id] if node.target.id == "REG_DOCS" else []
+                hits = [node.target.id] if node.target.id == varname else []
             if hits and node.value is not None:
-                pairs = ast.literal_eval(node.value)
-                return [fname for fname, _sha in pairs]
-    raise SystemExit("WHITELIST_UNAVAILABLE: reg_docs_manifest.REG_DOCS 未找到，fail-closed 中止")
+                return list(ast.literal_eval(node.value))
+    raise SystemExit(f"WHITELIST_UNAVAILABLE: reg_docs_manifest.{varname} 未找到，fail-closed 中止")
+
+
+def _names_from_manifest(base: Path) -> list[str]:
+    """FIXTWO-001 点1：SINGSRC-001 唯一源取数——reg_docs_manifest.py 之 REG_DOCS 字面量
+    （(名, sha) 元组序，系静态字面量，ast 直取，⛔ import 服务代码、⛔ 立第二源）。
+    与 public_docs_ops.py 运行时派生同一事实源。"""
+    return [fname for fname, _sha in _manifest_pairs(base, "REG_DOCS")]
+
+
+def _names_from_classify_src(base: Path, family: str) -> list[str]:
+    """NOTICEFAM-001：源层分类唯一源派生——REG_DOCS 全集按 REG_CLASS_NOTICE 分类派生
+    （与 reg_docs_manifest.py 运行时派生同一事实源，ast 直取，⛔ import 服务代码）。
+    fail-closed：REG_CLASS_NOTICE 须件件在册且无重名。"""
+    all_pairs = _manifest_pairs(base, "REG_DOCS")
+    notice_pairs = _manifest_pairs(base, "REG_CLASS_NOTICE")
+    notice_fns = {f for f, _s in notice_pairs}
+    all_fns = {n for n, _s in all_pairs}
+    if len(notice_fns) != len(notice_pairs):
+        raise SystemExit("WHITELIST_UNAVAILABLE: reg_docs_manifest.REG_CLASS_NOTICE 内重名，fail-closed 中止")
+    if any(f not in all_fns for f in notice_fns):
+        raise SystemExit("WHITELIST_UNAVAILABLE: REG_CLASS_NOTICE 有件不在 REG_DOCS，fail-closed 中止")
+    if family == "notice":
+        return [f for f, _s in all_pairs if f in notice_fns]
+    return [f for f, _s in all_pairs if f not in notice_fns]
 
 
 def _uses_unique_src(value_node) -> bool:
@@ -110,7 +144,8 @@ def _uses_unique_src(value_node) -> bool:
 
 def load_registry(gateway_dir: Path | None = None):
     """读同层 public_docs_ops.py 之 _PUBLIC_DOCS 与 _DISPLAY_NAME（ast 直取，不 import 服务代码）。
-    字面族 literal_eval 直取；唯一源派生族（FIXTWO-001 点1）改取 reg_docs_manifest.REG_DOCS。
+    字面族 literal_eval 直取；唯一源派生族（FIXTWO-001 点1）改取 reg_docs_manifest.REG_DOCS；
+    源层分类派生族（NOTICEFAM-001）按 REG_DOCS∖REG_CLASS_NOTICE 分类派生取数。
     任一缺失即 fail-closed 中止（闸不可用＝全拒，⛔裸放）；⛔ 放宽 fail-closed。"""
     base = gateway_dir or Path(__file__).resolve().parent.parent
     src = (base / "public_docs_ops.py").read_text(encoding="utf-8")
@@ -128,8 +163,11 @@ def load_registry(gateway_dir: Path | None = None):
                     try:
                         docs[family] = list(ast.literal_eval(v_node))
                     except (ValueError, SyntaxError):
+                        cls_fam = _classify_src_used(v_node) if v_node is not None else None
                         if v_node is not None and _uses_unique_src(v_node):
                             docs[family] = _names_from_manifest(base)
+                        elif cls_fam is not None and cls_fam == family:
+                            docs[family] = _names_from_classify_src(base, cls_fam)
                         else:
                             raise SystemExit(
                                 f"WHITELIST_UNAVAILABLE: _PUBLIC_DOCS[{family}] "

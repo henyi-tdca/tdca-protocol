@@ -42,9 +42,11 @@ const OUT = join(OUT_DIR, 'search-index.json')
 // G2-INGEST-001（L1SI213）：检索新增两族——帮助（help 1 件）／操作指引（ops-guides 17 件）。
 // ⛔ 仅映射与清单追加；既有六族产出一字不改（同生成器同参数，S-1 以既有段 sha256_16 核）。
 // 键序须与白名单文件内族块顺序一致（解析器顺序向后找），故 help/ops-guides 在前。
-const FAMILY_DIRS = { help: 'help', 'ops-guides': 'ops-guides', regulation: 'regulations', whitepapers: 'whitepapers', papers: 'papers', 'cop-library': 'cop-library' }
-const FAMILY_LABEL = { help: '帮助', 'ops-guides': '操作指引', regulation: '制度', whitepapers: '白皮书', papers: '论文', 'cop-library': '素材' }
-const FAMILY_ORDER = ['帮助', '操作指引', '制度', '白皮书', '论文', '素材', '术语', '栏目']
+// NOTICEFAM-001（L1SI242，GSEQ-9943）：notice 族立族——源目录仍为 docs/regulations/
+//（另编非撤除·五件 physically 未移）；索引 url /docs/notice/<件> 与端点同形。
+const FAMILY_DIRS = { help: 'help', 'ops-guides': 'ops-guides', regulation: 'regulations', notice: 'regulations', whitepapers: 'whitepapers', papers: 'papers', 'cop-library': 'cop-library' }
+const FAMILY_LABEL = { help: '帮助', 'ops-guides': '操作指引', regulation: '制度', notice: '说明与通知', whitepapers: '白皮书', papers: '论文', 'cop-library': '素材' }
+const FAMILY_ORDER = ['帮助', '操作指引', '制度', '说明与通知', '白皮书', '论文', '素材', '术语', '栏目']
 
 // ---------------------------------------------------------------- 净名⟶盘名映射（制度族）
 // 来源逐字：NETNAME-001（A 档 41 ＋ 已净名）／NETNAME-002（B 档四件终名）；
@@ -112,8 +114,9 @@ const RENAME_MAP_REG = {
 // 2026-11-09：人机协作工作条例已补件入仓（PUB-CORPUS-104），豁免条清零。
 const EXEMPT_MISSING = {
 }
+// NOTICEFAM-001：notice 五件与制度族同盘目录（docs/regulations/），同走净名⟶盘名映射
 const resolveDiskName = (famKey, entry) =>
-  famKey === 'regulation' ? (RENAME_MAP_REG[entry] ?? entry) : entry
+  (famKey === 'regulation' || famKey === 'notice') ? (RENAME_MAP_REG[entry] ?? entry) : entry
 
 // ---------------------------------------------------------------- 栏目题名录（fail-closed）
 // 题名著者：本树 PAGE_META（/ /overview /about /pages /announcements）＋ -188 对照表同路径题名
@@ -253,7 +256,7 @@ const decodeEntities = (s) => s.replace(/&gt;/g, '>').replace(/&lt;/g, '<').repl
 // 中已非字面形（`tuple(_fname for … in _REG_DOCS_SRC)`，键形 `"regulation": (` 失配），
 // 改自唯一源件 reg_docs_manifest.py 之 REG_DOCS 静态字面量取件名序（与运行时同一事实源）。
 // fail-closed 保持：键失配且唯一源取数失败 ⟹ 硬失败，⛔ 默认空表、⛔ 静默跳过。
-function readRegDocsManifestNames() {
+function readRegDocsManifestNames(famKey = 'regulation') {
   const src = readFileSync(MANIFEST, 'utf8')
   const anchor = 'REG_DOCS: tuple['
   const start = src.indexOf(anchor)
@@ -268,7 +271,20 @@ function readRegDocsManifestNames() {
   if (pairs.length === 0) throw new Error('reg_docs_manifest.py: REG_DOCS 字面量解析得零件（⛔猜）')
   const names = pairs.map((m) => m[1])
   if (new Set(names).size !== names.length) throw new Error('reg_docs_manifest.py: REG_DOCS 件名重复（fail-closed）')
-  return names
+  // NOTICEFAM-001（GSEQ-9943）：字面键失配回退唯一源时按源层分类派生——
+  // REG_CLASS_NOTICE 五件为 notice 族，其余为 regulation（⛔ 回退取全量 91：
+  // 分类已立，全量即双计）。分类件数 import 闸（源件内）＝5，此处再数一遍 fail-closed。
+  const nAnchor = 'REG_CLASS_NOTICE: tuple['
+  const nStart = src.indexOf(nAnchor)
+  if (nStart < 0) throw new Error('reg_docs_manifest.py: REG_CLASS_NOTICE 未找到（fail-closed）')
+  const nEnd = src.indexOf('\n)', nStart)
+  if (nEnd < 0) throw new Error('reg_docs_manifest.py: REG_CLASS_NOTICE 块闭合未找到（fail-closed）')
+  const noticeNames = new Set(
+    [...src.slice(nStart, nEnd).matchAll(/\('([^'\n]+)',\s*'([0-9A-F]{16})'\)/g)].map((m) => m[1]))
+  if (noticeNames.size !== 5) throw new Error(`reg_docs_manifest.py: REG_CLASS_NOTICE 解析得 ${noticeNames.size} 件（须 5，fail-closed）`)
+  const picked = names.filter((n) => famKey === 'notice' ? noticeNames.has(n) : !noticeNames.has(n))
+  if (picked.length === 0) throw new Error(`reg_docs_manifest.py: 分类 ${famKey} 派生得 0 件（fail-closed）`)
+  return picked
 }
 
 function readWhitelist() {
@@ -282,7 +298,8 @@ function readWhitelist() {
     const k = src.indexOf(key, i)
     if (k < 0) {
       // FIXTWO-001 点2：字面键失配——允为唯一源派生族，回退唯一源取数；取数亦败 ⟹ 硬失败。
-      out[fam] = readRegDocsManifestNames()
+      // NOTICEFAM-001：回退按族分类派生（regulation 86／notice 5）。
+      out[fam] = readRegDocsManifestNames(fam)
       continue
     }
     let depth = 1
@@ -467,7 +484,7 @@ for (const [famKey, items] of Object.entries(whitelist)) {
     // 其余族照旧版——md 取 H1 解析、yaml 取 display_name（禁则表共用，残留由零内部编号自校兜底）
     const pubName = entry.split('/').pop().replace(/\.(md|yaml)$/, '')
     let meta
-    if (famKey === 'regulation') {
+    if (famKey === 'regulation' || famKey === 'notice') {
       const ym = entry.endsWith('.yaml') ? yamlEntry(text, entry) : null
       meta = {
         title: pubName,
@@ -560,7 +577,7 @@ for (const f of FAMILY_ORDER) counts[f] = entries.filter((e) => e.family === f).
 // FRONTEND-PERF-001（L1SI207）：998KB 单件索引改「清单＋按族分段」按需装载。
 // search-index.json 退为清单（元数据＋分段目录，无 entries）；条目按族落 search-index.seg.*.json，
 // 素材族 290 条过大再对半两段；检索逻辑一字未改（装载侧合并后同源喂 searchEntries）。
-const SEG_FAMILY_KEY = { 帮助: 'help', 操作指引: 'ops-guides', 制度: 'regulation', 白皮书: 'whitepaper', 论文: 'paper', 素材: 'material', 术语: 'term', 栏目: 'column' }
+const SEG_FAMILY_KEY = { 帮助: 'help', 操作指引: 'ops-guides', 制度: 'regulation', '说明与通知': 'notice', 白皮书: 'whitepaper', 论文: 'paper', 素材: 'material', 术语: 'term', 栏目: 'column' }
 const SEG_PARTS = { 素材: 2 } // 最大族对半分段，单段 ≤ 全量 1/4
 
 const segments = []
@@ -611,7 +628,8 @@ console.log(`✓ public/search-index.json 清单＋${segments.length} 分段生�
 // missing 非空时本脚本早已 exit 1（逐条具名在 stderr），落盘此处必为零缺（⛔ 空数组掩盖漏）。
 // 发布流程固定项：凡内容面变更（新增件／生效／合并）后同批重跑本脚本——
 // 落点 deploy/SITE-OPS-DEPLOY-CHECKLIST.md 例九（-792 载入）。
-const DOC_FAMILY_KEYS = { regulation: '制度', whitepapers: '白皮书', papers: '论文' }
+// NOTICEFAM-001：notice（说明与通知）入预渲染族——另编非撤除、五件仍预渲染，total 恒 128
+const DOC_FAMILY_KEYS = { regulation: '制度', notice: '说明与通知', whitepapers: '白皮书', papers: '论文' }
 const prerenderFamilies = {}
 let prerenderTotal = 0
 for (const [famKey, label] of Object.entries(DOC_FAMILY_KEYS)) {
