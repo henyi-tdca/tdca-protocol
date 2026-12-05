@@ -24,7 +24,17 @@ const GATEWAY = join(ROOT, 'true-source', 'tdca-web', 'gateway', 'public_docs_op
 // 文本直取之（⛔ 立第二源、⛔ 固化导出产物——每次构建从源重新生成）。
 const MANIFEST = join(ROOT, 'true-source', 'tdca-web', 'gateway', 'reg_docs_manifest.py')
 const DOCS = join(ROOT, 'docs')
-const TERMS_YAML = join(ROOT, 'docs', 'terms', 'TDCA-TERMINOLOGY-REGISTRY-V1.0-EXPORT-20261027-151条机读快照.yaml')
+// SITE3-001 事2（L1SI242，依 TDCA-HANDOFF-EXEC-L1SI242-SITE3-001 §二）：术语取「构建当日快照」——
+// 仓内 EXPORT 件可有多份，一律取文件名日期最新者（⛔ 钉死旧件路径、⛔ 以旧快照充当日 S-5）；
+// 解析条数不再写死（旧硬断言 151 随导出演进而失效），fail-closed 只看非空与形态。
+const TERMS_DIR = join(ROOT, 'docs', 'terms')
+const termsExports = readdirSync(TERMS_DIR)
+  .filter((n) => /^TDCA-TERMINOLOGY-REGISTRY-V1\.0-EXPORT-\d{8}-.+\.yaml$/.test(n))
+  .sort()
+if (termsExports.length === 0) {
+  throw new Error('docs/terms 无术语 EXPORT 快照（fail-closed，⛔ 空表构建）')
+}
+const TERMS_YAML = join(TERMS_DIR, termsExports[termsExports.length - 1])
 const APP_TSX = join(ROOT, 'true-source', 'tdca-site', 'src', 'App.tsx')
 const OUT_DIR = join(ROOT, 'true-source', 'tdca-site', 'public')
 const OUT = join(OUT_DIR, 'search-index.json')
@@ -521,8 +531,8 @@ if (missing.length > 0) {
   console.error(`✗ 白名单件在磁盘缺失 ${missing.length} 件（非豁免）：\n  ${missing.join('\n  ')}`)
   process.exit(1)
 }
-if (terms.length !== 151) {
-  console.error(`✗ 术语快照解析得 ${terms.length} 条，应为 151`)
+if (terms.length === 0) {
+  console.error(`✗ 术语快照解析得 0 条（${TERMS_YAML}，fail-closed）`)
   process.exit(1)
 }
 
@@ -564,7 +574,7 @@ const doc = {
   generated_by: 'tdca-site scripts/build-search-index.mjs（构建时静态生成·清单＋分段）',
   sources: {
     public_docs: 'gateway/public_docs_ops.py 在册公开清单（唯一权威源，只读）',
-    terms: `docs/terms 术语快照（151 条，exported_at ${termsExportedAt}）`,
+    terms: `docs/terms 术语快照（${terms.length} 条，${TERMS_YAML.split(/[\\/]/).pop()}，exported_at ${termsExportedAt}）`,
     columns: 'tdca-site App.tsx 静态路由 ∩ COLUMN_TITLES 题名录（动作页/检索页除外）',
   },
   counts,
@@ -587,6 +597,25 @@ for (const seg of segments) {
   writeFileSync(join(OUT_DIR, seg.file), `${JSON.stringify({ spec: 'TDCA-SEARCH-INDEX-V2-SEG', family: seg.family, entries: slice })}\n`, 'utf8')
 }
 console.log(`✓ public/search-index.json 清单＋${segments.length} 分段生成：共 ${entries.length} 条`)
+
+// SITE3-001 事3（L1SI242，依 TDCA-HANDOFF-EXEC-L1SI242-SITE3-001 §三）：prerender-manifest
+// 同批重建——三族计数与库面（在册公开清单）同数，与上方索引同源同批产出；
+// missing 非空时本脚本早已 exit 1（逐条具名在 stderr），落盘此处必为零缺（⛔ 空数组掩盖漏）。
+// 发布流程固定项：凡内容面变更（新增件／生效／合并）后同批重跑本脚本——
+// 落点 deploy/SITE-OPS-DEPLOY-CHECKLIST.md 例九（-792 载入）。
+const DOC_FAMILY_KEYS = { regulation: '制度', whitepapers: '白皮书', papers: '论文' }
+const prerenderFamilies = {}
+let prerenderTotal = 0
+for (const [famKey, label] of Object.entries(DOC_FAMILY_KEYS)) {
+  const n = counts[label] ?? 0
+  prerenderFamilies[famKey] = n
+  prerenderTotal += n
+}
+writeFileSync(join(OUT_DIR, 'prerender-manifest.json'),
+  `${JSON.stringify({ generated_at: new Date().toISOString(), families: prerenderFamilies,
+    total: prerenderTotal, missing }, null, 2)}\n`, 'utf8')
+console.log(`✓ public/prerender-manifest.json 同批重建：total ${prerenderTotal}` +
+  `（regulation ${prerenderFamilies.regulation}／whitepapers ${prerenderFamilies.whitepapers}／papers ${prerenderFamilies.papers}）`)
 for (const f of FAMILY_ORDER) console.log(`  ${f}: ${counts[f]}`)
 console.log(`  栏目页来源: ${columns.length} 项静态路由`)
 if (exempted.length > 0) {
