@@ -296,7 +296,7 @@ def _check_family(family: str) -> None:
 
 @router.get("/families")
 def library_families(request: Request):
-    """文库族列表。匿名仅返 _OPEN_FAMILIES 九族（⛔ 泄他族名）；
+    """文库族列表。匿名仅返 _OPEN_FAMILIES 十族（⛔ 泄他族名）；
     会话通过则返全闭集（回归照旧）。"""
     try:
         _require_session_user(request)
@@ -304,6 +304,11 @@ def library_families(request: Request):
     except HTTPException:
         authed = False
     counts = _counts(include_retired=_want_retired(request))
+    # NOTICEFAM-001（GSEQ-9943）部署复测实证：docs 表按存储 family 计数，notice 族五件
+    # 存储 family 未动（⛔动存储值），DB 无 notice 行致族清单角标 0（页签 0 与件目 5 矛盾）。
+    # 角标口径改为源层分类唯一源：notice＝len(_NOTICE_WHITELIST)（5·件目同源派生）。
+    counts = dict(counts)
+    counts["notice"] = len(_NOTICE_WHITELIST)
     if not authed:
         items = [{"family": f, "name": _FAMILIES[f],
                   "count": counts.get(f, 0)} for f in _OPEN_FAMILIES]
