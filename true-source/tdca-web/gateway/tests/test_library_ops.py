@@ -181,6 +181,8 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     # 可复算式（SITE3-001 事1-c）：族端点条目数＝REG_DOCS 条数−明列非制度件数，差额须恰为剔出件
     assert len(library_ops._REG_DOCS_SRC) - len(library_ops._REG_LIST_EXCLUDED) == n_reg
     assert set(library_ops._REG_LIST_EXCLUDED) <= set(library_ops._REG_WHITELIST)
+    # AMEND-2 事3 机检差额（结构断言·⛔ 靠人记）：len(REG_DOCS) − len(族视图 items) ＝ len(排除表)
+    assert len(library_ops._REG_DOCS_SRC) - len(d["items"]) == len(library_ops._REG_LIST_EXCLUDED)
     # 替代守护（DEBTFIX-001 #1 异审要求）：条数维度＝区间守护＋白名单内部一致性
     # （零重复／.yaml 计数对齐见下）；来源维度由 OPS-003 在册固化哈希件（sha256_16
     # 逐件承载）守护，本测不重复造快照值。

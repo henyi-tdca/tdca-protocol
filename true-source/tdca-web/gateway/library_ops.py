@@ -60,8 +60,13 @@ _REG_DIR = Path("/docs/regulations")
 # 固化哈希亦出自本源，⛔再各写一套）；批次依据注释已随件迁入源件；件名与内容零改动。
 # 对账断言：tests/test_reg_corpus_singsrc.py（两面件数差须 0，异即构建失败）。
 from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # noqa: E402
+# SITE3-001 事1＋AMEND-2（GSEQ-9930）：明列非制度件取源层共享表 REG_LIST_EXCLUDED
+# （唯一源件内定义，含两视图口径同表与「不在源层」之由；⛔ 端点层自写排除 S-7）。
+from reg_docs_manifest import REG_LIST_EXCLUDED as _REG_LIST_EXCLUDED_SRC  # noqa: E402
 
 _REG_WHITELIST = {_fname: _sha for _fname, _sha in _REG_DOCS_SRC}
+# 制度族视图之排除键（公开清单口径不受影响：README 仍在 _REG_WHITELIST／公开面 92 内）
+_REG_LIST_EXCLUDED: tuple[str, ...] = tuple(_fname for _fname, _why in _REG_LIST_EXCLUDED_SRC)
 
 
 # ── SITETRIO-001 S-3（GSEQ-9149，2026-11-26）：族内 slug 形制——对外 slug 去 .md 后缀 ──
@@ -80,17 +85,9 @@ for _fname in _REG_WHITELIST:
         raise RuntimeError(f"SITETRIO-001 S-3: 去 .md 后 slug 冲突 {_dslug!r}（fail-closed，⛔ 静默覆盖）")
     _REG_DISPLAY[_dslug] = _fname
 
-# ── SITE3-001 事1（L1SI242，依 TDCA-HANDOFF-EXEC-L1SI242-SITE3-001 §一＋
-# TDCA-RULING-L1SI242-DEFAULT2-001「非制度件剔出制度族」GSEQ-9924）──
-# 族端点件目派生自 REG_DOCS 单一权威源（TRIFACE-001 同源同口径），明列非制度件剔出族列表：
-# ① README.md——照 TDCA-RECORD-L1SI241-DOCID-BASE-003「README ⛔ 制度件」；
-#   文件本体仍在站（⛔删、⛔改公开题名、⛔动正文面），仅从族端点件目不列。
-# ② §1.2 六件（SIGNOFF-SCENE-ENCOUNTER-001 签批记录／RELEASE-ENCOUNTER-001／
-#   regulation-相遇公开说明 中·英·机读三件／NSFL-COLLAB-NOTICE-V0.3）——令面「只登记、不动」，
-#   去留另候创始人裁（智库 P3 挂账），本批仍在列、⛔动。
-# 可复算式（族端点条目数）＝ len(REG_DOCS) − len(_REG_LIST_EXCLUDED)
-#                      ＝ 92 − 1（README）＝ 91；差额构成＝明列非制度件（README 一件）。
-_REG_LIST_EXCLUDED: tuple[str, ...] = ("README.md",)
+# §1.2 六件（TDCA-SIGNOFF-SCENE-ENCOUNTER-001 签批记录／TDCA-RELEASE-ENCOUNTER-001／
+# regulation-相遇公开说明 中·英·机读三件／TDCA-NSFL-COLLAB-NOTICE-V0.3）——令面「只登记、
+# 不动」：去留另候创始人裁（智库 P3 挂账），本批仍在列、⛔ 动（登记于 SITE3-001 §1.2）。
 
 
 def _reg_read(slug: str):
@@ -324,7 +321,8 @@ def library_list(family: str, request: Request):
             {"family": "regulation", "name": _FAMILIES["regulation"], "count": len(items),
              "items": items,
              "note": "制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 单一权威源 "
-                     "（92 件）−明列非制度件（1 件＝README）＝91 件（SITE3-001 事1，L1SI242）；"
+                     "（公开清单口径 92）−源层共享表 REG_LIST_EXCLUDED 明列非制度件（1 件＝README）"
+                     "＝91（SITE3-001 事1＋AMEND-2 两视图口径，L1SI242）；"
                      "正文经 /regulation/{slug} 读取"},
             nature="real")
     _session_or_open(request, family)

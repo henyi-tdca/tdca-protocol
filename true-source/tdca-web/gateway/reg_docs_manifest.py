@@ -131,6 +131,25 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     ('闭环结算材料清单.md', '49DB35AE43795E7A'),
 )
 
+# ── SITE3-001 事1（L1SI242）＋ AMEND-1（GSEQ-9927）／AMEND-2（GSEQ-9930）──
+# ⭐ 两视图两口径·同表登记（⛔ 各自手写、⛔ 两句并存无出处）：
+#   公开清单口径 ＝ len(REG_DOCS) ＝ 92（已入站公开件·含 README.md）——
+#     消费者：/api/public/docs 面、检索索引（build-search-index.mjs）、prerender-manifest；
+#   制度族视图口径 ＝ 公开清单 − len(REG_LIST_EXCLUDED) ＝ 91（剔明列非制度件）——
+#     消费者：/api/v1/library/regulation 件目面（族端点派生自本表，⛔ 端点层自写排除 S-7）；
+#   二者差额 ＝ len(REG_LIST_EXCLUDED)（现 ＝ 1 ＝ README.md）。
+# 「为何不在源层剔 README」之由（AMEND-2 事2 登记）：README.md 系已入站公开件——
+#   TDCA-RECORD-L1SI241-DOCID-BASE-003 仅判「README ⛔ 制度件」，未判「⛔ 公开件」，
+#   公开清单口径仍载之（92 含 README）；其制度族去留另候创始人裁（智库 P3 挂账）。
+#   若未来裁定去留：改本表一处，两视图随派生同动（共享表即为此而设）。
+# 机检差额断言（AMEND-2 事3）：len(REG_DOCS) − len(族视图 items) ＝ len(REG_LIST_EXCLUDED)，
+#   不达即测试失败——见 tests/test_library_ops.py::test_regulation_slug_sitetrio_s3。
+REG_LIST_EXCLUDED: tuple[tuple[str, str], ...] = (
+    # (件名, 明列非制度件之由)
+    ('README.md', 'TDCA-RECORD-L1SI241-DOCID-BASE-003「README ⛔ 制度件」；'
+                  '公开件身份不变（AMEND-2 登记），去留候创始人裁（P3 挂账）'),
+)
+
 # ---------------------------------------------------------------------
 # SINGSRC-001 import 即验（fail-closed，异即 import 败＝构建失败，⛔仅日志告警）：
 # ① 源内件名零重复 ② sha256_16 形态（16 位大写十六进制）
