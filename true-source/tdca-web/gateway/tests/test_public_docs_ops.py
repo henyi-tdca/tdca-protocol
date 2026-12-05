@@ -26,6 +26,7 @@ client = TestClient(app)
 
 _DOCS = list(public_docs_ops._PUBLIC_DOCS["regulation"])  # 本面既有用例锁定 regulation 族
 _HELP_DOCS = list(public_docs_ops._PUBLIC_DOCS["help"])  # L1SI188-NAV-FIX-003 项3：帮助族
+_NOTICE_FIXTURE = list(public_docs_ops._PUBLIC_DOCS["notice"])  # NOTICEFAM-001：notice 族
 
 _EXTRA = "TDCA-UNLISTED-PROBE-SECRET.md"  # L1SI213-REG-FAMMAP-001：README.md 已随 REG-COMPLETE-001 入 regulation 白名单（令验收①要求其 200），负向探针改用真·未入站件
 _YILEI = "TDCA-SIGNOFF-SCENE-ENCOUNTER-001-场景线·相遇专章·签批记录（条例·创始人签批·V1.0生效）.md"
@@ -43,6 +44,10 @@ def _docs_dir(tmp_path, monkeypatch):
         body = (f"件号测试占位\n版本: **V1.0-TEST**\n想验证 想贡献 想带走 {name}\n").encode("utf-8")
         (d / name).write_bytes(body)
     (d / _EXTRA).write_text("未入站件不得出现", encoding="utf-8")
+    # NOTICEFAM-001（GSEQ-9943）：notice 族夹具（覆盖目录全族共用，平铺同夹）
+    for name in _NOTICE_FIXTURE:
+        body = (f"件号测试占位\n版本: **V9.9-TEST**\n正文占位 {name}\n").encode("utf-8")
+        (d / name).write_bytes(body)
     # L1SI180-TERMS-004/005：_YILEI（签批记录）已改写零命中并入册上站，乙类负向前提解除，不再作暗桩
     monkeypatch.setenv("TDCA_PUBLIC_DOCS_DIR", str(d))
     public_docs_ops._hits.clear()
@@ -87,12 +92,19 @@ def test_yilei_batch2_now_listed():
     listed = {e["filename"] for e in r_list.json()["documents"]}
     for name in (
         "配置权市场授权追认附记.md",
-        _YILEI,
         "TDCA-TEMPLATE-AUTH-001-生效注记.md",
     ):
         assert name in listed
         r_get = client.get(f"/api/public/docs/regulation/{name}")
         assert r_get.status_code == 200, r_get.text[:200]
+    # NOTICEFAM-001（GSEQ-9943）：签批记录（原乙类）源层另编 notice 族——
+    # 仍在公开清单（另编非撤除），族路径改 /notice/；regulation 族路径随之 404。
+    r_notice = client.get("/api/public/docs/notice")
+    assert r_notice.status_code == 200, r_notice.text[:200]
+    assert _YILEI in {e["filename"] for e in r_notice.json()["documents"]}
+    r_get = client.get(f"/api/public/docs/notice/{_YILEI}")
+    assert r_get.status_code == 200, r_get.text[:200]
+    assert client.get(f"/api/public/docs/regulation/{_YILEI}").status_code == 404
 
 
 def test_unknown_family_404():

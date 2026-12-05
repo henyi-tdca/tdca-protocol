@@ -6,6 +6,8 @@ export const DOCS_ROUTE_TITLES: Record<string, string> = {
   '/docs': '文档库',
   '/docs/papers': '论文族文档',
   '/docs/regulation': '条例族文档',
+  // NOTICEFAM-001（L1SI242）：/docs/notice 人读族页（值照预渲染实读同口径）
+  '/docs/notice': '说明与通知族文档',
   '/docs/whitepapers': '白皮书族文档',
   // SITEFIX-001（L1SI238）处一乙案：/use 两路标题缺口——无预渲染产物（登录受护面不入 sitemap，
   // 沿 /authorization/panel 先例），直载态 title 停首页壳值；此处补客户端导航 title，值照 PageShell 实读。

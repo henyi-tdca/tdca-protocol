@@ -141,7 +141,11 @@ def test_m5_sandbox_applicant_forced():
 
 # ---- 裁定③：公开面归属人脱敏（不泄露用户名原文）----
 def test_m5_owner_desensitized():
+    # NOTICEFAM-001 事B（TDCA-RULING-L1SI242-NOTICEFAM-001·GSEQ-9943）：
+    # 期望值更正——取「对外不显『创始人』」一侧：owner_display 为角色泛化值
+    # （现返「用户」），并断言不含人名／不含「创始人」字样；⛔ 改对外呈现代码。
     r = client.get("/api/v1/agents/AGENT-M5-FULL/dashboard")
     d = r.json()["data"]
-    assert d["profile"]["owner_display"] == "创始人"   # founder→角色口径
+    assert d["profile"]["owner_display"] == "用户"       # 角色泛化值（NOTICEFAM-001 事B 更正）
+    assert "创始人" not in d["profile"]["owner_display"]
     assert "founder" not in str(d["profile"])          # 用户名不出现在公开画像

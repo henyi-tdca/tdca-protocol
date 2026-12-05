@@ -45,4 +45,8 @@ export const FAMILIES: { key: string; label: string; desc: string }[] = [
   // DOCS-INDEX-001：操作指引族入文档列表（在册后端 /api/site/docs/ops-guides 已列 17 件；
   // 标签与描述对齐 tdca-frontend DOCS-FAMILY-001 口径，⛔ 另造列表数据）
   { key: 'ops-guides', label: '操作指引', desc: '步骤／做法／操作指引' },
+  // NOTICEFAM-001（L1SI242，GSEQ-9943）：notice 族（说明与通知）入文档库族清单——
+  // 后端 /api/site/docs/notice 已列 5 件（另编非制度件，源目录仍 docs/regulations/）；
+  // 标签对齐后端族名「说明与通知」口径（⛔ 另造列表数据）
+  { key: 'notice', label: '说明与通知', desc: '说明／通知类另编件（非制度族）' },
 ]

@@ -30,6 +30,10 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from error_codes import with_code  # L1SI153 段一：拒绝体仅增设 code 字段
 from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # SINGSRC-001 唯一源
+# NOTICEFAM-001（GSEQ-9943）：源层分类派生——制度族取 class:regulation（86）、
+# notice 族取 class:notice（5），唯一源内派生（⛔ 端点层各自再算）。
+from reg_docs_manifest import REGULATION_DOCS as _REGULATION_DOCS_SRC
+from reg_docs_manifest import NOTICE_DOCS as _NOTICE_DOCS_SRC
 
 router = APIRouter(prefix="/api/public", tags=["public-docs"])
 # 别名路由：与主路由同一实现（同一处理函数），仅为前端不改（施工令 §二）
@@ -49,7 +53,10 @@ _FAMILY_DIRS = {"regulation": "regulations", "whitepapers": "whitepapers", "pape
     # TDCA-HANDOFF-EXEC-L1SI234-ADAPTPUB-001 §一（依据链：TDCA-RULING-L1SI234-FOURITEM-001 第2项按丙
     # ＋创始人本框逐字「挂到站上供人自助下载——放在所有权市场栏目，作为入口接入只读文件」；非静默扩面）：
     # 「接入适配包」族立族——源目录 docs/adapt/（18 件对外净名版，人读 6＋机读 12）
-    "adapt": "adapt"}
+    "adapt": "adapt",
+    # NOTICEFAM-001（L1SI242，GSEQ-9943）：「说明与通知」族立族——源目录仍为
+    # docs/regulations/（另编非撤除·五件 physically 未移；⛔ 移文件 A-1）
+    "notice": "regulations"}
 _PUBLIC_DOCS = {
     # L1SI188-NAV-FIX-003 项3（依据链：RULING-L1SI188-SITE-NAV-001「整组按推荐」→ NAV-FIX-001 → -003；非静默扩面）：
     # 「帮助」族立族一件——文字逐字搬自前端 /help 页（三条路＋联系块空栏口径），⛔ 未新写内容；件在 docs/help/
@@ -83,8 +90,11 @@ _PUBLIC_DOCS = {
     ),
     # SINGSRC-001（2026-12-02）：本面改由唯一源 reg_docs_manifest.REG_DOCS 派生
     # （件名序＝源序，与库面同一事实源，⛔再各写一套）；上方沿革注释保留；
-    # 对账断言见 tests/test_reg_corpus_singsrc.py（两面件数差须 0，异即构建失败）。
-    "regulation": tuple(_fname for _fname, _sha in _REG_DOCS_SRC),
+    # 对账断言见 tests/test_reg_corpus_singsrc.py（两族各自件数差须 0，异即构建失败）。
+    # NOTICEFAM-001（GSEQ-9943）：regulation 改由源层分类 REGULATION_DOCS 派生
+    #（86·五件非制度件另编 notice 族）；notice 族同批立（5·文件仍在 docs/regulations/）。
+    "regulation": tuple(_fname for _fname, _sha in _REGULATION_DOCS_SRC),
+    "notice": tuple(_fname for _fname, _sha in _NOTICE_DOCS_SRC),
     # L1SI154-010：白皮书 2 件全量（已全量扫六类内部编号零命中）
     "whitepapers": (
     "TDCA-AI-GOVERNANCE-WP-001.md",
