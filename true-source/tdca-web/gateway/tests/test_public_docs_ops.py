@@ -289,7 +289,12 @@ def test_cross_family_same_name_readme_both_readable(tmp_path, monkeypatch):
     fail-closed 语义不变：他族在册件经本族取仍 404。
     DOCNAME-001（L1SI225）整改后注：cop-library 裸名 README.md 已改名
     cop-library-族索引说明.md（甲类 A1），本用例 cop 侧随新在册名更新——
-    跨族同读判定意不变（regulation/README.md 为 S-5 停手豁免件，仍在册）。"""
+    跨族同读判定意不变（regulation/README.md 为 S-5 停手豁免件，仍在册）。
+    READMETOP-001（L1SI242·GSEQ-9936 创始人裁定「如果在技术上构成妨碍，就撤了」）：
+    regulation 侧 README 自公开清单撤出（不列·不进索引·不进预渲染）——公开面随之
+    fail-closed 404；可读性由库面读路径保留（可读不列件·正文面仍 200，见
+    test_library_ops::test_regulation_slug_sitetrio_s3）。本用例 regulation 侧断言
+    随裁定改 404；cop 侧不变。"""
     reg = tmp_path / "regulations"
     cop = tmp_path / "cop-library"
     reg.mkdir()
@@ -301,13 +306,11 @@ def test_cross_family_same_name_readme_both_readable(tmp_path, monkeypatch):
                         lambda family=public_docs_ops._FAMILY: dirs.get(family))
     r1 = client.get("/api/public/docs/regulation/README.md")
     r2 = client.get("/api/public/docs/cop-library/cop-library-族索引说明.md")
-    assert r1.status_code == 200, r1.text[:200]
+    assert r1.status_code == 404, r1.text[:200]  # READMETOP-001：撤出公开清单＝公开面 404
     assert r2.status_code == 200, r2.text[:200]
-    d1, d2 = r1.json(), r2.json()
-    assert d1["bytes"] != d2["bytes"]
-    assert "制度区索引页" in d1["content"]
+    d2 = r2.json()
     assert "素材库" in d2["content"]
-    assert d1["family"] == "regulation" and d2["family"] == "cop-library"
+    assert d2["family"] == "cop-library"
     r3 = client.get(f"/api/public/docs/cop-library/{_DOCS[0]}")  # 制度族件经素材族取：fail-closed 404
     assert r3.status_code == 404
 
