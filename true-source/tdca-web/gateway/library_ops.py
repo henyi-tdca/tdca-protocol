@@ -63,10 +63,18 @@ from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # noqa: E402
 # SITE3-001 事1＋AMEND-2（GSEQ-9930）：明列非制度件取源层共享表 REG_LIST_EXCLUDED
 # （唯一源件内定义，含两视图口径同表与「不在源层」之由；⛔ 端点层自写排除 S-7）。
 from reg_docs_manifest import REG_LIST_EXCLUDED as _REG_LIST_EXCLUDED_SRC  # noqa: E402
+# READMETOP-001（GSEQ-9936）：可读不列件（README 撤出清单后正文面仍 200 之据，
+# 源层登记⛔端点层自写）；读路径白名单＝REG_DOCS ∪ 本表。
+from reg_docs_manifest import REG_READABLE as _REG_READABLE_SRC  # noqa: E402
 
 _REG_WHITELIST = {_fname: _sha for _fname, _sha in _REG_DOCS_SRC}
-# 制度族视图之排除键（公开清单口径不受影响：README 仍在 _REG_WHITELIST／公开面 92 内）
+# 制度族视图之排除键（READMETOP-001：README 已撤出 REG_DOCS，本键现为空元组；
+# 结构保留随源表，⛔ 端点层自写排除 S-7）
 _REG_LIST_EXCLUDED: tuple[str, ...] = tuple(_fname for _fname, _why in _REG_LIST_EXCLUDED_SRC)
+# 读路径白名单（READMETOP-001）：件目仍只出 _REG_WHITELIST（91）；读路径并「可读不列」
+# 件（README 正文面撤后仍 200·令面），旧 .md URL 之 301（S-3）随之保留。
+_REG_READABLE: dict[str, str] = {_f: _s for _f, _s in _REG_READABLE_SRC}
+_REG_READ_WHITELIST: dict[str, str] = {**_REG_WHITELIST, **_REG_READABLE}
 
 
 # ── SITETRIO-001 S-3（GSEQ-9149，2026-11-26）：族内 slug 形制——对外 slug 去 .md 后缀 ──
@@ -79,7 +87,9 @@ def _reg_display_slug(fname: str) -> str:
 
 
 _REG_DISPLAY: dict[str, str] = {}  # 对外 slug（去 .md）→ 白名单文件名
-for _fname in _REG_WHITELIST:
+# READMETOP-001：映射表并「可读不列」件（README：slug「README」→ 文件名 README.md），
+# 仅服务读路径与 301，不进件目。
+for _fname in _REG_READ_WHITELIST:
     _dslug = _reg_display_slug(_fname)
     if _dslug in _REG_DISPLAY:
         raise RuntimeError(f"SITETRIO-001 S-3: 去 .md 后 slug 冲突 {_dslug!r}（fail-closed，⛔ 静默覆盖）")
@@ -91,9 +101,10 @@ for _fname in _REG_WHITELIST:
 
 
 def _reg_read(slug: str):
-    """制度族白名单读路径：仅白名单 slug；文件现算哈希须与固化值一致（fail-closed）。"""
+    """制度族读路径：仅读白名单（含「可读不列」件）slug；文件现算哈希须与固化值一致（fail-closed）。
+    （READMETOP-001：读白名单＝清单 91 件 ∪ 可读不列件；件目面仍只列 91。）"""
     if (not slug or "/" in slug or "\\" in slug or ".." in slug
-            or slug not in _REG_WHITELIST):
+            or slug not in _REG_READ_WHITELIST):
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     path = _REG_DIR / slug
     try:
@@ -101,7 +112,7 @@ def _reg_read(slug: str):
     except OSError:
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     digest = hashlib.sha256(body).hexdigest().upper()[:16]
-    if digest != _REG_WHITELIST[slug]:
+    if digest != _REG_READ_WHITELIST[slug]:
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     return body.decode("utf-8", "replace")
 
@@ -311,8 +322,10 @@ def library_list(family: str, request: Request):
         return redir
     if family == "regulation":
         # SITETRIO-001 S-3：slug/title 去 .md 后缀呈现（白名单键不动）
-        # SITE3-001 事1：件目＝REG_DOCS 全量 − _REG_LIST_EXCLUDED（明列非制度件，现＝README 一件）；
-        # 闭环结算六部随 SINGSRC-001 入源即在列；§1.2 六件只登记不动（见上方注释）。
+        # SITE3-001 事1：件目＝REG_DOCS 全量 − _REG_LIST_EXCLUDED（明列非制度件）；
+        # READMETOP-001（GSEQ-9936 创始人裁定撤出）：README 已自 REG_DOCS 撤出、
+        # 排除表清零，件目＝91 − 0 ＝ 91（两口径合一）；
+        # 闭环结算六部随 SINGSRC-001 入源即在列；§1.2 其余非制度件只登记不动（见上方注释）。
         items = [{"slug": _reg_display_slug(slug), "title": _reg_display_slug(slug),
                   "synced_at": None, "has_content": True}
                  for slug in sorted(_REG_WHITELIST)
@@ -321,8 +334,8 @@ def library_list(family: str, request: Request):
             {"family": "regulation", "name": _FAMILIES["regulation"], "count": len(items),
              "items": items,
              "note": "制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 单一权威源 "
-                     "（公开清单口径 92）−源层共享表 REG_LIST_EXCLUDED 明列非制度件（1 件＝README）"
-                     "＝91（SITE3-001 事1＋AMEND-2 两视图口径，L1SI242）；"
+                     "（公开清单口径 91·READMETOP-001 撤出 README）−源层共享表 "
+                     "REG_LIST_EXCLUDED 明列非制度件（现 0 件）＝91（两口径合一）；"
                      "正文经 /regulation/{slug} 读取"},
             nature="real")
     _session_or_open(request, family)
@@ -353,7 +366,7 @@ def library_detail(family: str, slug: str, request: Request):
     if family == "regulation":
         # SITETRIO-001 S-3：旧 slug（带 .md，白名单键形）→ 新 slug 301（旧 URL 保可用；
         # 照 _FAMILY_ALIASES 先例：301 为路由面跳转非内容响应，落点保留 query）。
-        if slug.endswith(".md") and slug in _REG_WHITELIST:
+        if slug.endswith(".md") and slug in _REG_READ_WHITELIST:
             qs = f"?{request.url.query}" if request.url.query else ""
             return RedirectResponse(f"/api/v1/library/regulation/{_reg_display_slug(slug)}{qs}",
                                     status_code=301)

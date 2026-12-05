@@ -255,8 +255,16 @@ const decodeEntities = (s) => s.replace(/&gt;/g, '>').replace(/&lt;/g, '<').repl
 // fail-closed 保持：键失配且唯一源取数失败 ⟹ 硬失败，⛔ 默认空表、⛔ 静默跳过。
 function readRegDocsManifestNames() {
   const src = readFileSync(MANIFEST, 'utf8')
-  if (src.indexOf('REG_DOCS') < 0) throw new Error('reg_docs_manifest.py: REG_DOCS 未找到')
-  const pairs = [...src.matchAll(/\('([^'\n]+)',\s*'([0-9A-F]{16})'\)/g)]
+  const anchor = 'REG_DOCS: tuple['
+  const start = src.indexOf(anchor)
+  if (start < 0) throw new Error('reg_docs_manifest.py: REG_DOCS 未找到')
+  // READMETOP-001（L1SI242）：解析须限定 REG_DOCS 块本体——源件其后另有
+  // REG_LIST_EXCLUDED（现空）／REG_READABLE（可读不列件·README）二元组字面量，
+  // 全域正则会将其误取回（README 回流 ⟹ 92）。块界＝锚点至首个行首闭合括号。
+  const end = src.indexOf('\n)', start)
+  if (end < 0) throw new Error('reg_docs_manifest.py: REG_DOCS 块闭合未找到（fail-closed）')
+  const block = src.slice(start, end)
+  const pairs = [...block.matchAll(/\('([^'\n]+)',\s*'([0-9A-F]{16})'\)/g)]
   if (pairs.length === 0) throw new Error('reg_docs_manifest.py: REG_DOCS 字面量解析得零件（⛔猜）')
   const names = pairs.map((m) => m[1])
   if (new Set(names).size !== names.length) throw new Error('reg_docs_manifest.py: REG_DOCS 件名重复（fail-closed）')

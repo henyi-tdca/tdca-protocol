@@ -4,8 +4,8 @@
 
 源形照录：library_ops._REG_WHITELIST 86 件（含批次依据注释）＋ 闭环结算净名六件
 （MERGEALL-001 D组入站，sha256_16=站上在役现算，NETGEN-001 实证六件全同）。
-行序＝公开面在役序（92 全量权威序）；库面跟随本序（仅 README.md 与
-人机协作工作条例相邻换位，件名与内容零改动，SINGSRC-001 回报载明）。
+行序＝公开面在役序（91 全量权威序·READMETOP-001 起 README 撤出清单）；
+库面与公开面两口径合一（SINGSRC-001／READMETOP-001 回报载明）。
 对账断言：tests/test_reg_corpus_singsrc.py（两面件数差须 0，异即构建失败）。
 """
 
@@ -81,8 +81,11 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     # 读取面 49→55 补齐六件；固化值照令面实算表逐位核过（以容器在役目录
     # /docs/regulations 实算为准，六件全符）；⛔ 改既有 49 项、⛔ 动 _reg_read 逻辑
     # ENCNAME-002（L1SI226，创始人取甲）：EN/机读两件改净名（新件同内容同 sha），
-    # 旧名退出扫描面（白名单除名＝不再服务）；README 因 L67/L68 随改自身 sha 变，固化值重算同步。
-    ('README.md', 'E4D68F6BE0922438'),
+    # 旧名退出扫描面（白名单除名＝不再服务）。
+    # READMETOP-001（L1SI242，依 TDCA-RULING-…-READMETOP-001·GSEQ-9936 创始人
+    # 「如果在技术上构成妨碍，就撤了」）：README.md 自本清单撤出（92→91）——
+    # ⛔ 删站上文件（正文面仍 200）、⛔ 动仓内 README.md；站位由 REG_LIST_EXCLUDED
+    # 清零注记（结构保留）。
     ('TDCA-NSFL-COLLAB-NOTICE-V0.3.md', '926B1A1EFA2A776F'),
     # CONTENT-CLOSE-001（L1SI224，依 TDCA-HANDOFF-EXEC-L1SI224-CONTENT-CLOSE-001 甲块）：
     # 五件入站（机读/英文对等在册对等版，同件多版本应齐）；固化值以容器在役目录
@@ -131,23 +134,31 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     ('闭环结算材料清单.md', '49DB35AE43795E7A'),
 )
 
-# ── SITE3-001 事1（L1SI242）＋ AMEND-1（GSEQ-9927）／AMEND-2（GSEQ-9930）──
-# ⭐ 两视图两口径·同表登记（⛔ 各自手写、⛔ 两句并存无出处）：
-#   公开清单口径 ＝ len(REG_DOCS) ＝ 92（已入站公开件·含 README.md）——
-#     消费者：/api/public/docs 面、检索索引（build-search-index.mjs）、prerender-manifest；
-#   制度族视图口径 ＝ 公开清单 − len(REG_LIST_EXCLUDED) ＝ 91（剔明列非制度件）——
-#     消费者：/api/v1/library/regulation 件目面（族端点派生自本表，⛔ 端点层自写排除 S-7）；
-#   二者差额 ＝ len(REG_LIST_EXCLUDED)（现 ＝ 1 ＝ README.md）。
-# 「为何不在源层剔 README」之由（AMEND-2 事2 登记）：README.md 系已入站公开件——
-#   TDCA-RECORD-L1SI241-DOCID-BASE-003 仅判「README ⛔ 制度件」，未判「⛔ 公开件」，
-#   公开清单口径仍载之（92 含 README）；其制度族去留另候创始人裁（智库 P3 挂账）。
-#   若未来裁定去留：改本表一处，两视图随派生同动（共享表即为此而设）。
-# 机检差额断言（AMEND-2 事3）：len(REG_DOCS) − len(族视图 items) ＝ len(REG_LIST_EXCLUDED)，
-#   不达即测试失败——见 tests/test_library_ops.py::test_regulation_slug_sitetrio_s3。
+# ── SITE3-001 事1（L1SI242）＋ AMEND-1（GSEQ-9927）／AMEND-2（GSEQ-9930）
+#    ＋ READMETOP-001（GSEQ-9936·创始人裁定撤出）──────────────────────────
+# ⭐ 两视图口径·合一为 91（READMETOP-001）：README.md 自 REG_DOCS 撤出——
+#   公开清单口径 ＝ len(REG_DOCS) ＝ 91；制度族视图口径 ＝ 91 − len(REG_LIST_EXCLUDED ＝ 0) ＝ 91；
+#   两口径合一，差额恒 0。排除表结构保留、本体置空（⛔ 删表 T-2），以备后用。
+#   消费者（/api/public/docs 面、检索索引、prerender-manifest、/api/v1/library/regulation）
+#   一律由本表派生（⛔ 端点层自写排除 S-7、⛔ 各自手写 S-8）。
+# 「撤出之由」（照录裁定）：TDCA-RULING-L1SI242-READMETOP-001（GSEQ-9936）——创始人逐字
+#   「如果在技术上构成妨碍，就撤了」；P3 挂账（README 制度族去留）随本裁定销。
+#   ⛔ 删站上 README 文件（正文面仍 200 可读）、⛔ 动仓内 README.md（仓库说明不在令范围）。
+# 机检差额断言（AMEND-2 事3·仍旧成立）：len(REG_DOCS) − len(族视图 items) ＝ len(REG_LIST_EXCLUDED)
+#   （现 91 − 91 ＝ 0 ＝ len(空表)），不达即测试失败——见 tests/test_library_ops.py::test_regulation_slug_sitetrio_s3。
 REG_LIST_EXCLUDED: tuple[tuple[str, str], ...] = (
-    # (件名, 明列非制度件之由)
-    ('README.md', 'TDCA-RECORD-L1SI241-DOCID-BASE-003「README ⛔ 制度件」；'
-                  '公开件身份不变（AMEND-2 登记），去留候创始人裁（P3 挂账）'),
+    # (件名, 明列非制度件之由)——READMETOP-001 起清零（结构保留·⛔ 删表）；
+    # 上一版唯一明列件：README.md（之由见 READMETOP-001 裁定照录，本表不再载）。
+)
+
+# ── READMETOP-001（续上）：可读不列件 ──
+# README.md 撤出清单（两口径合一 91）后，令面要求其正文面撤后仍 200（只移出清单：
+# 不列、不进索引、不进预渲染）——故读本件单列「可读不列」表（件名＋固化哈希照撤出前
+# 原值，正文零改动故哈希不变）；读路径白名单＝REG_DOCS ∪ 本表，件目／索引／预渲染
+# 仅取 REG_DOCS（README 不出现其中）。
+# ⛔ 用本表回添件目（端点层自写 S-7）｜⛔ 删站上文件（T-1）｜⛔ 动仓内 README.md。
+REG_READABLE: tuple[tuple[str, str], ...] = (
+    ('README.md', 'E4D68F6BE0922438'),
 )
 
 # ---------------------------------------------------------------------
