@@ -309,6 +309,10 @@ def library_families(request: Request):
     # 角标口径改为源层分类唯一源：notice＝len(_NOTICE_WHITELIST)（5·件目同源派生）。
     counts = dict(counts)
     counts["notice"] = len(_NOTICE_WHITELIST)
+    # TAILCLEAN-001 项2（L1SI242，GSEQ-9949）：regulation 角标同 notice 先例改源层
+    # 分类唯一源——件目派生＝len(_REG_WHITELIST)−len(_REG_LIST_EXCLUDED)（同 library_list
+    # 派生式，badge≡件目数逐族成立）；DB 无 regulation 行（⛔动存储值），docs 表计数恒 0 不可用。
+    counts["regulation"] = len([_s for _s in _REG_WHITELIST if _s not in _REG_LIST_EXCLUDED])
     if not authed:
         items = [{"family": f, "name": _FAMILIES[f],
                   "count": counts.get(f, 0)} for f in _OPEN_FAMILIES]
