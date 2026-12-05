@@ -279,3 +279,19 @@ def test_notice_family_families_badge_noticeFam_001(_docs_table):
     assert items["notice"]["count"] == 5 == len(library_ops._NOTICE_WHITELIST)
     d = client.get("/api/v1/library/notice").json()["data"]
     assert items["notice"]["count"] == d["count"]
+
+
+def test_tailclean001_family_badge_equals_items_all_ten(_docs_table):
+    """TAILCLEAN-001 项2（L1SI242，GSEQ-9949「把剩下的小事清掉」）：族角标断言——
+    匿名 /families 之 family.badge ≡ /{family} 件目 len(items)，逐族成立（开放十族全数）；
+    fail-closed：任一不等即红（⛔ 为过测试放宽断言）。"""
+    rf = client.get("/api/v1/library/families")
+    assert rf.status_code == 200, rf.text[:200]
+    badges = {x["family"]: x["count"] for x in rf.json()["data"]["items"]}
+    assert set(badges) == set(library_ops._OPEN_FAMILIES)
+    for fam in library_ops._OPEN_FAMILIES:
+        rl = client.get(f"/api/v1/library/{fam}")
+        assert rl.status_code == 200, (fam, rl.status_code, rl.text[:200])
+        data = rl.json()["data"]
+        assert badges[fam] == len(data["items"]), (
+            fam, "badge", badges[fam], "items", len(data["items"]))
