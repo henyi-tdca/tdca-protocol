@@ -124,12 +124,13 @@ describe('MIGRATE 批7：站点地图 ≡ 真源清单（prerender-routes.mjs SI
     return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])
   })()
 
-  it('条目数≡真源清单数（机取机算，⛔手编塞条目；62 条口径＝57+1+3−1+1+1（MERGEALL-001 D组 +1））', () => {
+  it('条目数≡真源清单数（机取机算，⛔手编塞条目；63 条口径＝57+1+3−1+1+1+1（MERGEALL-001 D组 +1、NOTICEFAM-001 /docs/notice +1））', () => {
     // L1SI218-ALIAS301-001 项2（GSEQ-8493）：/acceptance 公示面入预渲染，57→58
     // SITEA-RESIDUAL-001 余项1（GSEQ-8809）：/register /formal /market-sim 三公开页补入，58→61
     // SITEA-RESIDUAL-001 余项2：/authorization/panel（受护面）移出，61→60
     // DUALCH-021 上批：/dual-channel 公示面入预渲染，60→61（存量口径未跟上批，B1-001 顺手修）
-    expect(CANONICAL_SITEMAP).toHaveLength(62)
+    // NOTICEFAM-001（L1SI242，GSEQ-9943）：/docs/notice 人读族页入图，62→63
+    expect(CANONICAL_SITEMAP).toHaveLength(63)
     expect(SITEMAP_ENTRIES).toHaveLength(CANONICAL_SITEMAP.length)
     expect(new Set(SITEMAP_ENTRIES)).toEqual(new Set(CANONICAL_SITEMAP))
   })
