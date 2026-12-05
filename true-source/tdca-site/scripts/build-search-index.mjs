@@ -258,9 +258,9 @@ function readRegDocsManifestNames() {
   const anchor = 'REG_DOCS: tuple['
   const start = src.indexOf(anchor)
   if (start < 0) throw new Error('reg_docs_manifest.py: REG_DOCS 未找到')
-  // READMETOP-001（L1SI242）：解析须限定 REG_DOCS 块本体——源件其后另有
-  // REG_LIST_EXCLUDED（现空）／REG_READABLE（可读不列件·README）二元组字面量，
-  // 全域正则会将其误取回（README 回流 ⟹ 92）。块界＝锚点至首个行首闭合括号。
+  // READMETOP-001-AMEND-1（GSEQ-9938）登记：块界限定为**更稳写法**（防将来源件内
+  // 任何同类二元组字面量被全域正则误取），非为兼容某张表——当时所防之
+  // 「可读不列表」已随彻底撤删除，本解析仍保留（fail-closed 语义不变）。
   const end = src.indexOf('\n)', start)
   if (end < 0) throw new Error('reg_docs_manifest.py: REG_DOCS 块闭合未找到（fail-closed）')
   const block = src.slice(start, end)

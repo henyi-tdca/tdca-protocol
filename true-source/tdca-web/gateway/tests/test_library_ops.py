@@ -170,7 +170,8 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     count＝白名单在册实数（随 OPS-003 在册件数，不写死）；.yaml 后缀属令面未点名，保留原样；
     白名单键与固化哈希不动。
     SITE3-001 事1（L1SI242）：count＝len(REG_DOCS)−len(_REG_LIST_EXCLUDED)（剔 README 非制度件，
-    文件本体仍在站）；闭环结算六部在列；README 不在件目（仍经 /regulation/README 可读＝正文面不动）。"""
+    文件本体仍在站）；闭环结算六部在列；README 不在件目。
+    READMETOP-001-AMEND-1（GSEQ-9938 彻底撤）：README 读端点随 404（单源无例外）。"""
     # 件目：无 .md 后缀 slug；count＝REG_DOCS 全量−明列非制度件（动态，⛔写死——DEBTFIX-001 #1）；
     # 同族零重复
     r = client.get("/api/v1/library/regulation")
@@ -203,16 +204,15 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     assert all(listed[f]["has_content"] for f in
                ("闭环结算条例", "闭环结算管理办法", "闭环结算操作规范",
                 "闭环结算流程", "闭环结算模板集", "闭环结算材料清单"))
-    # 旧 slug（白名单键形）→ 301 且落点＝去 .md 新 slug
+    # README 读端点（READMETOP-001-AMEND-1·GSEQ-9938 彻底撤·第二次改口照实登记）：
+    # README 已撤出 REG_DOCS 单源——旧 .md URL 与直读路径皆 404（301 仅对白名单键）；
+    # 前令（GSEQ-9937）曾断言 README.md→301／README 可读，本件随裁定改 404（⛔ 视为掩败）。
     r2 = client.get("/api/v1/library/regulation/README.md", follow_redirects=False)
-    assert r2.status_code == 301, (r2.status_code, r2.text[:200])
-    assert r2.headers["location"].endswith("/api/v1/library/regulation/README")
+    assert r2.status_code == 404, (r2.status_code, r2.text[:200])
     r3 = client.get("/api/v1/library/regulation/README.md?x=1", follow_redirects=False)
-    assert r3.status_code == 301
-    assert r3.headers["location"].endswith("/api/v1/library/regulation/README?x=1")
-    # 新 slug 不再被 301（直读路径；本机无 /docs/regulations 文件体 → 404 而非 301）
+    assert r3.status_code == 404
     r4 = client.get("/api/v1/library/regulation/README", follow_redirects=False)
-    assert r4.status_code != 301, r4.headers.get("location")
+    assert r4.status_code == 404, r4.text[:200]
     # 未知 slug 仍 404（fail-closed 不动）
     assert client.get("/api/v1/library/regulation/NO-SUCH-REG.md",
                       follow_redirects=False).status_code == 404

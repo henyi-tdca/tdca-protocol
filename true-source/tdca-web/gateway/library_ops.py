@@ -63,18 +63,14 @@ from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # noqa: E402
 # SITE3-001 事1＋AMEND-2（GSEQ-9930）：明列非制度件取源层共享表 REG_LIST_EXCLUDED
 # （唯一源件内定义，含两视图口径同表与「不在源层」之由；⛔ 端点层自写排除 S-7）。
 from reg_docs_manifest import REG_LIST_EXCLUDED as _REG_LIST_EXCLUDED_SRC  # noqa: E402
-# READMETOP-001（GSEQ-9936）：可读不列件（README 撤出清单后正文面仍 200 之据，
-# 源层登记⛔端点层自写）；读路径白名单＝REG_DOCS ∪ 本表。
-from reg_docs_manifest import REG_READABLE as _REG_READABLE_SRC  # noqa: E402
 
 _REG_WHITELIST = {_fname: _sha for _fname, _sha in _REG_DOCS_SRC}
 # 制度族视图之排除键（READMETOP-001：README 已撤出 REG_DOCS，本键现为空元组；
 # 结构保留随源表，⛔ 端点层自写排除 S-7）
 _REG_LIST_EXCLUDED: tuple[str, ...] = tuple(_fname for _fname, _why in _REG_LIST_EXCLUDED_SRC)
-# 读路径白名单（READMETOP-001）：件目仍只出 _REG_WHITELIST（91）；读路径并「可读不列」
-# 件（README 正文面撤后仍 200·令面），旧 .md URL 之 301（S-3）随之保留。
-_REG_READABLE: dict[str, str] = {_f: _s for _f, _s in _REG_READABLE_SRC}
-_REG_READ_WHITELIST: dict[str, str] = {**_REG_WHITELIST, **_REG_READABLE}
+# READMETOP-001-AMEND-1（GSEQ-9938·彻底撤）：读路径单源＝_REG_WHITELIST——
+# 曾试「可读不列表＋并集」被本件撤销（撤即撤净·⛔ 为保可读再造第三张表 U-1）：
+# README 读端点随 404（/api/v1/library/regulation/README 与旧 .md URL 同），文件本体仍在。
 
 
 # ── SITETRIO-001 S-3（GSEQ-9149，2026-11-26）：族内 slug 形制——对外 slug 去 .md 后缀 ──
@@ -87,9 +83,7 @@ def _reg_display_slug(fname: str) -> str:
 
 
 _REG_DISPLAY: dict[str, str] = {}  # 对外 slug（去 .md）→ 白名单文件名
-# READMETOP-001：映射表并「可读不列」件（README：slug「README」→ 文件名 README.md），
-# 仅服务读路径与 301，不进件目。
-for _fname in _REG_READ_WHITELIST:
+for _fname in _REG_WHITELIST:
     _dslug = _reg_display_slug(_fname)
     if _dslug in _REG_DISPLAY:
         raise RuntimeError(f"SITETRIO-001 S-3: 去 .md 后 slug 冲突 {_dslug!r}（fail-closed，⛔ 静默覆盖）")
@@ -101,10 +95,10 @@ for _fname in _REG_READ_WHITELIST:
 
 
 def _reg_read(slug: str):
-    """制度族读路径：仅读白名单（含「可读不列」件）slug；文件现算哈希须与固化值一致（fail-closed）。
-    （READMETOP-001：读白名单＝清单 91 件 ∪ 可读不列件；件目面仍只列 91。）"""
+    """制度族白名单读路径：仅白名单 slug；文件现算哈希须与固化值一致（fail-closed）。
+    （READMETOP-001-AMEND-1·彻底撤：README 不在白名单，其读端点 404——单源无例外。）"""
     if (not slug or "/" in slug or "\\" in slug or ".." in slug
-            or slug not in _REG_READ_WHITELIST):
+            or slug not in _REG_WHITELIST):
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     path = _REG_DIR / slug
     try:
@@ -112,7 +106,7 @@ def _reg_read(slug: str):
     except OSError:
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     digest = hashlib.sha256(body).hexdigest().upper()[:16]
-    if digest != _REG_READ_WHITELIST[slug]:
+    if digest != _REG_WHITELIST[slug]:
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     return body.decode("utf-8", "replace")
 
@@ -366,7 +360,7 @@ def library_detail(family: str, slug: str, request: Request):
     if family == "regulation":
         # SITETRIO-001 S-3：旧 slug（带 .md，白名单键形）→ 新 slug 301（旧 URL 保可用；
         # 照 _FAMILY_ALIASES 先例：301 为路由面跳转非内容响应，落点保留 query）。
-        if slug.endswith(".md") and slug in _REG_READ_WHITELIST:
+        if slug.endswith(".md") and slug in _REG_WHITELIST:
             qs = f"?{request.url.query}" if request.url.query else ""
             return RedirectResponse(f"/api/v1/library/regulation/{_reg_display_slug(slug)}{qs}",
                                     status_code=301)
