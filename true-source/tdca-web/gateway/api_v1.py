@@ -1225,8 +1225,15 @@ class LoginRequest(BaseModel):
 def auth_login(req: LoginRequest, request: Request):
     """M3: 登录（PBKDF2 校验 → 签发 TDCA-SES 会话；单会话制，旧会话即吊销）。
     F-5（2026-10-10）：失败登录计入 IP|用户名 滑动窗限流（只计失败，成功不耗额度；
-    超限 429 fail-closed，文案仍不区分账号不存在/口令错）。"""
+    超限 429 fail-closed，文案仍不区分账号不存在/口令错）。
+    MLPSIMPL-001 项6（2026-12-06）：滑动窗内失败 ≥5 次 → 锁 30 分钟（423）；
+    锁定事件落 nca_chain 审计＋日志级告警（见 _login_lock_fire）。"""
     rate_key = f"{_client_ip(request)}|{req.username}"
+    # 锁定闸先于限流闸：锁定期内一律 423（不消耗限流额度、不触发额外审计）
+    locked = _login_lock_until(rate_key)
+    if locked:
+        raise HTTPException(
+            423, "登录失败次数过多，账号已临时锁定 30 分钟，请稍后再试")
     if not _login_rate_ok(rate_key):
         raise HTTPException(429, f"登录尝试过于频繁（每账号每 IP 每小时 ≤{_LOGIN_MAX} 次），请稍后再试")
     with get_session() as s:
@@ -1236,6 +1243,10 @@ def auth_login(req: LoginRequest, request: Request):
         role = user.role if user else None
     if not ok:
         _login_rate_record(rate_key)
+        fails = len(_login_hits.get(rate_key, []))
+        if fails >= _LOGIN_LOCK_THRESHOLD:
+            _login_lock_fire(rate_key, fails)  # 审计＋告警后返回 423
+            raise HTTPException(423, "登录失败次数过多，账号已临时锁定 30 分钟")
         raise HTTPException(401, "用户名或密码错误")
     token, expires_at = issue_session(req.username)
     return _nca_watermark({
@@ -1313,6 +1324,50 @@ def _login_rate_ok(key: str) -> bool:
     now = _time.time()
     hits = [t for t in _login_hits.get(key, []) if now - t < _LOGIN_WINDOW_S]
     return len(hits) < _LOGIN_MAX
+
+
+# ── MLPSIMPL-001 项6（L1SI243，2026-12-06，等保 8.1.4.1 b）：登录失败锁定＋审计＋告警 ──
+# 同一 IP|用户名 滑动窗内失败 ≥5 次 → 锁 30 分钟（阈值/时长可经环境变量配，缺省即判据值）；
+# 锁定事件双留痕：① nca_chain 审计一条（动作名封闭枚举 user_login_locked；键经 sha256[:12]
+# 脱敏——照 auth_deny_log 隐私口径，⛔ IP/用户名明文入档）；② 日志级告警（stderr 一行＋
+# JSONL 留痕，照 auth_deny_log R-3/R-5 降级告警先例；告警任何失败不抛异常、不反转登录裁决）。
+_LOGIN_LOCK_THRESHOLD = int(os.environ.get("TDCA_LOGIN_LOCK_THRESHOLD", "5"))
+_LOGIN_LOCK_SECONDS = int(os.environ.get("TDCA_LOGIN_LOCK_SECONDS", "1800"))  # 30 分钟
+_LOGIN_LOCK_ALERT_LOG = os.environ.get("TDCA_LOGIN_LOCK_ALERT_LOG", "/data/login_lock_alerts.jsonl")
+_login_locks: Dict[str, float] = {}               # key(IP|username) → 解锁时刻 epoch
+
+
+def _login_lock_until(key: str) -> float:
+    """返回解锁时刻 epoch；无锁或锁已过期返回 0.0（读取即裁剪过期锁）。"""
+    until = _login_locks.get(key, 0.0)
+    if until and until <= _time.time():
+        _login_locks.pop(key, None)
+        return 0.0
+    return until
+
+
+def _login_lock_fire(key: str, fails: int) -> None:
+    """触发锁定：写锁表＋审计链＋日志级告警（全程 best-effort，不阻断主流程）。"""
+    until = _time.time() + _LOGIN_LOCK_SECONDS
+    _login_locks[key] = until
+    until_iso = datetime.fromtimestamp(until, timezone.utc).isoformat()
+    masked = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+    try:
+        _nca_append("user_login_locked", "auth://login",
+                    artifact_path=f"auth://login-lock/{masked}/{until_iso}",
+                    prov="real", subject_ref=masked)
+    except Exception:
+        pass  # 审计失败不反转锁定裁决（告警/审计皆 best-effort 口径）
+    try:
+        with open(_LOGIN_LOCK_ALERT_LOG, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"ts": datetime.now(timezone.utc).isoformat(),
+                                 "event": "login_lock", "key_masked": masked,
+                                 "fails": fails, "locked_until": until_iso},
+                                ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+    print(f"TDCA-LOGIN-LOCK-ALERT key={masked} fails={fails} until={until_iso}",
+          file=sys.stderr)
 
 
 class RegisterRequest(BaseModel):
