@@ -32,6 +32,11 @@ _EXTRA = "TDCA-UNLISTED-PROBE-SECRET.md"  # L1SI213-REG-FAMMAP-001：README.md �
 _YILEI = "TDCA-SIGNOFF-SCENE-ENCOUNTER-001-场景线·相遇专章·签批记录（条例·创始人签批·V1.0生效）.md"
 
 
+def _sl(fname: str) -> str:
+    """TAILCLEAN-001 项1：对外 slug（去 .md/.yaml）——详情请求与断言统一口径。"""
+    return public_docs_ops._display_slug(fname)
+
+
 @pytest.fixture(autouse=True)
 def _docs_dir(tmp_path, monkeypatch):
     d = tmp_path / "docs" / "regulations"
@@ -71,7 +76,12 @@ def test_anonymous_list_only_public_eight():
 
 def test_anonymous_get_doc_sha256_matches():
     name = _DOCS[0]
-    r = client.get(f"/api/public/docs/regulation/{name}")
+    # TAILCLEAN-001 项1：旧形态（带 .md）→ 新 slug 301；新 slug 直读 200
+    r_old = client.get(f"/api/public/docs/regulation/{name}", follow_redirects=False)
+    assert r_old.status_code == 301, r_old.text[:200]
+    from urllib.parse import quote as _q
+    assert _q(_sl(name)) in r_old.headers["location"]
+    r = client.get(f"/api/public/docs/regulation/{_sl(name)}")
     assert r.status_code == 200, r.text[:200]
     data = r.json()
     raw = data["content"].encode("utf-8")
@@ -95,16 +105,16 @@ def test_yilei_batch2_now_listed():
         "TDCA-TEMPLATE-AUTH-001-生效注记.md",
     ):
         assert name in listed
-        r_get = client.get(f"/api/public/docs/regulation/{name}")
+        r_get = client.get(f"/api/public/docs/regulation/{_sl(name)}")
         assert r_get.status_code == 200, r_get.text[:200]
     # NOTICEFAM-001（GSEQ-9943）：签批记录（原乙类）源层另编 notice 族——
     # 仍在公开清单（另编非撤除），族路径改 /notice/；regulation 族路径随之 404。
     r_notice = client.get("/api/public/docs/notice")
     assert r_notice.status_code == 200, r_notice.text[:200]
     assert _YILEI in {e["filename"] for e in r_notice.json()["documents"]}
-    r_get = client.get(f"/api/public/docs/notice/{_YILEI}")
+    r_get = client.get(f"/api/public/docs/notice/{_sl(_YILEI)}")
     assert r_get.status_code == 200, r_get.text[:200]
-    assert client.get(f"/api/public/docs/regulation/{_YILEI}").status_code == 404
+    assert client.get(f"/api/public/docs/regulation/{_sl(_YILEI)}").status_code == 404
 
 
 def test_unknown_family_404():
@@ -120,7 +130,7 @@ def test_help_family_list_and_detail():
     assert data["count"] == len(_HELP_DOCS)
     assert all(e["family"] == "help" for e in data["documents"])
     name = _HELP_DOCS[0]
-    r2 = client.get(f"/api/public/docs/help/{name}")
+    r2 = client.get(f"/api/public/docs/help/{_sl(name)}")
     assert r2.status_code == 200, r2.text[:200]
     assert "想验证" in r2.json()["content"] and "想带走" in r2.json()["content"]
     # 别名路由同实现
@@ -133,8 +143,8 @@ def test_alias_same_implementation():
     assert r2.status_code == 200
     assert r1.json() == r2.json()
     name = _DOCS[1]
-    ra = client.get(f"/api/site/docs/regulation/{name}")
-    rb = client.get(f"/api/public/docs/regulation/{name}")
+    ra = client.get(f"/api/site/docs/regulation/{_sl(name)}")
+    rb = client.get(f"/api/public/docs/regulation/{_sl(name)}")
     assert ra.status_code == rb.status_code == 200
     assert ra.json() == rb.json()
 
@@ -179,12 +189,14 @@ def test_display_name_mapping_no_draft():
         assert fname in docs, f"映射键不在在册清单: {fname}"
         assert "DRAFT" not in disp and "未生效" not in disp, disp
     for fname, e in docs.items():
-        assert e["slug"] == fname and e["filename"] == fname  # 路径/slug 不改
+        assert e["slug"] == _sl(fname) and e["filename"] == fname  # TAILCLEAN-001 项1：slug 去扩展名、filename 不动
         assert e["display_name"] == mapped.get(fname, fname)  # 未映射件=文件名
         assert e["sha256_16"] == e["sha256"].upper()[:16]  # 哈希口径不变
-    # 旧路径取件仍 200，取件包壳同样带显示名，sha 口径不变
+    # 旧路径取件仍可达（301→新 slug 200），取件包壳同样带显示名，sha 口径不变
     name = next(iter(mapped))
-    r2 = client.get(f"/api/public/docs/regulation/{name}")
+    r_old = client.get(f"/api/public/docs/regulation/{name}", follow_redirects=False)
+    assert r_old.status_code == 301, r_old.text[:200]  # TAILCLEAN-001 项1：旧形态 301
+    r2 = client.get(f"/api/public/docs/regulation/{_sl(name)}")
     assert r2.status_code == 200, r2.text[:200]
     body2 = r2.json()
     assert body2["display_name"] == mapped[name]
@@ -317,7 +329,7 @@ def test_cross_family_same_name_readme_both_readable(tmp_path, monkeypatch):
     monkeypatch.setattr(public_docs_ops, "_docs_dir",
                         lambda family=public_docs_ops._FAMILY: dirs.get(family))
     r1 = client.get("/api/public/docs/regulation/README.md")
-    r2 = client.get("/api/public/docs/cop-library/cop-library-族索引说明.md")
+    r2 = client.get("/api/public/docs/cop-library/cop-library-族索引说明")  # TAILCLEAN-001 项1：新 slug（去 .md）直读
     assert r1.status_code == 404, r1.text[:200]  # READMETOP-001：撤出公开清单＝公开面 404
     assert r2.status_code == 200, r2.text[:200]
     d2 = r2.json()
@@ -333,7 +345,9 @@ def test_rolemask001_legacy_slug_301(tmp_path, monkeypatch):
     新 slug 200；两挂载（/api/public 与 /api/site）同行为；未改名之他件不受影响（404）。"""
     d = tmp_path / "docs" / "engineering-three"  # env 覆盖时该目录即族目录（⛔不再含族名层）
     d.mkdir(parents=True)
-    new_slug = "engineering-three/TDCA-REVIEW-REQUEST-20260830.md"
+    # TAILCLEAN-001 项1：别名落点＝去扩展名新 slug（ROLEMASK 旧名 301 一步直达）；
+    # 带扩展名旧形态另依项1 令 301→新 slug（见 test_tailclean001_slug_unified_no_ext）。
+    new_slug = "engineering-three/TDCA-REVIEW-REQUEST-20260830"
     old_slug = "engineering-three/TDCA-REVIEW-REQUEST-20260830-REASONIX.md"
     (d / "TDCA-REVIEW-REQUEST-20260830.md").write_text("审查请求函（脱敏测试件）", encoding="utf-8")
     monkeypatch.setenv("TDCA_PUBLIC_DOCS_DIR", str(tmp_path / "docs"))
@@ -351,3 +365,41 @@ def test_rolemask001_legacy_slug_301(tmp_path, monkeypatch):
                     follow_redirects=False)
     assert r4.status_code == 404  # aliases 之外仍 fail-closed
     public_docs_ops._hits.clear()
+
+
+def test_tailclean001_slug_unified_no_ext():
+    """TAILCLEAN-001 项1（L1SI242，GSEQ-9949）：slug 跨族统一——
+    每族 documents[].slug 皆不含 .md/.yaml；notice 五件「含扩展名形态」逐件 301→200
+    （两挂载 /api/public 与 /api/site 同行为）；白名单键（filename）一字不动。"""
+    # 1) 全族（静态）：逐族 slug 映射唯一、无扩展名、白名单件一件不缺（导入期 fail-closed 同款口径）
+    for fam, names in public_docs_ops._PUBLIC_DOCS.items():
+        smap = public_docs_ops._FAMILY_SLUGS[fam]
+        assert len(smap) == len(names), (fam, len(smap), len(names))
+        for fname in names:
+            ds = public_docs_ops._display_slug(fname)
+            assert not ds.endswith((".md", ".yaml")), (fam, ds)
+            assert smap[ds] == fname, (fam, ds)
+    # 1b) 夹具承载三族（regulation/help/notice）动态复验件目 slug 与 filename
+    for fam in ("regulation", "help", "notice"):
+        r = client.get(f"/api/public/docs/{fam}")
+        assert r.status_code == 200, (fam, r.text[:200])
+        docs = r.json()["documents"]
+        for e in docs:
+            assert not e["slug"].endswith((".md", ".yaml")), (fam, e["slug"])
+            assert e["filename"] in public_docs_ops._PUBLIC_DOCS[fam], (fam, e["filename"])
+    # 2) notice 五件逐件：新 slug 200；旧形态（带 .md/.yaml）301→200
+    r = client.get("/api/public/docs/notice")
+    assert r.json()["count"] == 5
+    for e in r.json()["documents"]:
+        new, old, fname = e["slug"], e["filename"], e["filename"]
+        for mount in ("/api/public", "/api/site"):
+            rn = client.get(f"{mount}/docs/notice/{new}", follow_redirects=False)
+            assert rn.status_code == 200, (mount, new, rn.status_code)
+            assert rn.json()["filename"] == fname
+            if old.endswith((".md", ".yaml")):
+                ro = client.get(f"{mount}/docs/notice/{old}", follow_redirects=False)
+                assert ro.status_code == 301, (mount, old, ro.status_code)
+                from urllib.parse import quote as _q
+                assert _q(new) in ro.headers["location"], ro.headers.get("location")
+                rf = client.get(f"{mount}/docs/notice/{old}", follow_redirects=True)
+                assert rf.status_code == 200 and rf.json()["filename"] == fname

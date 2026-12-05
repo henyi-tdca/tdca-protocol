@@ -18,11 +18,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from docname_gate import audit, classify_a, gate, load_registry
 
 # 本令 S-5 停手 3 件（整改候裁中，白名单暂留）：(family, rel, hits)
-EXPECTED_EXEMPTIONS = {
-    ("regulation", "README.md", ("A1",)),
-    # ENCNAME-002（L1SI226，创始人取甲）：EN/机读两件已改净名并退出扫描面，豁免随白名单同步收缩（3→1）；
-    # 新名 regulation-相遇公开说明-en.md/.yaml 经 classify_a 零命中（A1~A5 全过），不再属豁免件。
-}
+EXPECTED_EXEMPTIONS = set()
+# TAILCLEAN-001 项5（L1SI242，依 TDCA-RULING-L1SI242-TAILCLEAN-001/GSEQ-9949
+# 创始人「把剩下的小事清掉，不要留尾巴」）：豁免清单收缩——README 项移除。
+# 背景：READMETOP-001（GSEQ-9936）已自 REG_DOCS 撤出 README（.gitmodules 形态不属
+# 甲类 A1 裸泛名命中面），ENCNAME-002 两件净名已零命中退出——甲类豁免清零。
+# （沿革：ENCNAME-002 3→1；TAILCLEAN-001 项5 1→0。）
 
 
 def test_a1_bare_generic_name_only_without_prefix():
