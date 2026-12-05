@@ -82,11 +82,15 @@ _REG_LIST_EXCLUDED: tuple[str, ...] = tuple(_fname for _fname, _why in _REG_LIST
 
 # ── SITETRIO-001 S-3（GSEQ-9149，2026-11-26）：族内 slug 形制——对外 slug 去 .md 后缀 ──
 # 白名单键（文件名＋固化哈希）不动：_reg_read 仍以文件名现算哈希 fail-closed 读原文；
-# 仅对外呈现之 slug/title 去 .md（令面点名 50 条；.yaml 10 条带后缀属令面未点名，保留原样）。
-# 旧 slug（带 .md）→ 新 slug 之 301 见 library_detail（照 _FAMILY_ALIASES 先例：路由面跳转非内容响应）。
+# 仅对外呈现之 slug/title 去扩展名（IDXURL-001，L1SI243：与公开面 public_docs_ops._display_slug
+# 同口径——.md/.yaml 皆去；白名单键不动，存储值不动，读出面派生）。
+# 旧 slug（带扩展名）→ 新 slug 之 301 见 library_detail（照 _FAMILY_ALIASES 先例：路由面跳转非内容响应）。
 def _reg_display_slug(fname: str) -> str:
-    """文件名 → 对外 slug：仅去 .md 后缀（⛔ 动 .yaml；⛔ 动白名单键）。"""
-    return fname[:-3] if fname.endswith(".md") else fname
+    """文件名 → 对外 slug：去 .md/.yaml 后缀（IDXURL-001 同一口径；⛔ 动白名单键）。"""
+    for _e in (".md", ".yaml"):
+        if fname.endswith(_e):
+            return fname[: -len(_e)]
+    return fname
 
 
 _REG_DISPLAY: dict[str, str] = {}  # 对外 slug（去 .md）→ 白名单文件名（制度族）
@@ -422,8 +426,9 @@ def library_detail(family: str, slug: str, request: Request):
              "note": "本站为内部阅读面；⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
             nature="real")
     if family == "notice":
-        # NOTICEFAM-001（GSEQ-9943）：旧 slug（带 .md）→ 新 slug 301（同 regulation 先例）
-        if slug.endswith(".md") and slug in _NOTICE_WHITELIST:
+        # NOTICEFAM-001（GSEQ-9943）：旧 slug（带扩展名）→ 新 slug 301（同 regulation 先例；
+        # IDXURL-001：.md/.yaml 两形态皆 301，落点＝读出面派生显示 slug）
+        if slug in _NOTICE_WHITELIST and slug != _reg_display_slug(slug):
             qs = f"?{request.url.query}" if request.url.query else ""
             return RedirectResponse(f"/api/v1/library/notice/{_reg_display_slug(slug)}{qs}",
                                     status_code=301)
