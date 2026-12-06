@@ -157,11 +157,9 @@ def _public_view(r: M.AuthorizationRecord) -> dict:
                 "授权码值与内部编号 ⛔ 不在公开面出现"})
 
 
-@router.get("/rules")
-def authorization_rules(request: Request):
-    """授权登记口径（登记二分·四要件·五操作·公开四字段·四条不公开负空间）。"""
-    _require_session_user(request)
-    return _nca_watermark({
+def _rules_catalog_payload() -> dict:
+    """授权登记口径名目（PUBLICFACE-001 A1：/rules 内部面与本面 /rules/catalog 匿名面同一权威源）。"""
+    return {
         "registry_split": {
             "ownership": "权属登记＝归谁（P8a）",
             "authorization": "合约备案＝协作配置中双方约定的权利义务（⛔ 非确权）"},
@@ -182,7 +180,27 @@ def authorization_rules(request: Request):
                      "本端只列名目与索引入口（/api/v1/regulations/index），"
                      "⛔ 不重写正文、⛔ 不复制另存",
         "simulated": True,
-        "note": "期一内部真跑：「全网可查」仅为内部呈现；对外另须创始人明示"})
+        "note": "期一内部真跑：「全网可查」仅为内部呈现；对外另须创始人明示"}
+
+
+@router.get("/rules")
+def authorization_rules(request: Request):
+    """授权登记口径（登记二分·四要件·五操作·公开四字段·四条不公开负空间）。"""
+    _require_session_user(request)
+    return _nca_watermark(_rules_catalog_payload())
+
+
+# PUBLICFACE-001 A1（2026-12-07，L1SI244）：授权规则匿名目录面——规则名目索引
+# （四要件／五操作／四字段名目与口径句；⛔ 条文正文，正文走制度族文档面）。
+# 路由结构三条照令：① /rules（内部·会话闸）与 /rules/catalog（公开·匿名）各自独立注册，
+#   公开面⛔挂为内部路由之子依赖；② 与 /public/{record_id} 不同段、⛔相互吞噬；
+#   ③ 静态段先于参数段（本面不含参数段）。
+# 断言：匿名 200 且含四要件四项；负向——不含主体标识值／凭据密钥／自然人姓名证件号／
+#   内部编号形态（含元素级，步0实样已核零命中）；原 /rules 之 401 断言原样保留（⛔为过测试改测试）。
+@router.get("/rules/catalog")
+def authorization_rules_catalog(request: Request):
+    """匿名目录面：授权规则名目索引（与内部 /rules 同一权威源；⛔不含主体数据／凭据／自然人信息）。"""
+    return _nca_watermark(_rules_catalog_payload())
 
 
 # D-2：特别条款只存约定文本与其哈希——⛔ 真部署合约、⛔ 涉币（GSEQ-8225 随令 ALPHA-D）
