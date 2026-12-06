@@ -157,9 +157,13 @@ _PUBLIC_DOCS = {
     "TDCA-TEMPLATE-AUTH-001-授权件模板（英文人读版V1.0-FROZEN）.md",
     ),
     # L1SI154-010：白皮书 2 件全量（已全量扫六类内部编号零命中）
+    # WPPUB-002（AMEND-1·硬序步1）：净版《多智能体可信协作网络运维白皮书（建设版）》入册
+    # （TDCA-WP-L1SI243-AGENTOPS-003·V1.0-PUBLISH·对外自检器 0 命中·逐字节取自净版 sha256
+    # 96baa78667ce11eb…5707205f90681；对外题取净名·⛔ 件号入题）
     "whitepapers": (
     "TDCA-AI-GOVERNANCE-WP-001.md",
     "TDCA-COG-WP-001.md",
+    "TDCA-WP-L1SI243-AGENTOPS-003.md",
     ),
     # L1SI201-PAPER-WL-BACKFILL-001 §四：对外论文 27 件（顶层 25 ＋子目录 2；README/.gitattributes 元数据件不入；evidence/ 默认排除；# 基线勘误：本令出具时仓面已被在册批次先行对齐至 23（§三 #1~#10 早已在册且与站同源），实差仅 #11~#14 四件；23→27）：
     "papers": (
