@@ -25,7 +25,7 @@
       "get": { "summary": "确权历史（公开面）", "responses": { "200": { "description": "确权历史记录" } } }
     },
     "/api/v1/knowledge/terms": {
-      "get": { "summary": "术语（公开检索）", "responses": { "200": { "description": "术语条目" } } }
+      "get": { "summary": "术语（公开检索）", "description": "页面同义别名：/knowledge/regulations 301 至 /knowledge/terms（对应页）；主路径与既有调用不变。", "responses": { "200": { "description": "术语条目" } } }
     },
     "/api/v1/audit/ledger-public": {
       "get": { "summary": "公开审计账本", "responses": { "200": { "description": "可复算公开账本面" } } }
