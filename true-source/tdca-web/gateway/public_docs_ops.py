@@ -718,9 +718,9 @@ _PUBLIC_DOCS = {
     "compositions/COMPOSED-远交近攻_三十六计.yaml",
     "compositions/COMPOSED-防微杜渐_其安易持.yaml",
     "compositions/COMPOSED-鹬蚌相争_囚徒困境.yaml",
-    "emissary/谈判者-特使-001-COP.yaml",
-    "engineering-three/TDCA-REVIEW-REQUEST-20260830.md",
-    "engineering-three/TDCA-RR-20260830-002-二次送审函.md",
+    # SLUGNORM-001 步1（2026-12-06）：内部版退役出公域——谈判者内部编译版（净名位已归-PUB对外版）、
+    # 审查请求函、二次送审函（内部流程件含内部编号）撤出公域白名单；⛔删文件（仓内留存原件）。
+
     "engineering-three/dependability/C1-设计预防公理.yaml",
     "engineering-three/dependability/C2-系统效能权衡.yaml",
     "engineering-three/dependability/C3-全生命周期协议.yaml",
@@ -1059,7 +1059,7 @@ _PUBLIC_DOCS = {
     "stratagems/第34计-苦肉计.yaml",
     "stratagems/第35计-连环计.yaml",
     "stratagems/第36计-走为上.yaml",
-    "tdca_core/tdca_core_manifest.yaml",
+    # SLUGNORM-001 步1（2026-12-06）：tdca_core 清单（内部登记件）退役出公域白名单；⛔删文件（仓内留存）。
     "tdca_core/第01核心-生态准入与可信协作基协议.yaml",
     "tdca_core/第02核心-可审计自主决策协议.yaml",
     "tdca_core/第03核心-正和协作涌现协议.yaml",
