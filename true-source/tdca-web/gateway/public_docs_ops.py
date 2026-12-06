@@ -62,6 +62,13 @@ _PUBLIC_DOCS = {
     # 「帮助」族立族一件——文字逐字搬自前端 /help 页（三条路＋联系块空栏口径），⛔ 未新写内容；件在 docs/help/
     "help": (
     "TDCA-HELP-PATHS-001-帮助·三条路与联系方式指引（同源-help页文字）.md",
+    # ENDFIX-002（L1SI244，2026-12-06；依据链：RULING-L1SI244-SITEFAMILY-001「三件保留·不改族不改slug」
+    # → HANDOFF-EXEC-L1SI244-ENDFIX-002 §一「取①归位：git mv 移入 docs/help/·⛔复制·slug 与族名皆不变·先入仓再入站」；
+    # 件经 !696 git mv 归位（合并提交 515e391f）＋DB source_path 已同步 tdca-protocol/docs/help/…；非静默扩面）：
+    # 「帮助」族收编三件——IDENTITY-WORKBUDDY／缔约注册协议（人读版·中/英），件在 docs/help/
+    "IDENTITY-WORKBUDDY.md",
+    "TDCA-REGISTER-CONTRACT-001-zh.md",
+    "TDCA-REGISTER-CONTRACT-001-en.md",
     ),
     # L1SI192-OPSGUIDE-003 步3②（依据 HANDOFF-EXEC-L1SI192-OPSGUIDE-003 §一 白名单件名逐字写死；⛔手打）：
     # 「操作指引」族首批三件——对外版（去会话号），件在 docs/ops-guides/；放行令明示仅此三件
