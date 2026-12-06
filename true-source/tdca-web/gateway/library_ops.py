@@ -448,11 +448,15 @@ def library_detail(family: str, slug: str, request: Request):
                             else _SEL_DETAIL_ANY,
                             {"family": family, "slug": slug}).first()
             if row is None and not _want_retired(request):
-                # OPS-003 A-3-4：旧 slug 保留可读并加注（⛔ 死链）——退役行默认仍可直读，
-                # 响应明标 status=retired 与替代说明；默认列表仍不列（过滤在列表层）。
+                # ENDFIX-001（L1SI244，依 TDCA-RULING-L1SI244-SITEFAMILY-001＋核证单 MAIL5-001 §六）：
+                # 退役件带会话直读一律 410（⛔ 返正文）——OPS-003 A-3-4「退役行默认仍可直读」口径作废；
+                # 显式 ?retired=1（运维面有意读取）不受影响。
                 row = s.execute(_SEL_DETAIL_ANY,
                                 {"family": family, "slug": slug}).first()
-                _retired_fallback = row is not None and getattr(row, "status", "active") == "retired"
+                if row is not None and getattr(row, "status", "active") == "retired":
+                    raise HTTPException(
+                        410, "DOC_RETIRED: 本件已退役（退出公域呈现面）；等效入口见 status=active 之新名版")
+                _retired_fallback = False
     except Exception:
         raise HTTPException(503, "LIBRARY_FAIL_CLOSED: 内容库不可用（docs 表缺失或损坏）")
     if row is None:
