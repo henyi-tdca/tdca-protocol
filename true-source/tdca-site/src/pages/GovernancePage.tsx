@@ -48,6 +48,10 @@ export function GovernancePage() {
       description="四大治理操作：HUF 签批 / 动态确权队列 / 紧急熔断 / OTA。"
     >
       <div className="space-y-4">
+        {/* IDX-001 D-3：页首括注（智库拟稿逐字·⛔改写）——登录后人读面指公开制度面 */}
+        <p className="text-sm text-gray-600" data-testid="governance-public-note">
+          本页为登录后人读面；公开制度面见 /rules（制度地图）与规范索引。
+        </p>
         <div className="flex items-center gap-3">
           <FuseIndicator state={fuseState} />
           <SimulatedBadge nature="simulated" />
