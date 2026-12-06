@@ -43,7 +43,32 @@
       "get": { "summary": "资料库族清单（公开）", "responses": { "200": { "description": "族列表" } } }
     },
     "/api/v1/library/{family}": {
-      "get": { "summary": "族内件清单（公开）", "responses": { "200": { "description": "件列表" } } }
+      "get": {
+        "summary": "族内件清单（公开）",
+        "description": "件列表（清单内无正文字段）。逐件正文另取 GET /api/v1/library/{family}/{slug}。",
+        "responses": { "200": { "description": "件列表" } }
+      }
+    },
+    "/api/v1/library/{family}/{slug}": {
+      "get": {
+        "summary": "族内单件正文（公开）",
+        "description": "实返七字段：family／slug／title／body_md／source_path／synced_at／note。",
+        "responses": { "200": { "description": "单件正文（七字段）" } }
+      }
+    },
+    "/api/public/docs/{family}": {
+      "get": {
+        "summary": "文档族面（公开·按族适用）",
+        "description": "仅 regulation／whitepapers／papers 三族有本面（laws／law-notes 无此面——法律原文（节录）请走 /api/v1/library/{family} 面）。",
+        "responses": { "200": { "description": "族文档清单（适用族）" } }
+      }
+    },
+    "/api/public/docs/{family}/{slug}": {
+      "get": {
+        "summary": "文档族单件（公开·按族适用）",
+        "description": "content＋sha256 形态；仅 regulation／whitepapers／papers 三族有本面（laws／law-notes 无此面，走 library 面取正文）。",
+        "responses": { "200": { "description": "单件内容（适用族）" } }
+      }
     }
   }
 }
