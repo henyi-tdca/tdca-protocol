@@ -224,12 +224,16 @@ const COLUMN_EXCLUDE = new Set(['/auth', '/register', '/search', '/ops/readme', 
 // B1 追加（硬约束第8条「索引内容零内部编号」，旧表未覆盖 registry 件号形态，旧索引曾残留 20 条）：
 //   TDCA-…-NNN _registry 件号（SPEC/PUB-CORPUS/PUB-NCA/REG-NODE-ACCESS/SIGNOFF/TEMPLATE-AUTH/STD/RULING/EVID 等）
 //   与裸 PUB-CORPUS-NNN（件号头行）。站机公开名 TDCA-OPS-NN（两位号）不在剥除列，保留。
-const FORBIDDEN = [/\bCOP-\d+\b/gi, /\bGSEQ-\d+\b/g, /(^|[^A-Z0-9])A-\d+(?![0-9])/g, /\bT-\d{3}\b/g, /base_protocol/gi,
+// ENDFIX-004（L1SI244，依 HANDOFF-EXEC-L1SI244-ENDFIX-004 §二步2/步3）：扩三类内部编号形态——
+//   会话框号 L1SI\s?-?\d{2,4}／链号 GSEQ[\s-]?\d{2,6}（旧表仅 GSEQ-\d+，漏空格形态）／存证号 NCA-[A-Z0-9-]+
+//   （裸「NCA 确权链／NCA 号」之框架名提及⛔入剥除列——非编号值，剥之改义 S-1）。
+const FORBIDDEN = [/\bCOP-\d+\b/gi, /\bGSEQ[\s-]?\d{2,6}\b/g, /\bL1SI[\s-]?\d{2,4}\b/g, /\bNCA-[A-Z0-9][A-Z0-9-]*[A-Z0-9]\b/g,
+  /(^|[^A-Z0-9])A-\d+(?![0-9])/g, /\bT-\d{3}\b/g, /base_protocol/gi,
   /\bTDCA-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b/g, /\bPUB-CORPUS-\d+\b/g]
 const stripForbidden = (s) => {
   let out = s
   for (const re of FORBIDDEN) out = out.replace(re, '')
-  return out.replace(/-{2,}/g, '-').replace(/\s{2,}/g, ' ').trim()
+  return out.replace(/-{2,}/g, '-').replace(/\s{2,}/g, ' ').replace(/^[-\s·]+|[-\s·]+$/g, '').trim()
 }
 const slugFromEntry = (entry) =>
   stripForbidden(entry.split('/').pop().replace(/\.(md|yaml)$/, '')).replace(/^-+|-+$/g, '')
@@ -515,7 +519,9 @@ for (const [famKey, items] of Object.entries(whitelist)) {
       title: meta.title,
       family: label,
       summary: meta.summary,
-      keywords: latinTokens(`${meta.title} ${entry.split('/').pop()}`),
+      // ENDFIX-004 步2：keywords 入剥除链（旧版漏剥——material-1 台账 L1SI177／whitepaper L1SI243／
+      // regulation NCA-GEN 三处 keywords 残留即由此漏）；逐 token 过禁则表，空 token 丢弃。
+      keywords: latinTokens(`${meta.title} ${entry.split('/').pop()}`).map((t) => stripForbidden(t)).filter((t) => t !== ''),
       // IDXURL-001（L1SI243）：url 末段去扩展名（.md/.yaml），与 slugFromEntry 之
       // `\.(md|yaml)$` 同一口径；保留子目录路径形（公开 slug 含子目录，如 stratagems/…）。
       url: `/docs/${famKey}/${entry.replace(/\.(md|yaml)$/, '')}`,
@@ -546,7 +552,7 @@ for (const c of columns) {
     title: stripForbidden(c.title),
     family: '栏目',
     summary: '',
-    keywords: latinTokens(c.title),
+    keywords: latinTokens(c.title).map((t) => stripForbidden(t)).filter((t) => t !== ''),
     url: c.path,
     version: '',
     nature: 'real',
@@ -563,12 +569,25 @@ if (terms.length === 0) {
   process.exit(1)
 }
 
-// 硬约束第8条自校：产物全文（title/summary/body）零内部编号，命中即失败（fail-closed）
-const INTERNAL_RESIDUAL = /\b(TDCA-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}|PUB-CORPUS-\d+|GSEQ-\d+|COP-\d+)\b/
+// ENDFIX-004 步4：seg.help 两条 slug 截断修复——slugFromEntry 之件号禁则 /\bTDCA-…-\d{3}\b/ 把
+// 「TDCA-REGISTER-CONTRACT-001-zh/-en」之 -001 误作件号吞至尾，slug 只剩「zh」/「en」。
+// 定点恢复（按 url 指认两件·取 url 末段即完整公开名），⛔ 不动 slugFromEntry 全局规则（S-2：他族 slug 零影响）。
+const SLUG_RESTORE = {
+  '/docs/help/TDCA-REGISTER-CONTRACT-001-zh': 'TDCA-REGISTER-CONTRACT-001-zh',
+  '/docs/help/TDCA-REGISTER-CONTRACT-001-en': 'TDCA-REGISTER-CONTRACT-001-en',
+}
+for (const e of entries) {
+  if (SLUG_RESTORE[e.url]) e.slug = SLUG_RESTORE[e.url]
+}
+
+// 硬约束第8条自校：产物四字段（title/summary/keywords/body）零内部编号，命中即失败（fail-closed）
+// ENDFIX-004 步3：口径升级——①覆盖 keywords（旧版只查 title/summary/body，故 -838 回报「自校通过」
+// 与智库实测 26 处冲突）；②编号形态扩至 L1SI 会话框号／GSEQ 空格形态链号／NCA- 存证号（同 FORBIDDEN 增补）。
+const INTERNAL_RESIDUAL = /\b(L1SI[\s-]?\d{2,4}|GSEQ[\s-]?\d{2,6}|NCA-[A-Z0-9][A-Z0-9-]*[A-Z0-9]|TDCA-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}|PUB-CORPUS-\d+|COP-\d+)\b/
 const residual = entries.filter((e) =>
-  INTERNAL_RESIDUAL.test(`${e.title} ${e.summary} ${e.body}`))
+  INTERNAL_RESIDUAL.test(`${e.title} ${e.summary} ${(e.keywords ?? []).join(' ')} ${e.body}`))
 if (residual.length > 0) {
-  console.error(`✗ 零内部编号自校失败：${residual.length} 条残留`)
+  console.error(`✗ 零内部编号自校失败：${residual.length} 条残留（ENDFIX-004 四字段口径）`)
   for (const e of residual.slice(0, 10)) console.error(`    [${e.family}] ${e.title.slice(0, 60)}`)
   process.exit(1)
 }
