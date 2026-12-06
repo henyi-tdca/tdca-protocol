@@ -450,15 +450,17 @@ def library_detail(family: str, slug: str, request: Request):
             if row is None and not _want_retired(request):
                 # ENDFIX-001（L1SI244，依 TDCA-RULING-L1SI244-SITEFAMILY-001＋核证单 MAIL5-001 §六）：
                 # 退役件带会话直读一律 410（⛔ 返正文）——OPS-003 A-3-4「退役行默认仍可直读」口径作废；
-                # 显式 ?retired=1（运维面有意读取）不受影响。
+                # 显式 ?retired=1（运维面有意读取）不受影响。判定在 try 外（try 只兜库异常）。
                 row = s.execute(_SEL_DETAIL_ANY,
                                 {"family": family, "slug": slug}).first()
-                if row is not None and getattr(row, "status", "active") == "retired":
-                    raise HTTPException(
-                        410, "DOC_RETIRED: 本件已退役（退出公域呈现面）；等效入口见 status=active 之新名版")
                 _retired_fallback = False
     except Exception:
         raise HTTPException(503, "LIBRARY_FAIL_CLOSED: 内容库不可用（docs 表缺失或损坏）")
+    # ENDFIX-001（L1SI244）：默认直读命中退役行 → 410（判定在 try 外，免被 503 兜底吞掉；
+    # ?retired=1 运维面有意读取不受影响）。
+    if (row is not None and not _want_retired(request)
+            and getattr(row, "status", "active") == "retired"):
+        raise HTTPException(410, "DOC_RETIRED: 本件已退役（退出公域呈现面）；等效入口见 status=active 之新名版")
     if row is None:
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     note = "本站为内部阅读面；⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"
