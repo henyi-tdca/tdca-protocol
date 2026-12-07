@@ -3,6 +3,17 @@
 # 触发面：deploy/** 与本工作流自身。五作业皆硬挡（⛔ continue-on-error）。
 # 核心断言：nginx 白名单只增不减（减词＝对外页面静默 404）；nginx 语法；
 # compose 双件服务名集合一致；deploy/** 编码静态（UTF-8 无 BOM、LF）。
+# REPOALIGN-001（L1SI244，2026-12-07）三红因修复：
+#   ①主白名单取词改「^ 锚定＋目标行块」——旧正则无锚取首行，命中 seo_robots map
+#     伪词「\?.*」；主词表与 docs 专用 map 行并集判单调（docs 词仍判，不因分块豁免）。
+#   ②API 白名单读法同步——白名单已搬入 api-v1-whitelist.loc（EXTFIX-001 二之二），
+#     断言改读 include 目标文件（⛔ 回写 default.conf 迁就断言）。
+#   ③nginx -t 镜像与站机同配方——alpine 官方镜像无 brotli 模块必败；
+#     改以 deploy/nginx/Dockerfile.nginx-brotli 现场构建后测试；docker 不可用时
+#     显式标「未判定」（⛔ 计作通过）。
+# 覆盖面：容器外件（nginx conf、docs 卷）与镜像重建（gateway .py）之上线核对
+#   不在本闸内——另立具名检查「ONLINE-PARITY-CHECK-001」（deploy/checks/，
+#   REPOALIGN-001 §三 B#4 取②）。红响应机制见 deploy/checks/GATE-RED-RESPONSE-001.md。
 name: gate-deploy
 
 on:
@@ -30,16 +41,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: 主白名单单调断言
+      - name: 主白名单单调断言（锚定·目标行块）
         run: |
           python3 - <<'PY'
           import re, subprocess, sys
+          # REPOALIGN-001：^ 锚定＋目标行块（front_route map 的 ~/…(/|$) 1; 行），
+          # ⛔ 再让无锚正则漂到 seo_robots map 伪词行。
+          SPA = re.compile(r'^\s*~/\(([^)]+)\)\(/\|\$\)\s+1;\s*(?:#.*)?$')
+          DOCS = re.compile(r'^\s*~\^/docs\(/\(([^)]+)\)')
           def wl(text):
+              spa = docs = None
               for l in text.splitlines():
-                  m = re.search(r'~\*\^/\(([^)]+)\)', l)
-                  if m:
-                      return set(m.group(1).split('|'))
-              raise SystemExit('未找到主白名单行')
+                  m = SPA.match(l)
+                  if m and spa is None:
+                      spa = set(m.group(1).split('|'))
+                  d = DOCS.match(l)
+                  if d:
+                      docs = set(d.group(1).split('|'))
+              if spa is None:
+                  raise SystemExit('未找到主白名单行（锚定式 ~/…(/|$) 1;）')
+              return spa | (docs or set())
           new = wl(open('deploy/nginx/default.conf', encoding='utf-8').read())
           base = wl(subprocess.run(
               ['git', 'show', 'origin/main:deploy/nginx/default.conf'],
@@ -60,18 +81,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: API白名单单调断言
+      - name: API白名单单调断言（读 include 目标文件）
         run: |
           python3 - <<'PY'
           import re, subprocess
+          # REPOALIGN-001：API 白名单单源化在 api-v1-whitelist.loc（EXTFIX-001 二之二），
+          # 断言读 include 目标文件（⛔ 回写 default.conf 迁就断言）。
+          LOC = 'deploy/nginx/api-v1-whitelist.loc'
           def api_words(text):
               for l in text.splitlines():
                   if re.search(r'location ~ \^/api/', l):
                       return set(re.findall(r'[a-z][a-z0-9-]*', l.split('(', 1)[1]))
               raise SystemExit('未找到 API 白名单行')
-          new = api_words(open('deploy/nginx/default.conf', encoding='utf-8').read())
+          new = api_words(open(LOC, encoding='utf-8').read())
           base = api_words(subprocess.run(
-              ['git', 'show', 'origin/main:deploy/nginx/default.conf'],
+              ['git', 'show', f'origin/main:{LOC}'],
               capture_output=True, check=True).stdout.decode('utf-8'))
           missing = base - new
           assert not missing, f'API 白名单减词（只增不减违例）: {sorted(missing)}'
@@ -79,27 +103,34 @@ jobs:
           PY
 
   nginx-syntax:
-    name: nginx语法（docker优先·退化明示）
+    name: nginx语法（brotli同配方镜像·退化明示）
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: docker nginx -t（自备哑证与主机名）
+      - name: 构建与站机同配方镜像并 nginx -t（自备哑证与主机名）
         run: |
           set -e
           if docker info >/dev/null 2>&1; then
+            # REPOALIGN-001：站机镜像 deploy-nginx:brotli-1317-* 由本 Dockerfile 构建，
+            # alpine 官方镜像缺 brotli 模块 nginx -t 必败——现场同配方构建后测试。
+            docker build -q -f deploy/nginx/Dockerfile.nginx-brotli \
+              -t gate-nginx-brotli deploy/nginx
             mkdir -p /tmp/tls
             openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
               -subj '/CN=tdca.com.cn' \
               -keyout /tmp/tls/tdca.com.cn.key -out /tmp/tls/tdca.com.cn.pem >/dev/null 2>&1
+            # 白名单件一并挂载（default.conf 以 include 引用之）
+            mkdir -p /tmp/nconf && cp deploy/nginx/api-v1-whitelist.loc /tmp/nconf/
             docker run --rm \
               --add-host gateway:127.0.0.1 --add-host nl:127.0.0.1 --add-host mcp-bridge:127.0.0.1 \
               -v "$PWD/deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+              -v "/tmp/nconf/api-v1-whitelist.loc:/etc/nginx/conf.d/api-v1-whitelist.loc:ro" \
               -v /tmp/tls:/etc/nginx/tls:ro \
-              nginx:alpine nginx -t
+              gate-nginx-brotli nginx -t
           else
-            echo "DEGRADED: docker-unavailable"
-            python3 -c "s=open('deploy/nginx/default.conf',encoding='utf-8').read(); assert s.count('{')==s.count('}'),'花括号不配平'; assert s.count('(')==s.count(')'),'圆括号不配平'; bad=[(i,l.strip()) for i,l in enumerate(s.splitlines(),1) if (t:=l.split('#',1)[0].strip()) and not t.endswith('{') and not t.endswith('}') and not t.endswith(';')]; assert not bad,'第 %d 行指令未以 ; 结尾: %s'%(bad[0][0],bad[0][1][:60]); print('DEGRADED-PASS 配平与指令尾断言过（行尾注释已容忍）')"
+            echo "UNDETERMINED: docker-unavailable（显式未判定，⛔ 计作通过）"
+            python3 -c "s=open('deploy/nginx/default.conf',encoding='utf-8').read(); assert s.count('{')==s.count('}'),'花括号不配平'; assert s.count('(')==s.count(')'),'圆括号不配平'; bad=[(i,l.strip()) for i,l in enumerate(s.splitlines(),1) if (t:=l.split('#',1)[0].strip()) and not t.endswith('{') and not t.endswith('}') and not t.endswith(';')]; assert not bad,'第 %d 行指令未以 ; 结尾: %s'%(bad[0][0],bad[0][1][:60]); print('UNDETERMINED 配平与指令尾断言过（未判定档）')"
           fi
 
   compose-parse:
