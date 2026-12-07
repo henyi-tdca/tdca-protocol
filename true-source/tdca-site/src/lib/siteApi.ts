@@ -49,4 +49,10 @@ export const FAMILIES: { key: string; label: string; desc: string }[] = [
   // 后端 /api/site/docs/notice 已列 5 件（另编非制度件，源目录仍 docs/regulations/）；
   // 标签对齐后端族名「说明与通知」口径（⛔ 另造列表数据）
   { key: 'notice', label: '说明与通知', desc: '说明／通知类另编件（非制度族）' },
+  // DOCSFAM-003（L1SI245）：cop-library 族入文档列表——后端 /api/site/docs/cop-library 已列（884 件）；
+  // 标签「素材库」照智库裁 1（⛔ 另造列表数据，件数仍以接口为单一事实源）
+  { key: 'cop-library', label: '素材库', desc: '素材／组件／模板库件' },
+  // papers／whitepapers 中文标签同办（DOCSFAM-003 裁 1 附带项；后端两族接口已列 35／在册件）
+  { key: 'papers', label: '论文', desc: '研究论文' },
+  { key: 'whitepapers', label: '白皮书', desc: '白皮书' },
 ]
