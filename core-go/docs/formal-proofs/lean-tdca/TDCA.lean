@@ -133,3 +133,8 @@ import TDCA.SubjectExclusion
 -- 智能体定义骨架 P3（2026-10-16，交办同上）：新增 import TDCA.GateBound
 -- ——闸门有界误差（闸门收缩 ⟹ 误差一致有界含初值项 ＋ 无闸门线性累积对照；建模假设为显式字段），ℝ 承载件；
 -- 本机机验 exit 0、零占位；模型假设与适用范围见件头（A1–A4）。
+-- 准入路径（2026-12-09，裁定 TDCA-RULING-L1SI246-ADMPATH-001 准立）：新增 import TDCA.AdmPath
+-- ——N-3 路径级定理：AdmTrans 自反传递闭包 AdmPath ＋ 判据④路径级不变式（最低陈述）
+-- ＋入口段结构唯一（加强版；active 自环如实登记，⛔ 不动 Admission.lean 一字）；
+-- 本机机验 exit 0、零 sorry；模型假设与适用范围见件头（P1–P3）。
+import TDCA.AdmPath
