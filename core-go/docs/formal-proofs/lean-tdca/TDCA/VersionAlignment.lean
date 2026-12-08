@@ -108,8 +108,10 @@ structure RealGateSpec where
   gate : Nat → Nat → Bool
   faithful : ∀ i c, gate i c = true → i = c
 
-/-- 接口层（conditional）：在忠实性假设下，失配 ⟹ 真实门拒绝 -/
-theorem real_gate_conditional (spec : RealGateSpec) (i c : Nat)
+/-- 接口层（conditional）：在忠实性假设下，失配 ⟹ 真实门拒绝。
+    ⛔ 不作证成项——假设与结论互为逆否 ⟹ 信息量近零；保留作接口层条件说明，不作证成项。
+    （`private`：证明体保留、内核可检，但不计入定理数——2026-12-09 审计处置照令降级） -/
+private theorem real_gate_conditional (spec : RealGateSpec) (i c : Nat)
     (h : i ≠ c) : spec.gate i c = false := by
   by_cases hg : spec.gate i c = true
   · exact (h (spec.faithful i c hg)).elim
