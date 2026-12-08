@@ -1291,17 +1291,24 @@ def _read_doc(filename: str, family: str | None = None) -> tuple[bytes, str] | N
 
 _VERSION_RE = re.compile(r"V\d+\.\d+(?:-[A-Z0-9.]+)*")
 _YAML_VERSION_RE = re.compile(r"^version:\s*['\"]?([^'\"\n]+?)['\"]?\s*$", re.M)
+# NAEX-001（L1SI246-VERSION-002，取乙裁定）：认「显式 N-A」为合格 version 值——
+# 件首须出现 version:/版本:（可带引号/JSON 引号）后接 N-A 之独立标注行，⛔ 不裸认正文里的 N-A 字样。
+_NA_VERSION_RE = re.compile(r"^\s*[\"']?(?:version|版本)[\"']?\s*[:：]\s*['\"]?N-A[\"']?\s*,?\s*$",
+                            re.M | re.IGNORECASE)
 
 
 def _version_of(filename: str, text: str) -> str | None:
-    """版本读件内真实值（best-effort；⛔ 不硬编码）。"""
+    """版本读件内真实值（best-effort；⛔ 不硬编码）。N-A 认显式标注（NAEX-001）。"""
     if filename.endswith(".yaml"):
         m = _YAML_VERSION_RE.search(text[:2000])
         if m:
             return m.group(1).strip()
     head = "\n".join(text.splitlines()[:30])
     m = _VERSION_RE.search(head)
-    return m.group(0) if m else None
+    if m:
+        return m.group(0)
+    m = _NA_VERSION_RE.search(head)
+    return "N-A" if m else None
 
 
 def _entry(filename: str, raw: bytes, sha: str, family: str) -> dict:
