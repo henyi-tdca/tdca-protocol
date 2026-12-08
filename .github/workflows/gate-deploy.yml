@@ -72,9 +72,13 @@ jobs:
               capture_output=True, check=True).stdout.decode('utf-8'))
           missing = base - new
           assert not missing, f'白名单减词（只增不减违例）: {sorted(missing)}'
-          need = {'registrations', 'authorization', 'curation', 'docs', 'library', 'ops', 'me'}
+          need = {'registrations', 'authorization', 'curation', 'library', 'ops', 'me'}
           lack = need - new
           assert not lack, f'必含词缺失: {sorted(lack)}'
+          # WHITELIST-001（2026-12-09·甲案）：docs 改判「~^/docs 专行存在且族组非空」——SITEGAP-001（086b9a7c）
+          # 后 /docs 由专行承载、字面 docs 不在取词集；⛔ 加回通用词表（乙案作废）。本红系既有红·⛔ 本批引入。
+          dl = [DOCS.match(l) for l in open('deploy/nginx/default.conf', encoding='utf-8').read().splitlines()]
+          assert any(m and m.group(1).strip() for m in dl), 'docs 开面专行缺失或其族组为空'
           print(f'PASS base={len(base)} new={len(new)} 增词={sorted(new - base)}')
           PY
 
