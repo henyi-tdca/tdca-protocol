@@ -1,5 +1,7 @@
 # cop-library 公开面开放台账 · L1SI177 批 A（七栏留痕）
 
+版本: N-A
+
 > 本件所引 `L1SI…` 系内部立项与令号，作为依据键保留，非对外编号。
 
 > 令：`TDCA-HANDOFF-EXEC-L1SI177-AB-RECOMMEND-001` 块三批 A ｜ 施工：2026-10-27 ｜ 分支：`feat/L1SI177-coplib-batchA`
