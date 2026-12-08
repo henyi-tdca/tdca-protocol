@@ -1,3 +1,5 @@
+# ⛔ 作废（2026-12-09，P0P1-001 C-5）：本照录已陈旧（nginx frozen-1009／通道 cc0c5fd 均非实况），
+# 更正件见 docker-compose.station-20261209.yml；本件留存仅作登记沿革，⛔ 作基准。
 # 站机生效版 docker-compose 原文照录（deploy-gateway-1 /root/tdca/deploy/docker-compose.yml）
 # 以站机实况为准；⛔ 为仓内运行配置，登记用（依据 TDCA-HANDOFF-EXEC-L1SI192-OPSGUIDE-004 段 C）
 # 取证：scp root@47.76.42.139:/root/tdca/deploy/docker-compose.yml ｜ 时点 2026-11-03 19:2x（+08）｜ 站机版 2,320 B／sha256_16=91E7383917A984F5
