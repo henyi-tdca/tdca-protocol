@@ -1,5 +1,7 @@
 # simulations 家族 · 口径标注（已裁定）
 
+版本: N-A
+
 > **已裁定（2026-08-30）**：simulations 为思维协议的**验证证据层**
 > ——即协议的「测试报告」，保留为协议库的验证证据，标注为 **experiment artifacts**；
 > **不入 515 COP 权威库计数**（protocols/tdca-native 不收录，canonical 口径不变）。

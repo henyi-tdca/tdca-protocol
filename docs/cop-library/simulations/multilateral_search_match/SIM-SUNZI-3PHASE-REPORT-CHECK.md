@@ -1,5 +1,7 @@
 # 孙子兵法·真实多agent协作治理流程实跑报告 (REAL-SUNZI-3PHASE · 准入→沙盒→生产)
 
+版本: N-A
+
 > 性质声明: 本跑验证的是 **TDCA 治理外壳**(准入门/沙盒闸门/MOU判定/NCA确权) 在真实平台真实实跑, **非编译内容本身**。data_provenance=mixed(4真实/3占位), VB为组织者宣言式(无外部锚, 标[UNVERIFIED]), 生产产出薄。引用须带混合口径。
 
 ## 1. enforce_entry 准入门 (admission_phase · 真实发射准入NCA)
