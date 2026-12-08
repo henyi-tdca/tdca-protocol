@@ -1,0 +1,49 @@
+# =============================================================================
+# TDCA 根级依赖汇总（EXTTEST-001 C-1/C-2，2026-12-09）
+# 性质：八处套件依赖声明之汇总对照件（照实汇总，⛔ 调和版本冲突、⛔ 增删条目）。
+# ⛔ 本仓「有意不打包」：本文件非安装入口，勿以 pip install -r 全量安装——
+#   各套件按对照表取用所需；仓内 ⛔ pyproject.toml / ⛔ setup.py / ⛔ 任何打包元数据。
+# 版本冲突照实并列（fastapi：ns/sbx-ops 后端钉 0.141.1，其余套件 ≥0.110）。
+# =============================================================================
+
+# ---- 运行依赖（按包聚合，行内注来源套件；key: tools|deploy|cls|fos|ns|sbx|flow|kg）----
+PyYAML>=6.0                    # tools（mcp_bridge 等 6 文件）· fos
+fastapi>=0.110                 # deploy（nl/mcp shim）· flow（API 模式）· kg（API 模式）
+fastapi==0.141.1               # ns（ns-ops 后端）· sbx（sbx-ops 后端）——钉版，与上行并存照实
+pydantic>=2.6                  # deploy · flow · kg
+pydantic>=2.13                 # ns · sbx（高于根线下限，照实并列）
+httpx>=0.27                    # deploy · ns · sbx
+uvicorn>=0.29                  # deploy · flow · kg
+uvicorn>=0.30                  # ns · sbx
+numpy>=1.24                    # cls
+scipy>=1.10                    # cls
+neo4j>=5.0                     # fos
+SQLAlchemy>=2.0                # fos
+psycopg2-binary>=2.9           # fos
+redis>=5.0                     # fos
+boto3>=1.34                    # fos（MinIO S3 客户端）
+grpcio>=1.60                   # fos（M3 gRPC 网关）
+grpcio-tools>=1.60             # fos（M3 proto 编译）
+protobuf>=4.25                 # fos
+
+# ---- 测试依赖（pytest 系列仅 tests/ 与 test_*.py 使用）----
+pytest>=8.0                    # fos · ns · sbx（tools 测试亦用，原 tools/requirements.txt 注记）
+pytest-cov>=5.0                # fos
+
+# =============================================================================
+# 「装哪几个即可跑哪套」对照表（C-2）
+# -----------------------------------------------------------------------------
+# 套件                        | 装这些即可跑
+# ----------------------------+-----------------------------------------------
+# tools（mcp_bridge 货架）    | PyYAML            （测试另加 pytest）
+# deploy（nl/mcp shim 服务）  | fastapi pydantic httpx uvicorn
+# tdca-cls                    | numpy scipy       （测试另加 pytest）
+# tdca-fos                    | neo4j SQLAlchemy psycopg2-binary PyYAML redis
+#                             | boto3 grpcio grpcio-tools protobuf
+#                             | （测试另加 pytest pytest-cov）
+# tdca-ns-ops/backend         | fastapi==0.141.1 uvicorn pydantic httpx
+#                             | （测试另加 pytest）
+# tdca-sbx-ops/backend        | 同 ns-ops（钉版同一组）
+# tools/flow-orchestrator     | fastapi pydantic uvicorn   （仅 API 模式；核心 CLI 零三方依赖）
+# tools/kg-compiler           | fastapi pydantic uvicorn   （仅 API 模式；核心 CLI 零三方依赖）
+# =============================================================================
