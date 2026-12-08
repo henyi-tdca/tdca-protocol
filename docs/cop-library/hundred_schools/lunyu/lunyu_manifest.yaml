@@ -1,3 +1,5 @@
+version: N-A
+
 library: lunyu_books
 role: 儒家系统思维篇目库 (Chinese cultural compound operand source, 篇目级)
 note: 《论语》20 篇每篇是儒家系统思维单元，逐篇编译为独立可调用的思维协议(COP)，共同构成儒家系统思维基库，按六谱系归类。后续作'中国文化 ⊕ 辩证实践方法论'化合的中方基协议素材。

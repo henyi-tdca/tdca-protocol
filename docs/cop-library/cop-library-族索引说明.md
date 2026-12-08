@@ -1,5 +1,7 @@
 # TDCA 思维协议策略库（cop-library）
 
+版本: N-A
+
 > **权威源声明**：本库为**运用/展示层**；原生协议权威库（单一事实源）= [`protocols/tdca-native/`](../../protocols/tdca-native/)（含七原则声明、F1.5/F1.5b 正典锚与 MANIFEST 快照）。两库内容如有差异，以 protocols/tdca-native 为准。
 > 数据性质：制度编译产物。审查闭环：化合 60/60 + 原生全合规（批 007~012，复核通过）。
 

@@ -1,5 +1,7 @@
 # 孙子兵法·真实多agent协作编译报告 (REAL-SUNZI-3PHASE · 准入→沙盒→生产)
 
+版本: N-A
+
 > 性质声明: 本跑=TDCA机制真实实跑+真实平台资源参与。**三段式闸门**: 生产严格后置到沙盒通过。
 
 ## 1. enforce_entry 准入门 (admission_phase · 真实发射准入NCA)

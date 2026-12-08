@@ -1,3 +1,5 @@
+version: N-A
+
 # 诸子百家思维协议库清单 (中文化合基库 / Hundred Schools of Chinese Thought)
 # 定位: TDCA 思维协议库中 "中国文化" 分支 —— 后续 "中国文化 ⊕ 辩证实践方法论" 化合的中方 operand 源。
 # 强制底座: 凡入 TDCA 生态须先加载 TDCA-CORE-20260815-01 (生态准入基协议, enforce_entry.py 强制门);

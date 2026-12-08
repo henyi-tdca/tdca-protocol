@@ -1298,16 +1298,17 @@ _NA_VERSION_RE = re.compile(r"^\s*[\"']?(?:version|版本)[\"']?\s*[:：]\s*['\"
 
 
 def _version_of(filename: str, text: str) -> str | None:
-    """版本读件内真实值（best-effort；⛔ 不硬编码）。N-A 认显式标注（NAEX-001）。"""
+    """版本读件内真实值（best-effort；⛔ 不硬编码）。N-A 认显式标注（NAEX-001）。
+    WINDOW-EXPAND（L1SI246-VERSION-003 批2）：取数窗由「件首 30 行／yaml 前 2000 字符」
+    扩至全文扫（读法层，非口径变）——批2 件内 V 字样在窗后者，扩窗后取原值，⛔ 造号。"""
     if filename.endswith(".yaml"):
-        m = _YAML_VERSION_RE.search(text[:2000])
+        m = _YAML_VERSION_RE.search(text)
         if m:
             return m.group(1).strip()
-    head = "\n".join(text.splitlines()[:30])
-    m = _VERSION_RE.search(head)
+    m = _VERSION_RE.search(text)
     if m:
         return m.group(0)
-    m = _NA_VERSION_RE.search(head)
+    m = _NA_VERSION_RE.search(text)
     return "N-A" if m else None
 
 

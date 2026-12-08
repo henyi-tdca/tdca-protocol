@@ -1,5 +1,7 @@
 # 孙子兵法·真实多agent协作编译报告 (REAL-SUNZI-COLLAB)
 
+版本: N-A
+
 > 性质声明: 本跑 = **TDCA 机制真实实跑 + 真实平台资源参与**。与模拟版(run_sunzi_collab.py)的本质区别见文末。
 
 ## 1. 真实 MCP 连接器调用 (中文语义与情报NLP所 · zh-nlp)
