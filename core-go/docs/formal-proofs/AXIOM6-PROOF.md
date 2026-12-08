@@ -1,6 +1,6 @@
 # Axiom 6 — Computable Audit-Invertibility（Formal Proof, Published）
 
-> 文档: AXIOM6-PROOF ｜ 版本: V1.0 ｜ 日期: 2026-08-23 ｜ 状态: ✅ 发布（Tier A：已证且稳定）
+> 文档: AXIOM6-PROOF ｜ 版本: V1.0 ｜ 日期: 2026-08-23 ｜ 状态: ✅ 发布（Tier A：本机机验·CI 待跑）
 > 权威全文: `TDCA-CORE-GO-AXIOM6-001`（tdca-thinktank，Reasonix 制度层）｜ 数学基础: `TDCA-MATH-WP-REV-001`（V1.0-FROZEN）
 > 实现: `core-go/pkg/enforce/axiom6.go` + `axiom6_verify.go`（Apache-2.0）
 
