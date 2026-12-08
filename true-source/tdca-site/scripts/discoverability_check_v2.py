@@ -274,7 +274,7 @@ def main():
           f"（① Disallow∩公开面=∅ ② llms 入口在册 {len(src['llms_paths'])} 条 "
           f"③ sitemap 皆网页 {len(src['sitemap_paths'])} 条·响应头实测 ④ 开面⊇sitemap·响应头实测复跑 "
           f"（探测基 {src['probe']['base']}）"
-          f"⑤ robots/sitemap 无 noindex ⑥ 取数栏五字段齐（{len(src['families'])} 族首件抽检·version 含 N-A 口径））")
+          f"⑤ robots/sitemap 无 noindex ⑥ 取数栏五字段齐（{len(FAMS6)} 族首件抽检·version 含 N-A 口径））")
     sys.exit(1 if errs else 0)
 
 
