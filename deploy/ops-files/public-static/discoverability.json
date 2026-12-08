@@ -138,15 +138,17 @@
     "/verify"
   ],
   "api_public_families": [
+    "regulation",
+    "ops-guides",
+    "notice",
+    "help",
+    "whitepaper",
+    "paper",
     "adapt",
     "cop-library",
-    "help",
-    "law-notes",
     "laws",
-    "ops-guides",
-    "papers",
-    "terms",
-    "whitepapers"
+    "law-notes",
+    "terms"
   ],
   "llms_entries": [
     "/",

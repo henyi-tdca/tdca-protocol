@@ -1,5 +1,7 @@
 # 孙子兵法 思维协议编译协作 · 连接器比配 + TDCA 机制 报告
 
+版本: N-A
+
 > 演示链路: **tdca-wan-registry 连接器(MCP 真实握手) 拉取候选 → enforce_entry 准入门 → form_coalition 互补比配 → shapley/MOU 正和 → NSFL 负空间 → compile_sunzi 协作编译 13 篇 COP**
 
 - 任务: 孙子兵法思维协议编译协作 (13 篇逐篇编译为可调用的思维协议 COP)

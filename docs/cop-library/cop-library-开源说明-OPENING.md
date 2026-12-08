@@ -1,5 +1,7 @@
 # TDCA 思维协议库 · 开源说明
 
+版本: N-A
+
 ## Thinking-Protocol Library: The Flow-Nature of Human Intelligence in the Digital World
 
 > Document: 开放件（2026-08-26） ｜ Published: 2026-08-26 ｜ Status: **Released**

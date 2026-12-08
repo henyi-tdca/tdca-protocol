@@ -1,5 +1,7 @@
 # COP 计数清单（count manifest）· 2026-09-13 实扫
 
+版本: N-A
+
 > 生成日期：2026-09-13 ｜ 实扫脚本：[`tools/cop_count_scan.py`](../../tools/cop_count_scan.py)（仓库根执行 `python tools/cop_count_scan.py` 可复算）
 > 口径：仅统计 **git 跟踪件**（`git ls-files`），不含工作树未跟踪文件；`.yaml` 后缀计，`yml` 不在本口径。
 > 原生 / 化合分类：`docs/cop-library/` 下 yaml 文件头部含 `COMPOSED-` 标识者计为**化合**，其余计为**原生**。
