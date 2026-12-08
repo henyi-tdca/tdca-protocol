@@ -8,11 +8,17 @@
 - 五项一致性自检（裁定件 §三）：Disallow∩公开面=∅／llms 入口皆在清单／
   sitemap 皆网页且 200 面在册／nginx 开放面⊇清单网页路由／robots 与 sitemap
   自身无 noindex。任一不过 exit 1（fail-closed）。
+- PUBFACE-002 §一-C 判据更正（2026-12-08）：③④ 之 noindex 一律以
+  「跟随跳转后的最终响应头实测」为据（⛔ 以 $seo_robots map 表推断——
+  sitemap 裸路径经 301 补尾斜杠后落开面，map 表对裸路径的推断系误读；
+  上批「54 条」结论即因此误出，经全量实测 63 条最终响应 noindex=0）。
+  实测目标默认 https://tdca.com.cn，可以环境变量 TDCA_PROBE_BASE 覆盖；
+  探测不可达 ⟹ fail-closed（报错退出，⛔ 静默当通过）。
 - 入闸建议：本脚本并入 gate-deploy 或 online-parity（生成即验）——工作流本体
   改动按 WLBACK-REDO-001 ③ 先出方案报核，本脚本只增不改。
 用法：python3 discoverability_check.py [--emit]
 """
-import json, re, sys, pathlib
+import json, re, sys, pathlib, os, ssl, urllib.request, urllib.error, datetime
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]  # 仓根
 STATIC = ROOT / "deploy/ops-files/public-static"
@@ -103,16 +109,57 @@ def check(src):
         base = e.rstrip("/") or "/"
         if not any(base == k.rstrip("/") or base.startswith(k.rstrip("/") + "/") for k in known):
             errs.append(f"② llms 入口不在清单：{e}")
-    # ③ sitemap 皆网页且开面在册
+    # ③④ 判据更正（PUBFACE-002）：noindex 以「跟随跳转后最终响应头」实测为据。
+    # 跳转响应（如 301 补尾斜杠）自身带的 X-Robots-Tag 不计——收录判定看最终响应。
+    probe_base = os.environ.get("TDCA_PROBE_BASE", "https://tdca.com.cn").rstrip("/")
+    probe_host = os.environ.get("TDCA_PROBE_HOST")  # 可选：覆盖 Host 头（环回实测用）
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    results = []
+    probe_failed = False
     for p in src["sitemap_paths"]:
+        url = probe_base + (p if p.startswith("/") else "/" + p)
+        final_st, final_xrt = None, ""
+        for _attempt in range(3):  # 网络抖动重试 3 轮，仍败才算探测失败
+            try:
+                req = urllib.request.Request(url, method="HEAD",
+                                             headers={"User-Agent": "tdca-discoverability-check/2"})
+                if probe_host:
+                    req.add_header("Host", probe_host)
+                r = urllib.request.urlopen(req, context=ctx, timeout=30)
+                final_st, final_xrt = r.status, r.headers.get("X-Robots-Tag", "")
+                break
+            except urllib.error.HTTPError as e:
+                final_st = e.code
+                final_xrt = e.headers.get("X-Robots-Tag", "") if e.headers else ""
+                break  # HTTPError 是确定应答，不重试
+            except Exception:
+                continue
+        if final_st is None:
+            results.append((p, None, ""))
+            probe_failed = True
+            continue
+        results.append((p, final_st, final_xrt))
+    src["probe"] = {"base": probe_base, "at": datetime.datetime.now().isoformat(timespec="seconds"),
+                    "results": results}
+    # ③ sitemap 皆网页（⛔ /api/ 裸文件）且最终响应 200 无 noindex
+    for p, st, xrt in results:
         if p.startswith("/api/"):
             errs.append(f"③ sitemap 列 /api/ 裸文件：{p}")
-        if p not in src["open_faces"]:
-            errs.append(f"③ sitemap 路由无 nginx 开面：{p}")
-    # ④ nginx 开放面 ⊇ sitemap 路由（③ 已逐条等价覆盖，复跑以明项）
-    for p in src["sitemap_paths"]:
-        if p not in src["open_faces"]:
-            errs.append(f"④ 开面缺 sitemap 路由：{p}")
+            continue
+        if st is None:
+            errs.append(f"③ 探测失败（fail-closed）：{p}")
+        elif st != 200:
+            errs.append(f"③ sitemap 路由最终响应非 200：{p} st={st}")
+        elif "noindex" in xrt.lower():
+            errs.append(f"③ sitemap 路由最终响应带 noindex：{p} X-Robots-Tag={xrt}")
+    # ④ 复核轮（与③同据复跑以明项：最终响应皆 200 且无 noindex）
+    for p, st, xrt in results:
+        if st is not None and (st != 200 or "noindex" in xrt.lower()):
+            errs.append(f"④ 开面缺 sitemap 路由（响应头实测）：{p} st={st} X-Robots-Tag={xrt}")
+    if probe_failed:
+        errs.append("④ 存在探测失败路由（fail-closed，不静默当通过）")
     # ⑤ robots/sitemap 自身无 noindex（两 location 内不得有 X-Robots-Tag）
     for name in ("/robots.txt", "/sitemap.xml"):
         m = re.search(rf"location = {re.escape(name)} \{{(.*?)\n    \}}", src["nginx"], re.S)
@@ -132,7 +179,8 @@ def main():
         print("FAIL", e)
     print(f"五项自检：{'全过 PASS' if not errs else f'{len(errs)} 项不过'} "
           f"（① Disallow∩公开面=∅ ② llms 入口在册 {len(src['llms_paths'])} 条 "
-          f"③ sitemap 皆网页 {len(src['sitemap_paths'])} 条 ④ 开面⊇sitemap "
+          f"③ sitemap 皆网页 {len(src['sitemap_paths'])} 条·响应头实测 ④ 开面⊇sitemap·响应头实测复跑 "
+          f"（探测基 {src['probe']['base']}）"
           f"⑤ robots/sitemap 无 noindex）")
     sys.exit(1 if errs else 0)
 
