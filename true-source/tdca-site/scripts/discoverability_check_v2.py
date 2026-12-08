@@ -248,8 +248,9 @@ def main():
     errs = check(src)
     errs6, ev6 = check_fields(src)
     errs += errs6
-    for e in errs:
-        print("FAIL", e)
+    if "--json" not in sys.argv:
+        for e in errs:
+            print("FAIL", e)
     result = {
         "spec": "TDCA-DISCOVERABILITY-CHECK-V2",
         "generated_by": "true-source/tdca-site/scripts/discoverability_check_v2.py",
@@ -270,7 +271,8 @@ def main():
         ART = STATIC / "discoverability-check.json"
         ART.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
         print(f"✓ 检出件落盘：{ART.relative_to(ROOT)}")
-    print(f"六项自检：{'全过 PASS' if not errs else f'{len(errs)} 项不过'} "
+    if "--json" not in sys.argv:
+        print(f"六项自检：{'全过 PASS' if not errs else f'{len(errs)} 项不过'} "
           f"（① Disallow∩公开面=∅ ② llms 入口在册 {len(src['llms_paths'])} 条 "
           f"③ sitemap 皆网页 {len(src['sitemap_paths'])} 条·响应头实测 ④ 开面⊇sitemap·响应头实测复跑 "
           f"（探测基 {src['probe']['base']}）"
