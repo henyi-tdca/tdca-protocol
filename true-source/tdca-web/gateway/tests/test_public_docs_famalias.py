@@ -1,8 +1,14 @@
 # -*- coding: utf-8 -*-
-"""FAMALIAS-001：/api/public/docs 族名口径修复核验（别名归一／新两族／分页）。
+"""FAMALIAS-001-AMEND-1（L1SI245，2026-12-08）：S-0 回滚后现状固化核验。
+
+边界（依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001-AMEND-1 V1.2）：
+- 前令「regulations/weekly 候选族」作废——库中无此两族（智库自造变体，⛔ 实现）；
+- 乙类授权仅 whitepaper/paper 两写之路由层别名归一（⛔ 动件内族名字段、⛔ 改返回字段）；
+- laws/law-notes 属丙类只报事实待判，本面维持 404；
+- 分页属「报方案不实施」，query 参数一律不产生分页字段（默认形态一字不动）。
 
 说明：regulation/cop-library 白名单键为站上净名（仓内存原名，经 V2 产线桥接），
-本地检出不可全读；故别名/分页逻辑以 monkeypatch _read_doc 直测路由层
+本地检出不可全读；故别名逻辑以 monkeypatch _read_doc 直测路由层
 （磁盘读取为既有未动行为，本面改动不含之）。"""
 
 import hashlib
@@ -29,6 +35,12 @@ def _patch_reader(monkeypatch):
     monkeypatch.setattr(public_docs_ops, "_read_doc", _fake)
 
 
+def test_alias_map_scope_amend1():
+    # AMEND-1 S-0：别名表仅乙类授权两写；regulations 变体随回滚撤除
+    assert public_docs_ops._FAMILY_ROUTE_ALIASES == {"whitepaper": "whitepapers",
+                                                     "paper": "papers"}
+
+
 def test_alias_whitepaper_to_whitepapers(monkeypatch):
     _patch_reader(monkeypatch)
     r = _client().get("/api/public/docs/whitepaper")
@@ -47,33 +59,22 @@ def test_alias_paper_to_papers(monkeypatch):
     assert body["count"] == 35
 
 
-def test_alias_regulations_variant(monkeypatch):
-    _patch_reader(monkeypatch)
+def test_regulations_variant_404_rolled_back():
+    # AMEND-1 S-0：regulations 别名已撤——库中无此族，维持 fail-closed 404
     r = _client().get("/api/public/docs/regulations")
-    assert r.status_code == 200
-    body = r.json()
-    assert body["family"] == "regulation"
-    assert body["count"] == 86
+    assert r.status_code == 404
 
 
-def test_family_laws_new():
-    # laws/law-notes 仓内原名=白名单键，可直读真件
+def test_laws_family_404_rolled_back():
+    # 丙类只报事实待判：laws 未立族，404
     r = _client().get("/api/public/docs/laws")
-    assert r.status_code == 200
-    body = r.json()
-    assert body["family"] == "laws"
-    assert body["count"] == 3
-    assert body["source"].startswith("docs/laws")
-    slugs = [d["slug"] for d in body["documents"]]
-    assert any("TDCA-LAW-CONST-12-18" in s for s in slugs)
+    assert r.status_code == 404
 
 
-def test_family_law_notes_new():
+def test_law_notes_family_404_rolled_back():
+    # 丙类只报事实待判：law-notes 未立族，404
     r = _client().get("/api/public/docs/law-notes")
-    assert r.status_code == 200
-    body = r.json()
-    assert body["family"] == "law-notes"
-    assert body["count"] == 5
+    assert r.status_code == 404
 
 
 def test_alias_applies_to_slug_route():
@@ -88,41 +89,25 @@ def test_terms_still_404_pending_ingest():
     assert r.status_code == 404
 
 
-def test_weekly_still_404_no_counterpart():
+def test_weekly_404_no_counterpart():
+    # AMEND-1：weekly 库中无对应族，维持 404
     r = _client().get("/api/public/docs/weekly")
     assert r.status_code == 404
 
 
-def test_pagination_cop_library(monkeypatch):
+def test_no_pagination_fields_default_or_query(monkeypatch):
+    # AMEND-1 S-0：分页实现已撤——query 参数不产生任何分页字段，默认形态一字不动
     _patch_reader(monkeypatch)
     c = _client()
     r_all = c.get("/api/public/docs/cop-library")
     assert r_all.status_code == 200
-    total = r_all.json()["count"]
-    assert "limit" not in r_all.json()  # 默认形态零变化
-    r_page = c.get("/api/public/docs/cop-library?limit=2&offset=1")
-    assert r_page.status_code == 200
-    body = r_page.json()
-    assert body["total"] == total
-    assert body["limit"] == 2
-    assert body["offset"] == 1
-    assert body["count"] == 2
-    assert len(body["documents"]) == 2
-
-
-def test_pagination_offset_beyond(monkeypatch):
-    _patch_reader(monkeypatch)
-    r = _client().get("/api/public/docs/regulation?limit=10&offset=500")
-    body = r.json()
-    assert body["total"] == 86
-    assert body["count"] == 0
-    assert body["documents"] == []
-
-
-def test_pagination_bad_params_fall_back_full(monkeypatch):
-    _patch_reader(monkeypatch)
-    r = _client().get("/api/public/docs/laws?limit=abc")
-    assert r.status_code == 200
-    body = r.json()
-    assert "limit" not in body  # 非法参数回默认整单
-    assert body["count"] == 3
+    assert "limit" not in r_all.json()
+    assert "offset" not in r_all.json()
+    assert "total" not in r_all.json()
+    r_q = c.get("/api/public/docs/cop-library?limit=2&offset=1")
+    assert r_q.status_code == 200
+    body = r_q.json()
+    assert "limit" not in body
+    assert "offset" not in body
+    assert "total" not in body
+    assert body["count"] == r_all.json()["count"]  # 整单照列，零行为变化
