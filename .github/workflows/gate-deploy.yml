@@ -21,10 +21,15 @@ on:
     paths:
       - "deploy/**"
       - ".github/workflows/gate-deploy.yml"
+      # REFINE-001 §B：六项闸触发窄——public_docs_ops.py 与 discoverability_check*（前两路径 deploy/** 已含）
+      - "true-source/tdca-web/gateway/public_docs_ops.py"
+      - "true-source/tdca-site/scripts/discoverability_check*"
   pull_request:
     paths:
       - "deploy/**"
       - ".github/workflows/gate-deploy.yml"
+      - "true-source/tdca-web/gateway/public_docs_ops.py"
+      - "true-source/tdca-site/scripts/discoverability_check*"
 
 permissions:
   contents: read
@@ -193,3 +198,15 @@ jobs:
                   assert os.path.isfile(p) and os.path.getsize(p) > 0, f'{f} 缺或空'
           print(f'PASS 文本件 {n} 件编码合规；五件公共静件在位非空')
           PY
+
+  # DISCOVERABILITY-V2（VERSION-003 A 块＋REFINE-001 §B 入闸）：可发现面六项一致性自检。
+  # 方案报核见 -879 §A（触发窄四路径·挂 gate-deploy）；红即 exit 1 阻断部署；
+  # 探测不可达（网络层失败）fail-closed 判红，⛔ 以「跳过」放行（--json 证据出件）。
+  discoverability-six:
+    name: 可发现面六项自检 v2（探测不可达即红）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 六项自检（v2·--json 证据）
+        run: python3 true-source/tdca-site/scripts/discoverability_check_v2.py --json
