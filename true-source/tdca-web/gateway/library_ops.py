@@ -39,6 +39,9 @@ from sqlalchemy import text
 
 from api_v1 import _nca_watermark, _require_session_user  # noqa: E402
 from db import get_session  # noqa: E402
+# P0P1-001 B块（L1SI246，2026-12-09）：adapt 族角标与逐件面同一事实源——
+# _PUBLIC_DOCS["adapt"]（/api/public/docs/adapt 白名单，18 件），⛔ 端点层自写第二套清单（S-7 先例）
+from public_docs_ops import _PUBLIC_DOCS as _PUBLIC_DOCS_SRC  # noqa: E402
 # TWO-001 B-1：脱敏单一真源——一处定义、多处调用（library 与 toolshelf 两处公开面同扫）
 from public_sanitize import CATALOG_SENSITIVE as _CATALOG_SENSITIVE  # noqa: E402
 
@@ -155,6 +158,11 @@ _FAMILIES: dict[str, str] = {
     # help/ops-guides 两族入资料库闭集（名与索引族名一致：帮助／操作指引）
     "help": "帮助",
     "ops-guides": "操作指引",
+    # P0P1-001 B块（L1SI246，2026-12-09，依 TDCA-HANDOFF-EXEC-L1SI246-P0P1-001 §一.B＋
+    # 依据链 TDCA-HANDOFF-EXEC-L1SI234-ADAPTPUB-001 §一「接入适配包」族立族——
+    # 逐件面 /api/public/docs/adapt 匿名可返 18 件，族全集端点缺列本族）：
+    # 「接入适配包」族入闭集（仅增一键，⛔ 动他族；文件态族不走 docs 表，count 见 library_families 派生）
+    "adapt": "接入适配包（adapt）",
 }
 
 _SEL_LIST = text("SELECT slug, title, synced_at, LENGTH(body_md) AS body_chars"
@@ -244,7 +252,10 @@ _OPEN_FAMILIES = ("cop-library", "terms", "laws", "law-notes", "whitepaper", "pa
                   "help", "ops-guides", "regulation",
                   # NOTICEFAM-001（GSEQ-9943）：notice 族随源层另编开放匿名只读
                   #（同 regulation 先例·读路径 fail-closed 同 _reg_read）
-                  "notice")
+                  "notice",
+                  # P0P1-001 B块（L1SI246，2026-12-09）：adapt 族并入匿名开放面——
+                  # 依据同闭集注释；逐件面 /api/public/docs/adapt 本即匿名，族索引同档开放
+                  "adapt")
 
 # FAMNAME-011（L1SI227，2026-11-23，依 TDCA-HANDOFF-EXEC-L1SI227-FAMNAME-011 窄令放行）：
 # 族名两写·别名 301 层——仅 #1~#5 五对（#6 paper/papers、#7 whitepaper/whitepapers
@@ -300,7 +311,7 @@ def _check_family(family: str) -> None:
 
 @router.get("/families")
 def library_families(request: Request):
-    """文库族列表。匿名仅返 _OPEN_FAMILIES 十族（⛔ 泄他族名）；
+    """文库族列表。匿名仅返 _OPEN_FAMILIES 十一族（⛔ 泄他族名）；
     会话通过则返全闭集（回归照旧）。"""
     try:
         _require_session_user(request)
@@ -317,14 +328,17 @@ def library_families(request: Request):
     # 分类唯一源——件目派生＝len(_REG_WHITELIST)−len(_REG_LIST_EXCLUDED)（同 library_list
     # 派生式，badge≡件目数逐族成立）；DB 无 regulation 行（⛔动存储值），docs 表计数恒 0 不可用。
     counts["regulation"] = len([_s for _s in _REG_WHITELIST if _s not in _REG_LIST_EXCLUDED])
+    # P0P1-001 B块（L1SI246，2026-12-09）：adapt 角标＝逐件面白名单件数（18·同一事实源派生，
+    # 与 notice/regulation 源层派生同一先例）；DB 无 adapt 行（文件态族），docs 表计数不可用
+    counts["adapt"] = len(_PUBLIC_DOCS_SRC["adapt"])
     if not authed:
         items = [{"family": f, "name": _FAMILIES[f],
                   "count": counts.get(f, 0)} for f in _OPEN_FAMILIES]
         return _nca_watermark(
             {"items": items, "total": len(items),
              "note": "匿名只读面：cop-library＋terms＋laws＋law-notes＋whitepaper＋paper "
-                                     "＋help＋ops-guides＋regulation＋notice 十族开放（COP-LIB-OPEN-001／TERMS-OPEN-001／LAWINGEST-001／"
-                                     "CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001／NOTICEFAM-001）。"
+                                     "＋help＋ops-guides＋regulation＋notice＋adapt 十一族开放（COP-LIB-OPEN-001／TERMS-OPEN-001／LAWINGEST-001／"
+                                     "CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001／NOTICEFAM-001／P0P1-001 B块）。"
                                      "分母口径：各族 count＝族全集（含未入站件）；"
                                      "已入站公开件口径另见 GET /api/site/docs/help（TEXTFIX-001）"},
             nature="real")
@@ -448,13 +462,19 @@ def library_detail(family: str, slug: str, request: Request):
                             else _SEL_DETAIL_ANY,
                             {"family": family, "slug": slug}).first()
             if row is None and not _want_retired(request):
-                # OPS-003 A-3-4：旧 slug 保留可读并加注（⛔ 死链）——退役行默认仍可直读，
-                # 响应明标 status=retired 与替代说明；默认列表仍不列（过滤在列表层）。
+                # ENDFIX-001（L1SI244，依 TDCA-RULING-L1SI244-SITEFAMILY-001＋核证单 MAIL5-001 §六）：
+                # 退役件带会话直读一律 410（⛔ 返正文）——OPS-003 A-3-4「退役行默认仍可直读」口径作废；
+                # 显式 ?retired=1（运维面有意读取）不受影响。判定在 try 外（try 只兜库异常）。
                 row = s.execute(_SEL_DETAIL_ANY,
                                 {"family": family, "slug": slug}).first()
-                _retired_fallback = row is not None and getattr(row, "status", "active") == "retired"
+                _retired_fallback = False
     except Exception:
         raise HTTPException(503, "LIBRARY_FAIL_CLOSED: 内容库不可用（docs 表缺失或损坏）")
+    # ENDFIX-001（L1SI244）：默认直读命中退役行 → 410（判定在 try 外，免被 503 兜底吞掉；
+    # ?retired=1 运维面有意读取不受影响）。
+    if (row is not None and not _want_retired(request)
+            and getattr(row, "status", "active") == "retired"):
+        raise HTTPException(410, "DOC_RETIRED: 本件已退役（退出公域呈现面）；等效入口见 status=active 之新名版")
     if row is None:
         raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
     note = "本站为内部阅读面；⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"

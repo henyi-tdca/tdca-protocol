@@ -236,13 +236,27 @@ class BridgeServer:
 def serve_stdio(evidence_dir: Path, caller: str = "mcp-client"):
     """stdio 主循环：行分隔 JSON-RPC（MCP stdio 传输）。"""
     import sys
+    # EXTTEST-001 A-2：stdio 两路显式 utf-8 + errors="replace"——未定编码平台
+    # （如 Windows cp936/cp1252）读入非 ASCII 字节即炸或污损；replace 保进程不崩、
+    # 不产代理字符（⛔ surrogatepass：会在底线拒绝点放行畸形卡）。
+    sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     srv = BridgeServer(Path(evidence_dir), caller)
     print("[SIMULATED] tdca-mcp-bridge stdio server 就绪", file=sys.stderr)
     for line in sys.stdin:
         line = line.strip()
         if not line:
             continue
-        resp = srv.handle_line(line)
+        # EXTTEST-001 A-3：整体兜底——任一层抛错皆转 JSON-RPC 错并续跑，
+        # ⛔ 进程退出（守门器挂于本进程，自崩即全路失守）。
+        try:
+            resp = srv.handle_line(line)
+        except Exception as e:  # noqa: BLE001 —— 兜底语义即捕一切
+            resp = srv._err(None, -32603, f"internal error: {type(e).__name__}: {e}")
         if resp is not None:
-            sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+            try:
+                sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
+                sys.stdout.flush()
+            except Exception as e:  # noqa: BLE001 —— 写出失败只记 stderr，循环不中断
+                print(f"[FATAL] 响应写出失败（循环续跑）：{type(e).__name__}: {e}",
+                      file=sys.stderr)

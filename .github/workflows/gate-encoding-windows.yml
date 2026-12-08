@@ -1,0 +1,64 @@
+# gate-encoding-windows —— L1-SI-246 P0P1-001 A 块（CI 编码方案照准）
+# 出处：TDCA-WITNESS-EXEC-L1SI246-EXTTEST-001-R-001（B 块 CI 方案）；令：TDCA-HANDOFF-EXEC-L1SI246-P0P1-001 §一.A
+# 窄触发：仅 tools/**、tdca-cls/**、tdca-fos/**、tdca-notification-machine/** 及本工作流自身；
+# ⛔ 不改既有门禁本体 ⛔ 不改门禁平台规则 ⛔ 不做全仓触发；
+# 分支保护必过检查之设⛔先报再办（S-1，本工作流不含该变更）。
+name: gate-encoding-windows
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/**"
+      - "tdca-cls/**"
+      - "tdca-fos/**"
+      - "tdca-notification-machine/**"
+      - ".github/workflows/gate-encoding-windows.yml"
+  pull_request:
+    paths:
+      - "tools/**"
+      - "tdca-cls/**"
+      - "tdca-fos/**"
+      - "tdca-notification-machine/**"
+      - ".github/workflows/gate-encoding-windows.yml"
+permissions:
+  contents: read
+jobs:
+  encoding-windows:
+    name: Windows 编码门禁·四套
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装依赖（pytest＋各套件 requirements 有则装）
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -m pip install -U pip pytest
+          foreach ($f in @("tools/requirements.txt", "tdca-cls/requirements.txt", "tdca-fos/requirements.txt", "tdca-notification-machine/requirements.txt")) {
+            if (Test-Path $f) { python -m pip install -r $f }
+          }
+      - name: ① mcp_bridge 编码测试（tools）
+        env:
+          PYTHONIOENCODING: utf-8
+          # Windows 分隔符「;」；microtax 照 gate-cls.yml 同口径注入（tdca_cls.adapters 复用）
+          PYTHONPATH: "${{ github.workspace }};${{ github.workspace }}/true-source/tdca-web/tdca-microtax"
+        run: python -m pytest tools/tests/test_mcp_bridge.py -q
+      - name: ② tdca-cls
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONPATH: "${{ github.workspace }};${{ github.workspace }}/true-source/tdca-web/tdca-microtax"
+        working-directory: tdca-cls
+        run: python -m pytest -q
+      - name: ③ tdca-fos
+        env:
+          PYTHONIOENCODING: utf-8
+        working-directory: tdca-fos
+        run: python -m pytest tests -q
+      - name: ④ tdca-notification-machine
+        env:
+          PYTHONIOENCODING: utf-8
+        working-directory: tdca-notification-machine
+        run: python -m pytest tests -q

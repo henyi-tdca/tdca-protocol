@@ -4,5 +4,6 @@ Disallow: /auth
 Disallow: /ops
 Disallow: /studio
 Disallow: /governance
+Allow: /api/public/
 Disallow: /api/
 Sitemap: https://tdca.com.cn/sitemap.xml

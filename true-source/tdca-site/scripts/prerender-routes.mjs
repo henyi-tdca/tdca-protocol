@@ -12,6 +12,9 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { unified } from 'unified'
+import remarkParse from 'remark-parse'
+import remarkRehype from 'remark-rehype'
 
 const siteRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(siteRoot, 'dist')
@@ -153,3 +156,187 @@ writeFileSync(join(dist, 'prerender-routes-manifest.json'), JSON.stringify({ gen
 const uniq = new Set(manifest.map((m) => m.title))
 console.log(`预渲染完成：${manifest.length}/57 份；title 唯一 ${uniq.size}/57；manifest → dist/prerender-routes-manifest.json`)
 if (uniq.size !== manifest.length) { console.error('title 出现重复，判对账失败'); process.exit(1) }
+
+// =============================================================================
+// PUBFACE-002（L1SI246，2026-12-08）§一-A：构建期件级内容注入
+// 依 TDCA-HANDOFF-EXEC-L1SI246-PUBFACE-002：
+// - 构建期按公开件清单（/api/public/docs/{family}）逐件取正文 → 转 HTML →
+//   注入壳体（⛔ 不在运行时取；S-1 公开接口匿名可达，无凭据之虞）；
+// - 首批文档类四族（regulation/notice/whitepapers/papers）；cop-library 本令 ⛔ 不做；
+// - 对账断言：注入件数 ＝ 清单件数，不符 fail-closed 中止构建（⛔ 出半套）；
+// - 净化：白名单标签与属性；逐项禁 on* ／ javascript: 与 data: URL ／ <style> 与 style=
+//   ／ object/embed/iframe ／ 外部脚本；注入面与 CSP（default-src 'self'）口径一致；
+// - 单页 ≤ 200 KB（超则 fail-closed 列值报核，S-2）；页内标快照时点；
+// - S-3：正文含内部编号/凭据/本机路径未净 → fail-closed 逐处报；S-6：取数源即线上
+//   公开面（https://tdca.com.cn 匿名），与清单同源同期。
+// =============================================================================
+const ITEM_FAMILIES = ['regulation', 'notice', 'whitepapers', 'papers']
+const API_BASE = (process.env.TDCA_PRERENDER_API_BASE || 'https://tdca.com.cn').replace(/\/+$/, '')
+const MAX_ITEM_BYTES = 200 * 1024
+
+async function apiGet(path) {
+  let lastErr
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const ac = new AbortController()
+    const timer = setTimeout(() => ac.abort(), 30000)
+    try {
+      const r = await fetch(API_BASE + path, { signal: ac.signal, headers: { 'User-Agent': 'tdca-prerender/2' }, redirect: 'follow' })
+      if (r.status === 429) { lastErr = new Error('HTTP 429 限流'); await new Promise((s) => setTimeout(s, 65000)); continue } // 限流窗口 60s：整窗退避
+      if (!r.ok) throw new Error(`HTTP ${r.status} ${path}`)
+      return await r.json()
+    } catch (e) { lastErr = e; await new Promise((s) => setTimeout(s, 1500)) } finally { clearTimeout(timer) }
+  }
+  throw new Error(`取数失败（4 轮重试）${path}：${lastErr}`)
+}
+
+// ── 净化一：hast（remark-rehype 产物）白名单过滤 ──
+const ALLOWED_TAGS = new Set(['p','br','h1','h2','h3','h4','h5','h6','ul','ol','li','blockquote','pre','code','em','strong','del','a','table','thead','tbody','tr','th','td','hr','img'])
+const SAFE_URL = /^(https?:\/\/|\/|#)/i
+function cleanNode(node) {
+  if (node.type === 'text') return node
+  if (node.type !== 'element') return null // root/comment 等由调用侧处理
+  if (!ALLOWED_TAGS.has(node.tagName)) {
+    // 非白名单标签：剥壳留子（remark 管线本不产 script/iframe，纵深防御）
+    const kids = (node.children || []).map(cleanNode).filter(Boolean)
+    return kids.length === 1 ? kids[0] : { type: 'fragment', children: kids }
+  }
+  const props = {}
+  for (const [k, v] of Object.entries(node.properties || {})) {
+    if (k.startsWith('on') || k === 'style' || k === 'className' || k === 'class') continue
+    if ((node.tagName === 'a' || node.tagName === 'img') && (k === 'href' || k === 'src')) {
+      const s = String(v).trim().replace(/[\s-]+/g, '')
+      if (!SAFE_URL.test(s) || /^(javascript|data|vbscript):/i.test(s)) continue
+      props[k] = s
+    } else if ((node.tagName === 'th' || node.tagName === 'td') && (k === 'colspan' || k === 'rowspan')) {
+      if (/^\d{1,3}$/.test(String(v))) props[k] = String(v)
+    } else if (k === 'alt' || k === 'title') {
+      props[k] = String(v)
+    } // 其余属性一律剥除
+  }
+  return { type: 'element', tagName: node.tagName, properties: props, children: (node.children || []).map(cleanNode).filter(Boolean) }
+}
+function flattenCleaned(n, out = []) {
+  if (!n) return out
+  if (n.type === 'text') { out.push(n); return out }
+  if (n.type === 'fragment') { for (const c of n.children) flattenCleaned(c, out); return out }
+  n.children = n.children.flatMap((c) => { const f = []; flattenCleaned(c, f); return f })
+  out.push(n); return out
+}
+
+// ── 净化二：hast → HTML 序列化（全程转义，⛔ 直插未转义内容）──
+const escText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escAttr = (s) => escText(s).replace(/"/g, '&quot;')
+function serialize(nodes) {
+  let html = ''
+  for (const n of nodes) {
+    if (n.type === 'text') { html += escText(n.value); continue }
+    if (n.type !== 'element') continue
+    const attrs = Object.entries(n.properties || {}).map(([k, v]) => ` ${k}="${escAttr(String(v))}"`).join('')
+    if (n.tagName === 'br' || n.tagName === 'hr' || n.tagName === 'img') { html += `<${n.tagName}${attrs} />`; continue }
+    html += `<${n.tagName}${attrs}>${serialize(n.children || [])}</${n.tagName}>`
+  }
+  return html
+}
+const plainText = (nodes) => nodes.map((n) => n.type === 'text' ? n.value : plainText(n.children || [])).join('')
+
+// ── S-3 扫描：内部编号／凭据／本机路径未净 → fail-closed ──
+const SENSITIVE = [
+  [/\/root\//, '本机路径 /root/'], [/C:\\\\/, '本机路径 C:\\'], [/tdca-cloud-deploy/, '部署密钥名'],
+  [/Bearer\s+[A-Za-z0-9._-]{12,}/, 'Bearer 凭据'], [/AKID[A-Za-z0-9]{12,}/, '云凭据 AKID'],
+  [/(?:^|[^A-Za-z0-9])sk-[A-Za-z0-9]{24,}/, '令牌 sk-'], [/(?:^|[^A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{20,}/, 'GitHub 令牌'], [/password|passwd|secret/i, '凭据字样'],
+]
+function s3Scan(html, where) {
+  const hits = []
+  for (const [re, label] of SENSITIVE) {
+    const m = html.match(re)
+    if (m) hits.push(`${where}：${label}（命中「${m[0].slice(0, 24)}」）`)
+  }
+  return hits
+}
+
+// ── 六、件级注入主流程 ──
+import { readdirSync, statSync, rmSync, cpSync } from 'node:fs'
+// 净场：清上一运行残留件级产物（⛔ 出半套留痕）——四族目录下二级子目录皆件级，
+// 族壳页（docs/{family}/index.html 与 docs/index.html）不动；本次产物先入暂存区，全功才并入 dist。
+for (const fam of ITEM_FAMILIES) {
+  const famDir = join(dist, 'docs', fam)
+  if (existsSync(famDir)) for (const ent of readdirSync(famDir)) {
+    const p = join(famDir, ent)
+    if (statSync(p).isDirectory()) rmSync(p, { recursive: true, force: true })
+  }
+}
+const stageRoot = join(dist, '.prerender-items-staging')
+rmSync(stageRoot, { recursive: true, force: true })
+const itemErrors = []
+let itemTotal = 0
+const itemManifest = []
+const snapshotAt = new Date()
+for (const fam of ITEM_FAMILIES) {
+  let listing
+  try { listing = await apiGet(`/api/public/docs/${fam}`) } catch (e) { itemErrors.push(`族清单取数：${e.message}`); continue }
+  const docs = listing.documents || []
+  if (docs.length !== listing.count) { itemErrors.push(`${fam} 清单对账：documents ${docs.length} ≠ count ${listing.count}（fail-closed）`); continue }
+  // 顺序取件＋限速节拍：网关公开面限流 60 次/分/IP（_RATE_LIMIT_PER_MIN），
+  // 1.05 s 一拍稳在窗口内；429 由 apiGet 整窗退避——守限流是构建侧义务（⛔ 暴冲）
+  const results = new Array(docs.length)
+  for (let i = 0; i < docs.length; i++) {
+    const d = docs[i]
+    await new Promise((s) => setTimeout(s, 1050))
+    try { results[i] = { ok: true, doc: d, item: await apiGet(`/api/public/docs/${fam}/${encodeURIComponent(d.slug)}`) } }
+    catch (e) { results[i] = { ok: false, doc: d, err: e.message } }
+  }
+  for (const r of results) {
+    if (!r.ok) { itemErrors.push(`${fam}/${r.doc.slug} 取件失败：${r.err}`); continue }
+    const it = r.item
+    const tree = unified().use(remarkParse).use(remarkRehype).runSync(unified().use(remarkParse).parse(it.content || ''))
+    const cleaned = flattenCleaned({ type: 'fragment', children: (tree.children || []).map(cleanNode).filter(Boolean) })
+    const bodyHtml = serialize(cleaned)
+    const title = it.display_name || r.doc.display_name || r.doc.slug
+    const desc = plainText(cleaned).replace(/\s+/g, ' ').trim().slice(0, 150)
+    const snapshot = snapshotAt.toISOString()
+    const routePath = `/docs/${fam}/${r.doc.slug}`
+    const canonical = `https://tdca.com.cn${encodeURI(routePath)}/`
+    const footer = `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 源 sha256_16 ${it.sha256_16 ?? ''} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>`
+    let page = shell
+    page = page.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    page = page.replace(/\s*<link rel="canonical"[^>]*>/g, '')
+    page = page.replace(/\s*<meta property="og:(title|description|url)"[^>]*>/g, '')
+    const inject = [
+      `<meta name="description" content="${esc(desc)}" />`,
+      `<link rel="canonical" href="${escAttr(canonical)}" />`,
+      `<meta property="og:title" content="${esc(title)}" />`,
+      `<meta property="og:description" content="${esc(desc)}" />`,
+      `<meta property="og:url" content="${escAttr(canonical)}" />`,
+      `<meta name="tdca:snapshot-at" content="${snapshot}" />`,
+    ].join('\n    ')
+    page = /<meta name="description"[^>]*>/.test(page)
+      ? page.replace(/<meta name="description"[^>]*>/, inject)
+      : page.replace(/<\/head>/, `    ${inject}\n  </head>`)
+    // 注入壳体：静态正文置于 #root 内（JS 挂载时由 React 整体接管，人读无感；无 JS 爬虫直读可见）
+    if (!/<div id="root">/.test(page)) { itemErrors.push(`${routePath}：壳体无 #root 锚点`); continue }
+    page = page.replace('<div id="root"></div>', `<div id="root">\n<div id="prerender-doc" data-family="${fam}" data-slug="${escAttr(r.doc.slug)}">\n${bodyHtml}\n${footer}\n</div>\n</div>`)
+    itemErrors.push(...s3Scan(page, routePath))
+    if (page.length > MAX_ITEM_BYTES) { itemErrors.push(`${routePath}：单页 ${page.length} B 超 200 KB 上限（S-2 停手，待分件或限幅裁示）`); continue }
+    const out = join(stageRoot, routePath, 'index.html')
+    mkdirSync(dirname(out), { recursive: true })
+    writeFileSync(out, page)
+    itemTotal++
+    itemManifest.push({ family: fam, slug: r.doc.slug, route: routePath, title, bytes: page.length, sha256_16: it.sha256_16 ?? null })
+  }
+}
+// 对账断言：注入件数 ＝ 清单件数（fail-closed，⛔ 出半套）
+const listedTotal = itemManifest.length + itemErrors.filter((e) => e.includes('取件失败') || e.includes('超 200 KB')).length
+if (itemTotal !== 129) itemErrors.push(`注入件数 ${itemTotal} ≠ 129（四族现册）——不齐即构建失败`)
+if (itemErrors.length) { rmSync(stageRoot, { recursive: true, force: true }); console.error('件级注入失败（fail-closed，半套不入 dist）：\n' + itemErrors.join('\n')); process.exit(1) }
+// 全功：暂存并入 dist（族壳页不动，件级为新增子目录）
+cpSync(join(stageRoot, 'docs'), join(dist, 'docs'), { recursive: true })
+rmSync(stageRoot, { recursive: true, force: true })
+const itemBytes = itemManifest.reduce((s, m) => s + m.bytes, 0)
+console.log(`件级注入完成：${itemTotal}/129 件；全量增量 ${itemBytes} B（${(itemBytes / 1024).toFixed(0)} KB，含壳重复计）；最大单页 ${Math.max(...itemManifest.map((m) => m.bytes))} B`)
+// 清单同落一份（含件级明细，对账输入）
+writeFileSync(join(dist, 'prerender-routes-manifest.json'), JSON.stringify({
+  generated_at: new Date().toISOString(),
+  count: manifest.length + itemTotal,
+  routes: manifest,
+  items: { generated_at: snapshotAt.toISOString(), total: itemTotal, api_base: API_BASE, manifest: itemManifest },
+}, null, 2))
