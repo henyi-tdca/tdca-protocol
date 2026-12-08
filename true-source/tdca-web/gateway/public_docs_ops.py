@@ -56,17 +56,12 @@ _FAMILY_DIRS = {"regulation": "regulations", "whitepapers": "whitepapers", "pape
     "adapt": "adapt",
     # NOTICEFAM-001（L1SI242，GSEQ-9943）：「说明与通知」族立族——源目录仍为
     # docs/regulations/（另编非撤除·五件 physically 未移；⛔ 移文件 A-1）
-    "notice": "regulations",
-    # FAMALIAS-001（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001 §二-2「修映射」；
-    # 依据链：LAWINGEST-001 批C-C2 已开放 laws/law-notes 两族匿名只读（法律原文属公域材料），
-    # 本面同件同字节入库报口径对齐——非静默扩面）：
-    # 「法律原文」「适用说明」两族立族——源目录 docs/laws、docs/law-notes
-    "laws": "laws",
-    "law-notes": "law-notes"}
-# FAMALIAS-001（L1SI245，同上令 §二-2）：族名两写之路由层别名——库面主名（单数）
-# 在本面（复数沿革名）之兼容入口；仅路由层解析（⛔ 动件内族名字段、⛔ 改返回字段形态，
-# 照 FAMALIAS-001 异审 C-3 之界）；regulations 为 regulation 之变体补入。
-_FAMILY_ROUTE_ALIASES = {"whitepaper": "whitepapers", "paper": "papers", "regulations": "regulation"}
+    "notice": "regulations"}
+# FAMALIAS-001-AMEND-1（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001-AMEND-1 V1.2 §S-0）：
+# 路由层别名仅保留乙类授权两写（whitepaper/paper）；regulations 别名随 S-0 回滚撤除
+# （前令「regulations/weekly 候选族」作废——库中无此两族，智库自造变体不实现）；
+# laws/law-notes 两族随 S-0 回滚撤除（属丙类未判，只报事实不实施）。
+_FAMILY_ROUTE_ALIASES = {"whitepaper": "whitepapers", "paper": "papers"}
 _PUBLIC_DOCS = {
     # L1SI188-NAV-FIX-003 项3（依据链：RULING-L1SI188-SITE-NAV-001「整组按推荐」→ NAV-FIX-001 → -003；非静默扩面）：
     # 「帮助」族立族一件——文字逐字搬自前端 /help 页（三条路＋联系块空栏口径），⛔ 未新写内容；件在 docs/help/
@@ -1104,28 +1099,10 @@ _PUBLIC_DOCS = {
     "d5-trade-info.schema.json",
     "d6-public-fields.json",
     "d6-relay-dict.json",
-    ),
-    # FAMALIAS-001（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001 §二-2）：
-    # 「法律原文」族三件——件名逐字取 docs/laws 现值（README 元数据件不入；
-    # 在册依据：LAWINGEST-001 批C-C2 该族已匿名开放＝公域材料，本面同件同字节；非静默扩面）。
-    "laws": (
-    "TDCA-LAW-CONST-12-18-宪法第十二条与十八条.md",
-    "TDCA-LAW-COURT-AI-2026-10-法发2026-10号-涉人工智能纠纷案件意见-全文.md",
-    "TDCA-LAW-TAX-ADMIN-63-66-税收征收管理法第六十三与六十六条.md",
-    ),
-    # FAMALIAS-001（同上）：「适用说明」族五件——件名逐字取 docs/law-notes 现值
-    # （README 元数据件不入；依据与边界同上）。
-    "law-notes": (
-    "TDCA-LAWNOTE-01-法发10号第19条3款-人工智能辅助文书之人工核实说明与担责.md",
-    "TDCA-LAWNOTE-02-法发10号第12条-训练数据来源举证与审计轨迹.md",
-    "TDCA-LAWNOTE-03-法发10号第13条-开源豁免三要件与发布准入.md",
-    "TDCA-LAWNOTE-04-法发10号第14条-创造性贡献署名与权属.md",
-    "TDCA-LAWNOTE-05-法发10号第18条-重复测试一致性与可复算判定.md",
-    ),
-    # FAMALIAS-001 §二-2 施工项（异审 C-3 之界）：terms 族未随本批立族——
-    # 库报 active 件 TDCA-TERMINOLOGY-REGISTRY.md 在仓（docs/terms/）而未入站
-    # （站上 docs/terms 仅 10-27 yaml 快照，active 件无盘件）；入站属另案（⛔ 本令
-    # 只修路由与族名映射·B-1 不动件），故 terms 暂记未办停手（S-2 精神：落点缺如）。
+    )
+# FAMALIAS-001-AMEND-1（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001-AMEND-1
+# V1.2 §S-0）：laws/law-notes 两族随回滚撤除——两族属丙类（只报事实待判，⛔ 实施）；
+# 本批仅保留乙类授权：whitepaper/paper 路由层别名归一（见 _FAMILY_ROUTE_ALIASES）。
 }
 # L1SI170-COPLIB-008：六件已去编号改写并自查零命中，显式排除整组撤除；
 # _DENY_PATHS 机制保留（空表），后续精确排除仍走此前置通道。
@@ -1315,7 +1292,7 @@ def _entry(filename: str, raw: bytes, sha: str, family: str) -> dict:
     }
 
 
-def _list_docs(family: str = _FAMILY, page: tuple[int, int] | None = None) -> JSONResponse:
+def _list_docs(family: str = _FAMILY) -> JSONResponse:
     entries = []
     for name in _PUBLIC_DOCS.get(family, ()):  # 未知族：空清单（路由层已 404，纵深防御）
         got = _read_doc(name, family)
@@ -1329,9 +1306,9 @@ def _list_docs(family: str = _FAMILY, page: tuple[int, int] | None = None) -> JS
                 status_code=503)
         raw, sha = got
         entries.append(_entry(name, raw, sha, family))
-    # FAMALIAS-001 §二-2（cop-library 大件集分页/限额）：page=(limit, offset) 仅显式
-    # 携带 query 时生效；默认形态整单照列一字不动（⛔ 不改默认返回字段）。
-    body = {
+    # FAMALIAS-001-AMEND-1 §S-0：分页实现随回滚撤除（AMEND-1 对 cop-library 只要求
+    # 「报最小改动方案」，⛔ 实施）；默认形态整单照列一字不动。
+    return JSONResponse({
         "family": family,
         "count": len(entries),
         "source": f"docs/{_FAMILY_DIRS.get(family, family)}（只读容器件·单一事实源）",
@@ -1339,17 +1316,7 @@ def _list_docs(family: str = _FAMILY, page: tuple[int, int] | None = None) -> JS
                      "（fail-closed）。分母口径：本面 count＝已入站公开件；族全集计数（含未入站件）"
                      "另见 GET /api/v1/library/families（TEXTFIX-001）",
         "documents": entries,
-    }
-    if page is not None:
-        limit, offset = page
-        total = len(entries)
-        entries = entries[offset:] if limit <= 0 else entries[offset:offset + limit]
-        body["limit"] = limit
-        body["offset"] = offset
-        body["total"] = total
-        body["documents"] = entries
-        body["count"] = len(entries)
-    return JSONResponse(body)
+    })
 
 
 # ROLEMASK-001 段A（2026-11-26，依 TDCA-HANDOFF-EXEC-L1SI231-ROLEMASK-001）：
@@ -1416,27 +1383,12 @@ def _guard(request: Request) -> JSONResponse | None:
 # ---------------------------------------------------------------------
 # 主路由：GET /api/public/docs[/regulation[/slug]]
 # ---------------------------------------------------------------------
-def _page_params(request: Request) -> tuple[int, int] | None:
-    """FAMALIAS-001 §二-2：显式 limit/offset 分页参数解析；未携带或非法一律 None
-    （默认整单照列，零行为变化）。limit<=0 表示自 offset 起全取（限额=0 即不限）。"""
-    raw_l = request.query_params.get("limit")
-    raw_o = request.query_params.get("offset")
-    if raw_l is None and raw_o is None:
-        return None
-    try:
-        limit = int(raw_l) if raw_l not in (None, "") else 0
-        offset = int(raw_o) if raw_o not in (None, "") else 0
-    except ValueError:
-        return None
-    return max(limit, 0), max(offset, 0)
-
-
 @router.get("/docs")
 def public_docs_list(request: Request):
     blocked = _guard(request)
     if blocked is not None:
         return blocked
-    return _list_docs(page=_page_params(request))
+    return _list_docs()
 
 
 @router.get("/docs/{family}")
@@ -1449,7 +1401,7 @@ def public_docs_family(family: str, request: Request):
         # L1SI154-010：族按公开清单判定（⛔ 非清单族一律 fail-closed 404）
         # L1SI153 段二②：裸英文退役 → 中文短句＋码
         return JSONResponse(with_code({"detail": "该文档不存在或未公开"}, 404), status_code=404)
-    return _list_docs(family, page=_page_params(request))
+    return _list_docs(family)
 
 
 @router.get("/docs/{family}/{slug:path}")
