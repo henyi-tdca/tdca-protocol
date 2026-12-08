@@ -81,7 +81,7 @@ def emit(src):
                     "deploy/ops-files/public-static/{robots.txt,sitemap.xml,llms.txt}"],
         "web_routes_open": sorted(set(src["open_faces"] + src["sitemap_paths"])),
         "sitemap_routes": sorted(set(src["sitemap_paths"])),
-        "api_public_families": src["families"],
+        "api_public_families": FAMS6,  # v2 修正：v1 正则漏 notice/regulation 两族
         "llms_entries": src["llms_paths"],
         "robots": {"allow": src["allows"], "disallow": src["disallows"]},
     }
@@ -188,15 +188,23 @@ def _version_ok6(v):
     return s != "" and s != "-"
 
 
-def check_fields(src):
+# 六族清单取在册门槛值（TDCA-RULING-L1SI245-PUBGATE-001，与 tri 同清单）：
+# v1 正则只解析出 9 族（notice 为 tuple() 动态形态、regulation 非本块注册）——
+# ⑥ 探全量 11 族，⛔ 静默漏族。
+FAMS6 = ["regulation", "ops-guides", "notice", "help", "whitepaper", "paper",
+         "adapt", "cop-library", "laws", "law-notes", "terms"]
+
+
+def check_fields(src, fams=None):
     """⑥ 取数栏五字段齐：每族首件（抽检口径同 tri），实测 API 面。"""
+    fams = fams or FAMS6
     base = src["probe"]["base"] if src.get("probe") else os.environ.get(
         "TDCA_PROBE_BASE", "https://tdca.com.cn").rstrip("/")
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
     errs, ev = [], []
-    for fam in src["families"]:
+    for fam in fams:
         url = f"{base}/api/public/docs/{fam}"
         st, head, missing, count = None, {}, ["<probe-failed>"], None
         for _attempt in range(3):
