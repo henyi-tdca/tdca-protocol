@@ -2,7 +2,7 @@
     # 443 正式面与 80 内部调试面（宿主 8080）经 default.conf 内 include 本块共用；
     # 两面子动一份，差项归零（dual-channel／three-state／kg 三族补齐 80 面）；state 三端点（DOCSYNC-002）在列 40 项。
     # 仓内部署：本文件须与 default.conf 同目录、同批上站（compose 已挂两卷）。
-    location ~ ^/api/(v1/(health|acceptance|delivery|authorization|market-admin|system|tax|config-right|assets|knowledge|audit|sandbox|genie|governance|notifier|eios|attestation|auth|me|agents|intent|workbuddy|cluster|formal|toolshelf|use|ci|anchor|state|agent-channel|ops|ownership|regulations|market-sim|library|announcements|selfcheck|dual-channel|three-state|kg)|search|edu|agents|health|public)(/|$) {
+    location ~ ^/api/(v1/(health|acceptance|delivery|authorization|market-admin|system|tax|config-right|assets|knowledge|audit|sandbox|genie|governance|notifier|eios|attestation|auth|me|agents|intent|workbuddy|cluster|formal|toolshelf|use|ci|collab|anchor|state|agent-channel|ops|ownership|regulations|market-sim|library|announcements|selfcheck|dual-channel|three-state|kg)|search|edu|agents|health|public)(/|$) {
         auth_basic off;  # 期 1：Authorization 头留给 TDCA-SES/CRT（照 /api/site/ 先例）
         proxy_pass http://gateway:8000;
         proxy_set_header Host $host;
