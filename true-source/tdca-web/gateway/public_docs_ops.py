@@ -56,7 +56,14 @@ _FAMILY_DIRS = {"regulation": "regulations", "whitepapers": "whitepapers", "pape
     "adapt": "adapt",
     # NOTICEFAM-001（L1SI242，GSEQ-9943）：「说明与通知」族立族——源目录仍为
     # docs/regulations/（另编非撤除·五件 physically 未移；⛔ 移文件 A-1）
-    "notice": "regulations"}
+    "notice": "regulations",
+    # LAWFACE-001-AMEND-1（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-LAWFACE-001
+    # ＋AMEND-1 V1.1·来处 TDCA-RULING-L1SI245-PUBFACE-SCOPE-002「术语与法律本就要公开」）：
+    # 「法律原文」「适用说明」「术语」三族本面立族——源目录 docs/laws、docs/law-notes、
+    # docs/terms；库面已匿名开放之三族同件同字节对齐（laws 3／law-notes 5／terms 1）。
+    "laws": "laws",
+    "law-notes": "law-notes",
+    "terms": "terms"}
 # FAMALIAS-001-AMEND-1（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001-AMEND-1 V1.2 §S-0）：
 # 路由层别名仅保留乙类授权两写（whitepaper/paper）；regulations 别名随 S-0 回滚撤除
 # （前令「regulations/weekly 候选族」作废——库中无此两族，智库自造变体不实现）；
@@ -1099,10 +1106,29 @@ _PUBLIC_DOCS = {
     "d5-trade-info.schema.json",
     "d6-public-fields.json",
     "d6-relay-dict.json",
-    )
-# FAMALIAS-001-AMEND-1（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001-AMEND-1
-# V1.2 §S-0）：laws/law-notes 两族随回滚撤除——两族属丙类（只报事实待判，⛔ 实施）；
-# 本批仅保留乙类授权：whitepaper/paper 路由层别名归一（见 _FAMILY_ROUTE_ALIASES）。
+    ),
+    # LAWFACE-001-AMEND-1（同上令）：「法律原文」族三件——件名逐字取 docs/laws 现值
+    # （README 元数据件不入；库面同件同字节已逐位核讫）。
+    "laws": (
+    "TDCA-LAW-CONST-12-18-宪法第十二条与十八条.md",
+    "TDCA-LAW-COURT-AI-2026-10-法发2026-10号-涉人工智能纠纷案件意见-全文.md",
+    "TDCA-LAW-TAX-ADMIN-63-66-税收征收管理法第六十三与六十六条.md",
+    ),
+    # LAWFACE-001-AMEND-1（同上）：「适用说明」族五件——件名逐字取 docs/law-notes 现值
+    # （README 元数据件不入；同上核讫）。
+    "law-notes": (
+    "TDCA-LAWNOTE-01-法发10号第19条3款-人工智能辅助文书之人工核实说明与担责.md",
+    "TDCA-LAWNOTE-02-法发10号第12条-训练数据来源举证与审计轨迹.md",
+    "TDCA-LAWNOTE-03-法发10号第13条-开源豁免三要件与发布准入.md",
+    "TDCA-LAWNOTE-04-法发10号第14条-创造性贡献署名与权属.md",
+    "TDCA-LAWNOTE-05-法发10号第18条-重复测试一致性与可复算判定.md",
+    ),
+    # LAWFACE-001-AMEND-1（同上）＋施工项 5（异审 C-1 厘清）：「术语」族一件——仅计
+    # active 件 TDCA-TERMINOLOGY-REGISTRY.md（2026-12-08 由仓入站，与 10-27 yaml 快照
+    # 并存、⛔ 覆盖⛔ 删）；快照留存但 ⛔ 计入 count；呈现首件即 active 件（⛔ 新旧混列）。
+    "terms": (
+    "TDCA-TERMINOLOGY-REGISTRY.md",
+    ),
 }
 # L1SI170-COPLIB-008：六件已去编号改写并自查零命中，显式排除整组撤除；
 # _DENY_PATHS 机制保留（空表），后续精确排除仍走此前置通道。

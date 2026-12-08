@@ -65,16 +65,40 @@ def test_regulations_variant_404_rolled_back():
     assert r.status_code == 404
 
 
-def test_laws_family_404_rolled_back():
-    # 丙类只报事实待判：laws 未立族，404
+def test_laws_family_200_lawface001():
+    # LAWFACE-001-AMEND-1：laws 已立族（库面已放·同件同字节），200·3 件
     r = _client().get("/api/public/docs/laws")
-    assert r.status_code == 404
+    assert r.status_code == 200
+    body = r.json()
+    assert body["family"] == "laws"
+    assert body["count"] == 3
+    assert body["source"].startswith("docs/laws")
 
 
-def test_law_notes_family_404_rolled_back():
-    # 丙类只报事实待判：law-notes 未立族，404
+def test_law_notes_family_200_lawface001():
+    # LAWFACE-001-AMEND-1：law-notes 已立族，200·5 件
     r = _client().get("/api/public/docs/law-notes")
-    assert r.status_code == 404
+    assert r.status_code == 200
+    body = r.json()
+    assert body["family"] == "law-notes"
+    assert body["count"] == 5
+
+
+def test_terms_family_200_count1_active_first():
+    # LAWFACE-001-AMEND-1 施工项5：terms 200·count=1（仅 active 件，快照不计），
+    # 呈现首件即 active 件（⛔ 新旧混列）
+    r = _client().get("/api/public/docs/terms")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["family"] == "terms"
+    assert body["count"] == 1
+    docs = body["documents"]
+    assert len(docs) == 1
+    assert docs[0]["filename"] == "TDCA-TERMINOLOGY-REGISTRY.md"
+    for d in docs:
+        for k in ("bytes", "sha256", "sha256_16", "version", "display_name"):
+            assert k in d, k
+    assert "principle" in body
 
 
 def test_alias_applies_to_slug_route():
@@ -83,10 +107,10 @@ def test_alias_applies_to_slug_route():
     assert "content" in r.json()
 
 
-def test_terms_still_404_pending_ingest():
-    # terms 未随本批立族：库报 active 件在仓未入站，停手报（本测试固化该现状）
+def test_terms_family_200_lawface001():
+    # 已并入 LAWFACE-001-AMEND-1 同办：见 test_terms_family_200_count1_active_first
     r = _client().get("/api/public/docs/terms")
-    assert r.status_code == 404
+    assert r.status_code == 200
 
 
 def test_weekly_404_no_counterpart():
