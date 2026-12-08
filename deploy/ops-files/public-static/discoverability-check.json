@@ -1,0 +1,106 @@
+{
+  "spec": "TDCA-DISCOVERABILITY-CHECK-V2",
+  "generated_by": "true-source/tdca-site/scripts/discoverability_check_v2.py",
+  "probe_base": "https://tdca.com.cn",
+  "verdict": "PASS",
+  "items": {
+    "1-robots-disallow-cap-openface": [],
+    "2-llms-entries-in-manifest": [],
+    "3-sitemap-webpages-200": [],
+    "4-openface-covers-sitemap": [],
+    "5-self-no-noindex": [],
+    "6-fields-five-present": {
+      "errors": [],
+      "evidence": [
+        {
+          "family": "regulation",
+          "status": 200,
+          "count": 86,
+          "head_sha256_16": "F514ED7DBB7B90FA",
+          "head_version": "V1.0-FROZEN",
+          "missing": []
+        },
+        {
+          "family": "ops-guides",
+          "status": 200,
+          "count": 17,
+          "head_sha256_16": "770D9D30B68A47A1",
+          "head_version": "V1.0",
+          "missing": []
+        },
+        {
+          "family": "notice",
+          "status": 200,
+          "count": 5,
+          "head_sha256_16": "78E74B3A96DDF87A",
+          "head_version": "V1.0",
+          "missing": []
+        },
+        {
+          "family": "help",
+          "status": 200,
+          "count": 4,
+          "head_sha256_16": "E7E8A876149439A5",
+          "head_version": "V1.0",
+          "missing": []
+        },
+        {
+          "family": "whitepaper",
+          "status": 200,
+          "count": 3,
+          "head_sha256_16": "E75E33B316B3160B",
+          "head_version": "V1.0",
+          "missing": []
+        },
+        {
+          "family": "paper",
+          "status": 200,
+          "count": 35,
+          "head_sha256_16": "F726FB2C75E85FEF",
+          "head_version": "V2.0",
+          "missing": []
+        },
+        {
+          "family": "adapt",
+          "status": 200,
+          "count": 18,
+          "head_sha256_16": "CCF5F8356048C309",
+          "head_version": "V1.0",
+          "missing": []
+        },
+        {
+          "family": "cop-library",
+          "status": 200,
+          "count": 884,
+          "head_sha256_16": "DD4367BB0C0FE1FC",
+          "head_version": "N-A",
+          "missing": []
+        },
+        {
+          "family": "laws",
+          "status": 200,
+          "count": 3,
+          "head_sha256_16": "B2773481F417018B",
+          "head_version": "N-A",
+          "missing": []
+        },
+        {
+          "family": "law-notes",
+          "status": 200,
+          "count": 5,
+          "head_sha256_16": "A9C40A22048C11D7",
+          "head_version": "N-A",
+          "missing": []
+        },
+        {
+          "family": "terms",
+          "status": 200,
+          "count": 1,
+          "head_sha256_16": "950FEF05AC694157",
+          "head_version": "V3.2",
+          "missing": []
+        }
+      ]
+    }
+  }
+}
