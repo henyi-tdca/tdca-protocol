@@ -1,0 +1,42 @@
+# -*- coding: utf-8 -*-
+# gate-commitmsg —— 提交消息编码闸（REPOALIGN-001 §三 C，L1SI244，2026-12-07）
+# 判据：提交消息一律 UTF-8（⛔ GBK 字节按 UTF-8 解码产生替换字符 U+FFFD）。
+# 历史消息不回改（追加制）；本闸只挡新增。触发面：推送本身（消息随推送而来）。
+name: gate-commitmsg
+
+on:
+  push:
+    branches-ignore:
+      - "none"
+
+permissions:
+  contents: read
+
+jobs:
+  commitmsg-utf8:
+    name: 新增提交消息无替换字符
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 推送范围内提交消息 UTF-8 断言
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          rng = subprocess.run(
+              ['git', 'rev-parse', '@{push}..HEAD'],
+              capture_output=True, text=True).stdout.strip()
+          if not rng:
+              print('PASS 无新增提交（或推送基准不可得，观察档）')
+              sys.exit(0)
+          msgs = subprocess.run(
+              ['git', 'log', '--format=%h %s', rng],
+              capture_output=True, text=True, check=True).stdout
+          bad = [l for l in msgs.splitlines() if '\ufffd' in l]
+          for l in bad:
+              print('BAD', l)
+          assert not bad, f'提交消息含替换字符（GBK/UTF-8 失真）{len(bad)} 条'
+          print(f'PASS {len(msgs.splitlines())} 条新增提交消息编码合规')
+          PY

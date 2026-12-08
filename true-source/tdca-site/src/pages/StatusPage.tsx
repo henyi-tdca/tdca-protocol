@@ -50,6 +50,20 @@ interface OpsAlertData {
   raw_md: string | null
 }
 
+/** STATUSPANE-001 第五区块：协作交付（值源＝台账件，端点匿名只读；台账未到显「待登记器生成」） */
+interface CollabItem {
+  id: string
+  name: string
+  status: string
+  landing: string
+}
+
+interface CollabData {
+  source: string
+  generated_at?: string | null
+  items: CollabItem[]
+}
+
 /** 系统健康：指标（overview 原样数值）＋徽章（ci/badge 一行）＋集群（⛔ id）＋运维异常（real） */
 export function StatusPage() {
   const [ov, setOv] = useState<OverviewData | null>(null)
@@ -59,6 +73,23 @@ export function StatusPage() {
   const [ops, setOps] = useState<OpsAlertData | null>(null)
   const [opsFail, setOpsFail] = useState(false)
   const [opsShownAt, setOpsShownAt] = useState('')
+  const [collab, setCollab] = useState<CollabData | null>(null)
+  const [collabFail, setCollabFail] = useState(false)
+
+  // STATUSPANE-001：第五路独立取数（协作交付；台账值由端点供，⛔ 前端硬编码——S-3）
+  useEffect(() => {
+    let alive = true
+    ;(async () => {
+      const r5 = await api.get<CollabData>('/api/v1/collab/deliveries')
+      if (!alive) return
+      if (r5.ok) {
+        setCollab(r5.data)
+      } else {
+        setCollabFail(true)
+      }
+    })()
+    return () => { alive = false }
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -112,7 +143,7 @@ export function StatusPage() {
   return (
     <PageShell
       title="系统健康"
-      dataSource="GET /api/v1/system/overview ＋ /api/v1/ci/badge ＋ /api/v1/eios/cluster-status ＋ /api/v1/system/ops-alert（运维异常·真实巡检产物）"
+      dataSource="GET /api/v1/system/overview ＋ /api/v1/ci/badge ＋ /api/v1/eios/cluster-status ＋ /api/v1/system/ops-alert（运维异常·真实巡检产物）＋ /api/v1/collab/deliveries（协作交付·台账值）"
       permission="公开"
       description="运行指标、机验徽章与集群状态三合一健康面；模块状态以「已冻结」呈现，税率仅为在册演示值，不含任何收费信息。"
     >
@@ -240,6 +271,44 @@ export function StatusPage() {
             <p data-testid="ops-alert-none" className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-2 text-sm text-gray-500">
               {ops.message}（本页展示时点 {opsShownAt}）
             </p>
+          )}
+        </section>
+
+        {/* STATUSPANE-001 第五区块「协作交付」：台账值经端点供给（匿名只读），
+            ⛔ 前端硬编码台账值（S-3）；台账件未到显「待登记器生成」，不伪造 */}
+        <section data-testid="status-collab">
+          <h3 className="mb-2 text-sm font-bold text-gray-700">协作交付</h3>
+          {collabFail ? (
+            <p data-testid="collab-fail" className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-2 text-sm text-gray-500">
+              协作交付状态暂不可得（fail-closed）
+            </p>
+          ) : !collab ? (
+            <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-2 text-sm text-gray-500">加载中…</p>
+          ) : (
+            <div className="rounded-lg border border-gray-200">
+              <p className="border-b border-gray-100 px-4 py-2 text-xs text-gray-500">
+                值源：协作交付台账（{collab.source === 'registry' ? '登记器生成件' : '台账件待登记器生成，当前仅结构位'}）
+                {collab.generated_at ? `｜台账时点：${collab.generated_at}` : ''}
+              </p>
+              <ul className="divide-y divide-gray-100">
+                {collab.items.map((it) => (
+                  <li key={it.id} data-testid="collab-item" className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+                    <span className="text-sm font-semibold text-gray-800">{it.name}</span>
+                    <span className="text-xs text-gray-400">{it.landing}</span>
+                    <span
+                      data-testid="collab-status"
+                      className={
+                        it.status === '待登记器生成'
+                          ? 'ml-auto rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700'
+                          : 'ml-auto rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold text-green-700'
+                      }
+                    >
+                      {it.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </section>
       </div>

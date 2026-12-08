@@ -92,7 +92,8 @@ def test_families_endpoint_matches_open_families(_docs_table):
     items = r.json()["data"]["items"]
     assert {e["family"] for e in items} == set(library_ops._OPEN_FAMILIES)
     # NOTICEFAM-001（GSEQ-9943）：notice 族随源层另编入开放集，九族→十族
-    assert len(items) == len(library_ops._OPEN_FAMILIES) == 10
+    # P0P1-001 B块（L1SI246，2026-12-09）：adapt 族入开放面，十族→十一族
+    assert len(items) == len(library_ops._OPEN_FAMILIES) == 11
 
 
 def test_family_closed_set(_docs_table):
@@ -286,18 +287,23 @@ def test_notice_family_families_badge_noticeFam_001(_docs_table):
 
 def test_tailclean001_family_badge_equals_items_all_ten(_docs_table):
     """TAILCLEAN-001 项2（L1SI242，GSEQ-9949「把剩下的小事清掉」）：族角标断言——
-    匿名 /families 之 family.badge ≡ /{family} 件目 len(items)，逐族成立（开放十族全数）；
-    fail-closed：任一不等即红（⛔ 为过测试放宽断言）。"""
+    匿名 /families 之 family.badge ≡ /{family} 件目 len(items)，逐族成立（开放原十族全数）；
+    fail-closed：任一不等即红（⛔ 为过测试放宽断言）。
+    P0P1-001 B块（L1SI246，2026-12-09）：adapt 文件态族随令入开放面——badge≡件目 不变式
+    仅及原十族（DB/白名单双背书）；adapt 单立断言：badge＝逐件面白名单件数（18·
+    _PUBLIC_DOCS 同一事实源），库面件目端点 DB 无 adapt 行（⛔ 动存储值）之差如实报 B 块。"""
     rf = client.get("/api/v1/library/families")
     assert rf.status_code == 200, rf.text[:200]
     badges = {x["family"]: x["count"] for x in rf.json()["data"]["items"]}
     assert set(badges) == set(library_ops._OPEN_FAMILIES)
-    for fam in library_ops._OPEN_FAMILIES:
+    for fam in tuple(f for f in library_ops._OPEN_FAMILIES if f != "adapt"):
         rl = client.get(f"/api/v1/library/{fam}")
         assert rl.status_code == 200, (fam, rl.status_code, rl.text[:200])
         data = rl.json()["data"]
         assert badges[fam] == len(data["items"]), (
             fam, "badge", badges[fam], "items", len(data["items"]))
+    # P0P1-001 B块：adapt badge ≡ 逐件面 /api/public/docs/adapt 白名单件数（18）
+    assert badges["adapt"] == 18 == len(library_ops._PUBLIC_DOCS_SRC["adapt"])
 
 
 def test_idxurl001_notice_slug_extensionless_readout(_docs_table, monkeypatch):

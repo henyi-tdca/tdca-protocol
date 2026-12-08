@@ -122,7 +122,14 @@ def validate_card_shape(card) -> str | None:
     """
     if not isinstance(card, dict):
         return "agent_card 须为 JSON 对象"
-    if len(_json_dumps(card).encode()) > CARD_MAX_BYTES:
+    try:
+        card_bytes = len(_json_dumps(card).encode())
+    except UnicodeEncodeError:
+        # EXTTEST-001 A-1：代理字符（如经 JSON \udXXX 转义渗入之 lone surrogate）使
+        # .encode() 抛错进程崩——fail-closed：按形状不合拒绝（承载码 E-NO-CARD/-32001，
+        # 八码闭集无「编码失败」专码，⛔ 新建、⛔ errors="surrogatepass" 放行畸形卡）。
+        return "agent_card 含不可编码字符（代理字符），拒绝受理"
+    if card_bytes > CARD_MAX_BYTES:
         return "agent_card 超过 4KB"
     return None
 

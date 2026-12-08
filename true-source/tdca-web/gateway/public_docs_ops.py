@@ -56,12 +56,31 @@ _FAMILY_DIRS = {"regulation": "regulations", "whitepapers": "whitepapers", "pape
     "adapt": "adapt",
     # NOTICEFAM-001（L1SI242，GSEQ-9943）：「说明与通知」族立族——源目录仍为
     # docs/regulations/（另编非撤除·五件 physically 未移；⛔ 移文件 A-1）
-    "notice": "regulations"}
+    "notice": "regulations",
+    # LAWFACE-001-AMEND-1（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-LAWFACE-001
+    # ＋AMEND-1 V1.1·来处 TDCA-RULING-L1SI245-PUBFACE-SCOPE-002「术语与法律本就要公开」）：
+    # 「法律原文」「适用说明」「术语」三族本面立族——源目录 docs/laws、docs/law-notes、
+    # docs/terms；库面已匿名开放之三族同件同字节对齐（laws 3／law-notes 5／terms 1）。
+    "laws": "laws",
+    "law-notes": "law-notes",
+    "terms": "terms"}
+# FAMALIAS-001-AMEND-1（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001-AMEND-1 V1.2 §S-0）：
+# 路由层别名仅保留乙类授权两写（whitepaper/paper）；regulations 别名随 S-0 回滚撤除
+# （前令「regulations/weekly 候选族」作废——库中无此两族，智库自造变体不实现）；
+# laws/law-notes 两族随 S-0 回滚撤除（属丙类未判，只报事实不实施）。
+_FAMILY_ROUTE_ALIASES = {"whitepaper": "whitepapers", "paper": "papers"}
 _PUBLIC_DOCS = {
     # L1SI188-NAV-FIX-003 项3（依据链：RULING-L1SI188-SITE-NAV-001「整组按推荐」→ NAV-FIX-001 → -003；非静默扩面）：
     # 「帮助」族立族一件——文字逐字搬自前端 /help 页（三条路＋联系块空栏口径），⛔ 未新写内容；件在 docs/help/
     "help": (
     "TDCA-HELP-PATHS-001-帮助·三条路与联系方式指引（同源-help页文字）.md",
+    # ENDFIX-002（L1SI244，2026-12-06；依据链：RULING-L1SI244-SITEFAMILY-001「三件保留·不改族不改slug」
+    # → HANDOFF-EXEC-L1SI244-ENDFIX-002 §一「取①归位：git mv 移入 docs/help/·⛔复制·slug 与族名皆不变·先入仓再入站」；
+    # 件经 !696 git mv 归位（合并提交 515e391f）＋DB source_path 已同步 tdca-protocol/docs/help/…；非静默扩面）：
+    # 「帮助」族收编三件——IDENTITY-WORKBUDDY／缔约注册协议（人读版·中/英），件在 docs/help/
+    "IDENTITY-WORKBUDDY.md",
+    "TDCA-REGISTER-CONTRACT-001-zh.md",
+    "TDCA-REGISTER-CONTRACT-001-en.md",
     ),
     # L1SI192-OPSGUIDE-003 步3②（依据 HANDOFF-EXEC-L1SI192-OPSGUIDE-003 §一 白名单件名逐字写死；⛔手打）：
     # 「操作指引」族首批三件——对外版（去会话号），件在 docs/ops-guides/；放行令明示仅此三件
@@ -718,9 +737,9 @@ _PUBLIC_DOCS = {
     "compositions/COMPOSED-远交近攻_三十六计.yaml",
     "compositions/COMPOSED-防微杜渐_其安易持.yaml",
     "compositions/COMPOSED-鹬蚌相争_囚徒困境.yaml",
-    "emissary/谈判者-特使-001-COP.yaml",
-    "engineering-three/TDCA-REVIEW-REQUEST-20260830.md",
-    "engineering-three/TDCA-RR-20260830-002-二次送审函.md",
+    # SLUGNORM-001 步1（2026-12-06）：内部版退役出公域——谈判者内部编译版（净名位已归-PUB对外版）、
+    # 审查请求函、二次送审函（内部流程件含内部编号）撤出公域白名单；⛔删文件（仓内留存原件）。
+
     "engineering-three/dependability/C1-设计预防公理.yaml",
     "engineering-three/dependability/C2-系统效能权衡.yaml",
     "engineering-three/dependability/C3-全生命周期协议.yaml",
@@ -1059,7 +1078,7 @@ _PUBLIC_DOCS = {
     "stratagems/第34计-苦肉计.yaml",
     "stratagems/第35计-连环计.yaml",
     "stratagems/第36计-走为上.yaml",
-    "tdca_core/tdca_core_manifest.yaml",
+    # SLUGNORM-001 步1（2026-12-06）：tdca_core 清单（内部登记件）退役出公域白名单；⛔删文件（仓内留存）。
     "tdca_core/第01核心-生态准入与可信协作基协议.yaml",
     "tdca_core/第02核心-可审计自主决策协议.yaml",
     "tdca_core/第03核心-正和协作涌现协议.yaml",
@@ -1087,6 +1106,28 @@ _PUBLIC_DOCS = {
     "d5-trade-info.schema.json",
     "d6-public-fields.json",
     "d6-relay-dict.json",
+    ),
+    # LAWFACE-001-AMEND-1（同上令）：「法律原文」族三件——件名逐字取 docs/laws 现值
+    # （README 元数据件不入；库面同件同字节已逐位核讫）。
+    "laws": (
+    "TDCA-LAW-CONST-12-18-宪法第十二条与十八条.md",
+    "TDCA-LAW-COURT-AI-2026-10-法发2026-10号-涉人工智能纠纷案件意见-全文.md",
+    "TDCA-LAW-TAX-ADMIN-63-66-税收征收管理法第六十三与六十六条.md",
+    ),
+    # LAWFACE-001-AMEND-1（同上）：「适用说明」族五件——件名逐字取 docs/law-notes 现值
+    # （README 元数据件不入；同上核讫）。
+    "law-notes": (
+    "TDCA-LAWNOTE-01-法发10号第19条3款-人工智能辅助文书之人工核实说明与担责.md",
+    "TDCA-LAWNOTE-02-法发10号第12条-训练数据来源举证与审计轨迹.md",
+    "TDCA-LAWNOTE-03-法发10号第13条-开源豁免三要件与发布准入.md",
+    "TDCA-LAWNOTE-04-法发10号第14条-创造性贡献署名与权属.md",
+    "TDCA-LAWNOTE-05-法发10号第18条-重复测试一致性与可复算判定.md",
+    ),
+    # LAWFACE-001-AMEND-1（同上）＋施工项 5（异审 C-1 厘清）：「术语」族一件——仅计
+    # active 件 TDCA-TERMINOLOGY-REGISTRY.md（2026-12-08 由仓入站，与 10-27 yaml 快照
+    # 并存、⛔ 覆盖⛔ 删）；快照留存但 ⛔ 计入 count；呈现首件即 active 件（⛔ 新旧混列）。
+    "terms": (
+    "TDCA-TERMINOLOGY-REGISTRY.md",
     ),
 }
 # L1SI170-COPLIB-008：六件已去编号改写并自查零命中，显式排除整组撤除；
@@ -1291,6 +1332,8 @@ def _list_docs(family: str = _FAMILY) -> JSONResponse:
                 status_code=503)
         raw, sha = got
         entries.append(_entry(name, raw, sha, family))
+    # FAMALIAS-001-AMEND-1 §S-0：分页实现随回滚撤除（AMEND-1 对 cop-library 只要求
+    # 「报最小改动方案」，⛔ 实施）；默认形态整单照列一字不动。
     return JSONResponse({
         "family": family,
         "count": len(entries),
@@ -1379,6 +1422,7 @@ def public_docs_family(family: str, request: Request):
     blocked = _guard(request)
     if blocked is not None:
         return blocked
+    family = _FAMILY_ROUTE_ALIASES.get(family, family)  # FAMALIAS-001：路由层别名归一
     if family not in _PUBLIC_DOCS:
         # L1SI154-010：族按公开清单判定（⛔ 非清单族一律 fail-closed 404）
         # L1SI153 段二②：裸英文退役 → 中文短句＋码
@@ -1391,6 +1435,7 @@ def public_docs_get(family: str, slug: str, request: Request):
     blocked = _guard(request)
     if blocked is not None:
         return blocked
+    family = _FAMILY_ROUTE_ALIASES.get(family, family)  # FAMALIAS-001：路由层别名归一
     if family not in _PUBLIC_DOCS:
         # L1SI154-010：族按公开清单判定（⛔ 非清单族一律 fail-closed 404）
         # L1SI153 段二②：裸英文退役 → 中文短句＋码

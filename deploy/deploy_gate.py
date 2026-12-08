@@ -15,7 +15,10 @@ skipped 如实记；skipped > 基线(1) 时降级 WARN（放行但回报点名�
 """
 import sys, os, json, hashlib, subprocess, datetime, urllib.request
 
-RECEIPT = "/root/tdca/deploy/deploy-receipt.json"
+# EXTTEST-001 D-1：凭证路径参数化——默认照旧（站机 /root/tdca），可用环境变量
+# TDCA_DEPLOY_RECEIPT 覆写（Windows 本机实跑/测试指向 tmp 路径）。
+RECEIPT = os.environ.get("TDCA_DEPLOY_RECEIPT",
+                         "/root/tdca/deploy/deploy-receipt.json")
 RECEIPT_SHA = RECEIPT + ".sha256"
 BASELINE_SKIPPED = 1
 REMOTE = "https://atomgit.com/siweihanshuzhineng/siweihanshuzhineng-TDCA.git"

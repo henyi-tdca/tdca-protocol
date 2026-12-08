@@ -118,8 +118,11 @@ def test_yilei_batch2_now_listed():
 
 
 def test_unknown_family_404():
-    assert client.get("/api/public/docs/whitepaper").status_code == 404
-    assert client.get("/api/public/docs/whitepaper/x.md").status_code == 404
+    # FAMALIAS-001（L1SI245）：whitepaper/paper/regulations 已入路由层别名（不再视为未知族），
+    # 未知族改以不存在的族名核验。
+    assert "whitepaper" in public_docs_ops._FAMILY_ROUTE_ALIASES
+    assert client.get("/api/public/docs/nosuchfamily-xyz").status_code == 404
+    assert client.get("/api/public/docs/nosuchfamily-xyz/x.md").status_code == 404
 
 
 def test_help_family_list_and_detail():

@@ -18,7 +18,7 @@ syncdir_drift —— SYNCDIR-001 单向同步漂移表检测器（增一路·日
 
 用法（全程只读，⛔零写远端）：
   python syncdir_drift.py --repo-dir <仓> --rev atomgit/main \
-      --remote root@47.76.42.139 --remote-dir /root/tdca-site/gateway-channel-cc0c5fd
+      --remote root@47.76.42.139 --remote-dir "${TDCA_REMOTE_DIR:-/root/tdca-site/gateway-channel-cc0c5fd}"
 退出码：0＝零差异；1＝有差异；2＝清单采集失败；3＝浅克隆命中防浅闸（⛔出数）。
 
 防浅闸（SHALLOWGATE-001 §二）：仓为浅克隆时 main 历史窗不全，D/R 历史判别
@@ -213,7 +213,11 @@ def main() -> int:
                     help="机侧清单 JSON（机验时由站机独立重出后拉回）")
     ap.add_argument("--remote", default="root@47.76.42.139")
     ap.add_argument("--remote-dir",
-                    default="/root/tdca-site/gateway-channel-cc0c5fd")
+                    # EXTTEST-001 D-1：参数化——环境变量 TDCA_REMOTE_DIR 可覆写，
+                    # 缺省照旧（⛔不改站机实况默认）。
+                    default=os.environ.get(
+                        "TDCA_REMOTE_DIR",
+                        "/root/tdca-site/gateway-channel-cc0c5fd"))
     ap.add_argument("--identity",
                     default=r"C:\Users\22850\.ssh\tdca-cloud-deploy")
     ap.add_argument("--extra-host", default="",

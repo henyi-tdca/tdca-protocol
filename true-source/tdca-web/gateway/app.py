@@ -251,6 +251,11 @@ app.include_router(agent_channel_ops_router)
 from agent_channel_promo_ops import router as agent_channel_promo_router  # noqa: E402
 app.include_router(agent_channel_promo_router)
 
+# STATUSPANE-001：状态面「协作交付」只读端点（纯增面；值源＝台账件
+# gateway/data/collab_deliveries.json，由智库侧登记器生成后交付，执行侧⛔自建⛔自填值）
+from collab_ops import router as collab_ops_router  # noqa: E402
+app.include_router(collab_ops_router)
+
 # A-29: 智能体通道 对外补齐 C（L1SI166-CHANNEL-GAP-001 项 C——效用保金：四态事件账
 # paid/frozen/confiscated/refunded；有效额＝Σ押付−Σ没收−Σ退还，冻结单列不减；没收权在
 # founder 人类裁决且入保险金池；金额 MOU 折算；进沙盒须先押付有效保金——fail-closed 闸

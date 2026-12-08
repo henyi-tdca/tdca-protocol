@@ -114,6 +114,41 @@ def ownership_rules(request: Request):
         "note": "期一内部真跑：「全网可查」仅为内部呈现；对外另须创始人明示"})
 
 
+@router.get("/catalog")
+def ownership_catalog(request: Request):
+    """PUBLICFACE-001 A2（2026-12-07，L1SI244，唯一归因本令）：权属登记匿名目录面。
+
+    登记件状态四字段（权属信息／授权信息／授权状态／获取方式）；「获取方式 ≠ 已获授权」显式标；
+    未登记者视为不存在（空表 200）；命中四禁项（内部编号／凭据密钥／自然人敏感信息／负空间词面）
+    之件整行不列（fail-closed）。本面⛔放开写面、⛔改旧登记数据；明细面 /query 仍须登录会话
+    （身份验证面，本面⛔替代）；权属与授权两面⛔互为替代、字段⛔混用。
+    """
+    with get_session() as s:
+        rows = (s.query(M.OwnershipRecord)
+                .order_by(M.OwnershipRecord.created_at.desc()).all())
+    items = []
+    dropped = 0
+    for r in rows:
+        fields = {
+            "权属信息": r.work_title or "未提供",
+            "授权信息": "本登记不载授权内容（授权登记另册）",
+            "授权状态": r.status or "registered",
+            "获取方式": "公开登记状态可查 ≠ 已获授权（使用须另立授权登记）",
+        }
+        if _public_space_hits(fields):   # fail-closed：命中禁项整行不列（⛔回显命中内容）
+            dropped += 1
+            continue
+        items.append({"record_id": r.record_id, **fields})
+    return _nca_watermark({
+        "count": len(items),
+        "items": items,
+        "dropped_forbidden": dropped,
+        "public_fields": ["权属信息", "授权信息", "授权状态", "获取方式"],
+        "simulated": True,
+        "note": "匿名目录面：仅登记状态四字段；权利人引用（owner_ref）不入匿名面（fail-closed "
+                "从简）；获取方式≠已获授权；未登记者视为不存在"})
+
+
 class RegisterIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     work_title: str

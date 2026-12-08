@@ -1,0 +1,54 @@
+{
+  "schema": "tdca.collab.deliveries/v1",
+  "generated_by": "reasonix/registry-generator（本侧登记器口径·⛔ 执行侧自建⛔ 自填值）",
+  "generated_at": "2026-12-08T11:41:20+08:00",
+  "source": "tdca-thinktank/governance/checks/attachments/pubbuild-p2-001/SAMPLEPOOL-003.yaml（V2.6）",
+  "data_nature": "registry",
+  "scope_rule": "判据适用范围＝对外交付物（所在册 decisions/ 之 PUBSCOPE-001）",
+  "items": [
+    {
+      "id": "PUBLICFACE-001",
+      "pilot_ref": "P-1",
+      "name": "公开目录双端点",
+      "status": "已公示·哈希待入台账",
+      "landing": "/api/v1/authorization/rules/catalog + /api/v1/ownership/catalog",
+      "questions": {
+        "q1_in_public": true,
+        "q2_hash_in_ledger": false,
+        "q3_state_readable": true,
+        "q4_collab_tested": true
+      },
+      "hash_note": "哈希栏须由登记器生成并入台账，⛔ 以回报值充台账值"
+    },
+    {
+      "id": "LIBDOC-001",
+      "pilot_ref": "P-2",
+      "name": "openapi.json（公开清单）",
+      "status": "已公示·哈希待入台账",
+      "landing": "/openapi.json",
+      "questions": {
+        "q1_in_public": true,
+        "q2_hash_in_ledger": false,
+        "q3_state_readable": true,
+        "q4_collab_tested": true
+      },
+      "hash_note": "哈希栏须由登记器生成并入台账，⛔ 以回报值充台账值"
+    },
+    {
+      "id": "ADAPTPUB-002",
+      "pilot_ref": "P-3",
+      "name": "新首页（PC＋移动）＋适配包公开",
+      "status": "已公示·哈希待入台账",
+      "landing": "docs/adapt/（首页下载入口）",
+      "questions": {
+        "q1_in_public": true,
+        "q2_hash_in_ledger": false,
+        "q3_state_readable": true,
+        "q4_collab_tested": true
+      },
+      "hash_note": "哈希栏须由登记器生成并入台账，⛔ 以回报值充台账值"
+    }
+  ],
+  "note": "本件为三件试点之状态台账；状态位由池登记判值直接映射，⛔ 人工调整。台账未到位时端点应回 registry_pending。",
+  "nca_watermark": "sha256:cda235f292c512c7f3746420c9629e06"
+}
