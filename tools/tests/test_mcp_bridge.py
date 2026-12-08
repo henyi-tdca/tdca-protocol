@@ -94,6 +94,37 @@ def test_stdio_end_to_end(tmp_path):
 
 # ---- A-2 NCA 自动落链 ----
 
+# EXTTEST-001 A-4：含代理字符（lone surrogate，经 JSON \udXXX 转义渗入）之卡
+# ——修复前 trispace.validate_card_shape 之 .encode() 裸崩进程；修复后须：
+# 返 JSON-RPC 错（承载码 -32001）、进程零异常退出、后续请求照常受理（续跑）。
+def test_surrogate_card_rejected_and_process_survives(tmp_path):
+    from mcp_bridge import trispace
+    ev = tmp_path / "ev"
+    bad_card = dict(_CARD)
+    bad_card["evil"] = "\ud800"  # lone surrogate：上线为 JSON \udXXX 转义（真实攻击面）
+    lines = [
+        json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                    "params": {"name": "tdca:echo", "arguments": {"text": "x", "agent_card": bad_card}}}),
+        json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                    "params": {"name": "tdca:echo", "arguments": _echo_args("still alive")}}),
+    ]
+    p = subprocess.run([sys.executable, "-m", "mcp_bridge", "--evidence", str(ev)],
+                       input=("\n".join(lines) + "\n").encode("utf-8"),
+                       capture_output=True, timeout=30, cwd=str(TOOLS))
+    assert p.returncode == 0, "进程崩/退出 %d, stderr: %s" % (
+        p.returncode, p.stderr.decode("utf-8", errors="replace"))
+    outs = [json.loads(x) for x in p.stdout.decode("utf-8", errors="replace").strip().splitlines() if x.strip()]
+    assert len(outs) == 2, "兜底须续跑：应有两条响应"
+    assert outs[0]["id"] == 1 and outs[0]["error"]["code"] == trispace.CODE_NO_CARD
+    assert "不可编码字符" in outs[0]["error"]["message"]
+    assert outs[1]["id"] == 2 and "result" in outs[1] and "still alive" in outs[1]["result"]["content"][0]["text"]
+
+
+def test_validate_card_shape_surrogate_unit():
+    from mcp_bridge import trispace
+    assert trispace.validate_card_shape({"name": "\ud800"}) is not None
+    assert trispace.validate_card_shape(dict(_CARD)) is None
+
 def test_echo_auto_nca(srv, tmp_path):
     srv.handle_line(_j({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                         "params": {"name": "tdca:echo", "arguments": _echo_args("存证我")}}))
