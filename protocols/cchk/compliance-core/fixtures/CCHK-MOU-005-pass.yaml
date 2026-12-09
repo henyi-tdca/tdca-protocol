@@ -1,0 +1,6 @@
+case: CCHK-MOU-005-pass
+inputs:
+  is_b2b_payment: true
+  payment_terms_days: 45
+expected: green
+note: 栏4 正样例——B2B 账期 45 日 → green
