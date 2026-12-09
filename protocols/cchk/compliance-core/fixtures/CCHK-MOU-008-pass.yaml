@@ -1,0 +1,6 @@
+case: CCHK-MOU-008-pass
+inputs:
+  asset_type: "data"
+  registration_ref: "数登字〔2026〕第 012345 号"
+expected: green
+note: 栏4 正样例——数据资产附登记凭证号 → green＋免责句「本项仅证内容于登记时点的字节与哈希，不证明权利成立、作品独创、不侵害第三人权利或可对抗第三人。」
