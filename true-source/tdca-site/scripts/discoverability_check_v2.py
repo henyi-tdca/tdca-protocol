@@ -128,7 +128,9 @@ def check(src):
     results = []
     probe_failed = False
     for p in src["sitemap_paths"]:
-        url = probe_base + (p if p.startswith("/") else "/" + p)
+        # PUBFACE-003：中文路径须经 percent-encoding 才可发请求（urllib 拒发非 ASCII URL）。
+        p_enc = urllib.parse.quote(p, safe="/%")
+        url = probe_base + (p_enc if p_enc.startswith("/") else "/" + p_enc)
         final_st, final_xrt = None, ""
         for _attempt in range(3):  # 网络抖动重试 3 轮，仍败才算探测失败
             try:
