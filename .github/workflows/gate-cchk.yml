@@ -1,0 +1,22 @@
+# CCHK 机检闸：PR 触发 pytest，红即阻断（gate-cchk）
+# 判定语义在册件：TDCA-DESIGN-L1SI228-NEGSPACE-001（S-1~S-7 设计，本工作流仅挂接执行）
+name: gate-cchk
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  cchk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install pyyaml pytest
+      - name: CCHK rule pack tests（装载四硬约束 L1–L4＋确定性＋fixtures 全量回归）
+        run: python -m pytest tests/cchk -q

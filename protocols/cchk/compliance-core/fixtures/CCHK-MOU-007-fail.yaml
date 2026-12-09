@@ -1,0 +1,6 @@
+case: CCHK-MOU-007-fail
+inputs:
+  governing_law: null
+  forum: "上海仲裁委员会"
+expected: yellow
+note: 栏4 反样例——准据法字段空缺 → yellow

@@ -1,0 +1,46 @@
+# CCHK-MOU-008 · 版权/数据资产须挂登记凭证
+
+id: CCHK-MOU-008
+title: 版权/数据资产须挂登记凭证（通过附免责句）
+revision: 1
+
+source:
+  doc: TDCA适用法律文献清单（法律索引件·九组）
+  registry: docs/ext-rules/
+  clause: 第一部分一·《民法典》行（明载第 127 条：数据、网络虚拟财产保护）
+law: 中华人民共和国民法典
+article: 第一百二十七条
+law_version: "2021-01-01"
+verification_level: mirror        # 第 127 条原文未入库（索引件在册），依 G-3 封顶黄
+
+applies_to: [授权配置]
+trigger:
+  all:
+    - {field: asset_type, op: "in", value: [copyright, data]}   # 标的为版权/数据资产
+
+predicate:
+  all:
+    - {present: registration_ref}   # 登记凭证号非空
+# 输出：有凭证 → green＋附免责句；无 → yellow
+# 通过免责句（照 V0.2 与站点 /registrations 既有口径，逐字不删减）：
+# 「本项仅证内容于登记时点的字节与哈希，不证明权利成立、作品独创、不侵害第三人权利或可对抗第三人。」
+# 并存依据：政策目录件 §五·《数据产权登记工作指引（试行）》行（国数综政策〔2026〕35号，✅）
+
+evidence:
+  required: [asset_type, registration_ref]
+  digest_required: true
+
+on_fail: yellow
+owner: machine
+
+element_class: none
+law_layer: meta                    # 权属归属属元函数层·是什么/归谁
+
+fixtures:
+  pass: fixtures/CCHK-MOU-008-pass.yaml
+  fail: fixtures/CCHK-MOU-008-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"

@@ -1,0 +1,6 @@
+case: CCHK-MOU-009-fail
+inputs:
+  responsibility_allocation: null
+  training_data_available: true
+expected: yellow
+note: 栏4 反样例——无责任分配条款 → yellow（归责实质归 human）

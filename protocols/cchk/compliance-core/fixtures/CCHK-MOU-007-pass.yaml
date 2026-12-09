@@ -1,0 +1,6 @@
+case: CCHK-MOU-007-pass
+inputs:
+  governing_law: "中华人民共和国法律"
+  forum: "上海仲裁委员会"
+expected: green
+note: 栏4 正样例——准据法明列＋争议解决地明列 → green

@@ -1,0 +1,7 @@
+case: CCHK-MOU-002-pass
+inputs:
+  sig_type: "可靠"
+  cert_chain_valid: true
+  timestamp: "2026-11-01T10:00:00+08:00"
+expected: green
+note: 栏4 正样例——可靠电子签名三要件齐备 → green

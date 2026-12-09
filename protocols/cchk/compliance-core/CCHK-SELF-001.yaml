@@ -1,0 +1,45 @@
+# CCHK-SELF-001 · 制度件引用的法条版本须为现行
+
+id: CCHK-SELF-001
+title: 引用法条版本须与在册版本快照一致（cited.version==registry.current）
+revision: 1
+
+source:
+  doc: 国家法律法规数据库（法条版本快照源）
+  registry: docs/ext-rules/
+  clause: 版本与哈希（全文快照件）
+law: 国家法律法规数据库（版本核验源）
+article: 版本对照
+law_version: "2026-12-09"
+verification_level: mirror        # 权威核验源 flk.npc.gov.cn 快照未入库（本机官方域不通），封顶黄
+
+applies_to: [制度发布前]           # 非运行时环，照册标 uncovered 时机
+trigger:
+  all:
+    - {present: cited_law}
+    - {present: cited_version}
+    - {present: registry_current}
+
+predicate:
+  same: [cited_version, registry_current]
+# 输出：一致 → green；不一致 → yellow（现档）／red（verified 版本快照入库升档后）
+# 字段扁平化说明：V0.2 记 cited.version／registry.current，机读形态展平为 cited_version／registry_current
+
+evidence:
+  required: [cited_law, cited_version, registry_current]
+  digest_required: false
+
+on_fail: yellow
+owner: machine
+
+element_class: none
+law_layer: interp                  # 版本属引用品质
+
+fixtures:
+  pass: fixtures/CCHK-SELF-001-pass.yaml
+  fail: fixtures/CCHK-SELF-001-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"

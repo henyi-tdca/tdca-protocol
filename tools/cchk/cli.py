@@ -39,7 +39,40 @@ def _cmd_lint(pack: Path) -> int:
     return 0
 
 
-def _cmd_index(pack: Path, out: Path | None) -> int:
+def _index_markdown(index: dict) -> str:
+    """人读页（工具生成，⛔手写）：表格行数═规则条目数（S-7 人读机读同源）。"""
+
+    def esc(s) -> str:
+        return str(s).replace("|", "\\|")
+
+    lines = [
+        "# CCHK 规则索引（人读页）",
+        "",
+        "<!-- 工具生成：python tools/cchk/cli.py index --pack protocols/cchk/compliance-core --md <本文件>；"
+        "⛔手写。与机读 index 同源自 pack.yaml 现算（确定性），表格数据行数═规则条目数（S-7） -->",
+        "",
+        f"- 规则包：`{index['pack']}` v{index['rule_pack_version']}（{index['pack_status']}）",
+        f"- 裁定件号：{index['adjudication']}",
+        f"- 规则数：**{index['rule_count']}**（本表数据行数同源一致）",
+        "",
+        "| 规则号 | 题名 | 法源 | 条文 | 版本 | 核验档 | 失败级 | 归属 | 要素类 | 法源层 | 适用环 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in index["rules"]:
+        lines.append(
+            "| {id} | {title} | {law} | {article} | {law_version} | {vl} | {on_fail} | {owner} | {ec} | {ll} | {rings} |".format(
+                id=esc(r["id"]), title=esc(r["title"]), law=esc(r["law"]),
+                article=esc(r["article"]), law_version=esc(r["law_version"]),
+                vl=esc(r["verification_level"]), on_fail=esc(r["on_fail"]),
+                owner=esc(r["owner"]), ec=esc(r["element_class"]), ll=esc(r["law_layer"]),
+                rings=esc("、".join(r["applies_to"])),
+            )
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _cmd_index(pack: Path, out: Path | None, md: Path | None = None) -> int:
     """工具生成规则索引：现算、确定性（按规则号排序，无时钟无随机）。"""
     meta, rules = load_pack(pack / "pack.yaml")
     rows = []
@@ -74,6 +107,11 @@ def _cmd_index(pack: Path, out: Path | None) -> int:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text + "\n", encoding="utf-8")
         print(f"saved: {out}", file=sys.stderr)
+    if md:
+        md = Path(md)
+        md.parent.mkdir(parents=True, exist_ok=True)
+        md.write_text(_index_markdown(index), encoding="utf-8")
+        print(f"saved: {md}", file=sys.stderr)
     return 0
 
 
@@ -104,6 +142,8 @@ def main(argv: list[str] | None = None) -> int:
     p_index = sub.add_parser("index")
     p_index.add_argument("--pack", type=Path, required=True)
     p_index.add_argument("--out", type=Path, default=None)
+    p_index.add_argument("--md", type=Path, default=None,
+                         help="人读页（Markdown）输出路径：表格行数═规则条目数（S-7）")
 
     p_check = sub.add_parser("check")
     p_check.add_argument("--pack", type=Path, required=True)
@@ -115,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "lint":
         return _cmd_lint(args.pack)
     if args.cmd == "index":
-        return _cmd_index(args.pack, args.out)
+        return _cmd_index(args.pack, args.out, args.md)
     if args.cmd == "check":
         return _cmd_check(args.pack, args.case, args.out, args.nca)
     return 2
