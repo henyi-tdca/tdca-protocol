@@ -17,6 +17,9 @@
 - [ ] 白名单改动**保 inode 写入**（`cat 新文件 > 原文件`，⛔ 禁用 `sed -i` 直接改挂载单文件——
       `sed -i` 换新 inode，容器内仍见旧内容；改动后须**整容器重建**（`compose up -d --force-recreate nginx`），
       `nginx -s reload` 不足以刷新文件挂载）。
+- [ ] **挂载件被整体换新（`mv`/scp 覆盖致新 inode）后 `reload` 不生效**（2026-12-09 EXT3WEB-001 实测）：
+      已换新 inode 的挂载件，`nginx -s reload` 与「`cat 新文件 > 原路径` 补救」均无效（dentry 缓存），
+      须 `docker compose restart <容器>` 方生效；⛔ 误判为「配置没改对」反复改内容。
 - [ ] 经站点面回读（nginx 容器内 `wget http://127.0.0.1/<新端点>`），不得只测网关直连。
 - [ ] 网关新模块同时同步三处：镜像内（`/root/tdca` 源码树重建）、`/root/tdca-site/app.py.mounted`（如改 app.py）、
       `/root/tdca-site/gateway/`（如涉挂载遮蔽模块——挂载目录在 sys.path 前，会遮蔽镜像同名模块）。
