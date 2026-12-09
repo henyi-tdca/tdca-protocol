@@ -1,0 +1,7 @@
+case: CCHK-SELF-004-fail
+inputs:
+  规则包:
+    CCHK-MOU-005: mirror
+    CCHK-XXX-999: unverified
+expected: red
+note: 栏4 反样例——混入 unverified 一条 → 拒绝装载＋列条号
