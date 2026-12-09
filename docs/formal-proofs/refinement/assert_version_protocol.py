@@ -30,8 +30,8 @@ open TDCA.VersionAlignment
 #eval if releaseGate true false == false then "RELEASE-ART-DENY=deny" else "RELEASE-ART-DENY=MISMATCH"
 -- 对照 6：发布门：版本翼假 ⟹ 拒（releaseGate false true）
 #eval if releaseGate false true == false then "RELEASE-VER-DENY=deny" else "RELEASE-VER-DENY=MISMATCH"
--- 对照 7：失配判据可算（decide 形态内核可算实证）
-#eval if mismatch? 1 2 == true then "MISMATCH-COMPUTABLE=allow" else "MISMATCH-COMPUTABLE=MISMATCH"
+-- 对照 7：失配判据可算（decide 形态内核可算实证），且判失配 ⟹ 门拒（与 Go REJECT|protocol 同向）
+#eval if mismatch? 1 2 == true && versionGate (some 1) (some 2) == false then "MISMATCH-COMPUTABLE=deny" else "MISMATCH-COMPUTABLE=MISMATCH"
 -- 对照 8：失配下门不可开（定理 deny_on_mismatch 直接实例化，编译即机验）
 example : versionGate (some 1) (some 2) = false := deny_on_mismatch 1 2 (by decide)
 #eval "NO-FAIL-OPEN=deny"
