@@ -1,0 +1,6 @@
+case: CCHK-MOU-010-pass
+inputs:
+  exit_data_disposal: "合作终止后 30 日内删除或匿名化全部业务数据，并出具删除证明"
+  exit_revocation_procedure: "任一方可提前 60 日书面通知退出；授权令牌随通知到达即吊销"
+expected: green
+note: 栏4 正样例——退出数据处置＋撤销程序两条款俱在 → green
