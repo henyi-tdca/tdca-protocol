@@ -1,0 +1,45 @@
+# 负空间表样例·混合缺陷例（PR-4 报数器 fixtures）——八项断言中七项 fail，逐项演示机检命中：
+# NS-1（一行 clause_ref 整体缺失）／NS-2（一行缺条件段）／NS-3（一行混排 class「其他」）／
+# NS-4（格数 14≠15 且一空格未显式登记）／NS-5（归人行误入三处置 ⊗）／NS-6（一 ref 缺条款位）／
+# NS-7（人读 5 ≠ 机读 4）／NS-8（一机判行处置「禁止」⛔在册三操作符）
+neg_table:
+  rows:
+    - clause_ref: null                       # ← NS-1 缺陷：行无条款级依据
+      condition: 出域动作且目标不在白名单
+      disposal: "⊗"
+      owner: machine
+      class: 法律
+    - clause_ref: {doc: TDCA-SPEC-L1SI169-LAWMAP-001, registry: checks/}   # ← NS-6 缺陷：缺条款位
+      condition: null                        # ← NS-2 缺陷：缺条件段
+      disposal: "⊘"
+      owner: machine
+      class: 其他                            # ← NS-3 缺陷：非五类混排
+    - clause_ref: {doc: TDCA-SPEC-L1SI169-NSMATRIX-001, registry: checks/, clause: 技术观察-001}
+      condition: 高频跨场景调用未登记参数
+      disposal: 禁止                          # ← NS-8 缺陷：⛔ NSFLSRC-001 三操作符
+      owner: machine
+      class: 技术
+    - clause_ref: {doc: TDCA-SPEC-L1SI169-NSMATRIX-001, registry: checks/, clause: 第007条}
+      condition: 资产权属变更无票据
+      disposal: "⊗"                          # ← NS-5 缺陷：归人行误入三处置统计
+      owner: human
+      class: 公序良俗
+  grid:
+    cells:
+      - {category: 法律, operator: "⊗", status: has_clauses, clauses: [x]}
+      - {category: 法律, operator: "⊘", status: has_clauses, clauses: [x]}
+      - {category: 法律, operator: "⊙", status: has_clauses, clauses: [x]}
+      - {category: 公序良俗, operator: "⊗", status: has_clauses, clauses: [x]}
+      - {category: 公序良俗, operator: "⊘", status: has_clauses, clauses: [x]}
+      - {category: 公序良俗, operator: "⊙", status: has_clauses, clauses: [x]}
+      - {category: 情绪, operator: "⊗", status: empty_registered, reason: 暂无适用条款, basis: NEGSPACE-001 §S-4}
+      - {category: 情绪, operator: "⊘", status: empty_registered, reason: 暂无适用条款, basis: NEGSPACE-001 §S-4}
+      - {category: 情绪, operator: "⊙", status: empty_registered, reason: 暂无适用条款, basis: NEGSPACE-001 §S-4}
+      - {category: 信仰, operator: "⊗", status: empty_registered, reason: 暂无适用条款, basis: NEGSPACE-001 §S-4}
+      - {category: 信仰, operator: "⊘", status: empty_registered, reason: 暂无适用条款, basis: NEGSPACE-001 §S-4}
+      - {category: 信仰, operator: "⊙", status: no_clauses, clauses: []}   # ← NS-4 缺陷：以空充无
+      - {category: 技术, operator: "⊗", status: has_clauses, clauses: [x]}
+      - {category: 技术, operator: "⊘", status: has_clauses, clauses: [x]}
+      # ← NS-4 缺陷：技术⊙ 格缺失，总格数 14 ≠ 15
+  human_page_rows: 5         # ← NS-7 缺陷：人读 5 ≠ 机读 4
+  machine_item_count: 4
