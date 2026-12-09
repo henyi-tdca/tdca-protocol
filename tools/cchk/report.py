@@ -14,13 +14,19 @@ from pathlib import Path
 from .evaluator import Evaluation
 from .schema import FOURTEEN_RINGS
 
-SCHEMA_VERSION = "cchk-report/0.2"
+SCHEMA_VERSION = "cchk-report/0.3"
 WATERMARK = "TDCA-CCHK"
 
 
 def build_report(pack_meta: dict, pack_digest: str | None,
                  evaluations: list[Evaluation]) -> dict:
-    """组装报告。覆盖诚实：covered/total 与 uncovered 清单为强制字段。"""
+    """组装报告。覆盖诚实：covered/total 与 uncovered 清单为强制字段。
+
+    字段名照 TDCA-HANDOFF-EXEC-L1SI246-CCHKPR2-001 交办令 A-2：
+    rule_pack_version／evidence_digest／report_sha256。
+    两栏并置：每条结果带 institution_state 空栏（制度三态归智库侧裁定栏，
+    本侧⛔填写，留空不混写）。
+    """
     # 覆盖诚实：只计本次实际求值且非 not_applicable 的规则所及之环
     from .schema import CheckState as _CS
 
@@ -30,16 +36,21 @@ def build_report(pack_meta: dict, pack_digest: str | None,
         for ring in ev.rule.applies_to if ring in FOURTEEN_RINGS
     }, key=FOURTEEN_RINGS.index)
     uncovered_rings = [r for r in FOURTEEN_RINGS if r not in covered_rings]
-    results = [ev.as_dict() for ev in evaluations]
+    results = []
+    for ev in evaluations:
+        row = ev.as_dict()
+        row["institution_state"] = None  # 制度三态裁定栏：留空，智库侧填，⛔混写
+        results.append(row)
     payload = {
         "pack": pack_meta.get("pack"),
-        "pack_version": pack_meta.get("version"),
+        "rule_pack_version": pack_meta.get("version"),
         "pack_status": pack_meta.get("status"),
-        "pack_digest": pack_digest,
+        "evidence_digest": pack_digest,
         "rules_evaluated": len(results),
         "results": results,
         "covered_rings": covered_rings,
         "uncovered_rings": uncovered_rings,
+        "uncovered": len(uncovered_rings),
         "coverage": f"{len(covered_rings)}/{len(FOURTEEN_RINGS)}",
         "disclaimer": (
             "本检查不构成法律意见；绿不排除个案违法。检查五态与制度三态两栏并置："
