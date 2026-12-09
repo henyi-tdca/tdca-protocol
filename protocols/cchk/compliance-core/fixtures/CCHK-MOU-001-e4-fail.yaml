@@ -1,0 +1,12 @@
+case: CCHK-MOU-001-e4-fail
+inputs:
+  创世声明: true
+  设备: 自有节点 A
+  算力: 8×GPU 实例
+  协议: TDCA-P2P v1
+  角色: 协作执行体
+  知识: 领域知识包 K-12
+  权限时效: "限授权场景 X；2027-12-31 止"
+  负空间款: null
+expected: yellow
+note: E-4 反样例——六要素齐但通篇只列可为、无禁止/限制款 → 要素不闭合 yellow（⛔ green）

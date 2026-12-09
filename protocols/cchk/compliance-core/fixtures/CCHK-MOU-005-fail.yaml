@@ -1,0 +1,6 @@
+case: CCHK-MOU-005-fail
+inputs:
+  is_b2b_payment: true
+  payment_terms_days: 90
+expected: yellow
+note: 栏4 反样例——B2B 账期 90 日 → yellow（现档 mirror 封顶；条文原文入库升档后 red）
