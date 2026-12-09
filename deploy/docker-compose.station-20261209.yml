@@ -1,9 +1,3 @@
-# 站机生效版 docker-compose 原文照录（2026-12-09 更正）
-# P0P1-001 C-5（L1SI246，2026-12-09）：前照录 docker-compose.station-20261103.yml 已陈旧
-# （载 nginx frozen-1009／通道 cc0c5fd，均非实况）——本件为更正照录，⛔ 作基准（运行以站机
-# /root/tdca/deploy/docker-compose.yml 为准）；取证：scp root@47.76.42.139 时点 2026-12-09 01:4x（+08）；
-# 站机版 4,198 B／sha256_16=93E2B323B364B1D2（含 P0P1-001 B 块通道正名 ebda835c 之挂载路径）。
-# 前件 station-20261103.yml 头部已标作废，留存不删（登记沿革）。
 services:
   gateway:
     image: deploy-gateway:frozen-1009
@@ -35,7 +29,8 @@ services:
       - /root/tdca/docs/laws:/docs/laws:ro  # LAWFACE-001-AMEND-1（2026-12-08）：法律原文族只读卷（库面已放·同件同字节对齐）
       - /root/tdca/docs/law-notes:/docs/law-notes:ro  # LAWFACE-001-AMEND-1（同上）：适用说明族只读卷
       - /root/tdca/docs/terms:/docs/terms:ro  # LAWFACE-001-AMEND-1（同上）：术语族只读卷（active件2026-12-08入站·与10-27快照并存）
-      - /root/tdca-site/gateway-channel-main-ebda835c/gateway:/app/tdca-web/gateway:ro  # DEPLOY-002 项2：网关码部署（在役码=main ebda835c，去 registry 生效）
+      - /root/tdca/docs/ext-rules:/docs/ext-rules:ro  # EXT2INGEST-001（2026-12-09）：外部规则族只读卷（甲=裁判要点摘录·乙=工信厅信管函459号·库面同件同字节）
+      - /root/tdca-site/gateway-channel-main-b05df232/gateway:/app/tdca-web/gateway:ro  # DEPLOY-002 项2：网关码部署（在役码=main b05df232，去 registry 生效）
       - /root/tdca-site/ops-files:/var/lib/tdca-ops-files:ro
       - /root/tdca-site/gateway:/app/tdca-site/gateway:ro
       - /root/tdca-site/config:/app/tdca-site/config:ro  # nsfl.yaml 负空间清单（fail-closed 载入）
