@@ -18,5 +18,7 @@ jobs:
           python-version: "3.12"
       - name: Install deps
         run: pip install pyyaml pytest
+      - name: CCHK 装载自检（lint：装载读数打印，非 0 即红阻断）
+        run: python tools/cchk/cli.py lint --pack protocols/cchk/compliance-core
       - name: CCHK rule pack tests（装载四硬约束 L1–L4＋确定性＋fixtures 全量回归）
         run: python -m pytest tests/cchk -q
