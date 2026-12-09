@@ -1,0 +1,48 @@
+# CCHK-MOU-003 · 仲裁条款须符合新《仲裁法》第 27—28 条要件
+
+id: CCHK-MOU-003
+title: 仲裁条款须符合新仲裁法第 27—28 条要件（意思表示／仲裁事项／仲裁机构）
+revision: 1
+
+source:
+  doc: 中华人民共和国仲裁法（2025修订）第二十七、二十八条（附旧法对应条）
+  registry: docs/ext-rules/
+  clause: 第二十七条（仲裁协议三内容）／第二十八条（无效情形）
+law: 中华人民共和国仲裁法
+article: 第二十七、二十八条
+law_version: "2026-03-01"
+verification_level: mirror        # 条文原文摘录入库（!740），官方域核验通道本机不通，依 E-2 封顶黄
+
+applies_to: [签约]
+trigger:
+  all:
+    - {present: arbitration_present}    # 含仲裁条款（V0.2：arbitration.present）
+
+predicate:
+  all:
+    - {field: signed_at, op: ">=", value: "2026-03-01"}  # 新法支：2025 修订法 2026-03-01 施行
+    - {field: intent_express, op: "==", value: true}     # （一）请求仲裁的意思表示
+    - {present: matters}                                 # （二）仲裁事项
+    - {present: commission}                              # （三）选定的仲裁机构
+# 输出：新法支三要件齐备 → green；新法支缺要件 → yellow（现档）／red（升档后）；
+# 旧法支（signed_at<2026-03-01）谓词不过 → yellow（版本存疑，附记：旧法支语义待智库侧裁定）
+# 字段扁平化说明：V0.2 记 intent.express，机读形态展平为 intent_express
+
+evidence:
+  required: [arbitration_present, signed_at, intent_express, matters, commission]
+  digest_required: true
+
+on_fail: yellow
+owner: machine
+
+element_class: none
+law_layer: interp                  # 合同解释项
+
+fixtures:
+  pass: fixtures/CCHK-MOU-003-pass.yaml
+  fail: fixtures/CCHK-MOU-003-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"
