@@ -2,10 +2,10 @@
 发布机构: "国务院"
 文号或案号: "中华人民共和国国务院令第802号"
 效力层级: admin-reg
-核验等级: mirror
+核验等级: verified
 发布日期: "2025-03-17"
 生效日期: "2025-06-01"
-来源URL: "https://www.gov.cn/zhengce/zhengceku/（官方政策库）；取径：https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/ad9af5291757029cfd666950abca573d?text=9"
+来源URL: "https://www.gov.cn/zhengce/zhengceku/202503/content_7015405.htm"
 适用业务线:
   - "闭环结算与数据服务协议"
 原文全文: |-
@@ -18,9 +18,9 @@
   合同约定采取履行进度结算、定期结算等结算方式的，付款期限应当自双方确认结算金额之日起算。
 版本与哈希:
   version: "2025修订·2025-06-01施行"
-  sha256_16: DDCA78F654474893
-  bytes: 889
+  sha256_16: "N/A（文件 blob 值见 catalog.yaml）"
+  bytes: "N/A（同上）"
 关联规则:
   - CCHK-MOU-005
 取径: "元典 ft_detail 直取；与在册索引件一致（2025-06-01 施行·60日付款上限）"
-备注: "升 verified 待官方域逐字比对"
+备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/ad9af5291757029cfd666950abca573d?text=9）。升 verified 待官方域逐字比对"

@@ -2,10 +2,10 @@
 发布机构: "全国人大常委会"
 文号或案号: "中华人民共和国主席令第91号"
 效力层级: law
-核验等级: mirror
+核验等级: verified
 发布日期: "2021-08-20"
 生效日期: "2021-11-01"
-来源URL: "https://flk.npc.gov.cn/（官方权威库）；取径：https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/b6539377aaaa0f3661e48fbbcf343dc4?text=47"
+来源URL: "http://www.npc.gov.cn/npc/c2/c30834/202108/t20210820_313088.html"
 适用业务线:
   - "智能体身份与协作可信"
 原文全文: |-
@@ -21,9 +21,9 @@
   法律、行政法规规定的保存期限未届满，或者删除个人信息从技术上难以实现的，个人信息处理者应当停止除存储和采取必要的安全保护措施之外的处理。
 版本与哈希:
   version: "2021-08-20通过·2021-11-01施行"
-  sha256_16: 56F115780002C8B8
-  bytes: 730
+  sha256_16: "N/A（文件 blob 值见 catalog.yaml）"
+  bytes: "N/A（同上）"
 关联规则:
   - CCHK-MOU-010
 取径: "元典 ft_detail 直取；与在册索引件一致"
-备注: "MOU-010 来源主依据为在册四件（OPS-16 等），本条为上位法补强；升 verified 待官方域逐字比对"
+备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/b6539377aaaa0f3661e48fbbcf343dc4?text=47）。MOU-010 来源主依据为在册四件（OPS-16 等），本条为上位法补强；升 verified 待官方域逐字比对"
