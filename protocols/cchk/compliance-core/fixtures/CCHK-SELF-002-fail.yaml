@@ -1,0 +1,5 @@
+case: CCHK-SELF-002-fail
+inputs:
+  document_text: "依据《物权法》相关规定，本制度项下资产归设定人所有。"
+expected: yellow
+note: 栏4 反样例——以已废止《物权法》为现行依据 → yellow＋命中位置（转人工）

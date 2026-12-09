@@ -1,0 +1,5 @@
+case: CCHK-SELF-002-pass
+inputs:
+  document_text: "原《合同法》已废止，统一援引《民法典》合同编。"
+expected: green
+note: 栏4 正样例——历史叙述豁免（已废止上下文，不作现行依据）→ green

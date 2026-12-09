@@ -1,0 +1,12 @@
+case: CCHK-MOU-001-fail
+inputs:
+  创世声明: true
+  设备: 自有节点 A
+  算力: 8×GPU 实例
+  协议: TDCA-P2P v1
+  角色: 协作执行体
+  知识: null
+  权限时效: "限授权场景 X；2027-12-31 止"
+  负空间款: "熔断触发条件照 NSFL 分级"
+expected: red
+note: 栏4 反样例——缺「知识」要素 → red（无声明不得创建）

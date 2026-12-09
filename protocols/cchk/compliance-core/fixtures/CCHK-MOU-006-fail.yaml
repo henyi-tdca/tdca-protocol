@@ -1,0 +1,7 @@
+case: CCHK-MOU-006-fail
+inputs:
+  billing_units: [卡时]
+  token_disclosed: false
+  unit_price: 1.2
+expected: yellow
+note: 栏4 反样例——仅标卡时、未列 Token → yellow

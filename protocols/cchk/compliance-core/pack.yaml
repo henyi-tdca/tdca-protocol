@@ -1,0 +1,23 @@
+# compliance-core · CCHK 一期规则包（候选）
+
+pack: compliance-core
+version: 0.1.0
+status: candidate            # G-1 编译不即生效：候选包，冻版（pack_vX.Y.Z＋digest）前不出正式报告
+adjudication: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+rule_count: 5
+rules:
+  - CCHK-MOU-001
+  - CCHK-MOU-005
+  - CCHK-MOU-006
+  - CCHK-SELF-002
+  - CCHK-SELF-004
+law_registry_version: "2026-12-09"
+catalog_version: "2026-12-09"
+digest: null                 # 冻版时计（PR-2 随报告写入）
+说明段: |
+  《智能体定义条例》第 8 条第 4 款：「技术永远在声明里，制度永远在声明外——设备／算力／模型参数皆作被
+  声明之配置项，没有任何一项技术要素构成制度定义本身。」（要素皆解释项之在册铁证；承
+  TDCA-WITNESS-L1SI246-CCHKSEMV02-R-001 附条 3 入说明段。）
+  本包装载判定输出为检查五态（green/yellow/red/uncovered/not_applicable）；制度三态
+  （proved/refuted/conditional）归智库侧裁定栏，两栏并置不混写（G-4）。
+  规则八栏见 TDCA-EXEC-L1SI246-CCHKSEM-001 规则语义草案 V0.2（复核 PASS）。

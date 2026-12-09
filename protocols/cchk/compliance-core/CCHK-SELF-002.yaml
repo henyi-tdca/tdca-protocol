@@ -1,0 +1,43 @@
+# CCHK-SELF-002 · 不得援引已废止法名
+
+id: CCHK-SELF-002
+title: 制度件不得将已废止法名援引为现行依据
+revision: 1
+
+source:
+  doc: TDCA适用法律文献清单（法律索引件·九组）
+  registry: docs/ext-rules/
+  clause: 使用须知第 1 条（合同法/担保法/物权法/侵权责任法已废止，统一援引民法典）
+law: 民法典（援引纪律）
+article: 使用须知 1
+law_version: "2021-01-01"
+verification_level: verified      # 废止法名条名在册明载
+
+applies_to: [制度发布前]           # 非运行时环，照册标 uncovered 时机
+trigger:
+  all:
+    - {present: document_text}
+
+predicate:
+  not_citing_as_current: [合同法, 担保法, 物权法, 侵权责任法]
+# 输出：无作为现行依据之引用 → green；命中 → yellow＋命中位置（历史叙述豁免，转人工）
+# 纯正则必误报，故不 red
+
+evidence:
+  required: [document_text]
+  digest_required: false
+
+on_fail: yellow
+owner: machine                     # machine 检出 ＋ human 裁
+
+element_class: none
+law_layer: interp                  # 引用品质
+
+fixtures:
+  pass: fixtures/CCHK-SELF-002-pass.yaml
+  fail: fixtures/CCHK-SELF-002-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"
