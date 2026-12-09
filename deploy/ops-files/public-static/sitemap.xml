@@ -21,6 +21,9 @@
   <!-- EXT3WEB-001（2026-12-09，依 EXT3-R-001 R-1＋NEXT-001 A-3）：ext-rules 两件页入图（⛔ 扩既有四族） -->
   <url><loc>https://tdca.com.cn/docs/ext-rules/指导性案例三件裁判要点摘录（48号·输出数据文件格式之可保护性·49号·客观举证不能下之间接证明·279号·特有信息与界面高度近似之推定）</loc></url>
   <url><loc>https://tdca.com.cn/docs/ext-rules/工业和信息化部办公厅关于规范互联网数据中心业务计费管理工作的通知（工信厅信管函〔2026〕459号）</loc></url>
+  <!-- EXTRULES-INGEST-001（2026-12-09）：ext-rules 索引两件入图（法律文献清单·政策全景目录） -->
+  <url><loc>https://tdca.com.cn/docs/ext-rules/TDCA适用法律文献清单（法律索引件·九组）</loc></url>
+  <url><loc>https://tdca.com.cn/docs/ext-rules/TDCA政策全景目录（政策目录件·十二区）</loc></url>
   <url><loc>https://tdca.com.cn/five-orders</loc></url>
   <url><loc>https://tdca.com.cn/help</loc></url>
   <url><loc>https://tdca.com.cn/lab</loc></url>
