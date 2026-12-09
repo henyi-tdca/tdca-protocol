@@ -3,6 +3,7 @@
 > 件号：**MAP-ADMISSION-ENFORCE-001** ｜ 版本：**V1.0** ｜ 日期：**2026-12-09**（+08）｜ 期别：精化一期（`-878` §`F` 路线图一期）
 > 性质：**工程实证级 · ⛔ 非精化证明** ｜ 依据：`TDCA-HANDOFF-EXEC-L1SI246-REFINE-001` §`A`；`-878` §`F` `map_program` 骨架
 > **件首边界注（照令写死）**：本件为**工程实证级**映射文档——逐项登记 Lean 形式化件（`lean-tdca/TDCA/Admission.lean`·`AdmPath.lean`）与 `core-go/pkg/enforce` 实现之间的对应与缺口；**⛔ 不构成数学精化证明**，不构成「软件实现已被形式化验证」之证据。对外引用须同时给出本句。
+> **oracle 复现（BATCH-001 §C·路径②入仓）**：Lean 预言件已入仓为同目录 `oracle_admission_enforce.lean`（与断言器内嵌原义逐字一致）；第三方独立复现＝对该件直跑 `lake env lean oracle_admission_enforce.lean` 取 `#eval` 预言，期望值来源＝件内各 `#eval` 之 then 支字面量，生成法＝`assert_admission_enforce.py` 运行时读该件临时落盘执行（源与命令见该脚本头注）。
 
 ---
 
