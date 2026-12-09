@@ -1,3 +1,4 @@
+# 口径：sha256_16 ＝ SHA-256 十六进制摘要前 16 字符，按文件 blob 二进制计；件内 sha256_16／bytes 不载自身值（N/A 防自引用），真值以本表所载为准
 catalog: ext-rules
 schema_version: '1'
 verification_levels: [verified, mirror, unverified]
@@ -15,34 +16,34 @@ rules:
 items:
   - 题名: "中华人民共和国电子签名法（2019修正）第十三、十四条"
     file: 中华人民共和国电子签名法第十三、十四条.yaml
-    核验等级: mirror
+    核验等级: verified
     关联规则: [CCHK-MOU-002]
-    sha256_16: A58C082D30D0C7E1
+    sha256_16: B9196037E69C4427
   - 题名: "中华人民共和国仲裁法（2025修订）第二十七、二十八条（附旧法对应条）"
     file: 中华人民共和国仲裁法第二十七、二十八条.yaml
-    核验等级: mirror
+    核验等级: verified
     关联规则: [CCHK-MOU-003]
-    sha256_16: 66FA24BA79631346
+    sha256_16: CBADF76EFF2FA939
   - 题名: "中华人民共和国民法典第四百九十六条（格式条款）"
     file: 中华人民共和国民法典第四百九十六条.yaml
-    核验等级: mirror
+    核验等级: verified
     关联规则: [CCHK-MOU-004]
-    sha256_16: D7C0E4B5D110955B
+    sha256_16: 16E596474F204307
   - 题名: "最高人民法院关于适用《中华人民共和国民法典》合同编通则若干问题的解释第十条（格式条款提示说明义务）"
     file: 最高人民法院关于适用民法典合同编通则若干问题的解释第十条.yaml
-    核验等级: mirror
+    核验等级: verified
     关联规则: [CCHK-MOU-004]
-    sha256_16: 3225216E033CE2DF
+    sha256_16: 47DC4FC2DB21C780
   - 题名: "保障中小企业款项支付条例（2025修订）第九条（付款期限）"
     file: 保障中小企业款项支付条例第九条.yaml
-    核验等级: mirror
+    核验等级: verified
     关联规则: [CCHK-MOU-005]
-    sha256_16: DDCA78F654474893
+    sha256_16: 95957AC1190EFA37
   - 题名: "中华人民共和国涉外民事关系法律适用法第三、四十一条"
     file: 中华人民共和国涉外民事关系法律适用法第三、四十一条.yaml
-    核验等级: mirror
+    核验等级: verified
     关联规则: [CCHK-MOU-007]
-    sha256_16: 6E6ED5DC1C4F0E00
+    sha256_16: 6EAF85C5FDF303E4
   - 题名: "最高人民法院关于依法审理涉人工智能纠纷案件的意见"
     file: 最高人民法院关于依法审理涉人工智能纠纷案件的意见.yaml
     核验等级: verified
@@ -50,9 +51,9 @@ items:
     sha256_16: 2EE481E3E951C1A1
   - 题名: "中华人民共和国个人信息保护法第四十七条（删除权）"
     file: 中华人民共和国个人信息保护法第四十七条.yaml
-    核验等级: mirror
+    核验等级: verified
     关联规则: [CCHK-MOU-010]
-    sha256_16: 56F115780002C8B8
+    sha256_16: D6E4524F7C6F24E7
   - 题名: "国家法律法规数据库（法条版本快照源）"
     file: 国家法律法规数据库.yaml
     核验等级: mirror

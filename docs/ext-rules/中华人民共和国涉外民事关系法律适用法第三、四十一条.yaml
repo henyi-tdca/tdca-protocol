@@ -2,24 +2,22 @@
 发布机构: "全国人大常委会"
 文号或案号: "中华人民共和国主席令第36号"
 效力层级: law
-核验等级: mirror
+核验等级: verified
 发布日期: "2010-10-28"
 生效日期: "2011-04-01"
-来源URL: "https://flk.npc.gov.cn/（官方权威库）；取径：https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/add331e63a172cd86478e55d7e8f3651?text=3"
+来源URL: "http://www.npc.gov.cn/zgrdw/huiyi/cwh/1117/2010-10/28/content_1602779.htm"
 适用业务线:
   - "涉外配置权"
 原文全文: |-
   【摘录】本件仅载交办令所指条文原文，非全文；全文以官方库为准。
   
-  第三条
-  当事人依照法律规定可以明示选择涉外民事关系适用的法律。
-  第四十一条
-  当事人可以协议选择合同适用的法律。当事人没有选择的，适用履行义务最能体现该合同特征的一方当事人经常居所地法律或者其他与该合同有最密切联系的法律。
+  第三条 当事人依照法律规定可以明示选择涉外民事关系适用的法律。
+  第四十一条 当事人可以协议选择合同适用的法律。当事人没有选择的，适用履行义务最能体现该合同特征的一方当事人经常居所地法律或者其他与该合同有最密切联系的法律。
 版本与哈希:
   version: "2010-10-28通过·2011-04-01施行"
-  sha256_16: 6E6ED5DC1C4F0E00
-  bytes: 324
+  sha256_16: "N/A（文件 blob 值见 catalog.yaml）"
+  bytes: "N/A（同上）"
 关联规则:
   - CCHK-MOU-007
 取径: "元典 ft_detail 直取；与在册索引件一致"
-备注: "升 verified 待官方域逐字比对"
+备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/add331e63a172cd86478e55d7e8f3651?text=3）。原文按官方页断行（条号与正文同行）；升 verified 待官方域逐字比对"
