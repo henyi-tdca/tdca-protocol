@@ -63,7 +63,12 @@ _FAMILY_DIRS = {"regulation": "regulations", "whitepapers": "whitepapers", "pape
     # docs/terms；库面已匿名开放之三族同件同字节对齐（laws 3／law-notes 5／terms 1）。
     "laws": "laws",
     "law-notes": "law-notes",
-    "terms": "terms"}
+    "terms": "terms",
+    # EXT2INGEST-001（2026-12-09，依智库侧补投件「EXT2INGEST-原文素材-两件」
+    # ＋执行侧 -886 停手报解除停手；非静默扩面，依据链如上）：
+    # 「外部规则」族立族——源目录 docs/ext-rules/（甲＝指导性案例三件裁判要点摘录·⛔完整文书；
+    # 乙＝工信厅信管函〔2026〕459号通知全文）；净名入册·⛔解读·⛔内部编号
+    "ext-rules": "ext-rules"}
 # FAMALIAS-001-AMEND-1（L1SI245，2026-12-08，依 TDCA-HANDOFF-EXEC-L1SI245-FAMALIAS-001-AMEND-1 V1.2 §S-0）：
 # 路由层别名仅保留乙类授权两写（whitepaper/paper）；regulations 别名随 S-0 回滚撤除
 # （前令「regulations/weekly 候选族」作废——库中无此两族，智库自造变体不实现）；
@@ -1128,6 +1133,13 @@ _PUBLIC_DOCS = {
     # 并存、⛔ 覆盖⛔ 删）；快照留存但 ⛔ 计入 count；呈现首件即 active 件（⛔ 新旧混列）。
     "terms": (
     "TDCA-TERMINOLOGY-REGISTRY.md",
+    ),
+    # EXT2INGEST-001（2026-12-09，依智库侧补投件「EXT2INGEST-原文素材-两件」全文
+    # ＋-886 停手报解除；非静默扩面）：「外部规则」族立族两件——净名入册、
+    # 甲件为裁判要点摘录（⛔完整文书，件内已标注）、乙件为通知全文（日期两说件内双载，以落款为准）。
+    "ext-rules": (
+    "指导性案例三件裁判要点摘录（48号·输出数据文件格式之可保护性·49号·客观举证不能下之间接证明·279号·特有信息与界面高度近似之推定）.md",
+    "工业和信息化部办公厅关于规范互联网数据中心业务计费管理工作的通知（工信厅信管函〔2026〕459号）.md",
     ),
 }
 # L1SI170-COPLIB-008：六件已去编号改写并自查零命中，显式排除整组撤除；
