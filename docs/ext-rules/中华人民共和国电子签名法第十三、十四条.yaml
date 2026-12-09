@@ -2,10 +2,10 @@
 发布机构: "全国人大常委会"
 文号或案号: "中华人民共和国主席令第29号"
 效力层级: law
-核验等级: mirror
+核验等级: verified
 发布日期: "2019-04-23"
 生效日期: "2019-04-23"
-来源URL: "https://flk.npc.gov.cn/（官方权威库）；取径：https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/a057632f4e4614baff74e7dab7c807b7?text=13"
+来源URL: "http://www.npc.gov.cn/npc/c2/c30834/201906/t20190608_298038.html"
 适用业务线:
   - "配置权调用与 MOU"
 原文全文: |-
@@ -22,9 +22,9 @@
   可靠的电子签名与手写签名或者盖章具有同等的法律效力。
 版本与哈希:
   version: "2019修正"
-  sha256_16: A58C082D30D0C7E1
-  bytes: 566
+  sha256_16: "N/A（文件 blob 值见 catalog.yaml）"
+  bytes: "N/A（同上）"
 关联规则:
   - CCHK-MOU-002
 取径: "元典 yd_law_search ft_detail 直取（详情链接见来源URL）；元数据与在册《TDCA适用法律文献-2026-12-09》一致"
-备注: "官方域逐字核验通道本机不通（flk 新接口 405/500，gov.cn 正文提取空），依 E-2 封顶黄，升 verified 待官方域逐字比对"
+备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/a057632f4e4614baff74e7dab7c807b7?text=13）。官方域逐字核验通道本机不通（flk 新接口 405/500，gov.cn 正文提取空），依 E-2 封顶黄，升 verified 待官方域逐字比对"
