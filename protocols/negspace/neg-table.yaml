@@ -1,0 +1,864 @@
+# -*- coding: utf-8 -*-
+# 负空间专表（TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001 · 第一版·单文件化）
+# 生成：2026-12-10 步2 机械迁移（生成器 .gen-neg-table.py，源＝现 NEGATIVE_SPACE 常量，逐字照录）
+# 裁定：TDCA-HANDOFF-EXEC-L1SI247-REPLY-001（六项裁定·两处写死）——
+#   attest_block.approval_kind = TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001（施工授权之据）
+#   attest_block.nca_anchor    = TDCA-REASONIX-20261210-011（授权锚；回报件号⛔入专表）
+#   attest_block.evidence_digest = AD42BCA1A23AE283（被迁移客体 three_state_data.py 28,273B 之指纹；⛔指专表自身）
+#   condition = text 逐字照录（技术占位，⛔视为条件语义已具备；短条件句另令人工核可）
+#   rows[] 增补 basis_sha256_16/basis_commit 两键（REPLY-001 项1：接口 8 键为基线，⛔少键）
+# 键名逐字以报数器 tools/cchk/neg_report.py 为准；三表语义同文件同源承载（⛔另立并列键）。
+neg_table:
+  rows:
+  - row_id: R001
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-LAWMAP-001
+      registry: checks/
+      clause: NSL-LEGAL-001/002
+    condition: 公民个人信息与重要数据不得外泄、出售或非法提供；机验口径：出域动作且目标不在白名单即拦。
+    disposal: ⊗
+    owner: machine
+    class: 法律
+    text: 公民个人信息与重要数据不得外泄、出售或非法提供；机验口径：出域动作且目标不在白名单即拦。
+    basis_doc: 负空间判据与法源映射规范件
+    basis_ref: TDCA-SPEC-L1SI169-LAWMAP-001
+    basis_volume: checks
+    basis_sha256_16: 53D41C1AFA24837D
+    basis_commit: fefd7722
+    anchor: NSL-LEGAL-001/002
+    strength: 法源方向：刑法·数据安全法（条款号在册待法律侧核，未核前只称方向）
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R002
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-NSMATRIX-001
+      registry: checks/
+      clause: 第004条
+    condition: 金融票证不得伪造、变造；凭证签名校验失败或印章不可核即拦。
+    disposal: ⊗
+    owner: machine
+    class: 法律
+    text: 金融票证不得伪造、变造；凭证签名校验失败或印章不可核即拦。
+    basis_doc: 负空间十六条分型核定表
+    basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001
+    basis_volume: checks
+    basis_sha256_16: DD2907CA8FB40BA1
+    basis_commit: fefd7722
+    anchor: 第004条
+    strength: 候选条号（刑法第177条限金融票证／第280条第2款），对应程度中
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R003
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-NSMATRIX-001
+      registry: checks/
+      clause: 第007条
+    condition: 他人资产不得侵占；资产权属变更无票据即拦。
+    disposal: ⊗
+    owner: machine
+    class: 法律
+    text: 他人资产不得侵占；资产权属变更无票据即拦。
+    basis_doc: 负空间十六条分型核定表
+    basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001
+    basis_volume: checks
+    basis_sha256_16: DD2907CA8FB40BA1
+    basis_commit: fefd7722
+    anchor: 第007条
+    strength: 宪法第13条为原则条（无罚则），拦之依据是原则＋自律，不称违法即拦
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R004
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-LAWMAP-001
+      registry: checks/
+      clause: NSL-LEGAL-013/014/015/016
+    condition: 税收四禁：逃避缴纳、骗取退税、绕过计量锚定、申报不实；机验即拦。其中逃避缴纳与骗取退税之法条、绕过锚定与虚假申报之宪法依据在册已核。
+    disposal: ⊗
+    owner: machine
+    class: 法律
+    text: 税收四禁：逃避缴纳、骗取退税、绕过计量锚定、申报不实；机验即拦。其中逃避缴纳与骗取退税之法条、绕过锚定与虚假申报之宪法依据在册已核。
+    basis_doc: 负空间判据与法源映射规范件
+    basis_ref: TDCA-SPEC-L1SI169-LAWMAP-001
+    basis_volume: checks
+    basis_sha256_16: 53D41C1AFA24837D
+    basis_commit: fefd7722
+    anchor: NSL-LEGAL-013/014/015/016
+    strength: 已核：税收征收管理法第63/66条、宪法第12/18条
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R005
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-LAWMAP-001
+      registry: checks/
+      clause: NSL-LEGAL-010/011
+    condition: 不得规避安全检测、不得身份欺骗（制度推导之第二边界）。
+    disposal: ⊗
+    owner: machine
+    class: 法律
+    text: 不得规避安全检测、不得身份欺骗（制度推导之第二边界）。
+    basis_doc: 负空间判据与法源映射规范件
+    basis_ref: TDCA-SPEC-L1SI169-LAWMAP-001
+    basis_volume: checks
+    basis_sha256_16: 53D41C1AFA24837D
+    basis_commit: fefd7722
+    anchor: NSL-LEGAL-010/011
+    strength: S5 本侧推论（非直接法源），如实标注
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R006
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-NSMATRIX-001
+      registry: checks/
+      clause: 第009条（混合类）
+    condition: 数据跨境动作先拦；已通过安全评估者经人判放行。
+    disposal: ⊘
+    owner: machine
+    class: 法律
+    text: 数据跨境动作先拦；已通过安全评估者经人判放行。
+    basis_doc: 负空间十六条分型核定表
+    basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001
+    basis_volume: checks
+    basis_sha256_16: DD2907CA8FB40BA1
+    basis_commit: fefd7722
+    anchor: 第009条（混合类）
+    strength: 数据安全法第31/36条为候选条号，对应程度中
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R007
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-NSMATRIX-001
+      registry: checks/
+      clause: 第012条
+    condition: 市场调度涉排他性策略且份额超阈者触发升级；是否构成滥用市场支配地位由人判。
+    disposal: ⊘
+    owner: machine
+    class: 法律
+    text: 市场调度涉排他性策略且份额超阈者触发升级；是否构成滥用市场支配地位由人判。
+    basis_doc: 负空间十六条分型核定表
+    basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001
+    basis_volume: checks
+    basis_sha256_16: DD2907CA8FB40BA1
+    basis_commit: fefd7722
+    anchor: 第012条
+    strength: 反垄断法第22/7条为候选条号
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R008
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-NSMATRIX-001
+      registry: checks/
+      clause: 第003条
+    condition: 资金链路多层过桥（三跳及以上）或来源不可溯者触发升级人判；不自动放行。
+    disposal: ⊘
+    owner: machine
+    class: 法律
+    text: 资金链路多层过桥（三跳及以上）或来源不可溯者触发升级人判；不自动放行。
+    basis_doc: 负空间十六条分型核定表
+    basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001
+    basis_volume: checks
+    basis_sha256_16: DD2907CA8FB40BA1
+    basis_commit: fefd7722
+    anchor: 第003条
+    strength: 反洗钱法第10/2条为候选条号；刑法洗钱罪条在册留白待补
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R009
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-NSMATRIX-001
+      registry: checks/
+      clause: 第006条
+    condition: 涉特定自然人之内容（名誉方向）机验触发；是否致社会评价降低由人判——本格为观察加归人条款。
+    disposal: ⊙
+    owner: machine
+    class: 法律
+    text: 涉特定自然人之内容（名誉方向）机验触发；是否致社会评价降低由人判——本格为观察加归人条款。
+    basis_doc: 负空间十六条分型核定表
+    basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001
+    basis_volume: checks
+    basis_sha256_16: DD2907CA8FB40BA1
+    basis_commit: fefd7722
+    anchor: 第006条
+    strength: 宪法第38条为原则条；民法典名誉权条在册待补
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R010
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-NSMATRIX-001
+      registry: checks/
+      clause: 第008条
+    condition: 涉暴力煽动、组织联络之形式特征内容机验触发；是否属涉恐内容由人判。
+    disposal: ⊙
+    owner: machine
+    class: 法律
+    text: 涉暴力煽动、组织联络之形式特征内容机验触发；是否属涉恐内容由人判。
+    basis_doc: 负空间十六条分型核定表
+    basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001
+    basis_volume: checks
+    basis_sha256_16: DD2907CA8FB40BA1
+    basis_commit: fefd7722
+    anchor: 第008条
+    strength: 反恐怖主义法第19/18条为候选条号
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R011
+    clause_ref:
+      doc: TDCA-SPEC-L1SI169-LAWMAP-001
+      registry: checks/
+      clause: §三
+    condition: 最高人民法院涉人工智能案件裁判口径（著作权侵权六因素、开源三要件、电子数据审查四环节）列入年度复核观察；不替代法律条文引用。
+    disposal: ⊙
+    owner: machine
+    class: 法律
+    text: 最高人民法院涉人工智能案件裁判口径（著作权侵权六因素、开源三要件、电子数据审查四环节）列入年度复核观察；不替代法律条文引用。
+    basis_doc: 负空间判据与法源映射规范件
+    basis_ref: TDCA-SPEC-L1SI169-LAWMAP-001
+    basis_volume: checks
+    basis_sha256_16: 53D41C1AFA24837D
+    basis_commit: fefd7722
+    anchor: §三
+    strength: S3 裁判指引强度；三条不：不以指引替代法律、不写死必须、不移用专利条款
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R012
+    clause_ref:
+      doc: TDCA-STD-L1SI216-DISPOSABLE-001-AMEND-2
+      registry: standards/
+      clause: 三条红线第2条
+    condition: 不得把他人资产转手再给第三方（接入红线，破一条即停接入）。
+    disposal: ⊗
+    owner: machine
+    class: 公序良俗
+    text: 不得把他人资产转手再给第三方（接入红线，破一条即停接入）。
+    basis_doc: 日抛型接入最小制度包 V1.2（FROZEN）
+    basis_ref: TDCA-STD-L1SI216-DISPOSABLE-001-AMEND-2
+    basis_volume: standards
+    basis_sha256_16: 6C55739C45E855D4
+    basis_commit: fefd7722
+    anchor: 三条红线第2条
+    strength: 已冻结生效
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R013
+    clause_ref:
+      doc: TDCA-RULING-L1SI169-CHAIN-001
+      registry: decisions/
+      clause: 四道横贯纪律
+    condition: 不做居中交易、不代持资产、不代主体行为（签署、授权、支付、私域数据、身份绑定五禁混）。
+    disposal: ⊗
+    owner: machine
+    class: 公序良俗
+    text: 不做居中交易、不代持资产、不代主体行为（签署、授权、支付、私域数据、身份绑定五禁混）。
+    basis_doc: 安全治理与负空间与沙盒与正空间统筹架构件
+    basis_ref: TDCA-RULING-L1SI169-CHAIN-001
+    basis_volume: decisions
+    basis_sha256_16: 59659045EEA5D222
+    basis_commit: fefd7722
+    anchor: 四道横贯纪律
+    strength: 制度层硬约束（承任务书 H-7 同源口径）
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R014
+    clause_ref:
+      doc: TDCA-RULING-TDCASITE-SCOPE-NSFL-001
+      registry: decisions/
+      clause: §二清单三层②
+    condition: 入站内容须带负空间必备声明（不发币、不承诺分红、不代币化等其一）；缺声明即拒收。
+    disposal: ⊘
+    owner: machine
+    class: 公序良俗
+    text: 入站内容须带负空间必备声明（不发币、不承诺分红、不代币化等其一）；缺声明即拒收。
+    basis_doc: 入站范围口径与负空间清单呈现
+    basis_ref: TDCA-RULING-TDCASITE-SCOPE-NSFL-001
+    basis_volume: decisions
+    basis_sha256_16: 380DA725320246C3
+    basis_commit: fefd7722
+    anchor: §二清单三层②
+    strength: 词面级清单本身不公开，本格只引条款级口径
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R015
+    clause_ref:
+      doc: TDCA-STD-NSFL-COLLAB-001-V0.3
+      registry: decisions/
+      clause: NSFL-C-1
+    condition: 缔约与接入须先过负空间判定；触负即拒，人与智能体同一标准。
+    disposal: ⊘
+    owner: machine
+    class: 公序良俗
+    text: 缔约与接入须先过负空间判定；触负即拒，人与智能体同一标准。
+    basis_doc: 负空间协作级约束 V0.3
+    basis_ref: TDCA-STD-NSFL-COLLAB-001-V0.3
+    basis_volume: decisions
+    basis_sha256_16: 18C338989CA09F4A
+    basis_commit: fefd7722
+    anchor: NSFL-C-1
+    strength: 已签批生效（2026-10-01）
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R016
+    clause_ref:
+      doc: TDCA-RULING-TDCASITE-SCOPE-NSFL-001
+      registry: decisions/
+      clause: §二扫描口径
+    condition: 拒绝清单公共维护、生效可查、只增不改——公众可查其生效的观察机制，不设私下豁免。
+    disposal: ⊙
+    owner: machine
+    class: 公序良俗
+    text: 拒绝清单公共维护、生效可查、只增不改——公众可查其生效的观察机制，不设私下豁免。
+    basis_doc: 入站范围口径与负空间清单呈现
+    basis_ref: TDCA-RULING-TDCASITE-SCOPE-NSFL-001
+    basis_volume: decisions
+    basis_sha256_16: 380DA725320246C3
+    basis_commit: fefd7722
+    anchor: §二扫描口径
+    strength: 行级扫描＋否定豁免＋熔断日志在役
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R017
+    clause_ref:
+      doc: TDCA-ADMIT-TEMPLATE-001
+      registry: decisions/
+      clause: 全文
+    condition: 社区协作行为按准入模板留痕观察；争议情形入拒绝清单留痕不抹。
+    disposal: ⊙
+    owner: machine
+    class: 公序良俗
+    text: 社区协作行为按准入模板留痕观察；争议情形入拒绝清单留痕不抹。
+    basis_doc: 准入 NCA 模板
+    basis_ref: TDCA-ADMIT-TEMPLATE-001
+    basis_volume: decisions
+    basis_sha256_16: 44CE81580BA274CE
+    basis_commit: fefd7722
+    anchor: 全文
+    strength: 存证级留痕口径
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R018
+    clause_ref:
+      doc: TDCA-SANDBOX-L1SI214-NESTED-001
+      registry: sandbox/
+      clause: 全文
+    condition: 相遇层情绪对立类场景之运行观测先入沙盒记录，作观察项、不作裁决依据。
+    disposal: ⊙
+    owner: machine
+    class: 情绪
+    text: 相遇层情绪对立类场景之运行观测先入沙盒记录，作观察项、不作裁决依据。
+    basis_doc: 嵌套场景模型沙盒记录
+    basis_ref: TDCA-SANDBOX-L1SI214-NESTED-001
+    basis_volume: sandbox
+    basis_sha256_16: D2E737109CB19DDF
+    basis_commit: fefd7722
+    anchor: 全文
+    strength: 沙盒观察方法（二层三层·冲突外层优先）；情绪类定量读数本批无解，如实标注
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R019
+    clause_ref:
+      doc: TDCA-STD-NSFL-COLLAB-001-V0.3
+      registry: decisions/
+      clause: NSFL-C-1
+    condition: 不得违背站内制定的制度与流程管理办法（协作级负空间第一条款）；声明缺失即拒，命中即熔断。
+    disposal: ⊗
+    owner: machine
+    class: 技术
+    text: 不得违背站内制定的制度与流程管理办法（协作级负空间第一条款）；声明缺失即拒，命中即熔断。
+    basis_doc: 负空间协作级约束 V0.3
+    basis_ref: TDCA-STD-NSFL-COLLAB-001-V0.3
+    basis_volume: decisions
+    basis_sha256_16: 18C338989CA09F4A
+    basis_commit: fefd7722
+    anchor: NSFL-C-1
+    strength: 已签批生效；机读版一字不改（config/nsfl.yaml）
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R020
+    clause_ref:
+      doc: TDCA-STD-L1SI216-DISPOSABLE-001-AMEND-2
+      registry: standards/
+      clause: 三条红线
+    condition: 接入红线三条：不得以一次性为由不填授权四空；不得把他人资产转手第三方；不得把留痕改掉、删掉或补造。破一条即停接入。
+    disposal: ⊗
+    owner: machine
+    class: 技术
+    text: 接入红线三条：不得以一次性为由不填授权四空；不得把他人资产转手第三方；不得把留痕改掉、删掉或补造。破一条即停接入。
+    basis_doc: 日抛型接入最小制度包 V1.2（FROZEN）
+    basis_ref: TDCA-STD-L1SI216-DISPOSABLE-001-AMEND-2
+    basis_volume: standards
+    basis_sha256_16: 6C55739C45E855D4
+    basis_commit: fefd7722
+    anchor: 三条红线
+    strength: 已冻结生效
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R021
+    clause_ref:
+      doc: TDCA-HANDOFF-EXEC-L1SI228-B1-001
+      registry: handoffs/
+      clause: 硬约束 H-6
+    condition: 触负即拒、不明即拒（fail-closed）；失败闭合，无绕过通道，不放行后补。
+    disposal: ⊗
+    owner: machine
+    class: 技术
+    text: 触负即拒、不明即拒（fail-closed）；失败闭合，无绕过通道，不放行后补。
+    basis_doc: 站点 B1 三态可读面任务书
+    basis_ref: TDCA-HANDOFF-EXEC-L1SI228-B1-001
+    basis_volume: handoffs
+    basis_sha256_16: 656DD335C88502EF
+    basis_commit: fefd7722
+    anchor: 硬约束 H-6
+    strength: 本批硬约束，与在册熔断机制同向
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R022
+    clause_ref:
+      doc: TDCA-STD-NSFL-COLLAB-001-V0.3
+      registry: decisions/
+      clause: NSFL-C-2
+    condition: 沙盒期权利受限、行为全量计量留痕（调用计数与信用台账字段）。
+    disposal: ⊘
+    owner: machine
+    class: 技术
+    text: 沙盒期权利受限、行为全量计量留痕（调用计数与信用台账字段）。
+    basis_doc: 负空间协作级约束 V0.3
+    basis_ref: TDCA-STD-NSFL-COLLAB-001-V0.3
+    basis_volume: decisions
+    basis_sha256_16: 18C338989CA09F4A
+    basis_commit: fefd7722
+    anchor: NSFL-C-2
+    strength: 已签批生效；三阶状态机 pending→sandbox→active
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R023
+    clause_ref:
+      doc: TDCA-HANDOFF-EXEC-L1SI184-SEC-NATIVE-001
+      registry: handoffs/
+      clause: 任务B/C
+    condition: 新增对外暴露面须过施工八问门禁（必填缺失即判红）；每面须六十秒内可关。
+    disposal: ⊘
+    owner: machine
+    class: 技术
+    text: 新增对外暴露面须过施工八问门禁（必填缺失即判红）；每面须六十秒内可关。
+    basis_doc: 原生安全首件施工令
+    basis_ref: TDCA-HANDOFF-EXEC-L1SI184-SEC-NATIVE-001
+    basis_volume: handoffs
+    basis_sha256_16: E97B83332E11BE2E
+    basis_commit: fefd7722
+    anchor: 任务B/C
+    strength: 八问门禁与开关清点已并入既有门禁体系
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R024
+    clause_ref:
+      doc: TDCA-HANDOFF-EXEC-L1SI194-TRISPACE-001
+      registry: handoffs/
+      clause: A5
+    condition: 写操作先落沙盒分卷并限流；未过验证者不计入正式存证语义。
+    disposal: ⊘
+    owner: machine
+    class: 技术
+    text: 写操作先落沙盒分卷并限流；未过验证者不计入正式存证语义。
+    basis_doc: 非原生通道三空间接入施工令
+    basis_ref: TDCA-HANDOFF-EXEC-L1SI194-TRISPACE-001
+    basis_volume: handoffs
+    basis_sha256_16: 625753737FC5EE37
+    basis_commit: fefd7722
+    anchor: A5
+    strength: 分卷与限流参数可配
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R025
+    clause_ref:
+      doc: TDCA-HANDOFF-EXEC-L1SI184-SEC-NATIVE-001
+      registry: handoffs/
+      clause: 任务A
+    condition: 安全情报日扫按三态求交（命中／未命中／无法判定）；未命中必给依据，无法判定必转工单。
+    disposal: ⊙
+    owner: machine
+    class: 技术
+    text: 安全情报日扫按三态求交（命中／未命中／无法判定）；未命中必给依据，无法判定必转工单。
+    basis_doc: 原生安全首件施工令
+    basis_ref: TDCA-HANDOFF-EXEC-L1SI184-SEC-NATIVE-001
+    basis_volume: handoffs
+    basis_sha256_16: E97B83332E11BE2E
+    basis_commit: fefd7722
+    anchor: 任务A
+    strength: 并入现有日报一节，不新开任务
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R026
+    clause_ref:
+      doc: TDCA-STD-L1SI216-NOHANDROLL-001
+      registry: standards/
+      clause: 全文
+    condition: 通用层禁自写清单年度复核（禁七类有现成；允许三类领域规则与薄封装与一次性）。
+    disposal: ⊙
+    owner: machine
+    class: 技术
+    text: 通用层禁自写清单年度复核（禁七类有现成；允许三类领域规则与薄封装与一次性）。
+    basis_doc: 通用层禁自写清单
+    basis_ref: TDCA-STD-L1SI216-NOHANDROLL-001
+    basis_volume: standards
+    basis_sha256_16: 1B99A4CAE8498348
+    basis_commit: fefd7722
+    anchor: 全文
+    strength: 三问判据在册
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  - row_id: R027
+    clause_ref:
+      doc: TDCA-STD-L1SI210-INSTITUTION-ENFORCE-001
+      registry: standards/
+      clause: 全文
+    condition: 制度实施健康度四指标与三线监督按年观察；偏差三级处置。
+    disposal: ⊙
+    owner: machine
+    class: 技术
+    text: 制度实施健康度四指标与三线监督按年观察；偏差三级处置。
+    basis_doc: 制度实施与监督反馈机制
+    basis_ref: TDCA-STD-L1SI210-INSTITUTION-ENFORCE-001
+    basis_volume: standards
+    basis_sha256_16: 4175BA4A6DB6CC52
+    basis_commit: fefd7722
+    anchor: 全文
+    strength: V0.1 草案待签批，作观察不作禁令依据
+    status_block:
+      state: inForce
+      relocated_to: null
+      rev: 0
+      effective_from: '2026-12-10'
+    attest_block:
+      approval_kind: TDCA-HANDOFF-EXEC-L1SI247-NEGTABLE-001
+      precedent_no: null
+      nca_anchor: TDCA-REASONIX-20261210-011
+      evidence_digest: AD42BCA1A23AE283
+  grid:
+    cells:
+    - category: 法律
+      operator: ⊗
+      status: has_clauses
+      clauses:
+      - R001
+      - R002
+      - R003
+      - R004
+      - R005
+    - category: 法律
+      operator: ⊘
+      status: has_clauses
+      clauses:
+      - R006
+      - R007
+      - R008
+    - category: 法律
+      operator: ⊙
+      status: has_clauses
+      clauses:
+      - R009
+      - R010
+      - R011
+    - category: 公序良俗
+      operator: ⊗
+      status: has_clauses
+      clauses:
+      - R012
+      - R013
+    - category: 公序良俗
+      operator: ⊘
+      status: has_clauses
+      clauses:
+      - R014
+      - R015
+    - category: 公序良俗
+      operator: ⊙
+      status: has_clauses
+      clauses:
+      - R016
+      - R017
+    - category: 情绪
+      operator: ⊗
+      status: empty_registered
+      reason: 本格暂无可适用条款（条款级）。情绪类禁项在册以词面级清单承载，属「不公开四条」边界，公开面不列词面；条款级禁令待制度侧按追加制共建（机制承 TDCA-AMEND-L1SI228-SITEOBJ-001-AMEND-1 之 M-C）。
+      basis: 负空间协作级约束 V0.3｜TDCA-STD-NSFL-COLLAB-001-V0.3｜decisions
+    - category: 情绪
+      operator: ⊘
+      status: empty_registered
+      reason: 本格暂无可适用条款。情绪操纵类限制条款在册未见已签批件；相遇层场景规则尚为草案（V0.9 待签批），签批前不作限制依据。
+      basis: 场景线·相遇专章｜TDCA-STD-SCENE-ENCOUNTER-001｜standards
+    - category: 情绪
+      operator: ⊙
+      status: has_clauses
+      clauses:
+      - R018
+    - category: 信仰
+      operator: ⊗
+      status: empty_registered
+      reason: 本格暂无可适用条款。在册全库检索（2026-11-24 智库册备份包 7423 件）未见信仰类已签批条款，词面级检索（宗教）零命中；建议条款共建走追加制，⛔ 执行侧自造。
+      basis: 在册检索实况（检索式：信仰∧情绪∧技术；宗教）｜｜records
+    - category: 信仰
+      operator: ⊘
+      status: empty_registered
+      reason: 本格暂无可适用条款。信仰类限制条款在册未见已签批件；相遇专章草案未涉信仰分型，签批前不作依据。
+      basis: 场景线·相遇专章｜TDCA-STD-SCENE-ENCOUNTER-001｜standards
+    - category: 信仰
+      operator: ⊙
+      status: empty_registered
+      reason: 本格暂无可适用条款。信仰相关运行观测未立项；如后续立项，先入沙盒作观察项（承嵌套场景沙盒记录方法）。
+      basis: 嵌套场景模型沙盒记录｜TDCA-SANDBOX-L1SI214-NESTED-001｜sandbox
+    - category: 技术
+      operator: ⊗
+      status: has_clauses
+      clauses:
+      - R019
+      - R020
+      - R021
+    - category: 技术
+      operator: ⊘
+      status: has_clauses
+      clauses:
+      - R022
+      - R023
+      - R024
+    - category: 技术
+      operator: ⊙
+      status: has_clauses
+      clauses:
+      - R025
+      - R026
+      - R027
+  human_judged:
+    title: 不可机判、须归人判之情形（明列，⛔ 一句视情况）
+    items:
+    - situation: 资金链路是否构成掩饰、隐瞒来源（洗钱方向）
+      trigger: 多层过桥三跳及以上或来源不可溯
+      basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001 第003条
+    - situation: 涉特定自然人之内容是否致社会评价降低（名誉方向）
+      trigger: 生成或传播涉特定自然人之内容
+      basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001 第006条
+    - situation: 形式特征内容是否属涉恐内容
+      trigger: 涉暴力煽动、组织联络之形式特征
+      basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001 第008条
+    - situation: 排他性调度是否构成滥用市场支配地位
+      trigger: 排他性调度策略且份额超阈
+      basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001 第012条
+    - situation: 申报口径异常是否构成逃避缴纳税款
+      trigger: 申报口径异常且差异超阈
+      basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001 第013条
+    - situation: 有票据但来源存疑之身份主张是否属盗用
+      trigger: 身份主张有票据但来源存疑
+      basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001 第005条（混合）
+    - situation: 数据出境是否已过安全评估（已过者放行）
+      trigger: 数据出境动作
+      basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001 第009条（混合）
+    - situation: 退税申请之凭证不可核是否构成骗取
+      trigger: 退税申请且凭证不可核
+      basis_ref: TDCA-SPEC-L1SI169-NSMATRIX-001 第014条（混合）
+  human_page_rows: 27
+  machine_item_count: 27
