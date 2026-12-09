@@ -46,6 +46,17 @@
 
 **结论（工程实证级口径）**：`enforce` 协议版本支与 `VersionAlignment.versionGate` 在「失配即拒、缺信息即拒、合取全真方放」三方向语义同向，可作双向对照断言（8 项全 green 见回报）；「发布门」作为流程概念在 `core-go` **无承载**，登记为二期缺口，⛔ 以本表声称精化完成。
 
+## 五、首跑红修正双载记录（GAP2-R-001 附条 5，2026-12-09）
+
+| 项 | 载 |
+|---|---|
+| 首跑 | CI 机实跑首跑 **7/8**：`MISMATCH-COMPUTABLE` 红（`lean=allow go=deny`） |
+| 定因 | 断言器**自身标签口径**——Lean 侧对照 7 原 Emit `allow`（「判据可算即真」之元事实标签），Go 侧同场景 `REJECT\|protocol`＝`deny`；两侧命题本同向（失配⟹拒），标签不一致致红。⛔ **非** Lean／Go 语义背离，⛔ 非静默调期望（逐步核对 `versionGate`／`releaseGate`／`deny_on_mismatch` 签名后定因，提交说明与回报 -887 双载） |
+| 期望值（前） | `MISMATCH-COMPUTABLE=allow`（仅判 `mismatch? 1 2 == true`） |
+| 期望值（后） | `MISMATCH-COMPUTABLE=deny`（改合取：`mismatch? 1 2 == true` ∧ `versionGate (some 1) (some 2) == false`——判据可算实证保留，verdict 与 Go 对齐） |
+| 修正提交 | `6aee2e39`（fix/assert）；修正后复跑 **8/8 ALL GREEN（rc=0）**，沙盒机独立环境复跑同绿 |
+| 教训入册 | 对照项标签必须两侧表达**同一命题**；「可算／元事实」类对照须合取到门判决再 Emit verdict |
+
 ---
 
 *执行侧（KIMI）· L1-SI-246 · 精化二期映射表 · 2026-12-09（+08）*
