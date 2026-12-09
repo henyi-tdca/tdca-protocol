@@ -1,0 +1,7 @@
+case: CCHK-SELF-001-pass
+inputs:
+  cited_law: "中华人民共和国民法典"
+  cited_version: "2021-01-01"
+  registry_current: "2021-01-01"
+expected: green
+note: 栏4 正样例——引用民法典 2021-01-01 施行版，与在册版本快照一致 → green
