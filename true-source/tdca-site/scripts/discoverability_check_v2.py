@@ -192,7 +192,7 @@ def _version_ok6(v):
 # v1 正则只解析出 9 族（notice 为 tuple() 动态形态、regulation 非本块注册）——
 # ⑥ 探全量 11 族，⛔ 静默漏族。
 FAMS6 = ["regulation", "ops-guides", "notice", "help", "whitepaper", "paper",
-         "adapt", "cop-library", "laws", "law-notes", "terms"]
+         "adapt", "cop-library", "laws", "law-notes", "terms", "ext-rules"]
 
 
 def check_fields(src, fams=None):
