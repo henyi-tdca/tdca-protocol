@@ -1,0 +1,9 @@
+case: CCHK-MOU-003-pass
+inputs:
+  arbitration_present: true
+  signed_at: "2026-06-15"
+  intent_express: true
+  matters: "因 MOU 履行所生之一切争议"
+  commission: "上海仲裁委员会"
+expected: green
+note: 栏4 正样例——2026-03-01 后签署、三要件齐备 → green
