@@ -1,0 +1,54 @@
+# CCHK-MOU-001 · 创世声明六要素齐备且闭合（E-4）
+
+id: CCHK-MOU-001
+title: 智能体创世声明六要素齐备且要素闭合（含负空间款）
+revision: 1
+
+source:
+  doc: TDCA-PUB-CORPUS-030（智能体定义条例对外版）
+  registry: docs/regulations/
+  clause: §第八条（创世声明）第 1 款
+law: 智能体定义条例（经《TDCA适用法律文献清单》九组索引在册）
+article: 第八条
+law_version: "V1.0已生效"
+verification_level: verified      # 制度件在仓生效（非 mirror）；条文对象照 §第八条直核
+
+applies_to: [签约]                 # 创建声明提交时（评审口径：7 签约）
+trigger:
+  all:
+    - {present: 创世声明}
+
+predicate:
+  all:
+    - {present: 设备}
+    - {present: 算力}
+    - {present: 协议}
+    - {present: 角色}
+    - {present: 知识}
+    - {present: 权限时效}
+# 输出：六要素齐 ∧ 负空间款在 → green；六要素齐 ∧ 无负空间款 → yellow（要素不闭合，E-4）；
+# 缺任一要素 → red；非创世声明 → not_applicable
+
+e4:
+  check: {present: 负空间款}      # 禁止/限制条款：熔断触发条件或明确不得为事项
+  on_missing: yellow              # 要素不闭合：只列可为即无界，⛔ 判 green
+
+evidence:
+  required: [创世声明, 设备, 算力, 协议, 角色, 知识, 权限时效, 负空间款]
+  digest_required: true
+
+on_fail: red                       # 缺要素＝无声明＝不得创建
+owner: machine
+
+element_class: agent               # 智能体六要素（与 §第八条对象一致）
+law_layer: interp                  # 六要素系创建声明之解释项；负空间款经 E-4 同查
+
+fixtures:
+  pass: fixtures/CCHK-MOU-001-pass.yaml
+  fail: fixtures/CCHK-MOU-001-fail.yaml
+  e4_fail: fixtures/CCHK-MOU-001-e4-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"
