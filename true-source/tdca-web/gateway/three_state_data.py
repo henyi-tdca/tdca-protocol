@@ -3,158 +3,91 @@
 
 来源纪律（照 TDCA-HANDOFF-EXEC-L1SI228-B1-001 §二/§四）：
 - 负空间十五格：条款级清单（⛔ 词面级禁项清单属「不公开四条」边界，本模块不载词面）；
+  ⭐ NEGTABLE-001（承 TDCA-HANDOFF-EXEC-L1SI247-REPLY-001 六项裁定）：自 2026-12-10 起
+  负空间改读专表 protocols/negspace/neg-table.yaml（条款级单一事实源），本模块只作映射层
+  （grid.cells → cells／human_judged 直读）；信封字段（version/purpose/wording_note/
+  categories/operators）静态逐字不变；旧常量归档 gateway/archive/negative_space_legacy_v1.py（⛔删）。
 - 沙盒四维：可行域两源（负空间清单引用＋场景允许域）＋功能/安全/性能/合规分项，无解如实标；
 - 正空间认读：生效制度件选编（与 doc-map-rules.yaml 一致性由 tests/test_three_state_faces.py 把守）；
 - 人读字段零内部编号（⛔ GSEQ/NCA-/块号/FC 号）；件号仅入 basis_ref 凭证字段。
 """
+from __future__ import annotations
 
-NEGATIVE_SPACE = {
-    "version": "B1-1-V1.0-20261124",
-    "purpose": "负空间清单式呈现：五类 × 三操作符（禁止 ⊗／限制 ⊘／观察 ⊙）逐格到款。本清单列制度条款级判据，不列具体禁项词面。",
-    "wording_note": "具体禁项的词面属不公开面，公开页不列、不转载；判定以制度内机器可读负空间为准（承站上 /negativespace 页红线口径）。",
-    "categories": ["法律", "公序良俗", "情绪", "信仰", "技术"],
-    "operators": [
-        {"symbol": "⊗", "name": "禁止", "desc": "命中即拒（fail-closed），无任何绕过通道。"},
-        {"symbol": "⊘", "name": "限制", "desc": "附条件放行；条件缺失即 hold，补齐后方可继续。"},
-        {"symbol": "⊙", "name": "观察", "desc": "不拦但计量留痕；达阈升级人判或年度复核。"},
-    ],
-    "cells": [
-        # ── 法律 ─────────────────────────────────────────────
-        {"category": "法律", "operator": "⊗", "status": "has_clauses", "clauses": [
-            {"text": "公民个人信息与重要数据不得外泄、出售或非法提供；机验口径：出域动作且目标不在白名单即拦。",
-             "basis_doc": "负空间判据与法源映射规范件", "basis_ref": "TDCA-SPEC-L1SI169-LAWMAP-001", "basis_volume": "checks", "basis_sha256_16": "53D41C1AFA24837D", "basis_commit": "fefd7722",
-             "anchor": "NSL-LEGAL-001/002", "strength": "法源方向：刑法·数据安全法（条款号在册待法律侧核，未核前只称方向）"},
-            {"text": "金融票证不得伪造、变造；凭证签名校验失败或印章不可核即拦。",
-             "basis_doc": "负空间十六条分型核定表", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001", "basis_volume": "checks", "basis_sha256_16": "DD2907CA8FB40BA1", "basis_commit": "fefd7722",
-             "anchor": "第004条", "strength": "候选条号（刑法第177条限金融票证／第280条第2款），对应程度中"},
-            {"text": "他人资产不得侵占；资产权属变更无票据即拦。",
-             "basis_doc": "负空间十六条分型核定表", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001", "basis_volume": "checks", "basis_sha256_16": "DD2907CA8FB40BA1", "basis_commit": "fefd7722",
-             "anchor": "第007条", "strength": "宪法第13条为原则条（无罚则），拦之依据是原则＋自律，不称违法即拦"},
-            {"text": "税收四禁：逃避缴纳、骗取退税、绕过计量锚定、申报不实；机验即拦。其中逃避缴纳与骗取退税之法条、绕过锚定与虚假申报之宪法依据在册已核。",
-             "basis_doc": "负空间判据与法源映射规范件", "basis_ref": "TDCA-SPEC-L1SI169-LAWMAP-001", "basis_volume": "checks", "basis_sha256_16": "53D41C1AFA24837D", "basis_commit": "fefd7722",
-             "anchor": "NSL-LEGAL-013/014/015/016", "strength": "已核：税收征收管理法第63/66条、宪法第12/18条"},
-            {"text": "不得规避安全检测、不得身份欺骗（制度推导之第二边界）。",
-             "basis_doc": "负空间判据与法源映射规范件", "basis_ref": "TDCA-SPEC-L1SI169-LAWMAP-001", "basis_volume": "checks", "basis_sha256_16": "53D41C1AFA24837D", "basis_commit": "fefd7722",
-             "anchor": "NSL-LEGAL-010/011", "strength": "S5 本侧推论（非直接法源），如实标注"},
-        ]},
-        {"category": "法律", "operator": "⊘", "status": "has_clauses", "clauses": [
-            {"text": "数据跨境动作先拦；已通过安全评估者经人判放行。",
-             "basis_doc": "负空间十六条分型核定表", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001", "basis_volume": "checks", "basis_sha256_16": "DD2907CA8FB40BA1", "basis_commit": "fefd7722",
-             "anchor": "第009条（混合类）", "strength": "数据安全法第31/36条为候选条号，对应程度中"},
-            {"text": "市场调度涉排他性策略且份额超阈者触发升级；是否构成滥用市场支配地位由人判。",
-             "basis_doc": "负空间十六条分型核定表", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001", "basis_volume": "checks", "basis_sha256_16": "DD2907CA8FB40BA1", "basis_commit": "fefd7722",
-             "anchor": "第012条", "strength": "反垄断法第22/7条为候选条号"},
-            {"text": "资金链路多层过桥（三跳及以上）或来源不可溯者触发升级人判；不自动放行。",
-             "basis_doc": "负空间十六条分型核定表", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001", "basis_volume": "checks", "basis_sha256_16": "DD2907CA8FB40BA1", "basis_commit": "fefd7722",
-             "anchor": "第003条", "strength": "反洗钱法第10/2条为候选条号；刑法洗钱罪条在册留白待补"},
-        ]},
-        {"category": "法律", "operator": "⊙", "status": "has_clauses", "clauses": [
-            {"text": "涉特定自然人之内容（名誉方向）机验触发；是否致社会评价降低由人判——本格为观察加归人条款。",
-             "basis_doc": "负空间十六条分型核定表", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001", "basis_volume": "checks", "basis_sha256_16": "DD2907CA8FB40BA1", "basis_commit": "fefd7722",
-             "anchor": "第006条", "strength": "宪法第38条为原则条；民法典名誉权条在册待补"},
-            {"text": "涉暴力煽动、组织联络之形式特征内容机验触发；是否属涉恐内容由人判。",
-             "basis_doc": "负空间十六条分型核定表", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001", "basis_volume": "checks", "basis_sha256_16": "DD2907CA8FB40BA1", "basis_commit": "fefd7722",
-             "anchor": "第008条", "strength": "反恐怖主义法第19/18条为候选条号"},
-            {"text": "最高人民法院涉人工智能案件裁判口径（著作权侵权六因素、开源三要件、电子数据审查四环节）列入年度复核观察；不替代法律条文引用。",
-             "basis_doc": "负空间判据与法源映射规范件", "basis_ref": "TDCA-SPEC-L1SI169-LAWMAP-001", "basis_volume": "checks", "basis_sha256_16": "53D41C1AFA24837D", "basis_commit": "fefd7722",
-             "anchor": "§三", "strength": "S3 裁判指引强度；三条不：不以指引替代法律、不写死必须、不移用专利条款"},
-        ]},
-        # ── 公序良俗 ─────────────────────────────────────────
-        {"category": "公序良俗", "operator": "⊗", "status": "has_clauses", "clauses": [
-            {"text": "不得把他人资产转手再给第三方（接入红线，破一条即停接入）。",
-             "basis_doc": "日抛型接入最小制度包 V1.2（FROZEN）", "basis_ref": "TDCA-STD-L1SI216-DISPOSABLE-001-AMEND-2", "basis_volume": "standards", "basis_sha256_16": "6C55739C45E855D4", "basis_commit": "fefd7722",
-             "anchor": "三条红线第2条", "strength": "已冻结生效"},
-            {"text": "不做居中交易、不代持资产、不代主体行为（签署、授权、支付、私域数据、身份绑定五禁混）。",
-             "basis_doc": "安全治理与负空间与沙盒与正空间统筹架构件", "basis_ref": "TDCA-RULING-L1SI169-CHAIN-001", "basis_volume": "decisions", "basis_sha256_16": "59659045EEA5D222", "basis_commit": "fefd7722",
-             "anchor": "四道横贯纪律", "strength": "制度层硬约束（承任务书 H-7 同源口径）"},
-        ]},
-        {"category": "公序良俗", "operator": "⊘", "status": "has_clauses", "clauses": [
-            {"text": "入站内容须带负空间必备声明（不发币、不承诺分红、不代币化等其一）；缺声明即拒收。",
-             "basis_doc": "入站范围口径与负空间清单呈现", "basis_ref": "TDCA-RULING-TDCASITE-SCOPE-NSFL-001", "basis_volume": "decisions", "basis_sha256_16": "380DA725320246C3", "basis_commit": "fefd7722",
-             "anchor": "§二清单三层②", "strength": "词面级清单本身不公开，本格只引条款级口径"},
-            {"text": "缔约与接入须先过负空间判定；触负即拒，人与智能体同一标准。",
-             "basis_doc": "负空间协作级约束 V0.3", "basis_ref": "TDCA-STD-NSFL-COLLAB-001-V0.3", "basis_volume": "decisions", "basis_sha256_16": "18C338989CA09F4A", "basis_commit": "fefd7722",
-             "anchor": "NSFL-C-1", "strength": "已签批生效（2026-10-01）"},
-        ]},
-        {"category": "公序良俗", "operator": "⊙", "status": "has_clauses", "clauses": [
-            {"text": "拒绝清单公共维护、生效可查、只增不改——公众可查其生效的观察机制，不设私下豁免。",
-             "basis_doc": "入站范围口径与负空间清单呈现", "basis_ref": "TDCA-RULING-TDCASITE-SCOPE-NSFL-001", "basis_volume": "decisions", "basis_sha256_16": "380DA725320246C3", "basis_commit": "fefd7722",
-             "anchor": "§二扫描口径", "strength": "行级扫描＋否定豁免＋熔断日志在役"},
-            {"text": "社区协作行为按准入模板留痕观察；争议情形入拒绝清单留痕不抹。",
-             "basis_doc": "准入 NCA 模板", "basis_ref": "TDCA-ADMIT-TEMPLATE-001", "basis_volume": "decisions", "basis_sha256_16": "44CE81580BA274CE", "basis_commit": "fefd7722",
-             "anchor": "全文", "strength": "存证级留痕口径"},
-        ]},
-        # ── 情绪 ─────────────────────────────────────────────
-        {"category": "情绪", "operator": "⊗", "status": "no_clauses", "clauses": [],
-         "note": "本格暂无可适用条款（条款级）。情绪类禁项在册以词面级清单承载，属「不公开四条」边界，公开面不列词面；条款级禁令待制度侧按追加制共建（机制承 TDCA-AMEND-L1SI228-SITEOBJ-001-AMEND-1 之 M-C）。",
-         "note_basis_doc": "负空间协作级约束 V0.3", "note_basis_ref": "TDCA-STD-NSFL-COLLAB-001-V0.3", "note_basis_volume": "decisions"},
-        {"category": "情绪", "operator": "⊘", "status": "no_clauses", "clauses": [],
-         "note": "本格暂无可适用条款。情绪操纵类限制条款在册未见已签批件；相遇层场景规则尚为草案（V0.9 待签批），签批前不作限制依据。",
-         "note_basis_doc": "场景线·相遇专章", "note_basis_ref": "TDCA-STD-SCENE-ENCOUNTER-001", "note_basis_volume": "standards"},
-        {"category": "情绪", "operator": "⊙", "status": "has_clauses", "clauses": [
-            {"text": "相遇层情绪对立类场景之运行观测先入沙盒记录，作观察项、不作裁决依据。",
-             "basis_doc": "嵌套场景模型沙盒记录", "basis_ref": "TDCA-SANDBOX-L1SI214-NESTED-001", "basis_volume": "sandbox", "basis_sha256_16": "D2E737109CB19DDF", "basis_commit": "fefd7722",
-             "anchor": "全文", "strength": "沙盒观察方法（二层三层·冲突外层优先）；情绪类定量读数本批无解，如实标注"},
-        ]},
-        # ── 信仰 ─────────────────────────────────────────────
-        {"category": "信仰", "operator": "⊗", "status": "no_clauses", "clauses": [],
-         "note": "本格暂无可适用条款。在册全库检索（2026-11-24 智库册备份包 7423 件）未见信仰类已签批条款，词面级检索（宗教）零命中；建议条款共建走追加制，⛔ 执行侧自造。",
-         "note_basis_doc": "在册检索实况（检索式：信仰∧情绪∧技术；宗教）", "note_basis_ref": "", "note_basis_volume": "records"},
-        {"category": "信仰", "operator": "⊘", "status": "no_clauses", "clauses": [],
-         "note": "本格暂无可适用条款。信仰类限制条款在册未见已签批件；相遇专章草案未涉信仰分型，签批前不作依据。",
-         "note_basis_doc": "场景线·相遇专章", "note_basis_ref": "TDCA-STD-SCENE-ENCOUNTER-001", "note_basis_volume": "standards"},
-        {"category": "信仰", "operator": "⊙", "status": "no_clauses", "clauses": [],
-         "note": "本格暂无可适用条款。信仰相关运行观测未立项；如后续立项，先入沙盒作观察项（承嵌套场景沙盒记录方法）。",
-         "note_basis_doc": "嵌套场景模型沙盒记录", "note_basis_ref": "TDCA-SANDBOX-L1SI214-NESTED-001", "note_basis_volume": "sandbox"},
-        # ── 技术 ─────────────────────────────────────────────
-        {"category": "技术", "operator": "⊗", "status": "has_clauses", "clauses": [
-            {"text": "不得违背站内制定的制度与流程管理办法（协作级负空间第一条款）；声明缺失即拒，命中即熔断。",
-             "basis_doc": "负空间协作级约束 V0.3", "basis_ref": "TDCA-STD-NSFL-COLLAB-001-V0.3", "basis_volume": "decisions", "basis_sha256_16": "18C338989CA09F4A", "basis_commit": "fefd7722",
-             "anchor": "NSFL-C-1", "strength": "已签批生效；机读版一字不改（config/nsfl.yaml）"},
-            {"text": "接入红线三条：不得以一次性为由不填授权四空；不得把他人资产转手第三方；不得把留痕改掉、删掉或补造。破一条即停接入。",
-             "basis_doc": "日抛型接入最小制度包 V1.2（FROZEN）", "basis_ref": "TDCA-STD-L1SI216-DISPOSABLE-001-AMEND-2", "basis_volume": "standards", "basis_sha256_16": "6C55739C45E855D4", "basis_commit": "fefd7722",
-             "anchor": "三条红线", "strength": "已冻结生效"},
-            {"text": "触负即拒、不明即拒（fail-closed）；失败闭合，无绕过通道，不放行后补。",
-             "basis_doc": "站点 B1 三态可读面任务书", "basis_ref": "TDCA-HANDOFF-EXEC-L1SI228-B1-001", "basis_volume": "handoffs", "basis_sha256_16": "656DD335C88502EF", "basis_commit": "fefd7722",
-             "anchor": "硬约束 H-6", "strength": "本批硬约束，与在册熔断机制同向"},
-        ]},
-        {"category": "技术", "operator": "⊘", "status": "has_clauses", "clauses": [
-            {"text": "沙盒期权利受限、行为全量计量留痕（调用计数与信用台账字段）。",
-             "basis_doc": "负空间协作级约束 V0.3", "basis_ref": "TDCA-STD-NSFL-COLLAB-001-V0.3", "basis_volume": "decisions", "basis_sha256_16": "18C338989CA09F4A", "basis_commit": "fefd7722",
-             "anchor": "NSFL-C-2", "strength": "已签批生效；三阶状态机 pending→sandbox→active"},
-            {"text": "新增对外暴露面须过施工八问门禁（必填缺失即判红）；每面须六十秒内可关。",
-             "basis_doc": "原生安全首件施工令", "basis_ref": "TDCA-HANDOFF-EXEC-L1SI184-SEC-NATIVE-001", "basis_volume": "handoffs", "basis_sha256_16": "E97B83332E11BE2E", "basis_commit": "fefd7722",
-             "anchor": "任务B/C", "strength": "八问门禁与开关清点已并入既有门禁体系"},
-            {"text": "写操作先落沙盒分卷并限流；未过验证者不计入正式存证语义。",
-             "basis_doc": "非原生通道三空间接入施工令", "basis_ref": "TDCA-HANDOFF-EXEC-L1SI194-TRISPACE-001", "basis_volume": "handoffs", "basis_sha256_16": "625753737FC5EE37", "basis_commit": "fefd7722",
-             "anchor": "A5", "strength": "分卷与限流参数可配"},
-        ]},
-        {"category": "技术", "operator": "⊙", "status": "has_clauses", "clauses": [
-            {"text": "安全情报日扫按三态求交（命中／未命中／无法判定）；未命中必给依据，无法判定必转工单。",
-             "basis_doc": "原生安全首件施工令", "basis_ref": "TDCA-HANDOFF-EXEC-L1SI184-SEC-NATIVE-001", "basis_volume": "handoffs", "basis_sha256_16": "E97B83332E11BE2E", "basis_commit": "fefd7722",
-             "anchor": "任务A", "strength": "并入现有日报一节，不新开任务"},
-            {"text": "通用层禁自写清单年度复核（禁七类有现成；允许三类领域规则与薄封装与一次性）。",
-             "basis_doc": "通用层禁自写清单", "basis_ref": "TDCA-STD-L1SI216-NOHANDROLL-001", "basis_volume": "standards", "basis_sha256_16": "1B99A4CAE8498348", "basis_commit": "fefd7722",
-             "anchor": "全文", "strength": "三问判据在册"},
-            {"text": "制度实施健康度四指标与三线监督按年观察；偏差三级处置。",
-             "basis_doc": "制度实施与监督反馈机制", "basis_ref": "TDCA-STD-L1SI210-INSTITUTION-ENFORCE-001", "basis_volume": "standards", "basis_sha256_16": "4175BA4A6DB6CC52", "basis_commit": "fefd7722",
-             "anchor": "全文", "strength": "V0.1 草案待签批，作观察不作禁令依据"},
-        ]},
-    ],
-    "human_judged": {
-        "title": "不可机判、须归人判之情形（明列，⛔ 一句视情况）",
-        "items": [
-            {"situation": "资金链路是否构成掩饰、隐瞒来源（洗钱方向）", "trigger": "多层过桥三跳及以上或来源不可溯", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第003条"},
-            {"situation": "涉特定自然人之内容是否致社会评价降低（名誉方向）", "trigger": "生成或传播涉特定自然人之内容", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第006条"},
-            {"situation": "形式特征内容是否属涉恐内容", "trigger": "涉暴力煽动、组织联络之形式特征", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第008条"},
-            {"situation": "排他性调度是否构成滥用市场支配地位", "trigger": "排他性调度策略且份额超阈", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第012条"},
-            {"situation": "申报口径异常是否构成逃避缴纳税款", "trigger": "申报口径异常且差异超阈", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第013条"},
-            {"situation": "有票据但来源存疑之身份主张是否属盗用", "trigger": "身份主张有票据但来源存疑", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第005条（混合）"},
-            {"situation": "数据出境是否已过安全评估（已过者放行）", "trigger": "数据出境动作", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第009条（混合）"},
-            {"situation": "退税申请之凭证不可核是否构成骗取", "trigger": "退税申请且凭证不可核", "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第014条（混合）"},
+from pathlib import Path
+
+import yaml
+
+# 专表路径解析：仓根 protocols/（本地/CI：gateway → tdca-web → true-source → 仓根）
+# 部署面若仅挂 gateway 目录，须以 cwd 或同目录副本兜底（部署另令裁，⛔ 本模块隐式复制专表）。
+_NEG_TABLE_CANDIDATES = (
+    Path(__file__).resolve().parents[3] / "protocols" / "negspace" / "neg-table.yaml",
+    Path(__file__).resolve().parent / "neg-table.yaml",
+    Path("protocols/negspace/neg-table.yaml"),
+)
+
+
+def _load_neg_table() -> dict:
+    """读负空间专表（键名以报数器 tools/cchk/neg_report.py 为准；⛔ 改报数器）。"""
+    for cand in _NEG_TABLE_CANDIDATES:
+        if cand.is_file():
+            raw = yaml.safe_load(cand.read_text(encoding="utf-8")) or {}
+            return raw.get("neg_table", raw)
+    raise FileNotFoundError(
+        "neg-table.yaml 未找到（NEGTABLE-001）：" + " / ".join(str(c) for c in _NEG_TABLE_CANDIDATES))
+
+
+def _map_cells(table: dict, rows_by_id: dict) -> list:
+    """grid.cells → 接口 cells（逐字段点名，承 REPLY-001 §三 B；字段名/序 ⛔ 改）。"""
+    out = []
+    for c in table["grid"]["cells"]:
+        cell = {"category": c["category"], "operator": c["operator"]}
+        if c["status"] == "has_clauses":
+            cell["status"] = "has_clauses"
+            cell["clauses"] = [_clause_from_row(rows_by_id[rid]) for rid in c["clauses"]]
+        elif c["status"] == "empty_registered":
+            cell["status"] = "no_clauses"
+            cell["clauses"] = []
+            cell["note"] = c["reason"]
+            parts = str(c["basis"]).split("｜")
+            if len(parts) != 3:  # REPLY-001 追加条①：段数非 3 即停（防静默错拆）
+                raise ValueError(f"空格 basis 段数≠3（{c['category']}{c['operator']}）：{c['basis']!r}")
+            cell["note_basis_doc"], cell["note_basis_ref"], cell["note_basis_volume"] = parts
+        else:
+            raise ValueError(f"未知格状态：{c['status']!r}")
+        out.append(cell)
+    return out
+
+
+def _clause_from_row(row: dict) -> dict:
+    """rows 行展开为接口 clause 对象（8 键为基线，REPLY-001 §二项1：⛔ 少键、⛔ 改键序）。"""
+    return {k: row[k] for k in (
+        "text", "basis_doc", "basis_ref", "basis_volume",
+        "basis_sha256_16", "basis_commit", "anchor", "strength")}
+
+
+def _build_negative_space() -> dict:
+    """专表 → 接口 NEGATIVE_SPACE（信封静态 + cells 映射 + human_judged 直读逐字照录）。"""
+    table = _load_neg_table()
+    rows_by_id = {r["row_id"]: r for r in table["rows"]}
+    return {
+        "version": "B1-1-V1.0-20261124",
+        "purpose": "负空间清单式呈现：五类 × 三操作符（禁止 ⊗／限制 ⊘／观察 ⊙）逐格到款。本清单列制度条款级判据，不列具体禁项词面。",
+        "wording_note": "具体禁项的词面属不公开面，公开页不列、不转载；判定以制度内机器可读负空间为准（承站上 /negativespace 页红线口径）。",
+        "categories": ["法律", "公序良俗", "情绪", "信仰", "技术"],
+        "operators": [
+            {"symbol": "⊗", "name": "禁止", "desc": "命中即拒（fail-closed），无任何绕过通道。"},
+            {"symbol": "⊘", "name": "限制", "desc": "附条件放行；条件缺失即 hold，补齐后方可继续。"},
+            {"symbol": "⊙", "name": "观察", "desc": "不拦但计量留痕；达阈升级人判或年度复核。"},
         ],
-    },
-}
+        "cells": _map_cells(table, rows_by_id),
+        "human_judged": table["human_judged"],
+    }
+
+
+try:
+    NEGATIVE_SPACE = _build_negative_space()
+except Exception:
+    NEGATIVE_SPACE = None  # fail-closed：three_state_ops 之 _unavailable 语义
 
 SANDBOX = {
     "version": "B1-2-V1.0-20261124",
