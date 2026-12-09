@@ -1,0 +1,44 @@
+# CCHK-MOU-005 · MOU 付款账期不得超过 60 日
+
+id: CCHK-MOU-005
+title: B2B 付款账期不得超过 60 日
+revision: 1
+
+source:
+  doc: TDCA适用法律文献清单（法律索引件·九组）
+  registry: docs/ext-rules/
+  clause: 第二部分·《保障中小企业款项支付条例》行（明载 60 日付款上限）
+law: 保障中小企业款项支付条例
+article: 第九条
+law_version: "2025-06-01"
+verification_level: mirror        # 条文原文未入库（D-4），封顶黄
+
+applies_to: [签约, 结算计税]
+trigger:
+  all:
+    - {present: is_b2b_payment}
+
+predicate:
+  all:
+    - {field: payment_terms_days, op: "<=", value: 60}
+# 输出：B2B ∧ ≤60 → green；B2B ∧ >60 → yellow（现档，升档后 red）；非 B2B → not_applicable
+# 数值 60 有出处（索引件该行明载），⛔ 人拍（G-5）
+
+evidence:
+  required: [is_b2b_payment, payment_terms_days]
+  digest_required: true
+
+on_fail: yellow
+owner: machine
+
+element_class: none
+law_layer: interp                  # 期限系履约解释项
+
+fixtures:
+  pass: fixtures/CCHK-MOU-005-pass.yaml
+  fail: fixtures/CCHK-MOU-005-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"
