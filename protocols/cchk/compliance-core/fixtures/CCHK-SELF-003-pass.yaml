@@ -1,0 +1,6 @@
+case: CCHK-SELF-003-pass
+inputs:
+  doc_a_text: "主工程 sorry=0；✅ 本机已机验"
+  doc_b_text: "主工程 sorry=0；本机已机验，无未闭合项"
+expected: green
+note: 栏4 正样例——两文档对 sorry 数同载「0」、机验口径一致 → green

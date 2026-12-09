@@ -1,0 +1,9 @@
+case: CCHK-MOU-003-fail
+inputs:
+  arbitration_present: true
+  signed_at: "2026-06-15"
+  intent_express: true
+  matters: "因 MOU 履行所生之一切争议"
+  commission: null
+expected: yellow
+note: 栏4 反样例——新法支缺选定仲裁机构 → yellow（现档，升档后 red）

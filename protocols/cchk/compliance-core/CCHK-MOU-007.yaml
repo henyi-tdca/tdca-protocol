@@ -1,0 +1,45 @@
+# CCHK-MOU-007 · 准据法与争议解决地须明确
+
+id: CCHK-MOU-007
+title: 准据法与争议解决地须明列（形式明确性）
+revision: 1
+
+source:
+  doc: 中华人民共和国涉外民事关系法律适用法第三、四十一条
+  registry: docs/ext-rules/
+  clause: 第三条（当事人明示选择适用法律）／第四十一条（合同准据法）
+law: 中华人民共和国涉外民事关系法律适用法
+article: 第三、四十一条
+law_version: "2011-04-01"
+verification_level: mirror        # 条文原文摘录入库（!740），官方域核验通道本机不通，依 E-2 封顶黄
+
+applies_to: [签约]
+trigger:
+  any:
+    - {present: governing_law}
+    - {present: forum}
+
+predicate:
+  all:
+    - {present: governing_law}      # 准据法明列
+    - {present: forum}              # 争议解决地明列
+# 输出：两字段非空 → green；缺一 → yellow
+
+evidence:
+  required: [governing_law, forum]
+  digest_required: true
+
+on_fail: yellow
+owner: machine                     # 形式明确性
+
+element_class: none
+law_layer: interp                  # 合同解释项
+
+fixtures:
+  pass: fixtures/CCHK-MOU-007-pass.yaml
+  fail: fixtures/CCHK-MOU-007-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"

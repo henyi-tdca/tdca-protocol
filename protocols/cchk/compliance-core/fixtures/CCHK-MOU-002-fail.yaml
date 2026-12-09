@@ -1,0 +1,7 @@
+case: CCHK-MOU-002-fail
+inputs:
+  sig_type: "可靠"
+  cert_chain_valid: true
+  timestamp: null
+expected: yellow
+note: 栏4 反样例——无可信时间戳 → yellow（现档，升档后 red）

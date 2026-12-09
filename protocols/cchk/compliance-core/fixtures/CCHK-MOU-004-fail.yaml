@@ -1,0 +1,7 @@
+case: CCHK-MOU-004-fail
+inputs:
+  format_terms: true
+  highlighted: true
+  separate_consent: false
+expected: yellow
+note: 栏4 反样例——格式条款无单独同意记录 → yellow＋命中位置（实质效力转 human）

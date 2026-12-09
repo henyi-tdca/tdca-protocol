@@ -1,0 +1,47 @@
+# CCHK-MOU-010 · 退出与数据处置条款
+
+id: CCHK-MOU-010
+title: 退出数据处置＋撤销程序两条款须俱在
+revision: 1
+
+source:
+  doc: TDCA-OPS-16-信用及遗产管理（V1.0 对外净版＝OPS-L1SI193-CRED-001，主依据）
+  registry: docs/ops-guides/
+  clause: §三 步骤段（退出与数据处置流程）
+law: TDCA-OPS-16-信用及遗产管理
+article: §三
+law_version: "2026-11-03"
+verification_level: verified      # 仓内制度件在册（主依据）；个保法第 47 条原文未入库（索源照 V0.2 D-4 不变）
+
+applies_to: [信用及遗产管理]
+trigger:
+  any:
+    - {present: exit_data_disposal}
+    - {present: exit_revocation_procedure}
+
+predicate:
+  all:
+    - {present: exit_data_disposal}        # V0.2：exit.data_disposal
+    - {present: exit_revocation_procedure} # V0.2：exit.revocation_procedure
+# 输出：两条款俱在 → green；缺一 → yellow
+# 并存依据：TDCA-PUB-CORPUS-095 环节卡第 16 张（docs/regulations/）；
+# TDCA-STD-AGENT-ID-002（governance/documents/）；TDCA-G3-ESCHEAT-001（decisions/）
+
+evidence:
+  required: [exit_data_disposal, exit_revocation_procedure]
+  digest_required: true
+
+on_fail: yellow
+owner: machine
+
+element_class: none
+law_layer: interp                  # 查 MOU 条款之构成齐备；不作归属判定，故不挂 meta
+
+fixtures:
+  pass: fixtures/CCHK-MOU-010-pass.yaml
+  fail: fixtures/CCHK-MOU-010-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"

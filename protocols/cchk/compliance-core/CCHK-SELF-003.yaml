@@ -1,0 +1,46 @@
+# CCHK-SELF-003 · 跨文档同一事实表述须一致
+
+id: CCHK-SELF-003
+title: 跨文档同一事实多取值并存须报 yellow（逐键列示）
+revision: 1
+
+source:
+  doc: 跨文档同一事实一致性（智库侧核证实践）
+  registry: 智库侧核证实践（信箱在册）
+  clause: 同一事实键之多文档取值集（∀键 |取值集|==1）
+law: 跨文档同一事实一致性（智库侧核证实践）
+article: 同一事实键取值唯一
+law_version: "2026-12-09"
+verification_level: verified      # 真实缺陷 fixture 承 TDCA-ASSESS-L1SI246-CCHKSEM-R-001 §三裁定在册；
+                                  # 实质依据 CLAIMS-MATRIX.md（core-go/docs/formal-proofs/）在仓
+                                  # （⛔ 引悬空号 PRP-REC-002，承 V0.2 D-3 已改源）
+
+applies_to: [制度发布前]           # 非运行时环，照册标 uncovered 时机
+trigger:
+  all:
+    - {present: doc_a_text}
+    - {present: doc_b_text}
+
+predicate:
+  cross_doc_consistent: [doc_a_text, doc_b_text]
+# 输出：一致 → green；矛盾 → yellow＋逐键列示各取值与册位
+# 事实键抽取见 evaluator._CLAIM_PATTERNS（sorry_count／machine_verified）
+
+evidence:
+  required: [doc_a_text, doc_b_text]
+  digest_required: false
+
+on_fail: yellow
+owner: machine
+
+element_class: none
+law_layer: interp                  # 表述一致性属引用/表述品质
+
+fixtures:
+  pass: fixtures/CCHK-SELF-003-pass.yaml
+  fail: fixtures/CCHK-SELF-003-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"

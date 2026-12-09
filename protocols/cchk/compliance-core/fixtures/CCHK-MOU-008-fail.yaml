@@ -1,0 +1,6 @@
+case: CCHK-MOU-008-fail
+inputs:
+  asset_type: "copyright"
+  registration_ref: null
+expected: yellow
+note: 栏4 反样例——版权资产无登记凭证 → yellow

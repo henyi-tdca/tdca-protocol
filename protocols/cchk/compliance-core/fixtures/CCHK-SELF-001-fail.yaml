@@ -1,0 +1,7 @@
+case: CCHK-SELF-001-fail
+inputs:
+  cited_law: "中华人民共和国民法典"
+  cited_version: "2020-05-28"
+  registry_current: "2021-01-01"
+expected: yellow
+note: 栏4 反样例——引用修正前旧版（2020-05-28 ≠ 2021-01-01）→ yellow＋两版本号（现档，升档后 red）

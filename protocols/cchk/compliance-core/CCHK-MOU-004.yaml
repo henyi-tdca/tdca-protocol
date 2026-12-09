@@ -1,0 +1,44 @@
+# CCHK-MOU-004 · 格式条款须履行提示说明义务（形式面）
+
+id: CCHK-MOU-004
+title: 格式条款须显著提示＋单独同意（形式面；实质效力归 human）
+revision: 1
+
+source:
+  doc: 中华人民共和国民法典第四百九十六条（格式条款）
+  registry: docs/ext-rules/
+  clause: 第四百九十六条（提示说明义务；未履行则对方可主张不成为合同内容）
+law: 中华人民共和国民法典
+article: 第四百九十六条
+law_version: "2021-01-01"
+verification_level: mirror        # 条文原文摘录入库（!740），官方域核验通道本机不通，依 E-2 封顶黄
+
+applies_to: [签约]
+trigger:
+  all:
+    - {present: format_terms}       # 含格式条款（V0.2：format_terms.present）
+
+predicate:
+  all:
+    - {field: highlighted, op: "==", value: true}        # 显著提示标记
+    - {field: separate_consent, op: "==", value: true}   # 单独同意记录
+# 输出：形式齐备 → green；缺 → yellow＋命中位置（实质提示说明效力不入机判，转 human）
+
+evidence:
+  required: [format_terms, highlighted, separate_consent]
+  digest_required: true
+
+on_fail: yellow
+owner: machine                     # machine（形式面）；实质效力归 human
+
+element_class: none
+law_layer: interp                  # 提示说明义务属构成/披露面
+
+fixtures:
+  pass: fixtures/CCHK-MOU-004-pass.yaml
+  fail: fixtures/CCHK-MOU-004-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"

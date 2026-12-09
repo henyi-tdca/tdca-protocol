@@ -1,0 +1,46 @@
+# CCHK-MOU-009 · AI 生成内容责任归属与举证能力
+
+id: CCHK-MOU-009
+title: AI 生成内容责任分配条款与训练数据来源记录须俱在
+revision: 1
+
+source:
+  doc: 最高人民法院关于依法审理涉人工智能纠纷案件的意见
+  registry: docs/ext-rules/
+  clause: 二·（八）（开发者不侵权抗辩的，责令提供训练数据来源、训练过程记录）
+law: 最高人民法院关于依法审理涉人工智能纠纷案件的意见
+article: 二（八）
+law_version: "2026-09-07"
+verification_level: verified      # 全文经 court.gov.cn 官方域直取在册（!740）
+
+applies_to: [签约]
+trigger:
+  any:
+    - {present: responsibility_allocation}
+    - {field: training_data_available, op: "==", value: true}
+
+predicate:
+  all:
+    - {present: responsibility_allocation}   # 责任分配条款非空
+    - {field: training_data_available, op: "==", value: true}   # 训练数据来源记录可供给
+# 输出：齐备 → green；缺 → yellow（凭证有无机判；归责实质归 human）
+# 并存依据：政策目录件 §七·法发〔2026〕10号行（✅）；法律索引件第三部分同件行
+
+evidence:
+  required: [responsibility_allocation, training_data_available]
+  digest_required: true
+
+on_fail: yellow
+owner: machine                     # machine（凭证有无）；归责实质归 human
+
+element_class: none
+law_layer: interp                  # 责任分配与举证安排属构成/披露面
+
+fixtures:
+  pass: fixtures/CCHK-MOU-009-pass.yaml
+  fail: fixtures/CCHK-MOU-009-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"
