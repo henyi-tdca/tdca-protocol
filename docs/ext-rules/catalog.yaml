@@ -1,0 +1,70 @@
+catalog: ext-rules
+schema_version: '1'
+verification_levels: [verified, mirror, unverified]
+effective_kinds: [law, admin-reg, judicial-interp, dept-rule, case, standard, policy]
+rules:
+  - id: E-1
+    when: verification_level == 'unverified'
+    action: reject_load
+  - id: E-2
+    when: verification_level == 'mirror'
+    action: cap_verdict_yellow
+  - id: E-3
+    when: effective_date == 'not-yet'
+    action: allow_ingest_deny_judgement
+items:
+  - 题名: "中华人民共和国电子签名法（2019修正）第十三、十四条"
+    file: 中华人民共和国电子签名法第十三、十四条.yaml
+    核验等级: mirror
+    关联规则: [CCHK-MOU-002]
+    sha256_16: A58C082D30D0C7E1
+  - 题名: "中华人民共和国仲裁法（2025修订）第二十七、二十八条（附旧法对应条）"
+    file: 中华人民共和国仲裁法第二十七、二十八条.yaml
+    核验等级: mirror
+    关联规则: [CCHK-MOU-003]
+    sha256_16: 66FA24BA79631346
+  - 题名: "中华人民共和国民法典第四百九十六条（格式条款）"
+    file: 中华人民共和国民法典第四百九十六条.yaml
+    核验等级: mirror
+    关联规则: [CCHK-MOU-004]
+    sha256_16: D7C0E4B5D110955B
+  - 题名: "最高人民法院关于适用《中华人民共和国民法典》合同编通则若干问题的解释第十条（格式条款提示说明义务）"
+    file: 最高人民法院关于适用民法典合同编通则若干问题的解释第十条.yaml
+    核验等级: mirror
+    关联规则: [CCHK-MOU-004]
+    sha256_16: 3225216E033CE2DF
+  - 题名: "保障中小企业款项支付条例（2025修订）第九条（付款期限）"
+    file: 保障中小企业款项支付条例第九条.yaml
+    核验等级: mirror
+    关联规则: [CCHK-MOU-005]
+    sha256_16: DDCA78F654474893
+  - 题名: "中华人民共和国涉外民事关系法律适用法第三、四十一条"
+    file: 中华人民共和国涉外民事关系法律适用法第三、四十一条.yaml
+    核验等级: mirror
+    关联规则: [CCHK-MOU-007]
+    sha256_16: 6E6ED5DC1C4F0E00
+  - 题名: "最高人民法院关于依法审理涉人工智能纠纷案件的意见"
+    file: 最高人民法院关于依法审理涉人工智能纠纷案件的意见.yaml
+    核验等级: verified
+    关联规则: [CCHK-MOU-009]
+    sha256_16: 2EE481E3E951C1A1
+  - 题名: "中华人民共和国个人信息保护法第四十七条（删除权）"
+    file: 中华人民共和国个人信息保护法第四十七条.yaml
+    核验等级: mirror
+    关联规则: [CCHK-MOU-010]
+    sha256_16: 56F115780002C8B8
+  - 题名: "国家法律法规数据库（法条版本快照源）"
+    file: 国家法律法规数据库.yaml
+    核验等级: mirror
+    关联规则: [CCHK-SELF-001]
+    sha256_16: 48CE1424AA335824
+  - 题名: TDCA适用法律文献-2026-12-09（法律索引件）
+    file: TDCA适用法律文献-2026-12-09.md
+    类别: index
+    核验等级: mirror
+    标注: 派生自本侧编制；索引类，⛔含裁决主张；法名文号照原文，⛔改写
+  - 题名: TDCA政策全景目录-2026-12-09（政策目录件）
+    file: TDCA政策全景目录-2026-12-09.md
+    类别: index
+    核验等级: mirror
+    标注: 派生自本侧编制；索引类，⛔含裁决主张；✅/◐/✕ 已映射 verified/mirror/unverified
