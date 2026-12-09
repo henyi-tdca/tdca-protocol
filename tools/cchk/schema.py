@@ -129,6 +129,8 @@ def iter_condition_fields(node) -> list[str]:
       {"field": <f>, "op": <op>}           比较（value 为字面量）
       {"field": <f>, "op": "in", "value": [...]}
       {"not_citing_as_current": [...]}     废止法名检查（引用 evidence 中文本字段）
+      {"same": [f1, f2]}                    跨字段同值（PR-3：版本现行／行数同源）
+      {"cross_doc_consistent": [f...]}     跨文档同一事实一致性（SELF-003）
       {"no_level": <level>}                包级检查（不引用个案字段）
       {"all": [...]} / {"any": [...]}      布尔组合
     """
@@ -144,6 +146,10 @@ def iter_condition_fields(node) -> list[str]:
                 fields.append(str(n.get("text_field", "document_text")))
             if "no_level" in n:
                 pass  # 包级检查，不引用个案字段
+            if "same" in n:
+                fields.extend(str(x) for x in n["same"])
+            if "cross_doc_consistent" in n:
+                fields.extend(str(x) for x in n["cross_doc_consistent"])
             for key in ("all", "any"):
                 if key in n:
                     walk(n[key])
