@@ -62,7 +62,7 @@ def test_index_subcommand_deterministic_and_sorted():
     out2 = run_once()
     assert out1 == out2  # 两次全值逐位相同（确定性）
     index = json.loads(out1)
-    assert index["rule_count"] == 5
+    assert index["rule_count"] == 14
     ids = [r["id"] for r in index["rules"]]
     assert ids == sorted(ids)
     for row in index["rules"]:

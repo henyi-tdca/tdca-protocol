@@ -65,6 +65,15 @@ def _eval_condition(node, inputs: dict, levels: dict | None) -> bool:
         if "no_level" in node:
             banned = str(node["no_level"])
             return all(str(lv) != banned for lv in (levels or {}).values())
+        if "same" in node:
+            f1, f2 = [str(x) for x in node["same"]]
+            v1, v2 = inputs.get(f1), inputs.get(f2)
+            return v1 is not None and v1 != "" and v1 == v2
+        if "cross_doc_consistent" in node:
+            texts = {str(f): str(inputs.get(str(f)) or "")
+                     for f in node["cross_doc_consistent"]}
+            state, _ = check_cross_document_consistency(texts)
+            return state == CheckState.GREEN
         if "all" in node:
             return all(_eval_condition(c, inputs, levels) for c in node["all"])
         if "any" in node:
@@ -93,6 +102,17 @@ def evaluate_rule(rule: Rule, inputs: dict, levels: dict | None = None) -> Evalu
     谓词不过 → red（on_fail=red）或 yellow；E-4：要素齐而无负空间款 → yellow（要素不闭合）。"""
     if not _eval_condition(rule.trigger, inputs, levels):
         return Evaluation(rule, CheckState.NOT_APPLICABLE, "触发条件不满足")
+
+    # 跨文档一致性：矛盾时 yellow＋逐键列示（SELF-003 语义，V0.2 八栏）
+    if isinstance(rule.predicate, dict) and "cross_doc_consistent" in rule.predicate:
+        fields = [str(f) for f in rule.predicate["cross_doc_consistent"]]
+        texts = {f: str(inputs.get(f) or "") for f in fields}
+        state, note = check_cross_document_consistency(texts)
+        if state == CheckState.GREEN:
+            return Evaluation(rule, CheckState.GREEN, note)
+        if rule.on_fail.value == "red":
+            return Evaluation(rule, CheckState.RED, note)
+        return Evaluation(rule, CheckState.YELLOW, note)
 
     ok = _eval_condition(rule.predicate, inputs, levels)
     if ok:

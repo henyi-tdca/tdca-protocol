@@ -1,0 +1,6 @@
+case: CCHK-SELF-003-fail
+inputs:
+  doc_a_text: "证明未闭合，现存 sorry 5 处；原载已过期口径不取"
+  doc_b_text: "主工程 sorry=0；✅ 本机已机验；[proof: pending]"
+expected: yellow
+note: "栏4 反样例（真实缺陷语义，承 CCHKSEM-R-001）——同一事实多取值并存（sorry 5 处／sorry=0；本机已机验／[proof: pending]）→ yellow＋逐键列示"

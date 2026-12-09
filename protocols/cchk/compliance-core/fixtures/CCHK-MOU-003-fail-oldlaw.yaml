@@ -1,0 +1,9 @@
+case: CCHK-MOU-003-fail-oldlaw
+inputs:
+  arbitration_present: true
+  signed_at: "2025-12-01"
+  intent_express: true
+  matters: "因 MOU 履行所生之一切争议"
+  commission: "上海仲裁委员会"
+expected: yellow
+note: 旧法支——signed_at<2026-03-01（版本存疑）→ yellow＋记 note（旧法支语义待智库侧裁定）

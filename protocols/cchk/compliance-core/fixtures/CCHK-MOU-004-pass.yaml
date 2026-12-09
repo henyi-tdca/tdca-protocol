@@ -1,0 +1,7 @@
+case: CCHK-MOU-004-pass
+inputs:
+  format_terms: true
+  highlighted: true
+  separate_consent: true
+expected: green
+note: 栏4 正样例——格式条款有显著提示标记＋单独同意记录 → green

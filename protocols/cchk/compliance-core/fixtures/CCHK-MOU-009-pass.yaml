@@ -1,0 +1,6 @@
+case: CCHK-MOU-009-pass
+inputs:
+  responsibility_allocation: "生成内容侵权责任由提供方先行承担，内部按过错追偿"
+  training_data_available: true
+expected: green
+note: 栏4 正样例——责任分配条款＋训练数据来源记录均在 → green

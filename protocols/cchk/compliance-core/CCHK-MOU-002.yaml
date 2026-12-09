@@ -1,0 +1,46 @@
+# CCHK-MOU-002 · 电子签名须符合可靠电子签名要件
+
+id: CCHK-MOU-002
+title: 电子签名须符合可靠电子签名要件（sig.type／证书链／时间戳三要件）
+revision: 1
+
+source:
+  doc: 中华人民共和国电子签名法（2019修正）第十三、十四条
+  registry: docs/ext-rules/
+  clause: 第十三条（可靠电子签名四条件）／第十四条（与手写签名同等效力）
+law: 中华人民共和国电子签名法
+article: 第十三、十四条
+law_version: "2019-04-23"
+verification_level: mirror        # 条文原文摘录入库（!740），官方域逐字核验通道本机不通，依 E-2 封顶黄
+
+applies_to: [签约]
+trigger:
+  all:
+    - {present: sig_type}
+
+predicate:
+  all:
+    - {field: sig_type, op: "==", value: "可靠"}        # V0.2：sig.type=="可靠"
+    - {field: cert_chain_valid, op: "==", value: true}  # V0.2：cert_chain.valid
+    - {present: timestamp}                              # V0.2：timestamp≠∅
+# 输出：三要件齐备 → green；缺一 → yellow（现档，升档后 red）
+# 字段扁平化说明：V0.2 记 sig.type／cert_chain.valid，机读形态展平为 sig_type／cert_chain_valid
+
+evidence:
+  required: [sig_type, cert_chain_valid, timestamp]
+  digest_required: true
+
+on_fail: yellow
+owner: machine
+
+element_class: none
+law_layer: interp                  # 效力要件属解释项层·构成与品质
+
+fixtures:
+  pass: fixtures/CCHK-MOU-002-pass.yaml
+  fail: fixtures/CCHK-MOU-002-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"
