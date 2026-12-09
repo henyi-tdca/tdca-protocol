@@ -47,14 +47,15 @@ def _with_fixtures(tmp: Path, rule: dict) -> Path:
     return _write(tmp / f"{rule['id']}.yaml", rule)
 
 
-# ---- 正样例：5 条样例规则＋fixtures 全包可装载 ----
+# ---- 正样例：14 条规则（PR-3 后）＋fixtures 全包可装载 ----
 
 def test_pack_loads_five_sample_rules():
     meta, rules = load_pack(PACK / "pack.yaml")
     assert meta["pack"] == "compliance-core"
-    assert len(rules) == 5
+    assert len(rules) == 14
     ids = {r.id for r in rules}
-    assert ids == {"CCHK-MOU-001", "CCHK-MOU-005", "CCHK-MOU-006", "CCHK-SELF-002", "CCHK-SELF-004"}
+    assert ids == {f"CCHK-MOU-{i:03d}" for i in range(1, 11)} | {
+        "CCHK-SELF-001", "CCHK-SELF-002", "CCHK-SELF-003", "CCHK-SELF-004"}
 
 
 def test_e4_rule_present_and_loader_enforces_it(tmp_path):
