@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-"""CCHK 命令行（PR-2：check／lint；index 随 PR-3 规则索引落地）。
+"""CCHK 命令行（PR-2：check／index／lint 三子命令）。
 
 用法：
   python tools/cchk/cli.py lint --pack protocols/cchk/compliance-core
+  python tools/cchk/cli.py index --pack protocols/cchk/compliance-core [--out index.json]
   python tools/cchk/cli.py check --pack protocols/cchk/compliance-core --case case.yaml --out r.json
   python tools/cchk/cli.py check ... --nca nca-archives/cchk   # 候选期内内部试跑读数
+
+index 为工具生成（⛔手写 index）：由 pack.yaml 所载规则集现算，确定性输出。
 """
 from __future__ import annotations
 
@@ -36,6 +39,44 @@ def _cmd_lint(pack: Path) -> int:
     return 0
 
 
+def _cmd_index(pack: Path, out: Path | None) -> int:
+    """工具生成规则索引：现算、确定性（按规则号排序，无时钟无随机）。"""
+    meta, rules = load_pack(pack / "pack.yaml")
+    rows = []
+    for r in sorted(rules, key=lambda x: x.id):
+        rows.append({
+            "id": r.id,
+            "title": r.title,
+            "law": r.law,
+            "article": r.article,
+            "law_version": r.law_version,
+            "verification_level": r.verification_level.value,
+            "on_fail": r.on_fail.value,
+            "owner": r.owner.value,
+            "element_class": r.element_class.value,
+            "law_layer": r.law_layer.value,
+            "applies_to": list(r.applies_to),
+            "fixtures": sorted(r.fixtures.keys()),
+            "source": {"doc": r.source.doc, "registry": r.source.registry, "clause": r.source.clause},
+        })
+    index = {
+        "pack": meta.get("pack"),
+        "rule_pack_version": meta.get("version"),
+        "pack_status": meta.get("status"),
+        "adjudication": meta.get("adjudication"),
+        "rule_count": len(rows),
+        "rules": rows,
+    }
+    text = json.dumps(index, ensure_ascii=False, indent=2)
+    print(text)
+    if out:
+        out = Path(out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text + "\n", encoding="utf-8")
+        print(f"saved: {out}", file=sys.stderr)
+    return 0
+
+
 def _cmd_check(pack: Path, case: Path, out: Path | None, nca: Path | None) -> int:
     meta, rules = load_pack(pack / "pack.yaml")
     inputs = yaml.safe_load(case.read_text(encoding="utf-8")) or {}
@@ -60,6 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     p_lint = sub.add_parser("lint")
     p_lint.add_argument("--pack", type=Path, required=True)
 
+    p_index = sub.add_parser("index")
+    p_index.add_argument("--pack", type=Path, required=True)
+    p_index.add_argument("--out", type=Path, default=None)
+
     p_check = sub.add_parser("check")
     p_check.add_argument("--pack", type=Path, required=True)
     p_check.add_argument("--case", type=Path, required=True)
@@ -69,6 +114,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "lint":
         return _cmd_lint(args.pack)
+    if args.cmd == "index":
+        return _cmd_index(args.pack, args.out)
     if args.cmd == "check":
         return _cmd_check(args.pack, args.case, args.out, args.nca)
     return 2
