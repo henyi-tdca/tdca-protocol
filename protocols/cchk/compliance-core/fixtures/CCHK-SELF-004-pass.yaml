@@ -1,0 +1,8 @@
+case: CCHK-SELF-004-pass
+inputs:
+  规则包:
+    CCHK-MOU-005: mirror
+    CCHK-MOU-006: verified
+    CCHK-SELF-002: verified
+expected: green
+note: 栏4 正样例——包内全 verified/mirror → 放行装载

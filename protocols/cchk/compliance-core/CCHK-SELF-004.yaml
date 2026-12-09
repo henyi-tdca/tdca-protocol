@@ -1,0 +1,42 @@
+# CCHK-SELF-004 · ✕ 级（unverified）规则不得入硬闸
+
+id: CCHK-SELF-004
+title: 规则包内不得含 verification_level=unverified 之规则
+revision: 1
+
+source:
+  doc: TDCA政策全景目录（政策目录件·十二区）＋ TDCA-REG-L1SI246-EXTRULES-INGEST-001
+  registry: docs/ext-rules/ ＋ 信箱 regulations/
+  clause: 使用须知（✕ 不得作为正式依据）＋ §四（三档映射，✕ 拒绝装载）
+law: 外部法规与政策入库规范
+article: §四
+law_version: "2026-12-09"
+verification_level: verified      # 依在册规范与信箱制度件，非 mirror
+
+applies_to: [装载时]               # 装载闸，非运行时环
+trigger:
+  all:
+    - {present: 规则包}
+
+predicate:
+  no_level: unverified
+# 输出：全 verified/mirror → green（放行）；含 unverified → red（拒绝装载）＋列条号
+
+evidence:
+  required: [规则包]
+  digest_required: false
+
+on_fail: red                       # 装载闸，底线性
+owner: machine
+
+element_class: none
+law_layer: negspace                # 负空间解释项层：unverified 不得作依据
+
+fixtures:
+  pass: fixtures/CCHK-SELF-004-pass.yaml
+  fail: fixtures/CCHK-SELF-004-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"

@@ -1,0 +1,46 @@
+# CCHK-MOU-006 · 计费口径须双计量明示
+
+id: CCHK-MOU-006
+title: 计费口径须卡时/核时双计量＋Token 明示＋单价非空
+revision: 1
+
+source:
+  doc: 工信厅信管函〔2026〕459号（全文在册）
+  registry: docs/ext-rules/
+  clause: 二·工作任务（三）（卡时/核时消耗、Token 数量计费准确）＋（四）（资费全面清晰明示）
+law: 工业和信息化办公厅关于规范互联网数据中心业务计费管理工作的通知
+article: 二（三）（四）
+law_version: "2026-09-24"
+verification_level: verified      # 全文在册
+
+applies_to: [结算计税]
+trigger:
+  all:
+    - {present: billing_units}
+
+predicate:
+  all:
+    - {field: billing_units, op: "contains", value: 卡时}
+    - {field: billing_units, op: "contains", value: 核时}
+    - {field: token_disclosed, op: "==", value: true}
+    - {present: unit_price}
+# 输出：齐备 → green；缺一 → yellow（D-7 维持黄：459 号文系监管文本，违约后果以合同解释为准）
+
+evidence:
+  required: [billing_units, token_disclosed, unit_price]
+  digest_required: true
+
+on_fail: yellow
+owner: machine
+
+element_class: none
+law_layer: interp                  # 计量系品质解释项
+
+fixtures:
+  pass: fixtures/CCHK-MOU-006-pass.yaml
+  fail: fixtures/CCHK-MOU-006-fail.yaml
+
+adjudication:
+  order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
+  role: 制度裁定人
+  date: "2026-12-09"

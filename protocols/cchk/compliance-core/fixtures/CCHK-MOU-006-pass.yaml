@@ -1,0 +1,7 @@
+case: CCHK-MOU-006-pass
+inputs:
+  billing_units: [卡时, 核时]
+  token_disclosed: true
+  unit_price: 1.2
+expected: green
+note: 栏4 正样例——卡时＋核时双计量、Token 明示、单价非空 → green
