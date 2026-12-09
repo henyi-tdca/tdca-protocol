@@ -55,4 +55,8 @@ export const FAMILIES: { key: string; label: string; desc: string }[] = [
   // papers／whitepapers 中文标签同办（DOCSFAM-003 裁 1 附带项；后端两族接口已列 35／在册件）
   { key: 'papers', label: '论文', desc: '研究论文' },
   { key: 'whitepapers', label: '白皮书', desc: '白皮书' },
+  // EXT3WEB-001（2026-12-09，依 TDCA-WITNESS-EXEC-L1SI246-EXT3-R-001 R-1 开面裁
+  // ＋HANDOFF-EXEC-L1SI246-NEXT-001 A-2；⛔ 另造列表数据，件数以接口为单一事实源）：
+  // 「外部规则」族入文档列表——后端 /api/public/docs/ext-rules 已列 2 件（裁判要点摘录·工信厅信管函459号）
+  { key: 'ext-rules', label: '外部规则', desc: '外部法规政策·裁判要点摘录' },
 ]
