@@ -105,13 +105,17 @@ class TestDualLock:
     def test_d1_lock2_public(self):
         r = _draft("配置权委托 OR-b3pub（沙盒）", "b3_delegate", "b3_else",
                    self.tok_del)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert r.status_code == 201, r.text
         aid = r.json()["data"]["auth_id"]
         rs = _sign(aid, self.tok_del)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.status_code == 403
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.json()["detail"] == f"NO_CONFIG_RIGHT：{TEXT_LOCK2}"
         # D-6：拒绝留痕一条，含拒绝码
         rows = _lock_rows("b3_delegate")
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert any("deny-NO_CONFIG_RIGHT" in (r.artifact_path or "") for r in rows)
 
     # ---------- D-5：非公开对象之无权 → 404（⛔403），与「不存在」同码同文案 ----------
@@ -120,6 +124,7 @@ class TestDualLock:
                    self.tok_del)
         aid = r.json()["data"]["auth_id"]
         rs = _sign(aid, self.tok_del)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.status_code == 404
         body_real = rs.json()
         # 真不存在的对象：同码同文案（⛔ 区分存在性）
@@ -127,7 +132,9 @@ class TestDualLock:
                     self.tok_del)
         aid2 = r2.json()["data"]["auth_id"]
         rs2 = _sign(aid2, self.tok_del)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs2.status_code == 404
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert body_real == rs2.json()
 
     # ---------- D-2：有配置权、无操作权限 → 403 NO_OPERATION_PERM ----------
@@ -136,7 +143,9 @@ class TestDualLock:
                    self.tok_op)
         aid = r.json()["data"]["auth_id"]
         rs = _sign(aid, self.tok_op)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.status_code == 403
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.json()["detail"] == f"NO_OPERATION_PERM：{TEXT_LOCK1}"
 
     # ---------- D-3：两把皆无 → 码落第 1 把（先判先报，⛔倒序） ----------
@@ -145,11 +154,14 @@ class TestDualLock:
                    self.tok_op)
         aid = r.json()["data"]["auth_id"]
         rs = _sign(aid, self.tok_op)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.status_code == 403
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.json()["detail"].startswith("NO_OPERATION_PERM")
         # 留痕侧证顺序：L2 记「未执行（先判先报）」
         rows = _lock_rows("b3_operator")
         hit = [r for r in rows if aid in (r.authz_ref or "")]
+        # basis: D2 L1SI214-TOKEN-B3-001·L1
         assert hit and "L2-deny:未执行（先判先报）" in (hit[-1].artifact_path or "")
 
     # ---------- D-4：两把皆过 → 执行成功＋留痕一条（含授权件路径） ----------
@@ -159,40 +171,54 @@ class TestDualLock:
                    self.tok_owner)
         aid = r.json()["data"]["auth_id"]
         rs = _sign(aid, self.tok_owner)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.status_code == 200, rs.text
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.json()["data"]["status"] == "active"
         rows = _lock_rows("b3_owner")
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert len(rows) == before + 1
         hit = [r for r in rows if r.authz_ref == aid]
+        # basis: D2 L1SI214-TOKEN-B3-001·L1
         assert hit and hit[-1].artifact_path.endswith("/allow")
         # 授权件路径：被授权方凭 active 件于该资产过第 2 把（配置资格生效）
         r2 = _draft("配置权转委托 OR-b3pub 子项（沙盒）", "b3_delegate", "b3_x3",
                     self.tok_del)
         aid2 = r2.json()["data"]["auth_id"]
         rs2 = _sign(aid2, self.tok_del)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs2.status_code == 200, rs2.text
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs2.json()["data"]["status"] == "active"
 
     # ---------- D-8：两类文案分得开（两句不同、各带本把钥匙来源语义） ----------
     def test_d8_two_texts_distinct(self):
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert TEXT_LOCK1 != TEXT_LOCK2
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert "所有者" not in TEXT_LOCK1          # 第 1 把文案 ⛔ 提对象／门
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert TEXT_LOCK2 == ("你对该项资产无配置权——须由该资产的所有者授予")
 
     # ---------- D-9：/me/permissions 增「钥匙来源」列 ----------
     def test_d9_key_source_column(self):
         r = client.get("/api/v1/me/permissions",
                        headers={"Authorization": self.tok_owner})
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert r.status_code == 200
         d = r.json()["data"]
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert d["key_source_legend"] == {"第1把": "注册用户（本人）",
                                           "第2把": "资产所有者"}
         for row in d["matrix"]:
+            # basis: D2 L1SI214-TOKEN-B3-001·L0
             assert row["key_source"] in ("注册用户（本人）", "资产所有者")
         auth_rows = [row for row in d["matrix"] if row["action"] == "授权"]
+        # basis: D2 L1SI214-TOKEN-B3-001·L1
         assert auth_rows and all(row["key_source"] == "资产所有者"
                                  for row in auth_rows)
         other = [row for row in d["matrix"] if row["action"] != "授权"]
+        # basis: D2 L1SI214-TOKEN-B3-001·L1
         assert other and all(row["key_source"] == "注册用户（本人）"
                              for row in other)
 
@@ -209,9 +235,11 @@ class TestSignatureGate:
         aid = r.json()["data"]["auth_id"]
         # 未签署：公开读回 pending_sign（⛔ active）；被授权方不能凭未签件过第 2 把
         pub = client.get(f"/api/v1/authorization/{aid}")
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert pub.json()["data"]["status"] == "pending_sign"
         with get_session() as s:
             d = s.get(M.AuthorizationPanelDoc, aid)
+            # basis: D2 L1SI214-TOKEN-B3-001·L1
             assert d.signer is None and d.status == "pending_sign"
 
     def test_evidence_failure_rolls_back(self, monkeypatch):
@@ -225,11 +253,14 @@ class TestSignatureGate:
 
         monkeypatch.setattr(apo, "_nca_append", _boom)
         rs = _sign(aid, self.tok_owner)
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs.status_code == 500
         monkeypatch.undo()
         with get_session() as s:
             d = s.get(M.AuthorizationPanelDoc, aid)
+            # basis: D2 L1SI214-TOKEN-B3-001·L0
             assert d.status == "pending_sign"   # 状态停本步：未生效
+            # basis: D2 L1SI214-TOKEN-B3-001·L0
             assert d.signer is None
 
 
@@ -244,9 +275,14 @@ class TestUiHints:
         p = (pathlib.Path(__file__).resolve().parents[3]
              / "tdca-site" / "src" / "pages" / "AuthorizationPanelPage.tsx")
         src = p.read_text(encoding="utf-8")
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert "此操作将生成一份授权件（法律性文件），须本人签名" in src   # E-1
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert "e1-sign-notice" in src
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert "这项配置权应由该资产的所有者授予" in src                  # E-2
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert "e2-key-source" in src
         # ⛔ 默认勾选「我已阅读」：页面不得出现默认勾选项
+        # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert "defaultChecked" not in src

@@ -43,15 +43,23 @@ def test_endpoint_401_anonymous_logged(denylog):
     from app import app
     c = TestClient(app)
     r = c.get("/api/v1/me/dashboard")  # 无会话 → 401
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert r.status_code == 401
     lines = _read_lines(denylog)
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert len(lines) >= 1
     rec = lines[-1]
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert rec["path"] == "/api/v1/me/dashboard"
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert rec["method"] == "GET"
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert rec["http_code"] == 401
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert rec["subject"] == "anonymous"
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert rec["code"] == "TDCA-E-IDENT-PERM-001"
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert rec["source"] == "http_exception"
 
 
@@ -62,12 +70,17 @@ def test_middleware_write_deny_logged(denylog, monkeypatch):
     from app import app
     c = TestClient(app)
     r = c.post("/api/v1/governance/probe-deny-log", json={})
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert r.status_code == 401
     lines = _read_lines(denylog)
     recs = [x for x in lines if x["source"] == "middleware"]
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert recs, "中间件层拒绝未落档"
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert recs[-1]["http_code"] == 401
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert recs[-1]["subject"] == "anonymous"
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert recs[-1]["code"].startswith("TDCA-E-")
 
 
@@ -77,8 +90,10 @@ def test_privacy_no_credential_in_log(denylog):
     c = TestClient(app)
     fake = "TDCA-SES-fakecredentialvalue123"
     r = c.get("/api/v1/me/dashboard", headers={"Authorization": fake})
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert r.status_code == 401
     blob = denylog.read_text(encoding="utf-8") if denylog.exists() else ""
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert "fakecredentialvalue123" not in blob
 
 
@@ -88,7 +103,9 @@ def test_fields_allowlist(denylog):
     c = TestClient(app)
     c.get("/api/v1/me/dashboard")
     lines = _read_lines(denylog)
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert lines
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert set(lines[-1].keys()) == {
         "ts", "path", "method", "http_code", "subject", "code", "source",
     }
@@ -106,10 +123,14 @@ def test_rotate_on_size_limit(denylog, monkeypatch, tmp_path):
                            subject="", code="TDCA-E-IDENT-PERM-001",
                            source="http_exception", ts="2026-11-24T00:00:00+00:00")
     rot = denylog.with_name(denylog.name + ".1")
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert rot.exists(), "达限未轮转出 .1"
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert json.loads(rot.read_text(encoding="utf-8").splitlines()[0]) == old_lines[0]
     cur = _read_lines(denylog)
+    # basis: D1 拒绝落档四字段为设计主张·L1
     assert len(cur) == 1 and cur[0]["path"] == "/api/v1/auth/me"
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert denylog.stat().st_size < 64 + 4096  # 轮转后现档只剩新行
 
 
@@ -121,8 +142,11 @@ def test_write_failure_degrades_with_counter(denylog, monkeypatch, tmp_path, cap
     auth_deny_log.log_deny(path="/p", method="GET", http_code=401, subject="",
                            code="C", source="middleware")
     d = _dropped(tmp_path, monkeypatch)
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert d is not None, "写失败未产出计数文件"
+    # basis: D1 拒绝落档四字段为设计主张·L1
     assert d["dropped"] >= 1 and "last_reason" in d and "last_ts" in d
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert "AUTH_DENY_LOG_DEGRADED" in capsys.readouterr().err
 
 
@@ -143,5 +167,7 @@ def test_rotate_failure_alerts_not_raises(denylog, monkeypatch, tmp_path, capsys
     auth_deny_log.log_deny(path="/p", method="GET", http_code=401, subject="",
                            code="C", source="middleware")
     d = _dropped(tmp_path, monkeypatch)
+    # basis: D1 拒绝落档四字段为设计主张·L1
     assert d is not None and d["dropped"] >= 1
+    # basis: D1 拒绝落档四字段为设计主张·L0
     assert "AUTH_DENY_LOG_DEGRADED" in capsys.readouterr().err

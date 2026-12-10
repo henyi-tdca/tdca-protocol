@@ -64,11 +64,13 @@ def test_a1_canonical_serialization_matches_spec_example():
     got = LA.canonical_json_bytes(LA.canonical_event(ev)).decode("utf-8")
     expect = ('{"amount":"15.00","currency":"CNY","event_id":"EVT-...",'
               '"ts":"2026-08-20T15:50:20.486926Z","type":"transaction_fee"}')
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert got == expect
     # 转义：引号与控制字符按 RFC 8785；非 ASCII 原样（⛔ \\uXXXX 逃逸）
     ev2 = {"event_id": "EVT-\"引\"", "type": "t\nx", "ts": ev["ts"],
            "amount": "0.05", "currency": ""}
     got2 = LA.canonical_json_bytes(LA.canonical_event(ev2)).decode("utf-8")
+    # basis: D2 AUDIT-ANCHOR-001·L1
     assert "\\n" in got2 and '\\"' in got2 and "引" in got2
 
 
@@ -81,13 +83,18 @@ def test_a2_prefix_domain_separation():
           "amount": "1.00", "currency": "CNY"}
     canon = LA.canonical_json_bytes(LA.canonical_event(ev))
     leaf = LA.leaf_digest(ev)
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert leaf == hashlib.sha256(b"\x00" + canon).digest()
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert leaf != hashlib.sha256(canon).digest()          # ⛔ 省前缀
     l, r = LA.leaf_digest({**ev, "event_id": "EVT-L"}), LA.leaf_digest({**ev, "event_id": "EVT-R"})
     node = LA.merkle_root([("EVT-L", l), ("EVT-R", r)])
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert node == hashlib.sha256(b"\x01" + l + r).digest()
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert node != hashlib.sha256(l + r).digest()
     da = LA.day_anchor_digest("2026-08-20", "", [("B2026-08-20", node, 2)])
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert da != hashlib.sha256(LA.canonical_json_bytes(
         LA.day_header("2026-08-20", "", [("B2026-08-20", node, 2)]))).digest()
 
@@ -105,7 +112,9 @@ def test_a3_merkle_odd_dup_and_order():
     h = lambda a, b: hashlib.sha256(b"\x01" + a + b).digest()
     expect = h(h(l0, l1), h(l2, l2))
     got = LA.merkle_root([("EVT-2", l2), ("EVT-0", l0), ("EVT-1", l1)])   # 乱序入
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert got == expect
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.merkle_root([("EVT-0", l0), ("EVT-1", l1)]) != expect       # 复制生效
 
 
@@ -122,11 +131,15 @@ def test_a4_chain_and_none_day():
             d1 = LA.publish_day(s, "2026-08-21", _NOW); s.commit()
             d2 = LA.publish_day(s, "2026-08-22", _NOW); s.commit()
             d3 = LA.publish_day(s, "2026-08-23", _NOW); s.commit()
+        # basis: D2 AUDIT-ANCHOR-001·L1
         assert d1["status"] == "anchored" and d1["prev_day_anchor"] == ""      # 首日空串
+        # basis: D2 AUDIT-ANCHOR-001·L1
         assert d2["status"] == "none" and d2["day_anchor"] is None \
             and d2["prev_day_anchor"] is None                                  # 缺日双 null
+        # basis: D2 AUDIT-ANCHOR-001·L1
         assert d3["status"] == "anchored" and d3["prev_day_anchor"] == d1["day_anchor"]
         with get_session() as s:
+            # basis: D2 AUDIT-ANCHOR-001·L0
             assert LA.verify_chain(s) == []
     finally:
         _clean("EVT-A4-")
@@ -143,8 +156,11 @@ def test_a5_excluded_fields_never_canonicalized():
             "id": 7, "internal_no": "NCA-20260820"}
     bare = {k: full[k] for k in ("event_id", "type", "ts", "amount", "currency")}
     c_full, c_bare = LA.canonical_event(full), LA.canonical_event(bare)
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert set(c_full) == {"amount", "currency", "event_id", "ts", "type"}
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert c_full == c_bare
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.canonical_json_bytes(c_full) == LA.canonical_json_bytes(c_bare)
 
 
@@ -160,13 +176,18 @@ def test_a6_correction_state_machine():
         _add_event("EVT-A6-2", "2026-08-21T06:00:00Z")     # 同日增事件 ⟹ 锚必变
         with get_sessionmaker().begin() as s:
             out = LA.correct_day(s, "2026-08-21", _NOW)
+        # basis: D2 AUDIT-ANCHOR-001·L1
         assert out[0]["version"] == 2 and out[0]["status"] == "anchored"
+        # basis: D2 AUDIT-ANCHOR-001·L0
         assert out[0]["day_anchor"] != v1["day_anchor"]
         with get_session() as s:
             old = s.get(M.AuditDayAnchor, ("2026-08-21", 1))
             new = s.get(M.AuditDayAnchor, ("2026-08-21", 2))
+            # basis: D2 AUDIT-ANCHOR-001·L1
             assert old is not None and old.day_anchor == v1["day_anchor"]   # 旧版原样
+            # basis: D2 AUDIT-ANCHOR-001·L1
             assert new is not None and new.day_anchor == out[0]["day_anchor"]
+            # basis: D2 AUDIT-ANCHOR-001·L0
             assert LA.verify_chain(s) == []
         with pytest.raises(ValueError):
             with get_session() as s:
@@ -189,9 +210,11 @@ def test_a7_pagination_real():
         seen, cursor, pages = [], "", 0
         while True:
             r = c.get("/api/v1/audit/ledger-public", params={"limit": 2, "cursor": cursor})
+            # basis: D2 AUDIT-ANCHOR-001·L0
             assert r.status_code == 200
             body = r.json()["data"]
             pages += 1
+            # basis: D2 AUDIT-ANCHOR-001·L0
             assert len(body["events"]) <= 2                       # limit 真生效
             for e in body["events"]:
                 if e["event_id"].startswith("EVT-A7-"):
@@ -200,13 +223,21 @@ def test_a7_pagination_real():
             if not cursor:
                 break
             raw = base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4))
+            # basis: D2 AUDIT-ANCHOR-001·L0
             assert set(json.loads(raw)) == {"ts", "event_id"}       # 不透明复合位标
+        # basis: D2 AUDIT-ANCHOR-001·L0
         assert pages == -(-r.json()["data"]["total"] // 2)          # 全库分页（含种子件），页数随 total
+        # basis: D2 AUDIT-ANCHOR-001·L0
         assert sorted(seen) == [f"EVT-A7-{i}" for i in range(5)]
+        # basis: D2 AUDIT-ANCHOR-001·L0
         assert len(set(seen)) == 5                                  # 无重无漏
+        # basis: D2 AUDIT-ANCHOR-001·L0
         assert r.json()["data"]["total"] >= 5                       # total 与游标无关
+        # basis: D2 AUDIT-ANCHOR-001·L0
         assert c.get("/api/v1/audit/ledger-public?limit=0").status_code == 400
+        # basis: D2 AUDIT-ANCHOR-001·L0
         assert c.get("/api/v1/audit/ledger-public?limit=501").status_code == 400
+        # basis: D2 AUDIT-ANCHOR-001·L0
         assert c.get("/api/v1/audit/ledger-public?cursor=!!not-base64!!").status_code == 400
     finally:
         _clean("EVT-A7-")
@@ -217,15 +248,22 @@ def test_a7_pagination_real():
 # ---------------------------------------------------------------------------
 
 def test_a8_value_normalization():
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.normalize_amount("15") == "15.00"
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.normalize_amount("15.00") == "15.00"
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.normalize_amount("-5") == "-5.00"
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.normalize_amount("-0.05") == "-0.05"
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.normalize_ts("2026-08-20T15:50:20Z") == "2026-08-20T15:50:20.000000Z"
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.normalize_ts("2026-08-21T00:30:00+08:00") == "2026-08-20T16:30:00.000000Z"
     for bad in ("1,500.00", "1e2", "0.001"):
         with pytest.raises(ValueError):
             LA.normalize_amount(bad)
     with pytest.raises(ValueError):
         LA.normalize_amount(0.5)                                  # ⛔ 浮点入参
+    # basis: D2 AUDIT-ANCHOR-001·L0
     assert LA.day_of("2026-08-20T16:30:00Z") == "2026-08-21"      # +08 日界跨日

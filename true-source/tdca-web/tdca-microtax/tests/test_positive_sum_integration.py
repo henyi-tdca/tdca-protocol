@@ -41,7 +41,9 @@ class TestM3TaxAfterConsistency:
         d = _delivery_taxed_prepaid(value=1000.0, participants={"agent-a": 100.0})
         s = TaxAfterPositiveSumSettlement()
         result = s.settle_and_verify(d)
+        # basis: D2 M-3验收件·L0
         assert result["allocations"] == {"agent-a": 972.50}   # 1000 − 27.50
+        # basis: D2 M-3验收件·L0
         assert result["consistency_ok"] is True
 
     def test_two_participants_sum_equals_net(self):
@@ -49,8 +51,11 @@ class TestM3TaxAfterConsistency:
         d = _delivery_taxed_prepaid(value=1000.0)
         s = TaxAfterPositiveSumSettlement()
         result = s.settle_and_verify(d)
+        # basis: D2 M-3验收件·L0
         assert abs(result["allocated_sum"] - 972.50) < 1e-6
+        # basis: D2 M-3验收件·L0
         assert result["expected_net"] == 972.50
+        # basis: D2 M-3验收件·L0
         assert result["consistency_ok"] is True
 
     @pytest.mark.parametrize("value,royalty_base", [
@@ -65,8 +70,11 @@ class TestM3TaxAfterConsistency:
         s = TaxAfterPositiveSumSettlement()
         result = s.settle_and_verify(d)
         expected = round(value - result["tax_total"], 2)
+        # basis: D2 M-3验收件·L0
         assert result["expected_net"] == expected
+        # basis: D2 M-3验收件·L0
         assert result["allocated_sum"] == expected
+        # basis: D2 M-3验收件·L0
         assert result["consistency_ok"] is True
 
     def test_three_participants_shapley_efficiency(self):
@@ -76,18 +84,26 @@ class TestM3TaxAfterConsistency:
             participants={"agent-a": 50.0, "agent-b": 30.0, "agent-c": 20.0})
         s = TaxAfterPositiveSumSettlement()
         result = s.settle_and_verify(d)
+        # basis: D2 M-3验收件·L0
         assert result["consistency_ok"] is True
+        # basis: D2 M-3验收件·L0
         assert result["tax_total"] == 82.50          # 60 + 0 + 22.50
+        # basis: D2 M-3验收件·L0
         assert result["expected_net"] == 2917.50
+        # basis: D2 M-3验收件·L0
         assert all(v >= 0 for v in result["allocations"].values())
 
     def test_settle_returns_full_trace(self):
         """结算结果含审计轨迹字段（NCA 衔接）。"""
         d = _delivery_taxed_prepaid(value=1000.0)
         result = TaxAfterPositiveSumSettlement().settle(d)
+        # basis: D2 M-3验收件·L0
         assert result["delivery_id"] == "MD-M3"
+        # basis: D2 M-3验收件·L0
         assert result["gross_value"] == 1000.0
+        # basis: D2 M-3验收件·L0
         assert result["simulated"] is True
+        # basis: D2 M-3验收件·L0
         assert result["mou_anchor_ok"] is True
 
 
@@ -97,6 +113,7 @@ class TestM3MouAnchor:
     def test_mou_anchor_ok_after_settle(self):
         d = _delivery_taxed_prepaid(value=100.0)
         result = TaxAfterPositiveSumSettlement().settle_and_verify(d)
+        # basis: D2 M-3验收件·L0
         assert result["mou_anchor_ok"] is True
 
     def test_zero_tax_rejected(self):
