@@ -352,6 +352,16 @@ export default function Home() {
         </div>
       </section>
 
+      {/* SITE2-001 步D：可投递联系方式＋统一责任限定语（逐字，⛔ 改字）——首页一处 */}
+      <section id="contact" className="rounded-xl border bg-card p-6 text-sm text-muted-foreground shadow-sm">
+        <h2 className="mb-2 text-lg font-semibold text-card-foreground">联系与责任限定</h2>
+        <p>
+          可投递邮箱：<a className="text-blue-700 underline" href="mailto:2285029013@qq.com">2285029013@qq.com</a>
+        </p>
+        <p className="mt-2">本站内容为制度与工程说明，不构成法律意见；如发现错误，可致函 2285029013@qq.com，我们将按流程核处并在此公布收到条数。</p>
+        <p className="mt-1 text-xs">This site provides institutional and engineering documentation only and does not constitute legal advice. Errors may be reported to 2285029013@qq.com; we handle reports by process and publish the number received.</p>
+      </section>
+
       {/* Footer（合规文案逐字保留，⛔ 不改） */}
       <footer className="rounded-xl border bg-card p-6 text-sm text-muted-foreground shadow-sm">
         <p>

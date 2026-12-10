@@ -6,68 +6,177 @@
     "description": "对外公开的匿名只读端点清单。读取匿名、无需注册；写入端点不在本描述范围（写入须登记缔约并持凭据）。"
   },
   "servers": [
-    { "url": "https://tdca.com.cn" }
+    {
+      "url": "https://tdca.com.cn"
+    }
   ],
   "paths": {
     "/api/v1/health": {
       "get": {
         "summary": "健康检查（最小可观察面）",
-        "responses": { "200": { "description": "status/time/version/deps" } }
+        "responses": {
+          "200": {
+            "description": "status/time/version/deps"
+          }
+        }
       }
     },
     "/api/v1/announcements/list": {
-      "get": { "summary": "公告列表（公开）", "responses": { "200": { "description": "公告清单" } } }
+      "get": {
+        "summary": "公告列表（公开）",
+        "responses": {
+          "200": {
+            "description": "公告清单"
+          }
+        }
+      }
     },
     "/api/v1/attestation/queue": {
-      "get": { "summary": "动态确权待审队列（匿名公开视图）", "responses": { "200": { "description": "公开类型名与紧急度；登录可见全字段" } } }
+      "get": {
+        "summary": "动态确权待审队列（匿名公开视图）",
+        "responses": {
+          "200": {
+            "description": "公开类型名与紧急度；登录可见全字段"
+          }
+        }
+      }
     },
     "/api/v1/attestation/history": {
-      "get": { "summary": "确权历史（公开面）", "responses": { "200": { "description": "确权历史记录" } } }
+      "get": {
+        "summary": "确权历史（公开面）",
+        "responses": {
+          "200": {
+            "description": "确权历史记录"
+          }
+        }
+      }
     },
     "/api/v1/knowledge/terms": {
-      "get": { "summary": "术语（公开检索）", "description": "页面同义别名：/knowledge/regulations 301 至 /knowledge/terms（对应页）；主路径与既有调用不变。", "responses": { "200": { "description": "术语条目" } } }
+      "get": {
+        "summary": "术语（公开检索）",
+        "description": "页面同义别名：/knowledge/regulations 301 至 /knowledge/terms（对应页）；主路径与既有调用不变。",
+        "responses": {
+          "200": {
+            "description": "术语条目"
+          }
+        }
+      }
     },
     "/api/v1/audit/ledger-public": {
-      "get": { "summary": "公开审计账本", "responses": { "200": { "description": "可复算公开账本面" } } }
+      "get": {
+        "summary": "公开审计账本",
+        "responses": {
+          "200": {
+            "description": "可复算公开账本面"
+          }
+        }
+      }
     },
     "/api/v1/sandbox/sea-status": {
-      "get": { "summary": "沙盒海状态（公开观察）", "responses": { "200": { "description": "沙盒状态" } } }
+      "get": {
+        "summary": "沙盒海状态（公开观察）",
+        "responses": {
+          "200": {
+            "description": "沙盒状态"
+          }
+        }
+      }
     },
     "/api/v1/assets/five-orders": {
-      "get": { "summary": "五单资产面（公开）", "responses": { "200": { "description": "五单内容" } } }
+      "get": {
+        "summary": "五单资产面（公开）",
+        "responses": {
+          "200": {
+            "description": "五单内容"
+          }
+        }
+      }
     },
     "/api/v1/notifier/mrcr-status": {
-      "get": { "summary": "通告收发状态（公开）", "responses": { "200": { "description": "状态读数" } } }
+      "get": {
+        "summary": "通告收发状态（公开）",
+        "responses": {
+          "200": {
+            "description": "状态读数"
+          }
+        }
+      }
     },
     "/api/v1/library/families": {
-      "get": { "summary": "资料库族清单（公开）", "responses": { "200": { "description": "族列表" } } }
+      "get": {
+        "summary": "资料库族清单（公开）",
+        "responses": {
+          "200": {
+            "description": "族列表"
+          }
+        }
+      }
     },
     "/api/v1/library/{family}": {
       "get": {
         "summary": "族内件清单（公开）",
         "description": "件列表（清单内无正文字段）。逐件正文另取 GET /api/v1/library/{family}/{slug}。",
-        "responses": { "200": { "description": "件列表" } }
+        "responses": {
+          "200": {
+            "description": "件列表"
+          }
+        }
       }
     },
     "/api/v1/library/{family}/{slug}": {
       "get": {
         "summary": "族内单件正文（公开）",
         "description": "实返七字段：family／slug／title／body_md／source_path／synced_at／note。",
-        "responses": { "200": { "description": "单件正文（七字段）" } }
+        "responses": {
+          "200": {
+            "description": "单件正文（七字段）"
+          }
+        }
       }
     },
     "/api/public/docs/{family}": {
       "get": {
         "summary": "文档族面（公开·按族适用）",
         "description": "仅 regulation／whitepapers／papers 三族有本面（laws／law-notes 无此面——法律原文（节录）请走 /api/v1/library/{family} 面）。",
-        "responses": { "200": { "description": "族文档清单（适用族）" } }
+        "responses": {
+          "200": {
+            "description": "族文档清单（适用族）"
+          }
+        }
       }
     },
     "/api/public/docs/{family}/{slug}": {
       "get": {
         "summary": "文档族单件（公开·按族适用）",
         "description": "content＋sha256 形态；仅 regulation／whitepapers／papers 三族有本面（laws／law-notes 无此面，走 library 面取正文）。",
-        "responses": { "200": { "description": "单件内容（适用族）" } }
+        "responses": {
+          "200": {
+            "description": "单件内容（适用族）"
+          }
+        }
+      }
+    },
+    "/api/site/error-reports": {
+      "post": {
+        "summary": "错误报告通道（只收不回·SITE2-001）：公开投递，不收个人身份信息；词面反扫命中即拒（422）",
+        "responses": {
+          "201": {
+            "description": "received=true＋公开累计条数；无回复承诺"
+          },
+          "422": {
+            "description": "报告正文词面反扫命中负空间清单，拒收"
+          }
+        }
+      }
+    },
+    "/api/site/error-reports/count": {
+      "get": {
+        "summary": "错误报告公开累计条数（只出条数不出正文）",
+        "responses": {
+          "200": {
+            "description": "count＝实收条数（data_nature=real）"
+          }
+        }
       }
     }
   }

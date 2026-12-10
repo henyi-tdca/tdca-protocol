@@ -542,3 +542,62 @@ def docs_detail(family: str, slug: str):
     if row is None:
         raise HTTPException(404, "doc not found")
     return dict(row)
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# 8) 错误报告通道（只收不回）——SITE2-001 步C
+# ════════════════════════════════════════════════════════════════════════════
+# 承 TDCA-HANDOFF-EXEC-L1SI247-SITE2-001：
+#   · 入口形态＝①站内表单＋POST 端点（openapi 公开清单已补列；S-5 豁免令内已声明）
+#   · ⛔ 收个人身份信息（S-2）：载荷只含报告正文＋可选页面路径，无姓名/邮箱/电话字段
+#   · 只收不回（S-6）：端点不发任何邮件/回执；前端回执只显「已收到」，无「我们会回复」字样
+#   · 公开面只出条数（S-3）：正文不入公开面；存档入档前过词面反扫（S-7），命中即 422 拒收
+#   · 鉴权：公开 POST 经 auth.py _AUTH_EXEMPT 放行（登记号 SITE2-001-auth-exempt）
+# 债（转正时清）：本表为 site 路由自管 SQLite 表（CREATE IF NOT EXISTS），
+#   未入 tdca-web 契约模型——转正批须补契约登记＋迁移。
+def _ensure_error_reports_table(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS error_reports ("
+        " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        " body TEXT NOT NULL,"
+        " page TEXT,"
+        " created_at TEXT NOT NULL,"
+        " status TEXT NOT NULL DEFAULT 'received'"
+        ")"
+    )
+
+
+class ErrorReport(BaseModel):
+    body: str = Field(min_length=1, max_length=2000)
+    page: str | None = Field(default=None, max_length=300)
+
+
+@router.post("/error-reports", status_code=201)
+def submit_error_report(body: ErrorReport):
+    # S-7：入档词面反扫（fail-closed 复用负空间清单；命中拒收，公开面不出正文）
+    verdict, hits = nsfl_scan({"body": body.body, "page": body.page})
+    if verdict != "pass":
+        raise HTTPException(422, f"report blocked by wording scan: {sorted(set(hits))}")
+    conn = get_db()
+    try:
+        _ensure_error_reports_table(conn)
+        conn.execute(
+            "INSERT INTO error_reports (body, page, created_at, status) VALUES (?,?,?,?)",
+            (body.body, body.page, now_iso(), "received"))
+        conn.commit()
+        total = conn.execute("SELECT COUNT(*) AS c FROM error_reports").fetchone()["c"]
+    finally:
+        conn.close()
+    # 只收不回：回执体不含任何「将回复」语义，仅确认收到＋公开条数
+    return {"received": True, "count": total}
+
+
+@router.get("/error-reports/count")
+def error_reports_count():
+    conn = get_db()
+    try:
+        _ensure_error_reports_table(conn)
+        total = conn.execute("SELECT COUNT(*) AS c FROM error_reports").fetchone()["c"]
+    finally:
+        conn.close()
+    return {"count": total, "data_nature": "real"}
