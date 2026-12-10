@@ -27,4 +27,4 @@
 关联规则:
   - CCHK-MOU-002
 取径: "元典 yd_law_search ft_detail 直取（详情链接见来源URL）；元数据与在册《TDCA适用法律文献-2026-12-09》一致"
-备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/a057632f4e4614baff74e7dab7c807b7?text=13）。官方域逐字核验通道本机不通（flk 新接口 405/500，gov.cn 正文提取空），依 E-2 封顶黄，升 verified 待官方域逐字比对"
+备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/a057632f4e4614baff74e7dab7c807b7?text=13）。已于 2026-12-10 与发布机关官方文本逐字核对（文件 blob 值见 catalog.yaml）"
