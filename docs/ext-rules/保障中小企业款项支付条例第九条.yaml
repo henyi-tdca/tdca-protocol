@@ -23,4 +23,4 @@
 关联规则:
   - CCHK-MOU-005
 取径: "元典 ft_detail 直取；与在册索引件一致（2025-06-01 施行·60日付款上限）"
-备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/ad9af5291757029cfd666950abca573d?text=9）。升 verified 待官方域逐字比对"
+备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/ad9af5291757029cfd666950abca573d?text=9）。已于 2026-12-10 与发布机关官方文本逐字核对（文件 blob 值见 catalog.yaml）"

@@ -42,4 +42,4 @@
 关联规则:
   - CCHK-MOU-003
 取径: "元典 ft_detail 直取（新旧两版）；元数据与在册索引件一致（2025-09-12 修订·2026-03-01 施行）"
-备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/321d2994439dd60547f8d95b3cc8cf65?text=27）。旧法对应条（2017修正第十六条、第十七条，已被修改）移出原文、另置专字段，仅作版本对照，⛔作当期判定依据；旧法支版本存疑规则（V0.2 MOU-003 时间分支 signed_at<2026-03-01 → yellow）依据即此对照；2025 修订版已施行（2026-03-01 起，承 LAWVERIFY-R-001 §四）；升 verified 待官方域逐字比对"
+备注: "历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/321d2994439dd60547f8d95b3cc8cf65?text=27）。旧法对应条（2017修正第十六条、第十七条，已被修改）移出原文、另置专字段，仅作版本对照，⛔作当期判定依据；旧法支版本存疑规则（V0.2 MOU-003 时间分支 signed_at<2026-03-01 → yellow）依据即此对照；2025 修订版已施行（2026-03-01 起，承 LAWVERIFY-R-001 §四）；已于 2026-12-10 与发布机关官方文本逐字核对（文件 blob 值见 catalog.yaml）"
