@@ -111,7 +111,15 @@ def _json_dumps(obj) -> str:
 
 def card_fingerprint(card: dict) -> str:
     """卡指纹 = 卡规范化 JSON 的 sha256 前 16 位（归责锚点，⛔强制采集真实身份）。"""
-    return hashlib.sha256(_json_dumps(card).encode()).hexdigest()[:16]
+    # ENG1-001 A件（纯函数层）：裸 .encode() 遇代理字符（lone surrogate）抛
+    # UnicodeEncodeError 即进程级崩溃面——不引入码值（⛔新建）、⛔ errors="replace"
+    # 放行畸形卡：显式捕获并改抛带工况说明的 ValueError，由上层既有出口承接。
+    try:
+        raw = _json_dumps(card).encode()
+    except UnicodeEncodeError:
+        raise ValueError("agent_card 含不可编码字符（代理字符），无法生成指纹"
+                         "（validate_card_shape 应先拦）") from None
+    return hashlib.sha256(raw).hexdigest()[:16]
 
 
 def validate_card_shape(card) -> str | None:

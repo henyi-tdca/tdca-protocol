@@ -61,7 +61,13 @@ def derive_ledger(operation: str) -> str:
 
 def _salted_source(fp: str, request_id: str) -> str:
     """来源标识或加盐摘要：无 X-TDCA-Source 头时取 指纹:请求号 的加盐摘要（sha256 前 16 位）。"""
-    raw = f"tdca-src::{fp}::{request_id}".encode()
+    # ENG1-001 A件（纯函数层）：request_id 为调用方传入，含代理字符时裸 .encode()
+    # 抛 UnicodeEncodeError——同 card_fingerprint 口径：显式捕获改抛 ValueError，
+    # 由上层既有出口承接（⛔新建码、⛔replace）。
+    try:
+        raw = f"tdca-src::{fp}::{request_id}".encode()
+    except UnicodeEncodeError:
+        raise ValueError("request_id 含不可编码字符（代理字符），无法生成来源标识") from None
     return "sha256:" + hashlib.sha256(raw).hexdigest()[:16]
 
 
@@ -177,11 +183,13 @@ class OfficialInvokeService:
             return self._reject(E_NS_FAIL, f"NSFL 四判未过：{j['detail']}")
 
         # ⑬ 成功：一调一证（OC-30/31/32），Source 三项，prev_nca 连续（Watermark 链式）
-        cert = trispace.issue_cert(fp, j, self.config)
-        self.state.admit_sbx(fp, cert)
+        # ENG1-001 A件：Source 计算（含 _salted_source 编码守卫）上移至一切状态变更前——
+        # 编码失败即整单拒（未发 cert/未升 SBX/未落存证），消除「状态已变＋存证丢失」不一致窗。
         source = {"user_agent": user_agent or "(未携)",
                   "source": (source_header or "").strip() or _salted_source(fp, request_id),
                   "request_id": request_id}
+        cert = trispace.issue_cert(fp, j, self.config)
+        self.state.admit_sbx(fp, cert)
         extra = {"ledger": ledger, "authz_ref": authz_ref if isinstance(authz_ref, str) else None,
                  "Source": source, "operation": operation,
                  "caller_id": body["caller_id"], "callee_id": body["callee_id"],
