@@ -120,7 +120,7 @@ function ErrorReportForm() {
         )}
       </div>
       <p data-testid="error-report-count" className="mt-2 text-xs text-gray-500">
-        累计收到 {count === null ? '—' : count} 条
+        累计收到 {count ?? 0} 条
       </p>
     </div>
   )

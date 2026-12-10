@@ -43,8 +43,10 @@ def _auth(anchor: bool = True, tag: str = "u") -> tuple[str, dict]:
         body["anchor_kind"] = "notifier"
         body["anchor_evidence_ref"] = "test-anchor-ref"
     r = client.post("/api/v1/auth/register", json=body)
+    # basis: D2 复工令§五·L0
     assert r.status_code == 200, r.text[:300]
     r = client.post("/api/v1/auth/login", json={"username": name, "password": _PW})
+    # basis: D2 复工令§五·L0
     assert r.status_code == 200, r.text[:300]
     if anchor:
         with get_session() as s:
@@ -70,6 +72,7 @@ def _founder() -> dict:
         else:
             u.role = "founder"
     r = client.post("/api/v1/auth/login", json={"username": name, "password": f"pw-{name}"})
+    # basis: D2 复工令§五·L0
     assert r.status_code == 200, r.text[:300]
     return {"Authorization": r.json()["data"]["token"]}
 
@@ -87,6 +90,7 @@ def _register(hdr: dict, tag: str | None = None) -> str:
                           "protocol": "测试协议-x", "role": "测试角色-x",
                           "knowledge": "测试知识-x", "permission_ttl": "测试权限时效-x",
                           "root_token_ref": "root-token://test/1"}, headers=hdr)
+    # basis: D2 复工令§五·L0
     assert r.status_code == 201, r.text[:300]
     return r.json()["data"]["reg_no"]
 
@@ -103,17 +107,23 @@ def test_punish_three_states_immediate_deny(action, target):
     reg_no = _register(owner_hdr)
     fhdr = _founder()
     r = _punish(reg_no, fhdr, action)
+    # basis: D2 复工令§五·L0
     assert r.status_code == 200, r.text[:300]
     d = r.json()["data"]
+    # basis: D2 复工令§五·L1
     assert d["punished"] is True and d["status"] == target
+    # basis: D2 复工令§五·L1
     assert d["effective"] == "immediate" and d["nca_ref"]
     # 即时生效实证：主体本人走全链端点 → 总闸即时拒
     r = client.post("/api/v1/agent-channel/token",
                     json={"reg_no": reg_no, "action": "issue"}, headers=owner_hdr)
+    # basis: D2 复工令§五·L1
     assert r.status_code == 403 and "GATE_FAIL_CLOSED" in r.text
     with get_session() as s:
         gate = agent_channel_ops.evaluate_gate(s, reg_no)
+    # basis: D2 复工令§五·L1
     assert gate["admitted"] is False and gate["registry_ok"] is False
+    # basis: D2 复工令§五·L0
     assert gate["denied_reason"] == f"PUNISHMENT_STATE:{target}"
 
 
@@ -123,14 +133,20 @@ def test_punish_nca_evidence_readable():
     reg_no = _register(owner_hdr)
     fhdr = _founder()
     r = _punish(reg_no, fhdr, "freeze", reason="深度审查留痕实测")
+    # basis: D2 复工令§五·L0
     assert r.status_code == 200, r.text[:300]
     nca_ref = r.json()["data"]["nca_ref"]
     with get_session() as s:
         row = s.get(M.NcaChain, nca_ref)
+        # basis: D2 复工令§五·L0
         assert row is not None                     # 存证实读：链上可查
+        # basis: D2 复工令§五·L0
         assert row.action == "AGENT_CHANNEL_PUNISH_FREEZE"
+        # basis: D2 复工令§五·L1
         assert row.artifact_path and "正常->冻结" in row.artifact_path
+        # basis: D2 复工令§五·L0
         assert row.actor == "founder-b4-punish"
+        # basis: D2 复工令§五·L0
         assert row.data_provenance == "real"
 
 
@@ -140,6 +156,7 @@ def test_punish_rejected_without_session():
     reg_no = _register(owner_hdr)
     r = client.post(f"/api/v1/agent-channel/{reg_no}/punishments",
                     json={"action": "freeze", "reason": "无会话负例"})
+    # basis: D2 复工令§五·L0
     assert r.status_code == 401   # ⛔ 无自动触发之径：非人类会话即拒
 
 
@@ -149,12 +166,16 @@ def test_punish_rejected_for_non_authorized_role():
     reg_no = _register(owner_hdr)
     _, viewer_hdr = _auth(tag="v")          # 普通账户（viewer）
     r = _punish(reg_no, viewer_hdr, "freeze")
+    # basis: D2 复工令§五·L1
     assert r.status_code == 403 and "PUNISH_FORBIDDEN" in r.text
+    # basis: D2 复工令§五·L0
     assert "不得自罚" in r.text
     # 登记主体本人亦无权自罚（NS-OPS §4.1：主体自身仅查询/申请）
     r = _punish(reg_no, owner_hdr, "freeze")
+    # basis: D2 复工令§五·L1
     assert r.status_code == 403 and "PUNISH_FORBIDDEN" in r.text
     with get_session() as s:
+        # basis: D2 复工令§五·L0
         assert s.get(M.SiteAgentRegistry, reg_no).status == "正常"
 
 
@@ -164,17 +185,22 @@ def test_revoke_final_state_and_idempotence():
     reg_no = _register(owner_hdr)
     fhdr = _founder()
     r = _punish(reg_no, fhdr, "revoke")
+    # basis: D2 复工令§五·L0
     assert r.status_code == 200, r.text[:300]
     # 已吊销为终态：⛔ 不得再变更（不得复活）
     r = _punish(reg_no, fhdr, "demote")
+    # basis: D2 复工令§五·L1
     assert r.status_code == 403 and "PUNISH_FINAL" in r.text
     # 同态重复施加 → 409 幂等拒
     _, owner2 = _auth()
     reg2 = _register(owner2)
     fhdr2 = _founder()
+    # basis: D2 复工令§五·L0
     assert _punish(reg2, fhdr2, "freeze").status_code == 200
     r = _punish(reg2, fhdr2, "freeze")
+    # basis: D2 复工令§五·L0
     assert r.status_code == 409
     # 幽灵态拒（用新会话：单会话制，旧会话已被 fhdr2 顶吊销）
     r = _punish("SAR-NONEXIST0000", fhdr2, "freeze")
+    # basis: D2 复工令§五·L1
     assert r.status_code == 403 and "GATE_FAIL_CLOSED" in r.text

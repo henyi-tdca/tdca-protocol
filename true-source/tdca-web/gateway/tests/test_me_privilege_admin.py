@@ -103,6 +103,7 @@ class TestTwoLocks:
     def test_unauthenticated_401(self):
         r = client.post("/api/v1/me/privilege-admin/appoint",
                         json={"asset_ref": ASSET_OWNER, "appointee": ADMIN})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 401
 
     # 第 1 把锁 · 智能体（external 身份）代任免 ⟹ 拒 403
@@ -110,6 +111,7 @@ class TestTwoLocks:
         r = client.post("/api/v1/me/privilege-admin/appoint",
                         headers={"Authorization": self.tok_agent},
                         json={"asset_ref": ASSET_OWNER, "appointee": ADMIN})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 403
 
     # 第 1 把锁 · on_behalf 非空（代签代填红线）⟹ 拒 403
@@ -118,6 +120,7 @@ class TestTwoLocks:
                         headers={"Authorization": self.tok_owner},
                         json={"asset_ref": ASSET_OWNER, "appointee": ADMIN,
                               "on_behalf": "some-agent"})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 403
 
     # 第 2 把锁 · 他人私域 ⟹ 404 同码
@@ -125,11 +128,13 @@ class TestTwoLocks:
         r = client.post("/api/v1/me/privilege-admin/appoint",
                         headers={"Authorization": self.tok_owner},
                         json={"asset_ref": ASSET_OTHER, "appointee": ADMIN})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 404
         # 与他人令牌 404 同码（不泄露存在性）
         r2 = client.post("/api/v1/me/privilege-admin/appoint",
                          headers={"Authorization": self.tok_owner},
                          json={"asset_ref": ASSET_NONE, "appointee": ADMIN})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r2.status_code == 404
 
     # 第 2 把锁 · 已注销权属 ⟹ 404 同码
@@ -139,6 +144,7 @@ class TestTwoLocks:
         r = client.post("/api/v1/me/privilege-admin/appoint",
                         headers={"Authorization": self.tok_owner},
                         json={"asset_ref": cancelled, "appointee": ADMIN})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 404
 
     # 形态非法 asset_ref ⟹ 404 同码
@@ -146,6 +152,7 @@ class TestTwoLocks:
         r = client.post("/api/v1/me/privilege-admin/appoint",
                         headers={"Authorization": self.tok_owner},
                         json={"asset_ref": "XX-nope", "appointee": ADMIN})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 404
 
     # 带查询参数 ⟹ 404（/me 族口径）
@@ -153,6 +160,7 @@ class TestTwoLocks:
         r = client.post(f"/api/v1/me/privilege-admin/appoint?user={ADMIN}",
                         headers={"Authorization": self.tok_owner},
                         json={"asset_ref": ASSET_OWNER, "appointee": ADMIN})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 404
 
 
@@ -171,13 +179,17 @@ class TestAppointRevokeLifecycle:
         r = client.post("/api/v1/me/privilege-admin/appoint",
                         headers={"Authorization": self.tok_owner},
                         json=self._body())
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 201
         d = r.json()["data"]
+        # basis: D2 L1SI214-CONSOLE-A2-001·L1
         assert d["status"] == "active" and d["auth_id"].startswith("AP-")
         doc = _active_doc(OWNER, self.appointee, ASSET_OWNER)
+        # basis: D2 L1SI214-CONSOLE-A2-001·L1
         assert doc is not None and doc.nca_seq     # 资格在册＋存证在册
         # 实证：在役第 2 把锁口径——被任命者对该资产获配置权
         ok, why = lock2_config_right(self.appointee, ASSET_OWNER)
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert ok, why
 
     # 重复任命 ⟹ 409（不叠件）
@@ -186,6 +198,7 @@ class TestAppointRevokeLifecycle:
                     headers={"Authorization": self.tok_owner}, json=self._body())
         r = client.post("/api/v1/me/privilege-admin/appoint",
                         headers={"Authorization": self.tok_owner}, json=self._body())
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 409
 
     # 被任命者不存在 ⟹ 404 同码
@@ -194,6 +207,7 @@ class TestAppointRevokeLifecycle:
                         headers={"Authorization": self.tok_owner},
                         json={"asset_ref": ASSET_OWNER,
                               "appointee": "sbx_pa_ghost_user"})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 404
 
     # B-2 任命留痕：一条 user_privilege_admin_change，五要素齐、⛔ 含值
@@ -202,12 +216,16 @@ class TestAppointRevokeLifecycle:
                     headers={"Authorization": self.tok_owner}, json=self._body())
         rows = [r for r in _nca_rows("user_privilege_admin_change")
                 if r.actor == OWNER and r.subject_ref == _masked(self.appointee)]
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert len(rows) >= 1
         rec = rows[-1]
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert rec.artifact_path == f"auth://me/privilege-admin/{OWNER}/appoint/ok"
+        # basis: D2 L1SI214-CONSOLE-A2-001·L1
         assert rec.ts and rec.data_provenance == "real"
         raw = str(rec.__dict__)
         for secret in (self.tok_owner, _token_hash(self.tok_owner)):
+            # basis: D2 L1SI214-CONSOLE-A2-001·L0
             assert secret not in raw, "凭据串入审计行"
 
     # B-1 撤销可执行：对方确失资格（在役第 2 把锁口径回拒）
@@ -216,9 +234,12 @@ class TestAppointRevokeLifecycle:
                     headers={"Authorization": self.tok_owner}, json=self._body())
         r = client.post("/api/v1/me/privilege-admin/revoke",
                         headers={"Authorization": self.tok_owner}, json=self._body())
+        # basis: D2 L1SI214-CONSOLE-A2-001·L1
         assert r.status_code == 200 and r.json()["data"]["status"] == "revoked"
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert _active_doc(OWNER, self.appointee, ASSET_OWNER) is None
         ok, _why = lock2_config_right(self.appointee, ASSET_OWNER)
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert not ok
 
     # B-2 撤销留痕：末段 failed 之外为 revoke/ok，字段齐
@@ -229,15 +250,19 @@ class TestAppointRevokeLifecycle:
                     headers={"Authorization": self.tok_owner}, json=self._body())
         rows = [r for r in _nca_rows("user_privilege_admin_change")
                 if r.actor == OWNER and r.subject_ref == _masked(self.appointee)]
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert len(rows) >= 2
         rec = rows[-1]
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert rec.artifact_path == f"auth://me/privilege-admin/{OWNER}/revoke/ok"
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert rec.ts
 
     # 未任命过即撤销 ⟹ 404 同码
     def test_revoke_without_appointment_404(self):
         r = client.post("/api/v1/me/privilege-admin/revoke",
                         headers={"Authorization": self.tok_owner}, json=self._body())
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 404
 
     # 撤销后重复撤销 ⟹ 404 同码
@@ -248,6 +273,7 @@ class TestAppointRevokeLifecycle:
                     headers={"Authorization": self.tok_owner}, json=self._body())
         r = client.post("/api/v1/me/privilege-admin/revoke",
                         headers={"Authorization": self.tok_owner}, json=self._body())
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 404
 
     # 撤销他人私域的任命 ⟹ 404 同码（第 2 把锁先行）
@@ -257,4 +283,5 @@ class TestAppointRevokeLifecycle:
         r = client.post("/api/v1/me/privilege-admin/revoke",
                         headers={"Authorization": self.tok_owner},
                         json={"asset_ref": ASSET_OTHER, "appointee": self.appointee})
+        # basis: D2 L1SI214-CONSOLE-A2-001·L0
         assert r.status_code == 404

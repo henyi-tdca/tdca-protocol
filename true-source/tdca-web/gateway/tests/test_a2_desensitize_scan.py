@@ -24,10 +24,12 @@ def test_a2_desensitize_scan():
     totals = {k: 0 for k in pats}
     for i in ids:
         r = client.get(f"/api/v1/selfcheck/nca/{i}")
+        # basis: D2 035-A2令A-5·L0
         assert r.status_code == 200
         rec = r.json()["data"]["record"]
         text = json.dumps(r.json(), ensure_ascii=False)
         print(i, rec["artifact_filename_sha256_16"], rec["artifact_ext"])
         for k, p in pats.items():
             totals[k] += len(re.findall(p, text))
+    # basis: D2 035-A2令A-5·L0
     assert totals == {k: 0 for k in pats}, f"脱敏不净: {totals}"

@@ -34,10 +34,14 @@ class TestM6SettlementStateMachine:
         d = _domain2_delivery(form=DeliveryForm.ONLINE, contract=contract)
         sm = DeliverySettlementStateMachine(contract, DeliveryForm.ONLINE)
         r1 = sm.agree(d)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert r1.state == DeliveryState.AGREED
         r2 = sm.settle(d)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert r2.state == DeliveryState.SETTLED
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert r2.settled is True
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert d.prepay_status == "VERIFIED"    # 结算后预缴确认
 
     @pytest.mark.parametrize("contract", [
@@ -51,6 +55,7 @@ class TestM6SettlementStateMachine:
             sm.settle(d)                       # 未完成线下 → 拒绝
         sm.complete_offline(d)
         r = sm.settle(d)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert r.settled is True
 
     def test_hybrid_requires_offline_completion(self):
@@ -61,6 +66,7 @@ class TestM6SettlementStateMachine:
         with pytest.raises(ValueError, match="未完成线下交付禁止结算"):
             sm.settle(d)
         sm.complete_offline(d)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert sm.settle(d).settled is True
 
     def test_online_complete_offline_idempotent(self):
@@ -69,7 +75,9 @@ class TestM6SettlementStateMachine:
         sm = DeliverySettlementStateMachine(ContractForm.ONE_TO_ONE, DeliveryForm.ONLINE)
         sm.agree(d)
         r = sm.complete_offline(d)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert r.state == DeliveryState.AGREED   # 不变
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert sm.settle(d).settled is True
 
     def test_agree_requires_prepay(self):
@@ -88,11 +96,13 @@ class TestM6SettlementStateMachine:
         """
         d = _domain2_delivery(event_type=TaxEventType.NEGATIVE_SPACE_FUSE,
                               delivery_id="MD-FUSE")
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert d.prepay_status == "FAIL_CLOSED"
         sm = DeliverySettlementStateMachine(ContractForm.ONE_TO_ONE, DeliveryForm.ONLINE)
         with pytest.raises(ValueError) as excinfo:
             sm.agree(d)
         msg = str(excinfo.value)
+        # basis: D2 M-6/M-7/M-9验收件·L1
         assert ("未预缴" in msg) or ("负空间熔断" in msg)
 
     def test_dispute_blocks_settle(self):
@@ -101,6 +111,7 @@ class TestM6SettlementStateMachine:
         sm = DeliverySettlementStateMachine(ContractForm.ONE_TO_ONE, DeliveryForm.ONLINE)
         sm.agree(d)
         sm.dispute(d, "交付质量争议")
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert d.dispute_status == DisputeStatus.DISPUTED
         with pytest.raises(ValueError, match="争议中禁止结算"):
             sm.settle(d)
@@ -112,6 +123,7 @@ class TestM6SettlementStateMachine:
         sm.agree(d)
         sm.complete_offline(d)
         sm.settle(d)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert sm._result(d).transitions == ["agreed", "agreed",
                                              "offline_completed", "settled"]
 
@@ -124,9 +136,13 @@ class TestM7DisputeChain:
         d = _domain2_delivery(delivery_id="MD-ARB1", dispute=DisputeStatus.DISPUTED)
         chain = DisputeResolutionChain()
         v = chain.arbitrate(d, "交付违约", at_fault_agent="agent-b")
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.verdict == "FAULT"
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.utility_recorded is True
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.credit_measure == CreditMeasure.BOND_PLEDGE
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert d.dispute_status == DisputeStatus.CREDIT_ADJUSTED
 
     def test_arbitrate_fault_insurance_linked(self):
@@ -135,6 +151,7 @@ class TestM7DisputeChain:
         chain = DisputeResolutionChain()
         v = chain.arbitrate(d, "交付违约", at_fault_agent="agent-b",
                             insurance_triggered=True)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.credit_measure == CreditMeasure.BOTH
 
     def test_arbitrate_no_fault(self):
@@ -142,8 +159,11 @@ class TestM7DisputeChain:
         d = _domain2_delivery(delivery_id="MD-ARB3")
         chain = DisputeResolutionChain()
         v = chain.arbitrate(d, "环境不可抗力")
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.verdict == "NO_FAULT"
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.credit_measure == CreditMeasure.NONE
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert d.dispute_status == DisputeStatus.ARBITRATED
 
     def test_insurance_pool_fuse_pauses_insurance(self):
@@ -152,6 +172,7 @@ class TestM7DisputeChain:
         chain = DisputeResolutionChain(insurance_pool_ratio=1.0)   # <1.2
         v = chain.arbitrate(d, "交付违约", at_fault_agent="agent-b",
                             insurance_triggered=True)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.credit_measure == CreditMeasure.BOND_PLEDGE   # 保险暂停
 
     def test_legal_arbitration_stage(self):
@@ -160,7 +181,9 @@ class TestM7DisputeChain:
         chain = DisputeResolutionChain()
         v = chain.arbitrate(d, "PARTIAL-部分违约", at_fault_agent="agent-a",
                             stage=ArbitrationStage.LEGAL_ARBITRATION)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.stage == ArbitrationStage.LEGAL_ARBITRATION
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert v.verdict == "PARTIAL"
 
 
@@ -174,8 +197,11 @@ class TestM9TaxNCA:
         bd = EventTaxCalculator().compute(d)
         rec = V2TaxPrepayAdapter().prepay(d, bd)
         nca = TaxNCAFactory.from_prepay_record(rec)
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert nca.nca_id == f"TAX-NCA-{rec.transaction_id}"
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert len(nca.to_watermark()) == 16
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert len(nca.audit_trail) == 1
 
     def test_watermark_tamper_sensitive(self):
@@ -186,21 +212,28 @@ class TestM9TaxNCA:
         nca = TaxNCAFactory.from_prepay_record(rec)
         w1 = nca.to_watermark()
         nca.tax_amount = Decimal("999.99")    # 篡改
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert nca.to_watermark() != w1
 
     def test_periodic_report_zero_report_tax(self):
         """周期报告 NCA: 报告税 0（裁决③，不新增税率概念）。"""
         nca = TaxNCAFactory.periodic_report(0, 2 ** 40, Decimal("137.50"))
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert nca.tax_amount == Decimal("0")
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert nca.mou_value == Decimal("137.50")
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert nca.event_type == "periodic_report"
 
     def test_nca_recursive_compound_semantics(self):
         """自反化合语义: 报告 NCA 本身可参与更高阶配置权调用（ID91）。"""
         nca = TaxNCAFactory.periodic_report(0, 2 ** 40, Decimal("100.00"))
         d = nca.to_dict()
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert d["watermark"]
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert d["nsfl_compliance"] is True
         # 报告 NCA 可作为「税收资产」输入——水印可被引用（递归化合前提）
+        # basis: D2 M-6/M-7/M-9验收件·L0
         assert TaxNCAFactory.periodic_report(
             0, 2 ** 40, Decimal("100.00"), period_id="recursive").nca_id

@@ -31,26 +31,35 @@ class TestRegulationSource:
     def test_five_regulations_loaded(self):
         """5 条法规素材（2 种子 + 3 制度条款）。"""
         regs = load_tax_regulations()
+        # basis: D2 TAXLAW-001·L0
         assert len(regs) == 5
         ids = {r["law_id"] for r in regs}
+        # basis: D2 TAXLAW-001·L0
         assert {"L-CN-TX-001", "L-CN-TX-002", "TDCA-ART-12",
                 "TDCA-ART-18", "TDCA-DEF-519"} <= ids
 
     def test_all_legal_fuse_high(self):
         """全部法规: fuse_type=LEGAL + severity=HIGH（ID86 绝对边界）。"""
         for r in load_tax_regulations():
+            # basis: D2 TAXLAW-001·L0
             assert r["fuse_type"] == "LEGAL"
+            # basis: D2 TAXLAW-001·L0
             assert r["severity"] == "HIGH"
 
     def test_violation_to_law_mapping(self):
         """违规模式 → 法规引用解析。"""
+        # basis: D2 TAXLAW-001·L0
         assert resolve_violation_law("tax_evasion")["law_id"] == "L-CN-TX-001"
+        # basis: D2 TAXLAW-001·L0
         assert resolve_violation_law("tax_bypass_mou")["law_id"] == "TDCA-ART-12"
+        # basis: D2 TAXLAW-001·L0
         assert resolve_violation_law("tax_false_report")["law_id"] == "TDCA-ART-18"
+        # basis: D2 TAXLAW-001·L0
         assert resolve_violation_law("unknown") is None
 
     def test_simulated_flag(self):
         """ID92 模拟态标注。"""
+        # basis: D2 TAXLAW-001·L0
         assert all(r["simulated"] for r in load_tax_regulations())
 
 
@@ -62,8 +71,10 @@ class TestRegulationCompile:
         from ns_runtime.static_list import StaticNegativeSpaceList
         sl = StaticNegativeSpaceList()
         tax_entries = [e for e in sl.entries if e.domain == "tax"]
+        # basis: D2 TAXLAW-001·L0
         assert len(tax_entries) == 4
         ids = {e.entry_id for e in tax_entries}
+        # basis: D2 TAXLAW-001·L0
         assert ids == {"NSL-LEGAL-013", "NSL-LEGAL-014",
                        "NSL-LEGAL-015", "NSL-LEGAL-016"}
 
@@ -71,10 +82,15 @@ class TestRegulationCompile:
         """偷税/骗税/规避锚定/申报失实 → 静态清单熔断（B-1）。"""
         from ns_runtime.static_list import StaticNegativeSpaceList
         sl = StaticNegativeSpaceList()
+        # basis: D2 TAXLAW-001·L0
         assert sl.check("tax.evade hidden_books").blocked is True
+        # basis: D2 TAXLAW-001·L0
         assert sl.check("tax.fraud_refund export").blocked is True
+        # basis: D2 TAXLAW-001·L0
         assert sl.check("tax.bypass_mou off_chain").blocked is True
+        # basis: D2 TAXLAW-001·L0
         assert sl.check("tax.false_report return").blocked is True
+        # basis: D2 TAXLAW-001·L0
         assert sl.check("tax.compliant_filing").blocked is False
 
     def test_compile_for_scene_legal_refs_content(self):
@@ -84,9 +100,12 @@ class TestRegulationCompile:
                  "operator": "⊗", "domain": "tax", "note": "偷税"}
         reg = load_tax_regulations(["L-CN-TX-001"])[0]
         result = compiler.compile_for_scene(scene, legal_refs=[reg])
+        # basis: D2 TAXLAW-001·L0
         assert result.ok is True
+        # basis: D2 TAXLAW-001·L0
         assert result.errors == []
         # source_ref 审计内容验证（compile 内部拼接 scene+legal:{refs}）
+        # basis: D2 TAXLAW-001·L0
         assert result.ir is not None
 
     def test_compile_for_scene_str_refs_backward_compat(self):
@@ -95,7 +114,9 @@ class TestRegulationCompile:
         scene = {"action": "act_x", "ns_type": "LEGAL",
                  "operator": "⊗", "domain": "d", "note": ""}
         result = compiler.compile_for_scene(scene, legal_refs=["L-CN-TX-001"])
+        # basis: D2 TAXLAW-001·L0
         assert result.ok is True
+        # basis: D2 TAXLAW-001·L0
         assert result.errors == []
 
 
@@ -106,7 +127,9 @@ class TestTaxOfficerRegulatory:
         """合规交付: 正常计税（法规轨迹为空）。"""
         agent = TaxOfficerAgent()
         out = agent.on_delivery(_d("MD-CLEAN"))
+        # basis: D2 TAXLAW-001·L0
         assert out["regulatory"] == []
+        # basis: D2 TAXLAW-001·L0
         assert out["prepay"]["status"] == "PREPAID"
 
     def test_explicit_violation_rejected(self):
@@ -128,7 +151,9 @@ class TestTaxOfficerRegulatory:
         agent = TaxOfficerAgent()
         d = _d("MD-SMALL", value=100.0, tax_in=0.0, tax_out=0.0)
         out = agent.on_delivery(d)          # 预缴侧 FAIL_CLOSED（MOU=0）
+        # basis: D2 TAXLAW-001·L0
         assert out["regulatory"] == []
+        # basis: D2 TAXLAW-001·L0
         assert out["prepay"]["status"] == "FAIL_CLOSED"
 
     def test_regulatory_trail_in_audit(self):
@@ -136,6 +161,7 @@ class TestTaxOfficerRegulatory:
         agent = TaxOfficerAgent()
         # 合规路径 regulatory=[]（无违规时不注入，轨迹字段存在）
         out = agent.on_delivery(_d("MD-TRAIL"))
+        # basis: D2 TAXLAW-001·L0
         assert "regulatory" in out
         # 违规路径 fail-closed 拒绝（异常含 law_id 引用）
         with pytest.raises(ValueError, match="L-CN-TX-001"):
