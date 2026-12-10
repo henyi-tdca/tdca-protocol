@@ -38,10 +38,17 @@ class Watermark:
         # MCPDIAG-002 批2：recognition 为认定面扩展（agent_card_fingerprint 顶层字段
         # ＋Audit-Trail 认定步），缺省 None 时成件与批2逐字节一致（纯追加，零影响）。
         from .trispace import CHAIN_REF
+        # ENG1-001 A件（存证层·最高优先）：stamp 为每次落存证必经——arguments/output
+        # 含代理字符时裸 .encode() 抛 UnicodeEncodeError。处置＝显式捕获、带工况说明
+        # 上抛调用方（server.py A-3 兜底／shim.py except Exception）：⛔吞、⛔replace。
+        # 抛点位于一切可观察副作用（写件/状态）之前，链保持一致，⛔半落证。
+        try:
+            in_digest = hashlib.sha256(
+                json.dumps(arguments, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+            out_hash = hashlib.sha256(output.encode()).hexdigest()
+        except UnicodeEncodeError:
+            raise RuntimeError("存证输入/输出含不可编码字符（代理字符），拒绝落证（链保持一致）") from None
         prev = self._prev_hash()
-        in_digest = hashlib.sha256(
-            json.dumps(arguments, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-        out_hash = hashlib.sha256(output.encode()).hexdigest()
         seq = len(self._chain()) + 1
         now = datetime.now(timezone.utc).isoformat()
         nca_id = f"NCA-MCP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{seq:03d}"
