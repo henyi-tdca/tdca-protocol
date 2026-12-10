@@ -20,4 +20,4 @@
 关联规则:
   - CCHK-MOU-004
 取径: "元典 ft_detail 直取；与在册索引件一致"
-备注: "原件形态：官方 DOCX（197,879 B‧sha16 6926A597A66C5AAD，flk 官方对象存储）；历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/55dceb7d83a1c90e3fe9c141b1118193?text=496）。原文按官方 DOCX 断行（条号与正文同行，⛔全角缩进、⛔行尾空格）；升 verified 待官方域逐字比对"
+备注: "原件形态：官方 DOCX（197,879 B‧sha16 6926A597A66C5AAD，flk 官方对象存储）；历史取径（第三方库，⛔官方）：元典 yd_law_search ft_detail 直取（https://ydzk.chineselaw.com/zxt/statuteDetail/detailPage/55dceb7d83a1c90e3fe9c141b1118193?text=496）。原文按官方 DOCX 断行（条号与正文同行，⛔全角缩进、⛔行尾空格）；已于 2026-12-10 与发布机关官方文本逐字核对（文件 blob 值见 catalog.yaml）"
