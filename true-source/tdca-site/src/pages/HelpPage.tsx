@@ -37,6 +37,95 @@ interface HelpItem {
   title: string
 }
 
+/**
+ * SITE2-001 步C：错误报告通道（只收不回）——形态①站内表单。
+ * 纪律：⛔ 不收个人身份信息（无姓名/邮箱/电话字段，S-2）；回执只显「已收到」、
+ * ⛔ 无「我们会回复」字样（S-6 证伪设计）；公开面只出条数（S-3），条数实时读后端、⛔ 预置。
+ */
+function ErrorReportForm() {
+  const [body, setBody] = useState('')
+  const [page, setPage] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'received' | 'failed'>('idle')
+  const [count, setCount] = useState<number | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    fetch('/api/site/error-reports/count')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`API ${r.status}`))))
+      .then((d) => alive && setCount((d as { count: number }).count))
+      .catch(() => alive && setCount(null))
+    return () => {
+      alive = false
+    }
+  }, [state])
+
+  const submit = () => {
+    if (!body.trim() || state === 'sending') return
+    setState('sending')
+    fetch('/api/site/error-reports', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ body: body.trim(), page: page.trim() || null }),
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(`API ${r.status}`)
+        return r.json()
+      })
+      .then(() => {
+        setState('received')
+        setBody('')
+        setPage('')
+      })
+      .catch(() => setState('failed'))
+  }
+
+  return (
+    <div data-testid="error-report" className="mt-3 border-t border-gray-200 pt-3">
+      <h4 className="mb-1 text-sm font-semibold text-gray-800">报告错误</h4>
+      <p className="mb-2 text-xs text-gray-500">
+        只收不回：投递后仅在此显示「已收到」，不另行答复；请勿填写姓名、联系方式等个人身份信息。
+      </p>
+      <textarea
+        data-testid="error-report-body"
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        rows={3}
+        maxLength={2000}
+        placeholder="错误描述（必填，2000 字以内）"
+        className="mb-2 w-full rounded border border-gray-300 p-2 text-sm"
+      />
+      <input
+        data-testid="error-report-page"
+        value={page}
+        onChange={(e) => setPage(e.target.value)}
+        maxLength={300}
+        placeholder="出错页面路径（选填，如 /docs/ext-rules）"
+        className="mb-2 w-full rounded border border-gray-300 p-2 text-sm"
+      />
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          data-testid="error-report-submit"
+          onClick={submit}
+          disabled={!body.trim() || state === 'sending'}
+          className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white disabled:opacity-40"
+        >
+          {state === 'sending' ? '投递中…' : '投递'}
+        </button>
+        {state === 'received' && (
+          <span data-testid="error-report-receipt" className="text-sm text-green-700">已收到</span>
+        )}
+        {state === 'failed' && (
+          <span data-testid="error-report-failed" className="text-sm text-red-600">投递未成功，请稍后重试</span>
+        )}
+      </div>
+      <p data-testid="error-report-count" className="mt-2 text-xs text-gray-500">
+        累计收到 {count === null ? '—' : count} 条
+      </p>
+    </div>
+  )
+}
+
 export function HelpPage() {
   const [items, setItems] = useState<HelpItem[] | null>(null)
   const [error, setError] = useState('')
@@ -120,6 +209,18 @@ export function HelpPage() {
               官方联系渠道未入站（空栏为常态，不预置）；入站后自动在此列出。如需人工协助，可先试用右栏「AI 助手」。
             </p>
           )}
+
+          {/* SITE2-001 步D：可投递联系方式＋统一责任限定语（逐字，⛔ 改字）——帮助页一处 */}
+          <div data-testid="help-contact-email" className="mt-3 space-y-1 border-t border-gray-200 pt-3 text-sm">
+            <p>
+              可投递邮箱：<a className="text-blue-700 underline" href="mailto:2285029013@qq.com">2285029013@qq.com</a>
+            </p>
+            <p className="text-gray-600">本站内容为制度与工程说明，不构成法律意见；如发现错误，可致函 2285029013@qq.com，我们将按流程核处并在此公布收到条数。</p>
+            <p className="text-xs text-gray-500">This site provides institutional and engineering documentation only and does not constitute legal advice. Errors may be reported to 2285029013@qq.com; we handle reports by process and publish the number received.</p>
+          </div>
+
+          {/* SITE2-001 步C：错误报告通道（只收不回）——形态①站内表单＋POST端点 */}
+          <ErrorReportForm />
         </section>
       </div>
     </PageShell>
