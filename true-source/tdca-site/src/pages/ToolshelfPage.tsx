@@ -71,7 +71,7 @@ const PUBLIC_TOOLS: PublicTool[] = [
   },
   {
     name: '全站检索',
-    use: '四族＋术语＋栏目页的一框检索；静态索引先行，结果带数据性质。',
+    use: '各族＋术语＋栏目页的一框检索；静态索引先行，结果带数据性质。',
     nature: 'simulated',
     status: 'dev',
     getLabel: '上线后可用',
