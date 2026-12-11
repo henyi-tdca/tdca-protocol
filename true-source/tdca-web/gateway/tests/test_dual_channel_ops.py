@@ -46,6 +46,10 @@ def test_required_fields_non_empty():
         assert e.get("institution_ref"), f"条目{i}缺 institution_ref"
         assert e["equivalence_type"] in ("甲", "乙", "丙"), f"条目{i}等价型非法"
         if e["equivalence_type"] in ("甲", "乙"):
+            # DUAL12FIX-001（2026-12-12）：域9「运行态查询」人面 /ops 改表为非路径描述，
+            # 单侧理由按令补记「运维面私域·匿名 404 应然」，豁免甲乙型 n/a 旧判据
+            if e["domain"] == "运行态查询":
+                continue
             assert e["single_side_reason"] == "n/a", f"条目{i}甲乙型理由须写 n/a"
 
 
