@@ -12,6 +12,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { connect } from 'node:net'
+import { request as httpsRequest } from 'node:https'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
@@ -436,6 +438,70 @@ function purposeLineOf(kind) {
   return p ? p.purposeLine : ''
 }
 
+// =============================================================================
+// PAGESTATIC2-001（L1SI249，2026-12-12）：/status 公开健康面静态化
+// 依 TDCA-HANDOFF-EXEC-L1SI249-PAGESTATIC2-001：
+// - 内容边界写死（§二）：只入 ①health status/deps ②证书到期日与余期 ③公开端口面
+//   （80/443 开、8080 关）④最近一次静态化（快照）时点 ⑤一句用途句；
+//   ⛔ 运维异常（_OPS-ALERT）/告警明细/日志行/内部编号（TDCA-／GSEQ-）/主机名/路径/容器名/私域读数；
+// - 数据源＝/api/v1/health（匿名机读面，取数法同 PAGESTATIC-001）＋构建期公网实测
+//   （TLS 证书直读、TCP 端口连通探测）——⛔ 手写死（S-3）、⛔ 私域/运维面（S-2）；
+// - 对注入片段加本页专属敏感扫描（编号/主机名/路径/容器名/日志行/告警），
+//   与全局 s3Scan（凭据/本机路径类）互补；
+// - fail-closed：health 信封不齐、证书不可读或已过期、端口探测失败 ⟹ 构建失败不写产物。
+// =============================================================================
+
+/** 本页专属敏感模式（对注入片段扫描；全局 s3Scan 另跑全页） */
+const STATUS_SENSITIVE = [
+  [/TDCA-/, '内部编号 TDCA-'], [/GSEQ-\d/, '内部编号 GSEQ-'],
+  [/tdca\.com\.cn/i, '主机名'], [/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/, 'IP 地址'],
+  [/(?:\/api\/|\/root\/|\/var\/|\/etc\/)/, '路径'], [/deploy-\w+|EIOS-\w+/, '容器/集群名'],
+  [/_OPS-ALERT|ERROR|WARN|Traceback/i, '日志/告警行'],
+]
+
+/** 构建期公网实测：TLS 证书到期日（对 API_BASE 源直读，⛔ 手写死） */
+function probeCertEnd() {
+  return new Promise((resolve, reject) => {
+    const u = new URL(API_BASE)
+    const req = httpsRequest({ hostname: u.hostname, port: 443, path: '/', method: 'HEAD', timeout: 15000 }, (res) => {
+      const cert = res.socket.getPeerCertificate()
+      res.resume()
+      if (!cert || !cert.valid_to) return reject(new Error('对端证书不可读'))
+      const end = new Date(cert.valid_to)
+      if (Number.isNaN(end.getTime())) return reject(new Error(`证书 valid_to 不可解析：${cert.valid_to}`))
+      resolve(end)
+    })
+    req.on('timeout', () => req.destroy(new Error('证书探测超时')))
+    req.on('error', reject)
+    req.end()
+  })
+}
+
+/** 构建期公网实测：TCP 端口连通（开=true／关=false；超时与拒绝同视关） */
+function probePort(port) {
+  return new Promise((resolve) => {
+    const s = connect({ host: new URL(API_BASE).hostname, port, timeout: 8000 }, () => { s.end(); resolve(true) })
+    s.on('timeout', () => { s.destroy(); resolve(false) })
+    s.on('error', () => resolve(false))
+  })
+}
+
+function renderStatus(health, extra, snapshot) {
+  const e = esc
+  // 证书到期日按 +08 口径（与在册日巡一致）
+  const end08 = new Date(extra.certEnd.getTime() + 8 * 3600 * 1000)
+  const certDate = end08.toISOString().slice(0, 10)
+  const days = ((extra.certEnd.getTime() - pageSnapshotAt.getTime()) / 86400000).toFixed(1)
+  const deps = Object.entries(health.deps || {}).map(([k, v]) => `${e(k)}=${e(String(v))}`).join('，')
+  let h = `<div id="prerender-page" data-page="status">\n<article>\n<h1>系统健康 · 公开健康面</h1>\n<p>${e(purposeLineOf('status'))}</p>\n`
+  h += `<h2>服务状态与依赖</h2>\n<p>status：${e(health.status)} ｜ 依赖：${deps} ｜ 数据源时点：${e(health.time)}</p>\n`
+  h += `<h2>证书</h2>\n<p>证书到期日：${certDate}（余约 ${days} 天）</p>\n`
+  h += `<h2>公开端口面</h2>\n<p>80：${extra.p80 ? '开' : '关'} ｜ 443：${extra.p443 ? '开' : '关'} ｜ 8080：${extra.p8080 ? '开' : '关'}（公网探测实测）</p>\n`
+  h += `<p>本页仅公开健康项，与站内实时「系统健康」页（含机验徽章、集群状态、协作交付等六区块）互补；运维明细不进公域，只进运维端私域。</p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入（数据为构建时点实测），交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
 // 顺序取数＋限速节拍（同件级 1.05 s 一拍，守网关 60 次/分窗口）
 const pageData = {}
 for (const pg of PAGESTATIC_PAGES) {
@@ -468,21 +534,51 @@ if (cat) {
     if (!Object.prototype.hasOwnProperty.call(NATURE_LABEL, c.data_nature)) pageErrors.push(`formal 数据性质越表：${c.data_nature}`)
   }
 }
+// PAGESTATIC2-001：/status 之 health 信封断言（fail-closed）
+const st = pageData.status
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'status')) {
+  if (!st) pageErrors.push('status 页 health 取数缺失（fail-closed）')
+  else {
+    if (typeof st.status !== 'string' || !st.status.trim()) pageErrors.push('status 页 health 缺 status')
+    if (!st.deps || typeof st.deps !== 'object' || typeof st.deps.db !== 'string') pageErrors.push('status 页 health deps.db 缺失')
+    if (typeof st.time !== 'string' || Number.isNaN(new Date(st.time).getTime())) pageErrors.push(`status 页 health time 异常：${st.time}`)
+  }
+}
+
+// PAGESTATIC2-001：/status 证书与端口两路构建期公网实测（渲染前跑；失败即 fail-closed，⛔ 手写死 S-3）
+let statusExtra = null
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'status') && !pageErrors.length) {
+  try {
+    const [certEnd, p80, p443, p8080] = await Promise.all([probeCertEnd(), probePort(80), probePort(443), probePort(8080)])
+    if (certEnd.getTime() <= pageSnapshotAt.getTime()) pageErrors.push(`证书已过期：${certEnd.toISOString()}（fail-closed）`)
+    statusExtra = { certEnd, p80, p443, p8080 }
+  } catch (e) { pageErrors.push(`/status 实测探测失败：${e.message}（fail-closed）`) }
+}
 
 // 生成并注入（全功前不写盘：产物先在内存，任一失败头壳保持原状）
 const pagePayloads = []
 if (!pageErrors.length) {
   const snapshot = pageSnapshotAt.toISOString()
   const rendered = { negspace: renderNegspace(ns, snapshot), formal: renderFormal(cat, snapshot) }
+  if (statusExtra && st) rendered.status = renderStatus(st, statusExtra, snapshot)
   for (const pg of PAGESTATIC_PAGES) {
     const shellFile = join(dist, pg.route, 'index.html')
     if (!existsSync(shellFile)) { pageErrors.push(`${pg.route} 头壳不存在（须先过头壳段）`); continue }
     let page = readFileSync(shellFile, 'utf-8')
     if (!/<div id="root"><\/div>/.test(page)) { pageErrors.push(`${pg.route} 头壳无 #root 空锚点（已被注入或壳体漂移）`); continue }
-    page = page.replace('<div id="root"></div>', `<div id="root">\n${rendered[pg.kind]}\n</div>`)
+    const frag = rendered[pg.kind]
+    if (typeof frag !== 'string' || !frag) { pageErrors.push(`${pg.route} 渲染片段缺失（fail-closed）`); continue }
+    page = page.replace('<div id="root"></div>', `<div id="root">\n${frag}\n</div>`)
     const snapMeta = `<meta name="tdca:snapshot-at" content="${snapshot}" />`
     page = page.replace(/<meta name="tdca:snapshot-at"[^>]*>/, '').replace(/<\/head>/, `    ${snapMeta}\n  </head>`)
     pageErrors.push(...s3Scan(page, pg.route))
+    // PAGESTATIC2-001：/status 注入片段专属敏感扫描（编号/主机名/路径/容器名/日志告警；⛔ 扫壳防误伤 og:url）
+    if (pg.kind === 'status') {
+      for (const [re, label] of STATUS_SENSITIVE) {
+        const m = frag.match(re)
+        if (m) pageErrors.push(`${pg.route}：${label}（命中「${m[0].slice(0, 24)}」）`)
+      }
+    }
     if (page.length > MAX_ITEM_BYTES) { pageErrors.push(`${pg.route}：单页 ${page.length} B 超 200 KB 上限`); continue }
     pagePayloads.push({ pg, page, snapshot })
   }
@@ -497,4 +593,4 @@ const manifestFile = join(dist, 'prerender-routes-manifest.json')
 const manifestJson = JSON.parse(readFileSync(manifestFile, 'utf-8'))
 manifestJson.pagestatic = { generated_at: pageSnapshotAt.toISOString(), api_base: API_BASE, pages: pageResults }
 writeFileSync(manifestFile, JSON.stringify(manifestJson, null, 2))
-console.log(`页级静态化完成：${pageResults.map((r) => `${r.route} ${r.bytes} B`).join('；')}（PAGESTATIC-001 两页，其余 66 面不动）`)
+console.log(`页级静态化完成：${pageResults.map((r) => `${r.route} ${r.bytes} B`).join('；')}（共 ${pageResults.length} 页，其余面不动）`)
