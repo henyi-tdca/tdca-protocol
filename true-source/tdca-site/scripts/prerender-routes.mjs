@@ -20,13 +20,14 @@ const siteRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(siteRoot, 'dist')
 const shellPath = join(dist, 'index.html')
 
-// ── 一、sitemap 62 条（57＋/acceptance·L1SI218-ALIAS301-001＋/register /formal /market-sim·SITEA-RESIDUAL-001＋/closed-loop-settlement·L1SI238）（2026-11-12 线上实测 41 条核证口径照录＋PRERENDER-001 首扩 16 项）──
+// ── 一、sitemap 68 条（57＋/acceptance·L1SI218-ALIAS301-001＋/register /formal /market-sim·SITEA-RESIDUAL-001＋/closed-loop-settlement·L1SI238＋/docs/notice·NOTICEFAM-001＋ext-rules 五面·SITE3ACT-001）──
 // DUALCH-021（2026-11-23）：＋/dual-channel 双通道等价对照页（纯新增公域面）＝61 条；MERGEALL-001 D组（2026-12-01）＋/closed-loop-settlement＝62 条
+// SITE3ACT-001（2026-12-11）：＋/docs/ext-rules 族页与四件页＝68 条；四件页已在 sitemap 部署副本、真源补齐，零新增公开面
 const SITEMAP_ROUTES = [
   '/', '/about', '/academy', '/academy/outline', '/announcements',
   '/attestation/history', '/audit', '/authorization-registry',
   '/channel', '/contribute', '/curation', '/demo', '/disclosure', '/docs',
-  '/docs/papers', '/docs/regulation', '/docs/notice', '/docs/whitepapers', '/five-orders', '/help',
+  '/docs/papers', '/docs/regulation', '/docs/notice', '/docs/whitepapers', '/docs/ext-rules', '/five-orders', '/help',
   '/lab', '/library', '/market', '/nca-guide', '/negativespace', '/nodes',
   '/notifier', '/official-assets', '/ownership', '/private', '/process',
   '/public-face', '/registrations', '/rules', '/sandbox', '/search', '/start',
@@ -44,6 +45,11 @@ const SITEMAP_ROUTES = [
   '/register', '/formal', '/market-sim',
   // MERGEALL-001 D组（L1SI238）：闭环结算专栏公开面入预渲染＋sitemap，61→62（三验：匿名可读·列表可点）
   '/closed-loop-settlement',
+  // SITE3ACT-001（2026-12-11）：sitemap 已登四件页补入真源（后端公开面实存；题述照在册件名）
+  '/docs/ext-rules/指导性案例三件裁判要点摘录（48号·输出数据文件格式之可保护性·49号·客观举证不能下之间接证明·279号·特有信息与界面高度近似之推定）',
+  '/docs/ext-rules/工业和信息化部办公厅关于规范互联网数据中心业务计费管理工作的通知（工信厅信管函〔2026〕459号）',
+  '/docs/ext-rules/TDCA适用法律文献清单（法律索引件·九组）',
+  '/docs/ext-rules/TDCA政策全景目录（政策目录件·十二区）',
 ]
 
 // ── 二、PAGE_META 真源直读（src/pages/PagesIndex.tsx，单一事实源，⛔手抄）──
@@ -65,6 +71,12 @@ const SUPPLEMENT = {
   // NOTICEFAM-001（L1SI242，GSEQ-9943）：/docs/notice 人读族页入预渲染＋sitemap（另编非制度件 5 件入口）
   '/docs/notice': { title: '说明与通知族文档', description: '说明与通知族站内索引：另编非制度件（notice 族 5 件）入口。' },
   '/docs/whitepapers': { title: '白皮书族文档', description: '白皮书族站内索引：公开白皮书入口。' },
+  // SITE3ACT-001（2026-12-11）：外部规则族页＋四件页题述照在册件名／族入口文案，后端公开面同源
+  '/docs/ext-rules': { title: '外部规则族文档', description: '外部规则族站内索引：外部法规政策、裁判要点摘录与法律政策索引入口。' },
+  '/docs/ext-rules/指导性案例三件裁判要点摘录（48号·输出数据文件格式之可保护性·49号·客观举证不能下之间接证明·279号·特有信息与界面高度近似之推定）': { title: '指导性案例三件裁判要点摘录', description: '外部规则单件：三件指导性案例裁判要点摘录（不载完整文书）。' },
+  '/docs/ext-rules/工业和信息化部办公厅关于规范互联网数据中心业务计费管理工作的通知（工信厅信管函〔2026〕459号）': { title: '关于规范互联网数据中心业务计费管理工作的通知', description: '外部规则单件：工信厅信管函〔2026〕459号通知全文。' },
+  '/docs/ext-rules/TDCA适用法律文献清单（法律索引件·九组）': { title: 'TDCA 适用法律文献清单', description: '外部规则索引件：适用法律文献清单（九组）。' },
+  '/docs/ext-rules/TDCA政策全景目录（政策目录件·十二区）': { title: 'TDCA 政策全景目录', description: '外部规则索引件：政策全景目录（十二区）。' },
   '/library': { title: '知识库（全族文档索引）', description: '知识库总入口：制度、白皮书、论文、术语、法律、帮助、操作指引、素材库与知识图谱（族索引动态取自接口，KB-TABS-001）。' },
   '/market': { title: '配置权市场（L2）', description: '配置权市场公开面：只读展示，不含任何交易入口。' },
   '/notifier': { title: '通知机状态页', description: '通知机状态公开面：只读状态展示。' },
@@ -104,7 +116,7 @@ const errors = []
 for (const r of SITEMAP_ROUTES) if (!meta.has(r)) errors.push(`缺 meta：${r}`)
 for (const p of meta.keys()) if (!SITEMAP_ROUTES.includes(p)) { /* PAGE_META 私域面（/me/* 等）不入 sitemap、不预渲染，登记即可 */ }
 if (!existsSync(shellPath)) errors.push('dist/index.html 不存在（须在 vite build 之后运行）')
-if (SITEMAP_ROUTES.length !== 63) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 63（62＋NOTICEFAM-001 /docs/notice 一条：57+1+3−1＋DUALCH-021 /dual-channel 一条＋MERGEALL-001 D组 /closed-loop-settlement 一条＋NOTICEFAM-001 /docs/notice 一条，变动须人工复核）`)
+if (SITEMAP_ROUTES.length !== 68) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 68（63＋SITE3ACT-001：/docs/ext-rules 族页一条＋已在部署副本之四件页四条；变动须人工复核）`)
 if (errors.length) { console.error('预渲染对账失败：\n' + errors.join('\n')); process.exit(1) }
 
 // ── 五、生成：每条路由独立 title/description/og ──
