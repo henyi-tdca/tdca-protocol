@@ -311,6 +311,32 @@ export function StatusPage() {
             </div>
           )}
         </section>
+
+        {/* BLINDSPOT2-001 第六区块「产出指标公示」：三项协作产出之中位时长。
+            安全默认口径——三项现均无采集通道，一律显「样本不足（n=0）·暂无采集通道」；
+            此为公示位、非目标值；⛔ 估值 ⛔ 目标值 ⛔ 宣传语 ⛔ 与服务质量/SLA 字样连用。
+            纯前端静态块，无新端点；待采集通道另案建成后方以实测值替换。 */}
+        <section data-testid="status-metrics-disclosure">
+          <h3 className="mb-2 text-sm font-bold text-gray-700">产出指标公示</h3>
+          <p className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-xs text-blue-700">
+            数据性质：实测（当前样本不足，按安全默认口径公示；此为公示位，非目标值）。
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {([
+              ['协作中位时长', '自协作发起至交付完成（小时）'],
+              ['争议中位时长', '自争议登记至裁决落定（小时）'],
+              ['新人首单时长', '自首次注册至首单完成（小时）'],
+            ] as [string, string][]).map(([label, def]) => (
+              <div key={label} className="rounded-lg border border-gray-200 p-3 text-center">
+                <div data-testid="metric-value" className="text-sm font-semibold text-gray-600">
+                  样本不足（n=0）
+                </div>
+                <div className="text-[11px] text-gray-500">{label}</div>
+                <div className="mt-1 text-[10px] text-gray-400">{def}｜暂无采集通道</div>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </PageShell>
   )
