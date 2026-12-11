@@ -352,3 +352,149 @@ writeFileSync(join(dist, 'prerender-routes-manifest.json'), JSON.stringify({
   routes: manifest,
   items: { generated_at: snapshotAt.toISOString(), total: itemTotal, api_base: API_BASE, manifest: itemManifest },
 }, null, 2))
+
+// =============================================================================
+// PAGESTATIC-001（L1SI249，2026-12-12）：/formal 与 /negativespace 页级真静态化
+// 依 TDCA-HANDOFF-EXEC-L1SI249-PAGESTATIC-001：
+// - 首次实现页级静态化（前此仅头壳，正文赖 JS；⛔「扩面」）；
+// - 数据源＝在册匿名机读面（/api/v1/three-state/negative-space、
+//   /api/v1/formal/conclusion/catalog），取数法同 PUBFACE-002 S-6（线上公开面、
+//   与机读面同源同期）；⛔ 私域数据、⛔ 登录面（conclusion/list 须会话，不取）；
+// - 正文入 #root（PUBFACE-002 既证形态：JS 挂载即 React 整体接管，无 JS 可直读）；
+// - 判据（令 §四甲）：可见正文含实质内容／用途句／逐条依据（件号＋册）／
+//   与机读面逐项一致（快照即机读面本体）／交互不退化（bundle 零改动）／构建生成；
+// - fail-closed：格数／条数对账不齐、敏感命中、超 200 KB ⟹ 构建失败且
+//   不写产物（两页头壳保持原状，⛔ 半套）。
+// =============================================================================
+import { PAGESTATIC_PAGES } from './pagestatic-pages.mjs'
+
+const pageErrors = []
+const pageResults = []
+const pageSnapshotAt = new Date()
+
+// 数据性质标签真源直读（FormalPage.tsx，⛔ 手抄——同源不双写；键可带引号可裸键）
+const formalSrc = readFileSync(join(siteRoot, 'src/pages/FormalPage.tsx'), 'utf-8')
+const NATURE_BLOCK = formalSrc.match(/const NATURE_LABEL[\s\S]*?= \{([\s\S]*?)\}/)
+const NATURE_LABEL = {}
+if (NATURE_BLOCK) for (const m of NATURE_BLOCK[1].matchAll(/(?:'([a-z-]+)'|\b([a-z][a-z-]*)\b)\s*:\s*'([^']+)'/g)) NATURE_LABEL[m[1] ?? m[2]] = m[3]
+if (Object.keys(NATURE_LABEL).length !== 3) pageErrors.push(`FormalPage.tsx NATURE_LABEL 机取 ${Object.keys(NATURE_LABEL).length} ≠ 3（真源漂移，停）`)
+
+function renderNegspace(data, snapshot) {
+  const e = esc
+  let h = `<div id="prerender-page" data-page="negativespace">\n<article>\n<h1>负空间 · 什么不能做</h1>\n<p>${e(purposeLineOf('negspace'))}</p>\n<p><strong>${e(data.purpose)}</strong></p>\n<p>${e(data.wording_note)}</p>\n`
+  h += `<h2>操作符（三类判定）</h2>\n<ul>\n`
+  for (const op of data.operators) h += `<li><strong>${e(op.symbol)} ${e(op.name)}</strong>：${e(op.desc)}</li>\n`
+  h += `</ul>\n<h2>清单（五类 × 三操作符 · 逐格到款）</h2>\n`
+  const OPT_NAME = { '⊗': '禁止', '⊘': '限制', '⊙': '观察' }
+  for (const cat of data.categories) {
+    h += `<h3>${e(cat)}</h3>\n`
+    for (const op of data.operators.map((o) => o.symbol)) {
+      const cell = data.cells.find((c) => c.category === cat && c.operator === op)
+      if (!cell) { pageErrors.push(`negspace 缺格 ${cat}${op}（fail-closed）`); continue }
+      h += `<h4>${e(op)} ${e(OPT_NAME[op] ?? '')}</h4>\n`
+      if (cell.status === 'has_clauses') {
+        h += `<ul>\n`
+        for (const cl of cell.clauses) {
+          h += `<li><p>${e(cl.text)}</p><p>依据：${e(cl.basis_doc)}（${e(cl.basis_volume)} 册）${cl.anchor ? ` · ${e(cl.anchor)}` : ''}；强度：${e(cl.strength)}</p></li>\n`
+        }
+        h += `</ul>\n`
+      } else {
+        h += `<p>${e(cell.note ?? '')}</p>\n<p>依据：${e(cell.note_basis_doc ?? '')}${cell.note_basis_volume ? `（${e(cell.note_basis_volume)} 册）` : ''}</p>\n`
+      }
+    }
+  }
+  h += `<h2>${e(data.human_judged.title)}</h2>\n<ul>\n`
+  for (const it of data.human_judged.items) h += `<li>${e(it.situation)}——机验触发：${e(it.trigger)}。</li>\n`
+  h += `</ul>\n<p>以上情形机器只触发、不裁决，一律归人判。</p>\n`
+  h += `<p>机读面（同源，匿名只读）：<a href="/api/v1/three-state/negative-space">/api/v1/three-state/negative-space</a></p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 数据面版本 ${e(data.version)} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+function renderFormal(data, snapshot) {
+  const e = esc
+  let h = `<div id="prerender-page" data-page="formal">\n<article>\n<h1>形式化与实验线结论入站（P3）</h1>\n<p>${e(purposeLineOf('formal'))}</p>\n`
+  h += `<p>数据性质三标（随文显式标注）：${Object.values(NATURE_LABEL).map((v) => e(v)).join('／')}。</p>\n`
+  h += `<h2>入站结论清单（匿名面 · 共 ${data.count} 条）</h2>\n`
+  if (data.conclusions.length === 0) h += `<p>现无入站结论（如实标注，⛔ 以外观充已建成）。</p>\n`
+  else {
+    h += `<ul>\n`
+    for (const c of data.conclusions) {
+      const label = NATURE_LABEL[c.data_nature] ?? c.data_nature
+      h += `<li>[${e(label)}] ${e(c.claim_text)}${c.scope_summary ? `（适用范围：${e(c.scope_summary)}）` : ''}</li>\n`
+    }
+    h += `</ul>\n`
+  }
+  h += `<p>本清单为匿名机读面构建期快照（只列结论文字、数据性质与对外版适用范围，不含内部编号与存证指针）；登录面全量清单与入站交互以站内实时页为准（登录 DID）。</p>\n`
+  h += `<p>机读面（同源，匿名只读）：<a href="/api/v1/formal/conclusion/catalog">/api/v1/formal/conclusion/catalog</a></p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+function purposeLineOf(kind) {
+  const p = PAGESTATIC_PAGES.find((x) => x.kind === kind)
+  return p ? p.purposeLine : ''
+}
+
+// 顺序取数＋限速节拍（同件级 1.05 s 一拍，守网关 60 次/分窗口）
+const pageData = {}
+for (const pg of PAGESTATIC_PAGES) {
+  await new Promise((s) => setTimeout(s, 1050))
+  try {
+    const body = await apiGet(pg.api)
+    // 信封兼容：网关部分端点回 {data,nca_watermark,ts} 包装（实测 catalog 有、three-state 无）——
+    // 与前端 useApiGet 解包口径一致；无信封端点原样取用
+    pageData[pg.kind] = (body && typeof body === 'object' && body.data && body.nca_watermark) ? body.data : body
+  } catch (e) { pageErrors.push(`${pg.route} 取数失败：${e.message}`) }
+}
+// 对账断言（fail-closed）
+const ns = pageData.negspace
+if (ns) {
+  if (typeof ns.version !== 'string' || !ns.version.startsWith('B1-1-')) pageErrors.push(`negspace version 异常：${ns.version}`)
+  if (!Array.isArray(ns.cells) || ns.cells.length !== 15) pageErrors.push(`negspace 格数 ${ns.cells?.length} ≠ 15（五类 × 三操作符）`)
+  if (!Array.isArray(ns.categories) || ns.categories.length !== 5) pageErrors.push(`negspace 类数 ${ns.categories?.length} ≠ 5`)
+  if (!Array.isArray(ns.operators) || ns.operators.length !== 3) pageErrors.push(`negspace 操作符 ${ns.operators?.length} ≠ 3`)
+  if (!ns.human_judged || !Array.isArray(ns.human_judged.items)) pageErrors.push('negspace human_judged 缺失')
+  for (const c of ns.cells || []) {
+    if (c.status === 'has_clauses' && (!Array.isArray(c.clauses) || c.clauses.length === 0)) pageErrors.push(`negspace 空格段 ${c.category}${c.operator} clauses 空`)
+  }
+}
+const cat = pageData.formal
+if (cat) {
+  if (typeof cat.count !== 'number' || !Array.isArray(cat.conclusions)) pageErrors.push('formal catalog 信封缺 count/conclusions')
+  else if (cat.conclusions.length !== cat.count) pageErrors.push(`formal 条数 ${cat.conclusions.length} ≠ count ${cat.count}（fail-closed）`)
+  for (const c of cat.conclusions || []) {
+    if (typeof c.claim_text !== 'string' || !c.claim_text.trim()) pageErrors.push('formal 存空结论行（fail-closed）')
+    if (!Object.prototype.hasOwnProperty.call(NATURE_LABEL, c.data_nature)) pageErrors.push(`formal 数据性质越表：${c.data_nature}`)
+  }
+}
+
+// 生成并注入（全功前不写盘：产物先在内存，任一失败头壳保持原状）
+const pagePayloads = []
+if (!pageErrors.length) {
+  const snapshot = pageSnapshotAt.toISOString()
+  const rendered = { negspace: renderNegspace(ns, snapshot), formal: renderFormal(cat, snapshot) }
+  for (const pg of PAGESTATIC_PAGES) {
+    const shellFile = join(dist, pg.route, 'index.html')
+    if (!existsSync(shellFile)) { pageErrors.push(`${pg.route} 头壳不存在（须先过头壳段）`); continue }
+    let page = readFileSync(shellFile, 'utf-8')
+    if (!/<div id="root"><\/div>/.test(page)) { pageErrors.push(`${pg.route} 头壳无 #root 空锚点（已被注入或壳体漂移）`); continue }
+    page = page.replace('<div id="root"></div>', `<div id="root">\n${rendered[pg.kind]}\n</div>`)
+    const snapMeta = `<meta name="tdca:snapshot-at" content="${snapshot}" />`
+    page = page.replace(/<meta name="tdca:snapshot-at"[^>]*>/, '').replace(/<\/head>/, `    ${snapMeta}\n  </head>`)
+    pageErrors.push(...s3Scan(page, pg.route))
+    if (page.length > MAX_ITEM_BYTES) { pageErrors.push(`${pg.route}：单页 ${page.length} B 超 200 KB 上限`); continue }
+    pagePayloads.push({ pg, page, snapshot })
+  }
+}
+if (pageErrors.length) { console.error('页级静态化失败（fail-closed，产物未写盘）：\n' + pageErrors.join('\n')); process.exit(1) }
+for (const { pg, page, snapshot } of pagePayloads) {
+  writeFileSync(join(dist, pg.route, 'index.html'), page)
+  pageResults.push({ route: pg.route, api: pg.api, bytes: page.length, snapshot_at: snapshot })
+}
+// 清单并入（对账输入）
+const manifestFile = join(dist, 'prerender-routes-manifest.json')
+const manifestJson = JSON.parse(readFileSync(manifestFile, 'utf-8'))
+manifestJson.pagestatic = { generated_at: pageSnapshotAt.toISOString(), api_base: API_BASE, pages: pageResults }
+writeFileSync(manifestFile, JSON.stringify(manifestJson, null, 2))
+console.log(`页级静态化完成：${pageResults.map((r) => `${r.route} ${r.bytes} B`).join('；')}（PAGESTATIC-001 两页，其余 66 面不动）`)
