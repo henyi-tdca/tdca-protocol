@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # gate-gated0-report —— D0/无依据断言「只报」步（GATED0-001 档一，L1SI248，2026-12-11）
 # 判据：扫「新增/改动」之测试件，逐断言核上一非空行是否带 # basis: 标注及 D 级；
+# GATED0A-001：断言定位两类并计（ast.Assert ＋ unittest 风格 assertXxx 调用），计数分列两口径。
 # 命中 D0 或无标注只输出警告行与计数，本步恒 exit 0——不置失败、不阻断（档二须另明示）。
 # 范围纪律：只扫 diff 面内测试件（S-3）；不动断言体、不改 SPEC 文本（S-2/硬约束）。
 # 注释一律单行书写（FIX-P0P1-FU 教训：行内用「换行」二字描述，禁字面换行）。
@@ -53,8 +54,7 @@ jobs:
                           if n.endswith('.py') and ('test_' in os.path.basename(n) or '/tests/' in n)})
           print(f'GATED0-REPORT 扫面：新增/改动测试件 {len(tests)} 件')
           d0_pat = re.compile(r'basis:\s*D0\b')
-          lvl_pat = re.compile(r'basis:\s*(D\d)')
-          total = annotated = d0_hits = no_basis = 0
+          total = annotated = d0_hits = no_basis = n_ast = n_unittest = 0
           for n in tests:
               try:
                   src = open(n, encoding='utf-8').read()
@@ -62,31 +62,53 @@ jobs:
                   print(f'WARN READ-FAIL {n}: {e}')
                   continue
               lines = src.split('\n')
-              # 断言定位：ast 精确（与仓内 count_basis.py 同口径）
               import ast
               try:
                   tree = ast.parse(src)
               except SyntaxError as e:
                   print(f'WARN PARSE-FAIL {n}: {e}')
                   continue
+              # GATED0A-001：两类并计——ast.Assert ＋ unittest 风格 self.assertXxx()/assertXxx()
+              nodes = []  # (lineno, kind)
+              ranges = []
               for node in ast.walk(tree):
-                  if not isinstance(node, ast.Assert):
+                  if isinstance(node, ast.Assert):
+                      nodes.append((node.lineno, 'ast'))
+                      if getattr(node, 'end_lineno', None):
+                          ranges.append((node.lineno, node.end_lineno))
+              def in_assert(ln):
+                  return any(a <= ln <= b for a, b in ranges)
+              for node in ast.walk(tree):
+                  if not isinstance(node, ast.Call):
                       continue
+                  f = node.func
+                  name = None
+                  if isinstance(f, ast.Attribute) and f.attr.startswith('assert'):
+                      name = f.attr
+                  elif isinstance(f, ast.Name) and f.id.startswith('assert'):
+                      name = f.id
+                  if name and not in_assert(node.lineno):
+                      nodes.append((node.lineno, 'unittest'))
+              for ln, kind in nodes:
                   total += 1
-                  prev = node.lineno - 2
+                  if kind == 'ast':
+                      n_ast += 1
+                  else:
+                      n_unittest += 1
+                  prev = ln - 2
                   while prev >= 0 and lines[prev].strip() == '':
                       prev -= 1
                   tag = lines[prev] if prev >= 0 else ''
                   if 'basis:' not in tag:
                       no_basis += 1
-                      print(f'WARN NO-BASIS {n}:{node.lineno}')
+                      print(f'WARN NO-BASIS {n}:{ln}')
                   elif d0_pat.search(tag):
                       d0_hits += 1
-                      print(f'WARN D0 {n}:{node.lineno}')
+                      print(f'WARN D0 {n}:{ln}')
                   else:
                       annotated += 1
-          print(f'GATED0-REPORT 计数：总断言 {total} ｜ 带依据 {annotated} ｜ '
-                f'D0 命中 {d0_hits} ｜ 无标注 {no_basis}')
+          print(f'GATED0-REPORT 计数：总断言 {total}（ast {n_ast} ｜ unittest {n_unittest}）｜ '
+                f'带依据 {annotated} ｜ D0 命中 {d0_hits} ｜ 无标注 {no_basis}')
           print('GATED0-REPORT 结论：只报完成（本步恒不置失败，档二阻断须创始人另明示）')
           sys.exit(0)
           PY
