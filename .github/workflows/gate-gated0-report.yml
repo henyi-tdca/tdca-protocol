@@ -1,0 +1,92 @@
+# -*- coding: utf-8 -*-
+# gate-gated0-report —— D0/无依据断言「只报」步（GATED0-001 档一，L1SI248，2026-12-11）
+# 判据：扫「新增/改动」之测试件，逐断言核上一非空行是否带 # basis: 标注及 D 级；
+# 命中 D0 或无标注只输出警告行与计数，本步恒 exit 0——不置失败、不阻断（档二须另明示）。
+# 范围纪律：只扫 diff 面内测试件（S-3）；不动断言体、不改 SPEC 文本（S-2/硬约束）。
+# 注释一律单行书写（FIX-P0P1-FU 教训：行内用「换行」二字描述，禁字面换行）。
+name: gate-gated0-report
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gated0-report:
+    name: D0与无依据断言只报（不置失败）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 新增改动测试件 basis 只报扫描
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+
+          def sh(*args):
+              return subprocess.run(list(args), capture_output=True, text=True).stdout
+
+          event = os.environ.get('GITHUB_EVENT_NAME', '')
+          before = os.environ.get('GITHUB_EVENT_BEFORE', '')
+          if event == 'pull_request':
+              base = os.environ.get('GITHUB_BASE_REF', 'main')
+              sh('git', 'fetch', 'origin', base)
+              rng = f'origin/{base}...HEAD'
+              names = sh('git', 'diff', '--name-only', rng)
+          elif event == 'push' and before and set(before) != {'0'}:
+              names = sh('git', 'diff', '--name-only', before, 'HEAD')
+          else:
+              rng = sh('git', 'rev-parse', '--abbrev-ref', 'HEAD').strip()
+              prev = sh('git', 'rev-parse', 'HEAD~1').strip()
+              cur = sh('git', 'rev-parse', 'HEAD').strip()
+              names = sh('git', 'diff', '--name-only', prev, cur) if prev else ''
+              print(f'INFO 面 fallback：{prev[:8]}..{cur[:8]}（{rng}）')
+
+          tests = sorted({n for n in names.splitlines()
+                          if n.endswith('.py') and ('test_' in os.path.basename(n) or '/tests/' in n)})
+          print(f'GATED0-REPORT 扫面：新增/改动测试件 {len(tests)} 件')
+          d0_pat = re.compile(r'basis:\s*D0\b')
+          lvl_pat = re.compile(r'basis:\s*(D\d)')
+          total = annotated = d0_hits = no_basis = 0
+          for n in tests:
+              try:
+                  src = open(n, encoding='utf-8').read()
+              except OSError as e:
+                  print(f'WARN READ-FAIL {n}: {e}')
+                  continue
+              lines = src.split('\n')
+              # 断言定位：ast 精确（与仓内 count_basis.py 同口径）
+              import ast
+              try:
+                  tree = ast.parse(src)
+              except SyntaxError as e:
+                  print(f'WARN PARSE-FAIL {n}: {e}')
+                  continue
+              for node in ast.walk(tree):
+                  if not isinstance(node, ast.Assert):
+                      continue
+                  total += 1
+                  prev = node.lineno - 2
+                  while prev >= 0 and lines[prev].strip() == '':
+                      prev -= 1
+                  tag = lines[prev] if prev >= 0 else ''
+                  if 'basis:' not in tag:
+                      no_basis += 1
+                      print(f'WARN NO-BASIS {n}:{node.lineno}')
+                  elif d0_pat.search(tag):
+                      d0_hits += 1
+                      print(f'WARN D0 {n}:{node.lineno}')
+                  else:
+                      annotated += 1
+          print(f'GATED0-REPORT 计数：总断言 {total} ｜ 带依据 {annotated} ｜ '
+                f'D0 命中 {d0_hits} ｜ 无标注 {no_basis}')
+          print('GATED0-REPORT 结论：只报完成（本步恒不置失败，档二阻断须创始人另明示）')
+          sys.exit(0)
+          PY
