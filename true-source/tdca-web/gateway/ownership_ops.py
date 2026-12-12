@@ -157,10 +157,28 @@ def ownership_catalog(request: Request):
     未登记者视为不存在（空表 200）；命中四禁项（内部编号／凭据密钥／自然人敏感信息／负空间词面）
     之件整行不列（fail-closed）。本面⛔放开写面、⛔改旧登记数据；明细面 /query 仍须登录会话
     （身份验证面，本面⛔替代）；权属与授权两面⛔互为替代、字段⛔混用。
+
+    VERIFYFACE-001 项2（L1SI250，2026-12-12）：目录过滤——record_id 精确过滤、
+    state 登记态过滤；未知参数 400 明示（⛔ 静默返全量）；无参仍返全量（向后兼容）。
     """
+    allowed = {"record_id", "state"}
+    unknown = [k for k in request.query_params.keys() if k not in allowed]
+    if unknown:
+        raise HTTPException(
+            400, f"目录过滤仅识别参数：record_id（精确）／state（登记态三值之一）；"
+                 f"未知参数：{'、'.join(sorted(unknown))}（⛔ 静默忽略返全量）")
+    f_rid = (request.query_params.get("record_id") or "").strip()
+    f_state = (request.query_params.get("state") or "").strip()
+    if f_state and f_state not in REG_STATES:
+        raise HTTPException(
+            400, f"state 值域封闭：{'／'.join(REG_STATES)}（fail-closed）")
     with get_session() as s:
-        rows = (s.query(M.OwnershipRecord)
-                .order_by(M.OwnershipRecord.created_at.desc()).all())
+        q = s.query(M.OwnershipRecord)
+        if f_rid:
+            q = q.filter(M.OwnershipRecord.record_id == f_rid)
+        if f_state:
+            q = q.filter(M.OwnershipRecord.registration_state == f_state)
+        rows = q.order_by(M.OwnershipRecord.created_at.desc()).all()
     items = []
     dropped = 0
     for r in rows:
