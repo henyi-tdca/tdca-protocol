@@ -63,7 +63,11 @@ def test_m1pp_missing_id_404_same_code():
     r1 = client.get("/api/v1/selfcheck/nca/NCA-NO-SUCH-1")
     r2 = client.get("/api/v1/selfcheck/nca/完全不存在之二")
     assert r1.status_code == 404 and r2.status_code == 404
-    assert r1.json() == r2.json()          # 同码同文，防探测差异
+    # basis: 同码同文防探测差异。PRERENDER-003 段C（2026-12-13）：404 体增逐次
+    # request_id 导航字段，恒等比较收窄为除 request_id 外逐字相同。
+    _j1 = dict(r1.json()); _j2 = dict(r2.json())
+    _j1.pop("request_id"); _j2.pop("request_id")
+    assert _j1 == _j2
 
 
 # ---- ③ 抽 3 条：按口径重算 rec_hash 与返回一致（三比三） ----
@@ -193,7 +197,13 @@ def test_amend2_outside_404_identical_to_missing_404():
     r_out = client.get(f"/api/v1/selfcheck/nca/{nca_id}")             # 清单外
     r_none = client.get("/api/v1/selfcheck/nca/NCA-NO-SUCH-AMEND2")  # 不存在
     assert r_out.status_code == 404 and r_none.status_code == 404
-    assert r_out.text == r_none.text          # 状态码与响应体逐字相同
+    # basis: 状态码与响应体逐字相同（防「存在但未公开」探测）。PRERENDER-003 段C
+    # （2026-12-13）：404 体增逐次 request_id，逐字相同收窄为除 request_id 字段外相同。
+    import json as _json
+    _out = r_out.json(); _none = r_none.json()
+    _rid_out = _out.pop("request_id"); _rid_none = _none.pop("request_id")
+    assert _out == _none
+    assert isinstance(_rid_out, str) and isinstance(_rid_none, str) and _rid_out != _rid_none
     for leak_word in ("未公开", "无权", "部分可见"):   # ⛔ 不得泄漏"存在但未公开"
         assert leak_word not in r_out.text
 

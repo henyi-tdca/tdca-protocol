@@ -135,7 +135,11 @@ class TestDualLock:
         # basis: D2 L1SI214-TOKEN-B3-001·L0
         assert rs2.status_code == 404
         # basis: D2 L1SI214-TOKEN-B3-001·L0
-        assert body_real == rs2.json()
+        # PRERENDER-003 段C（2026-12-13）：404 体增逐次 request_id 导航字段，
+        # 防探测语义收窄为 detail/code/hint/doc_url 逐字相同（request_id 除外）。
+        _b1 = dict(body_real); _b2 = dict(rs2.json())
+        _b1.pop("request_id"); _b2.pop("request_id")
+        assert _b1 == _b2
 
     # ---------- D-2：有配置权、无操作权限 → 403 NO_OPERATION_PERM ----------
     def test_d2_lock1_with_ownership(self):
