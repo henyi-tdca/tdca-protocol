@@ -45,7 +45,7 @@ def test_history_readonly_timeline_and_four_requirements():
     h = _auth("p8ahist01")
     r = client.post("/api/v1/ownership/register", json={
         "work_title": "历史轴样例《渡口》", "owner_ref": "did:tdca:p8ahist01",
-        "source_lineage": "agent-001 × 场景写生 × 2026-11",
+        "source_lineage": "agent-001 × 场景写生 × 2026-11", "evidence": "测试依据-REGTHREE",
         "jurisdiction_branch": "unspecified", "scene": ""}, headers=h)
     assert r.status_code == 201, r.text[:200]
     rid = r.json()["data"]["record_id"]
@@ -108,7 +108,7 @@ def test_register_scene_optional_201():
     h = _auth()
     r = client.post("/api/v1/ownership/register",
                     json={"work_title": "数据集合样例", "owner_ref": "主体-甲",
-                          "source_lineage": "谱系：TDCA 原生智能体生成",
+                          "source_lineage": "谱系：TDCA 原生智能体生成", "evidence": "测试依据-REGTHREE",
                           "jurisdiction_branch": "data"},
                     headers=h)
     assert r.status_code == 201, r.text
@@ -121,7 +121,7 @@ def test_register_amend_cancel_flow():
     h = _auth()
     r = client.post("/api/v1/ownership/register",
                     json={"work_title": "文字作品样例", "owner_ref": "主体-乙",
-                          "source_lineage": "谱系：人类用户原创",
+                          "source_lineage": "谱系：人类用户原创", "evidence": "测试依据-REGTHREE",
                           "jurisdiction_branch": "copyright",
                           "scene": "notification"},
                     headers=h)
@@ -147,7 +147,8 @@ def test_amend_empty_400_and_branch_invalid_400():
     h = _auth()
     r = client.post("/api/v1/ownership/register",
                     json={"work_title": "标识样例", "owner_ref": "主体-丙",
-                          "source_lineage": "谱系：原生智能体生成"},
+                          "source_lineage": "谱系：原生智能体生成",
+                          "evidence": "测试依据-REGTHREE"},
                     headers=h)
     rid = r.json()["data"]["record_id"]
     r2 = client.post("/api/v1/ownership/amend",
@@ -155,7 +156,7 @@ def test_amend_empty_400_and_branch_invalid_400():
     assert r2.status_code == 400
     r3 = client.post("/api/v1/ownership/register",
                      json={"work_title": "x", "owner_ref": "y",
-                           "source_lineage": "z", "jurisdiction_branch": "moon"},
+                           "source_lineage": "z", "evidence": "测试依据-REGTHREE", "jurisdiction_branch": "moon"},
                      headers=h)
     assert r3.status_code == 400 and "jurisdiction_branch" in r3.text
 
@@ -164,20 +165,20 @@ def test_public_space_write_blocked_400():
     h = _auth()
     r = client.post("/api/v1/ownership/register",
                     json={"work_title": "样例", "owner_ref": "主体-丁",
-                          "source_lineage": "谱系：生成",
+                          "source_lineage": "谱系：生成", "evidence": "测试依据-REGTHREE",
                           "note": "api_key: abcdefgh123456789"},
                     headers=h)
     assert r.status_code == 400 and "PUBLIC_SPACE_VIOLATION" in r.text
     assert "abcdefgh123456789" not in r.text  # ⛔ 命中内容不回显
     r2 = client.post("/api/v1/ownership/register",
                      json={"work_title": "样例", "owner_ref": "主体-丁",
-                           "source_lineage": "谱系：生成",
+                           "source_lineage": "谱系：生成", "evidence": "测试依据-REGTHREE",
                            "note": "涉及 NSFL 与负空间表述"},
                      headers=h)
     assert r2.status_code == 400 and "PUBLIC_SPACE_VIOLATION" in r2.text
     r3 = client.post("/api/v1/ownership/register",
                      json={"work_title": "样例", "owner_ref": "主体-丁",
-                           "source_lineage": "谱系：生成",
+                           "source_lineage": "谱系：生成", "evidence": "测试依据-REGTHREE",
                            "scene": "联系人 13812345678"},
                      headers=h)
     assert r3.status_code == 400 and "自然人敏感信息" in r3.text
@@ -188,7 +189,8 @@ def test_public_space_read_redacted():
     h = _auth()
     r = client.post("/api/v1/ownership/register",
                     json={"work_title": "兜底样例", "owner_ref": "主体-戊",
-                          "source_lineage": "谱系：生成"}, headers=h)
+                          "source_lineage": "谱系：生成",
+                          "evidence": "测试依据-REGTHREE"}, headers=h)
     rid = r.json()["data"]["record_id"]
     with get_sessionmaker().begin() as s:
         s.get(M.OwnershipRecord, rid).note = "token: abcdefgh123456789"
@@ -203,7 +205,7 @@ def test_query_filters():
     for title, branch in [("文本A", "copyright"), ("数据集B", "data")]:
         client.post("/api/v1/ownership/register",
                     json={"work_title": title, "owner_ref": "主体-己",
-                          "source_lineage": "谱系：生成",
+                          "source_lineage": "谱系：生成", "evidence": "测试依据-REGTHREE",
                           "jurisdiction_branch": branch}, headers=h)
     r = client.get("/api/v1/ownership/query",
                    params={"jurisdiction_branch": "data"}, headers=h)

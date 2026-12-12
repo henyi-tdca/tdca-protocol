@@ -17,7 +17,9 @@ class TestE1BuySellTotal:
             "agent-b": {"buy": 1000.0, "sell": 4000.0},
         })
         a = {x.subject_id: x for x in assessments}
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-a"].mou_total == 5000.0
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].mou_total == 5000.0
 
     def test_single_side_not_equal_total(self):
@@ -28,8 +30,11 @@ class TestE1BuySellTotal:
             "both": {"buy": 1000.0, "sell": 2000.0},
         })
         a = {x.subject_id: x for x in assessments}
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["buyer-only"].mou_total == 3000.0
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["buyer-only"].buy == 3000.0
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["buyer-only"].sell == 0.0
 
 
@@ -43,21 +48,27 @@ class TestE2Weights:
             "agent-a": {"buy": 3000.0, "sell": 2000.0},   # MOU 5000
             "agent-b": {"buy": 1000.0, "sell": 4000.0},   # MOU 5000
         })
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert round(sum(x.weight for x in assessments), 6) == 1.0
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert all(x.weight == pytest.approx(0.5, abs=1e-6) for x in assessments)
 
     def test_unequal_totals_weighted(self):
         """买卖总量不同 → 权重按总量比例。"""
         engine = SubjectEcoWeightEngine()
         weights = engine.compute_weights({"a": 3000.0, "b": 1000.0})
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert weights["a"] == pytest.approx(0.75, abs=1e-6)
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert weights["b"] == pytest.approx(0.25, abs=1e-6)
 
     def test_all_zero_weights_even(self):
         """场景整体零和 → 权重均分。"""
         engine = SubjectEcoWeightEngine()
         weights = engine.compute_weights({"a": 0.0, "b": 0.0})
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert weights["a"] == pytest.approx(0.5, abs=1e-6)
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert weights["b"] == pytest.approx(0.5, abs=1e-6)
 
 
@@ -72,14 +83,22 @@ class TestE3ZeroNegativeFuse:
             "agent-b": {"buy": 0.0, "sell": 0.0},          # MOU 0 → 零和
         })
         a = {x.subject_id: x for x in assessments}
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].zero_negative is True
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].economic_fused is True
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].disposition == "sandbox_reshape"
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].scene_config_blocked is True
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].config_value == "low"
         # 有益主体不受影响
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-a"].economic_fused is False
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-a"].scene_config_blocked is False
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-a"].config_value == "high"
 
     def test_negative_sum_fused(self):
@@ -90,7 +109,9 @@ class TestE3ZeroNegativeFuse:
             "agent-b": {"buy": -500.0, "sell": -200.0},    # MOU -700 → 负和
         })
         a = {x.subject_id: x for x in assessments}
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].zero_negative is True
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].economic_fused is True
 
     def test_dormant_disposition(self):
@@ -101,6 +122,7 @@ class TestE3ZeroNegativeFuse:
             "agent-b": {"buy": 0.0, "sell": 0.0},
         })
         a = {x.subject_id: x for x in assessments}
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert a["agent-b"].disposition == "dormant"
 
     def test_no_fuse_for_positive(self):
@@ -109,8 +131,11 @@ class TestE3ZeroNegativeFuse:
         assessments = engine.assess({
             "agent-a": {"buy": 1000.0, "sell": 2000.0},
         })
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert assessments[0].economic_fused is False
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert assessments[0].disposition == "none"
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert assessments[0].scene_config_blocked is False
 
 
@@ -138,9 +163,13 @@ class TestE4CognitionIntegration:
             subject_eco={"agent-a": {"buy": 3000.0, "sell": 2000.0},
                          "agent-b": {"buy": 500.0, "sell": 500.0}})
         se = report.subject_econ
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert len(se["assessments"]) == 2
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert round(sum(se["weights"].values()), 6) == 1.0
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert se["fused_subjects"] == []          # 均正和
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert se["scene_config_blocked"] == []
 
     def test_subject_fuse_in_report(self):
@@ -151,13 +180,17 @@ class TestE4CognitionIntegration:
             subject_eco={"agent-a": {"buy": 3000.0, "sell": 2000.0},
                          "agent-b": {"buy": 0.0, "sell": 0.0}})   # 零和
         se = report.subject_econ
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert "agent-b" in se["fused_subjects"]
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert "agent-b" in se["scene_config_blocked"]
         b = [a for a in se["assessments"] if a["subject_id"] == "agent-b"][0]
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert b["config_value"] == "low"
 
     def test_to_dict_contains_subject_econ(self):
         """报告 to_dict 含 subject_econ 字段。"""
         engine = EconomicCognitionEngine()
         report = engine.cognize(self._delivery(), self._states())
+        # basis: D2 TDCA-TASK-ECOWEIGHT-001·L0
         assert "subject_econ" in report.to_dict()

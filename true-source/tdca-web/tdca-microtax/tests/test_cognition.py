@@ -44,7 +44,9 @@ class TestC2UtilityGenieExtension:
             objective_functions=[lambda x: x, lambda x: x],
             constraint_matrix=[], reservation_utilities=[0.0, 0.0],
             resource_pool=972.50)
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert round(sum(sol.allocations.values()), 2) == 972.50
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert sol.is_positive_sum
 
     def test_default_backward_compat(self):
@@ -54,6 +56,7 @@ class TestC2UtilityGenieExtension:
             participants=[Agent("a"), Agent("b")],
             objective_functions=[lambda x: x, lambda x: x],
             constraint_matrix=[], reservation_utilities=[0.0, 0.0])
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert round(sum(sol.allocations.values()), 2) == 20.00   # min(2*10, 100)
 
 
@@ -65,16 +68,22 @@ class TestC1Cognition:
         engine = EconomicCognitionEngine()
         report = engine.cognize(_delivery(), _states_high())
         cog = report.cognition
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert cog["subject_count"] == 2
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert len(cog["distance_matrix"]) == 2
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert "asymmetry_ratio" in cog
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert "min_cognitive_level" in cog
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert "negotiation_required" in cog
 
     def test_low_cognition_triggers_negotiation(self):
         """低认知组 → 协商触发（距离 > 0.35）。"""
         engine = EconomicCognitionEngine()
         report = engine.cognize(_delivery(), _states_low())
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.cognition["negotiation_required"] is True
 
 
@@ -86,9 +95,13 @@ class TestC3Taxation:
         engine = EconomicCognitionEngine()
         report = engine.cognize(_delivery(), _states_high())
         tax = report.taxation
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert tax["tax_total"] == 200.0          # 10000 × 2%
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert tax["net_value"] == 9800.0
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert tax["prepay"]["status"] == "PREPAID"
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert tax["regulatory"] == []
 
     def test_regulatory_fail_closed(self):
@@ -108,12 +121,18 @@ class TestC4PositiveSumAndVerdict:
         engine = EconomicCognitionEngine()
         report = engine.cognize(_delivery(), _states_high())
         ps = report.positive_sum
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert ps["pool_semantics"] == "mou"
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert ps["resource_pool"] == 5000.0          # MOU = 3000 + 2000
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert round(sum(ps["allocations"].values()), 2) == 5000.0
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert ps["is_positive_sum"] is True
         # 正和判定依据是 MOU，非税后净额（taxation 块区分语义）
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.taxation["mou_value"] == 5000.0
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.taxation["net_value"] == 9800.0
 
     def test_full_cognition_high_states_with_spillover(self):
@@ -121,18 +140,26 @@ class TestC4PositiveSumAndVerdict:
         engine = EconomicCognitionEngine()
         report = engine.cognize(_delivery(), _states_high(), eco_spillover=2000.0)
         v = report.verdict
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert v["mou_delta_ok"] is True
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert v["min_cognitive_ok"] is True
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert v["spillover_ok"] is True          # 2000/5000 = 0.4 > 0.30
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert v["u_positive_sum"] == 1.0
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.full_cognition is True
 
     def test_low_cognition_blocks_full_cognition(self):
         """min(S_协作) < θ → U_正和=0（认知不足阻断完整认知）。"""
         engine = EconomicCognitionEngine()
         report = engine.cognize(_delivery(), _states_low(), eco_spillover=2000.0)
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.verdict["min_cognitive_ok"] is False
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.verdict["u_positive_sum"] == 0.0
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.full_cognition is False
 
     def test_no_spillover_blocks(self):
@@ -140,12 +167,15 @@ class TestC4PositiveSumAndVerdict:
         engine = EconomicCognitionEngine()
         report = engine.cognize(_delivery(), _states_high(), eco_spillover=1000.0)
         # 1000/5000 = 0.20 < 0.30
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.verdict["spillover_ok"] is False
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert report.full_cognition is False
 
     def test_theta_registered_value(self):
         """θ=0.70 恒为 T-007 登记值（不得改值）。"""
         from microtax.economic_cognition import POSITIVE_SUM_THETA
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert POSITIVE_SUM_THETA == 0.70
 
     def test_no_participants_rejected(self):
@@ -159,7 +189,9 @@ class TestC4PositiveSumAndVerdict:
         engine = EconomicCognitionEngine()
         report = engine.cognize(_delivery(), _states_high(), eco_spillover=2000.0)
         d = report.to_dict()
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert set(d.keys()) == {"delivery_id", "cognition", "taxation",
                                  "positive_sum", "verdict", "subject_econ",
                                  "full_cognition", "simulated"}
+        # basis: D2 TDCA-TASK-COGNITION-001·L0
         assert d["simulated"] is True

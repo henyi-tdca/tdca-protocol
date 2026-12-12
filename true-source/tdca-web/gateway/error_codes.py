@@ -124,6 +124,35 @@ async def tdca_http_exception_handler(request: Any, exc: Any) -> Any:
     if getattr(exc, "status_code", None) == 404 and isinstance(detail, str) \
             and detail == "Not Found":
         detail = "Not Found（该端点未上线或不存在）"
+    # PRERENDER-003 段C（L1SI251，2026-12-13）：业务 404 补三项导航字段——
+    # 在既有 detail/code 之上追加 hint（可自愈下一步）／doc_url（文档入口）／
+    # request_id（可回溯，随网关日志留痕）；⛔ 改状态码／错误码取值／文案语义。
+    if getattr(exc, "status_code", None) == 404:
+        import uuid as _uuid
+        _rid = _uuid.uuid4().hex[:16]
+        _path = getattr(getattr(request, "url", None), "path", "") or ""
+        if "/audit/nca" in _path:
+            _hint = ("请核对 NCA 序号（形如 NCA-WEB-…）是否输入完整；"
+                     "可经存证公开复核入口自助验算")
+            _doc = "https://tdca.com.cn/nca-guide"
+        elif "/registrations" in _path or "/ownership" in _path:
+            _hint = ("请核对登记号是否输入完整；可在登记查询公开面先按列表检索")
+            _doc = "https://tdca.com.cn/registrations"
+        else:
+            _hint = ("请核对所查路径或编号是否输入完整；可经文档入口自助核查")
+            _doc = "https://tdca.com.cn/help"
+        try:
+            import logging as _logging
+            _logging.getLogger("tdca.404nav").warning(
+                "request_id=%s method=%s path=%s detail=%s",
+                _rid, getattr(request, "method", "?"), _path, detail)
+        except Exception:
+            pass  # 留痕失败不反转拒绝裁决
+        return JSONResponse({"detail": detail, "code": code,
+                             "hint": _hint, "doc_url": _doc,
+                             "request_id": _rid},
+                            status_code=exc.status_code,
+                            headers=getattr(exc, "headers", None))
     return JSONResponse({"detail": detail, "code": code},
                         status_code=exc.status_code, headers=getattr(exc, "headers", None))
 

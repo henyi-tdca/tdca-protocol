@@ -9,8 +9,8 @@
 # 审计轨迹: NCA-KIMIWEB-003/004
 # =============================================================================
 """M1 ORM 模型：10 表。字段命名与设计包 DDL 严格一致。"""
-from sqlalchemy import (REAL, CheckConstraint, ForeignKey, Index, Integer, Text,
-                        Computed, PrimaryKeyConstraint, UniqueConstraint)
+from sqlalchemy import (REAL, Boolean, CheckConstraint, ForeignKey, Index, Integer,
+                        Text, Computed, PrimaryKeyConstraint, UniqueConstraint)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from . import Base
@@ -493,6 +493,21 @@ class OwnershipRecord(Base):
     note: Mapped[str | None] = mapped_column(Text)
     nca_ref: Mapped[str | None] = mapped_column(Text, ForeignKey("nca_chain.nca_id"))
     data_provenance: Mapped[str] = mapped_column(Text, nullable=False, default="simulated")
+    # MINPATH-001（2026-12-12，L1SI250）：登记三态——TDCA-STD-L1SI250-REGINTERNAL-001
+    # （三态每态必带 as_of＋evidence；RG-1 值域封闭；RG-2 REG-INTERNAL 必 third_party_effect=false；
+    #  RG-3 REG-NATIONAL 必携 certificate_no；效力边界：内部登记记录不回改，国家登记后另追加）
+    registration_state: Mapped[str] = mapped_column(
+        Text, nullable=False, default="REG-INTERNAL")
+    third_party_effect: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False)
+    as_of: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    evidence: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    certificate_no: Mapped[str | None] = mapped_column(Text)
+    # RIGHTHOLDER-002（2026-12-13，L1SI251·甲案只录不公开）：权利人全称补记位。
+    # 取值域封闭两在册全称（见 ownership_ops._HOLDERS_ALLOWLIST）；⛔ 匿名面返回
+    # （/api/v1/ownership/catalog、/api/v1/registrations/* 均为显式列清单，天然不带出）；
+    # 只准「空→有」或「旧→新且旧值入 NCA 链」（holder-backfill 通道）。
+    rights_holder_full: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False)
     updated_at: Mapped[str] = mapped_column(Text, nullable=False)
     __table_args__ = (
@@ -501,6 +516,8 @@ class OwnershipRecord(Base):
         CheckConstraint("status IN ('registered','amended','cancelled')",
                         name="ck_own_status"),
         CheckConstraint(_PROVENANCE_CHECK, name="ck_own_prov"),
+        CheckConstraint("registration_state IN ('REG-NATIONAL','REG-INTERNAL',"
+                        "'REG-NONE')", name="ck_own_regstate"),
         Index("idx_own_owner", "owner_ref"),
     )
 

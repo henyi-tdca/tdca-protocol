@@ -1,0 +1,198 @@
+{
+ "index": "tdca-downloads/1.0",
+ "generated": "2026-12-12",
+ "note": "匿名可列：全部族与版本；每件 bytes 与 sha256（前16位与全量）。验真以卡面/本索引 sha256 前16位为准。",
+ "families": [
+  {
+   "family": "tdca-call-rules-A5",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-call-rules-A5-v1.0.zip",
+     "bytes": 10894,
+     "sha256_16": "F22DE40278AEF231",
+     "sha256": "f22de40278aef231f730b2b66216f0ae206cb0f11a2c497ea318fbfa33775285"
+    }
+   ]
+  },
+  {
+   "family": "tdca-cert-tool-A4",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-cert-tool-A4-v1.0.zip",
+     "bytes": 8620,
+     "sha256_16": "9146C1696A422C3E",
+     "sha256": "9146c1696a422c3e2d9880d4a8a4c30ca31375b352190d5c21e6e52fec1b6777"
+    }
+   ]
+  },
+  {
+   "family": "tdca-connector",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-connector-v1.0.zip",
+     "bytes": 17700,
+     "sha256_16": "C6409AC3599A2485",
+     "sha256": "c6409ac3599a2485d545937f4244870bee0ae85c649a0a04ca24972ceea20fac"
+    }
+   ]
+  },
+  {
+   "family": "tdca-govtools-A1",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-govtools-A1-v1.0.zip",
+     "bytes": 36512,
+     "sha256_16": "FDB400FAE1ED269C",
+     "sha256": "fdb400fae1ed269c91c941d7f473235930b191504aa10bad5c6d94c41573a01f"
+    }
+   ]
+  },
+  {
+   "family": "tdca-inverse-solver",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-inverse-solver-v1.0.zip",
+     "bytes": 12513,
+     "sha256_16": "CB6AAC0BE75188FA",
+     "sha256": "cb6aac0be75188faf0007b8cd340380e8134455d2e96d66d2a5fe63216538497"
+    },
+    {
+     "version": "v1.1",
+     "file": "tdca-inverse-solver-v1.1.zip",
+     "bytes": 13553,
+     "sha256_16": "E8B169953381EB3E",
+     "sha256": "e8b169953381eb3e34da93d94c0c7c87b4284c56a70772e60a56bf7bdfd9c0e9"
+    },
+    {
+     "version": "v1.2",
+     "file": "tdca-inverse-solver-v1.2.zip",
+     "bytes": 13527,
+     "sha256_16": "DAB29969E7CD63BE",
+     "sha256": "dab29969e7cd63be704fb6ac1b9d9969b6d9336da5cbb4a00a51b8c36763217a"
+    },
+    {
+     "version": "v1.3",
+     "file": "tdca-inverse-solver-v1.3.zip",
+     "bytes": 13752,
+     "sha256_16": "6A4738702A2B2405",
+     "sha256": "6a4738702a2b24056a313a58f7256e98fa68d934baf2c877f43c09ba7d0aaded"
+    },
+    {
+     "version": "v1.4",
+     "file": "tdca-inverse-solver-v1.4.zip",
+     "bytes": 13957,
+     "sha256_16": "D89DEE8FA3CAC884",
+     "sha256": "d89dee8fa3cac88463704d50809d8ce694d16298f962d2c05831f2399a8b9a5c"
+    }
+   ]
+  },
+  {
+   "family": "tdca-legal-agent-A6",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-legal-agent-A6-v1.0.zip",
+     "bytes": 29772,
+     "sha256_16": "8FAE98CD41FA2DF7",
+     "sha256": "8fae98cd41fa2df7ec3b7e0dbf6bcc6679400bc139c827dd2d68ead4f6b1ce55"
+    }
+   ]
+  },
+  {
+   "family": "tdca-mailbox-bundle",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-mailbox-bundle-v1.0.zip",
+     "bytes": 7671,
+     "sha256_16": "E7B7A5B0D1CD0BF0",
+     "sha256": "e7b7a5b0d1cd0bf08fd0048c176c37a22e1b4d8f09b39da13b3f68bcd4882667"
+    }
+   ]
+  },
+  {
+   "family": "tdca-mailbox-refimpl",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-mailbox-refimpl-v1.0.zip",
+     "bytes": 20125,
+     "sha256_16": "B37ED83323504595",
+     "sha256": "b37ed833235045958c36a12d5d07c8c5202f5032759d90f8d802e1c0303ab244"
+    }
+   ]
+  },
+  {
+   "family": "tdca-mailbox-spec",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-mailbox-spec-v1.0.zip",
+     "bytes": 26064,
+     "sha256_16": "58F38BD6E153F484",
+     "sha256": "58f38bd6e153f484e452b1059bfaf001e9a053a2657c27354bdc8f910b738074"
+    }
+   ]
+  },
+  {
+   "family": "tdca-microtax-A2",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-microtax-A2-v1.0.zip",
+     "bytes": 62136,
+     "sha256_16": "C7130D67C1225780",
+     "sha256": "c7130d67c1225780e42ddbc309bb713281cd5933cbd4aef246f20835d04729b7"
+    }
+   ]
+  },
+  {
+   "family": "tdca-nsfl-compiler-A3",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-nsfl-compiler-A3-v1.0.zip",
+     "bytes": 52498,
+     "sha256_16": "1A354C29DF931DF7",
+     "sha256": "1a354c29df931df7669c23c7434e391bca835c87560184b62d754360863382bf"
+    },
+    {
+     "version": "v1.1",
+     "file": "tdca-nsfl-compiler-A3-v1.1.zip",
+     "bytes": 73879,
+     "sha256_16": "D10B743D4147B575",
+     "sha256": "d10b743d4147b575e4669b6294d341c610473d7928760c6e97d90152be98789e"
+    }
+   ]
+  },
+  {
+   "family": "tdca-skills",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-skills-v1.0.zip",
+     "bytes": 11289,
+     "sha256_16": "600D83E19C50DA0C",
+     "sha256": "600d83e19c50da0c3e58bb84bfb0b4154311ea4f80bad230e6e5744082ed8520"
+    }
+   ]
+  },
+  {
+   "family": "tdca-templates",
+   "versions": [
+    {
+     "version": "v1.0",
+     "file": "tdca-templates-v1.0.zip",
+     "bytes": 34000,
+     "sha256_16": "8A269F5D6351F804",
+     "sha256": "8a269f5d6351f804b56a3c36ec811cef3381fba51dc245e8410af3c57927fa14"
+    }
+   ]
+  }
+ ]
+}

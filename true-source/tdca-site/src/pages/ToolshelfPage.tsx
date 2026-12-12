@@ -98,8 +98,8 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-a2',
     deps: 'Python≥3.10 标准库＋同货架 tdca-nsfl-compiler（A-3）',
     pkg: 'tdca-microtax-A2-v1.0.zip',
-    sha256_16: 'f830375cc327bdbe',
-    sha256: 'f830375cc327bdbea6af3c2968bb0a71c1f7b69d8cc7cb6a68c34555cb272f50',
+    sha256_16: 'c7130d67c1225780',
+    sha256: 'c7130d67c1225780e42ddbc309bb713281cd5933cbd4aef246f20835d04729b7',
     license: 'Apache-2.0',
   },
   {
@@ -113,8 +113,8 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-a3',
     deps: 'Python≥3.10 标准库',
     pkg: 'tdca-nsfl-compiler-A3-v1.1.zip',
-    sha256_16: 'ba0e6385e9f19f2f',
-    sha256: 'ba0e6385e9f19f2f874422579cc4c13eae16001e26ccfe8f3aef076938153ed8',
+    sha256_16: 'd10b743d4147b575',
+    sha256: 'd10b743d4147b575e4669b6294d341c610473d7928760c6e97d90152be98789e',
     license: 'Apache-2.0',
   },
   {
@@ -128,8 +128,8 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-a4',
     deps: 'Python≥3.10 标准库',
     pkg: 'tdca-cert-tool-A4-v1.0.zip',
-    sha256_16: 'abb847f4cecab262',
-    sha256: 'abb847f4cecab262693da4aac7d752a8648c7965a7f44e533b92f250bd48a610',
+    sha256_16: '9146c1696a422c3e',
+    sha256: '9146c1696a422c3e2d9880d4a8a4c30ca31375b352190d5c21e6e52fec1b6777',
     license: 'Apache-2.0',
   },
   {
@@ -143,8 +143,8 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-a5',
     deps: 'Python≥3.10 标准库',
     pkg: 'tdca-call-rules-A5-v1.0.zip',
-    sha256_16: 'e8a80d05dc9d6456',
-    sha256: 'e8a80d05dc9d6456fd43de3a125a8c228564baca4f109b2dd29b8f1ed06adb53',
+    sha256_16: 'f22de40278aef231',
+    sha256: 'f22de40278aef231f730b2b66216f0ae206cb0f11a2c497ea318fbfa33775285',
     license: 'Apache-2.0',
   },
   {
@@ -158,8 +158,8 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-a1',
     deps: 'Python≥3.10 标准库＋PyYAML（依赖 PyYAML，非零依赖）',
     pkg: 'tdca-govtools-A1-v1.0.zip',
-    sha256_16: 'a1716bf9cd8a71c7',
-    sha256: 'a1716bf9cd8a71c7ff542cf13f44cd7e100f08b560712ea34ea10b504b6542f2',
+    sha256_16: 'fdb400fae1ed269c',
+    sha256: 'fdb400fae1ed269c91c941d7f473235930b191504aa10bad5c6d94c41573a01f',
     license: 'Apache-2.0',
   },
   {
@@ -173,8 +173,8 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-a6',
     deps: 'Python≥3.10 标准库（零依赖）',
     pkg: 'tdca-legal-agent-A6-v1.0.zip',
-    sha256_16: '5afc6a786257ed71',
-    sha256: '5afc6a786257ed711ebb08a89922f2cb9eed3cc9852a4a8a61e76b4b4af9df3f',
+    sha256_16: '8fae98cd41fa2df7',
+    sha256: '8fae98cd41fa2df7ec3b7e0dbf6bcc6679400bc139c827dd2d68ead4f6b1ce55',
     license: 'Apache-2.0',
   },
   // L1SI198 TOOLS5-MERGE-001 连接器包（卡面用途句照 §三 定稿，⛔ 改一字）
@@ -189,24 +189,24 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-connector',
     deps: 'Python≥3.10 标准库；连接器本体需 PyYAML（依赖 PyYAML，非零依赖）',
     pkg: 'tdca-connector-v1.0.zip',
-    sha256_16: '9cd07b1276743d1c',
-    sha256: '9cd07b1276743d1cd97f3df466584eccb56bd4a3a4f9037ebc6b90bc41199828',
+    sha256_16: 'c6409ac3599a2485',
+    sha256: 'c6409ac3599a2485d545937f4244870bee0ae85c649a0a04ca24972ceea20fac',
     license: 'Apache-2.0',
   },
   // L1SI198 TOOLS5-MERGE-001 反函数求解器包（卡面用途句照 §三 定稿，⛔ 改一字）
   {
     name: '反函数求解器（tdca-inverse-solver）',
-    use: '给定目标效用反推配置方案：可行域随机采样＋硬约束预筛＋成本最小择优；无解即熔断留痕。',
+    use: '给定目标效用反推配置方案：可行域随机采样＋硬约束预筛＋成本最小择优；无解即熔断留痕。v1.0~v1.3 并陈供回退，推荐 v1.4。',
     nature: 'real',
     status: 'ok',
     getLabel: '下载',
-    getHref: '/downloads/tdca-inverse-solver-v1.0.zip',
+    getHref: '/downloads/tdca-inverse-solver-v1.4.zip',
     date: '出包 2026-11-06',
     tid: 'tool-card-inverse',
     deps: 'Python≥3.8 标准库（零依赖）',
-    pkg: 'tdca-inverse-solver-v1.0.zip',
-    sha256_16: '2724ab9c7985bd2a',
-    sha256: '2724ab9c7985bd2a94af631a38fbcf3a213445b52363c7bb900d9c9434b2e308',
+    pkg: 'tdca-inverse-solver-v1.4.zip',
+    sha256_16: 'd89dee8fa3cac884',
+    sha256: 'd89dee8fa3cac88463704d50809d8ce694d16298f962d2c05831f2399a8b9a5c',
     license: 'Apache-2.0',
   },
   // L1SI198 TOOLS5-MERGE-001 模板包（卡面用途句照 §三 定稿，⛔ 改一字）
@@ -221,8 +221,8 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-templates',
     deps: '纯文本 Markdown／YAML（零依赖）；自测仅标准库',
     pkg: 'tdca-templates-v1.0.zip',
-    sha256_16: 'b318a3a827e5d317',
-    sha256: 'b318a3a827e5d31782c139eaabeea5409d8c76a770d0948bf51bfe615a2b9401',
+    sha256_16: '8a269f5d6351f804',
+    sha256: '8a269f5d6351f804b56a3c36ec811cef3381fba51dc245e8410af3c57927fa14',
     license: 'Apache-2.0（各件头部标注为准）',
   },
   // L1SI198 TOOLS5-MERGE-001 skill 包（卡面用途句照 §三 定稿，⛔ 改一字）
@@ -237,8 +237,8 @@ const PUBLIC_TOOLS: PublicTool[] = [
     tid: 'tool-card-skills',
     deps: 'Markdown 文本（零依赖）；运行时工具本体须配协议仓公开 tools/',
     pkg: 'tdca-skills-v1.0.zip',
-    sha256_16: 'b0e97fedd95f0acf',
-    sha256: 'b0e97fedd95f0acf5fecd4d1bae54a2de7ac9e5d45441446551fc56bedd59c0e',
+    sha256_16: '600d83e19c50da0c',
+    sha256: '600d83e19c50da0c3e58bb84bfb0b4154311ea4f80bad230e6e5744082ed8520',
     license: '随仓公开区（各件头部标注为准）',
   },
 ]
@@ -294,7 +294,7 @@ function PublicToolCards() {
                   <div><dt className="inline text-gray-400">下载：</dt><dd className="inline">{t.pkg}</dd></div>
                   <div><dt className="inline text-gray-400">sha256：</dt><dd className="inline" title={t.sha256}>{t.sha256_16}（前 16 位）</dd></div>
                   <div><dt className="inline text-gray-400">许可：</dt><dd className="inline">{t.license}</dd></div>
-                  <div><dt className="inline text-gray-400">手册：</dt><dd className="inline"><Link to="/official-assets" className="text-blue-700 underline hover:bg-blue-50">使用手册 V1.0-FROZEN</Link></dd></div>
+                  <div><dt className="inline text-gray-400">手册：</dt><dd className="inline"><Link to="/official-assets" className="text-blue-700 underline hover:bg-blue-50">使用手册（草案·未生效·DRAFT）</Link></dd></div>
                 </dl>
               )}
               <p className="mt-2 text-[11px] text-gray-400">{t.date}</p>
@@ -318,23 +318,23 @@ interface MailboxPkg {
 const MAILBOX_PKGS: MailboxPkg[] = [
   {
     pkg: 'tdca-mailbox-spec-v1.0.zip',
-    bytes: 25662,
-    sha256_16: '3E7677933BDD75A5',
-    sha256: '3e7677933bdd75a5d35433d6576842617ecb90818078fc6edc842e3c8774d9a1',
+    bytes: 26064,
+    sha256_16: '58F38BD6E153F484',
+    sha256: '58f38bd6e153f484e452b1059bfaf001e9a053a2657c27354bdc8f910b738074',
     note: '协议条例 V1.0-FROZEN（人读版＋机读版）＋附件A（全部条款并入）＋五夹目录约定／回报首行七段／状态机图',
   },
   {
     pkg: 'tdca-mailbox-refimpl-v1.0.zip',
-    bytes: 19630,
-    sha256_16: 'B0FE22EB52FF2DBC',
-    sha256: 'b0fe22eb52ff2dbcaa20f8dbfaf89daeae0d9077752a2dbf44ac7e6c93d0dea0',
+    bytes: 20125,
+    sha256_16: 'B37ED83323504595',
+    sha256: 'b37ed833235045958c36a12d5d07c8c5202f5032759d90f8d802e1c0303ab244',
     note: '参考实现五件（台账／扫描／归位／投放／断言集）＋JSON→YAML 发射器，默认信箱根取脚本同级 mailbox/，可 --mailbox-root 覆盖',
   },
   {
     pkg: 'tdca-mailbox-bundle-v1.0.zip',
-    bytes: 7383,
-    sha256_16: '834DA8BB322D6C50',
-    sha256: '834da8bb322d6c50c00de3d55750f7e3ad82ffd1de6b62dadc19cde38441e865',
+    bytes: 7671,
+    sha256_16: 'E7B7A5B0D1CD0BF0',
+    sha256: 'e7b7a5b0d1cd0bf08fd0048c176c37a22e1b4d8f09b39da13b3f68bcd4882667',
     note: '一键起盘（建五夹＋写样例＋自测＋打印态分布）＋脱敏样例台账 ledger.sample.json',
   },
 ]
@@ -377,7 +377,7 @@ function MailboxCollabSection() {
                 </div>
                 <div><dt className="inline text-gray-400">sha256：</dt><dd className="inline" title={p.sha256}>{p.sha256_16}（前 16 位）</dd></div>
                 <div><dt className="inline text-gray-400">许可：</dt><dd className="inline">Apache-2.0</dd></div>
-                <div><dt className="inline text-gray-400">手册：</dt><dd className="inline"><Link to="/official-assets" className="text-blue-700 underline hover:bg-blue-50">使用手册 V1.0-FROZEN</Link></dd></div>
+                <div><dt className="inline text-gray-400">手册：</dt><dd className="inline"><Link to="/official-assets" className="text-blue-700 underline hover:bg-blue-50">使用手册（草案·未生效·DRAFT）</Link></dd></div>
                 <div><dt className="inline text-gray-400">含：</dt><dd className="inline">{p.note}</dd></div>
               </div>
             ))}
@@ -404,6 +404,8 @@ const CATEGORY_LABEL: Record<string, string> = {
   adapter: '适配器',
   template: '模板',
   other: '其他',
+  metric: '度量',
+  audit: '审计',
 }
 
 export function ToolshelfPage() {
@@ -472,7 +474,7 @@ export function ToolshelfPage() {
       <MailboxCollabSection />
       <section data-testid="toolshelf-list">
         <h2>货架</h2>
-        <SimulatedBadge nature="simulated" />
+        <SimulatedBadge nature="simulated" label="模拟态" />
         <ul>
           {rows.map((t) => (
             <li key={t.tool_id}>
@@ -490,6 +492,8 @@ export function ToolshelfPage() {
           <option value="adapter">适配器</option>
           <option value="template">模板</option>
           <option value="other">其他</option>
+          <option value="metric">度量</option>
+          <option value="audit">审计</option>
         </select>
         <label>
           <input type="checkbox" checked={requiresGrant}

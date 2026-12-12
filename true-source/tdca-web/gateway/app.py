@@ -157,6 +157,10 @@ if _os.environ.get("TDCA_AUDIT_ANCHOR_INTERNAL") == "1":
     from ledger_anchor_ops import router as audit_anchor_router  # noqa: E402
     app.include_router(audit_anchor_router)
 
+# VERIFYFACE-001 项1（L1SI250，2026-12-12）：NCA 公开查询/复算入口（只读；匿名可用）
+from nca_public_ops import router as nca_public_router  # noqa: E402
+app.include_router(nca_public_router)
+
 # A-18: P7 站点运维端（/api/v1/ops/*——红线八项分类器；触碰升 DCD；上线 NCA 存证＋对账可回滚）
 from ops_ops import router as ops_ops_router  # noqa: E402
 app.include_router(ops_ops_router)

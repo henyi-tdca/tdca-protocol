@@ -51,22 +51,32 @@ def test_mlp6_lock_after_5_fails(lock_env):
     _mkuser("mlp6-a")
     for i in range(4):
         r = _login("mlp6-a", "wrong-pw")
+        # basis: D2 MLPSIMPL-001项6·L0
         assert r.status_code == 401, f"第 {i+1} 次失败应 401，实得 {r.status_code}"
     r5 = _login("mlp6-a", "wrong-pw")
+    # basis: D2 MLPSIMPL-001项6·L0
     assert r5.status_code == 423, f"第 5 次失败应触发锁定 423，实得 {r5.status_code}: {r5.text[:200]}"
     r6 = _login("mlp6-a", "pw-mlp6-a")  # 锁内即正确口令也拒
+    # basis: D2 MLPSIMPL-001项6·L0
     assert r6.status_code == 423, f"锁期内应 423，实得 {r6.status_code}"
     # 审计：恰好一条 user_login_locked，键脱敏（sha256[:12]，无明文用户名/IP）
+    # basis: D2 MLPSIMPL-001项6·L0
     assert len(audit) == 1, f"审计应恰 1 条，实得 {len(audit)}"
     action, actor, kw = audit[0]
+    # basis: D2 MLPSIMPL-001项6·L1
     assert action == "user_login_locked" and actor == "auth://login"
     key_masked = hashlib.sha256(f"testclient|mlp6-a".encode("utf-8")).hexdigest()[:12]
+    # basis: D2 MLPSIMPL-001项6·L0
     assert kw["subject_ref"] == key_masked
+    # basis: D2 MLPSIMPL-001项6·L1
     assert key_masked in kw["artifact_path"] and "testclient" not in kw["artifact_path"]
     # 告警：恰一行 JSONL
     lines = [json.loads(x) for x in alert.read_text(encoding="utf-8").splitlines() if x.strip()]
+    # basis: D2 MLPSIMPL-001项6·L0
     assert len(lines) == 1, f"告警应恰 1 行，实得 {len(lines)}"
+    # basis: D2 MLPSIMPL-001项6·L1
     assert lines[0]["event"] == "login_lock" and lines[0]["key_masked"] == key_masked
+    # basis: D2 MLPSIMPL-001项6·L1
     assert lines[0]["fails"] == 5 and "locked_until" in lines[0]
 
 
@@ -78,12 +88,16 @@ def test_mlp6_lock_expiry_releases(lock_env):
     for _ in range(5):
         _login("mlp6-b", "wrong-pw")
     key = "testclient|mlp6-b"
+    # basis: D2 MLPSIMPL-001项6·L0
     assert key in api_v1._login_locks
     api_v1._login_locks[key] = _t.time() - 1          # 模拟 30 分钟已过
     r2 = _login("mlp6-b", "pw-mlp6-b")
+    # basis: D2 MLPSIMPL-001项6·L0
     assert r2.status_code == 200, f"锁过期后正确口令应 200，实得 {r2.status_code}: {r2.text[:200]}"
+    # basis: D2 MLPSIMPL-001项6·L0
     assert key not in api_v1._login_locks              # 读取即裁剪
     r3 = _login("mlp6-b", "wrong-pw")                  # 窗内计数仍在，错登即重锁
+    # basis: D2 MLPSIMPL-001项6·L0
     assert r3.status_code == 423, f"窗内继续错登应重锁 423，实得 {r3.status_code}"
 
 
@@ -94,7 +108,10 @@ def test_mlp6_lock_scoped_per_account(lock_env):
     _mkuser("mlp6-d")
     for _ in range(5):
         _login("mlp6-c", "wrong-pw")
+    # basis: D2 MLPSIMPL-001项6·L0
     assert _login("mlp6-c", "pw-mlp6-c").status_code == 423
     r = _login("mlp6-d", "wrong-pw")
+    # basis: D2 MLPSIMPL-001项6·L0
     assert r.status_code == 401, "别账号应不受锁定连坐"
+    # basis: D2 MLPSIMPL-001项6·L0
     assert _login("mlp6-d", "pw-mlp6-d").status_code == 200

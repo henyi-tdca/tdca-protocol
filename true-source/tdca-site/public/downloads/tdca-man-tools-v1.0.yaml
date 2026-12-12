@@ -13,7 +13,7 @@ positioning: >
   智能体在下载/加载前即可程序化判断「这个工具做什么用、我该不该用、怎么调」。
 
 scope:
-  purpose: 官方工具九包之能力声明与使用说明
+  purpose: 官方工具十三包之能力声明与使用说明
   audiences: [human, agent]
   not_scope:
     - 制度条文本身（另在册）
@@ -40,15 +40,15 @@ packages:
     when_to_use: [需要按在册税率算单笔微交付税负, 需要核对税明细]
     when_not_to_use: [法定税务申报, 真实资金划拨, 跨场景聚合计税]
     entrypoints:
-      - {type: python, target: "microtax.compute_taxes", call: "compute_taxes(...) -> {schedule, fee, total, net}"}
+      - {type: python, target: "from microtax.tax_calculator import MicroTaxCalculator; MicroTaxCalculator().compute_taxes(delivery)", call: "compute_taxes(MicroDelivery) -> TaxBreakdown（调度税/交易费/合计/净额）"}
       - {type: cli, target: "python -m microtax --help"}
     inputs: {amount: number, scene: string, tax_base: number}
     outputs: {schedule: number, fee: number, total: number, net: number}
     safety: [B-2, B-4]
     deps: [stdlib, same_env_as:A-3]
     online: true
-    bytes: 64278
-    sha256_16: F830375CC327BDBE
+    bytes: 62136
+    sha256_16: C7130D67C1225780
 
   - id: A-3
     name: tdca-nsfl-compiler
@@ -64,8 +64,8 @@ packages:
     safety: [B-3, B-5]
     deps: [stdlib]
     online: true
-    bytes: 54989
-    sha256_16: 333C8BCB12C026CC
+    bytes: 52498
+    sha256_16: 1A354C29DF931DF7
 
   - id: A-4
     name: tdca-cert-tool
@@ -81,8 +81,8 @@ packages:
     safety: [B-3]
     deps: [stdlib]
     online: true
-    bytes: 8541
-    sha256_16: ABB847F4CECAB262
+    bytes: 8620
+    sha256_16: 9146C1696A422C3E
 
   - id: A-5
     name: tdca-call-rules
@@ -98,8 +98,8 @@ packages:
     safety: [B-2, B-3]
     deps: [stdlib]
     online: true
-    bytes: 12128
-    sha256_16: E8A80D05DC9D6456
+    bytes: 10894
+    sha256_16: F22DE40278AEF231
 
   - id: A-1
     name: tdca-govtools
@@ -117,8 +117,8 @@ packages:
     safety: [B-5, B-6]
     deps: [stdlib, PyYAML]
     online: true
-    bytes: 35668
-    sha256_16: A1716BF9CD8A71C7
+    bytes: 36512
+    sha256_16: FDB400FAE1ED269C
 
   - id: A-6
     name: tdca-legal-agent
@@ -134,8 +134,8 @@ packages:
     safety: [B-3, B-5]
     deps: [stdlib]
     online: true
-    bytes: 29135
-    sha256_16: 5AFC6A786257ED71
+    bytes: 29772
+    sha256_16: 8FAE98CD41FA2DF7
 
   - id: MB-SPEC
     name: tdca-mailbox-spec
@@ -151,8 +151,8 @@ packages:
     safety: [B-1]
     deps: []
     online: false
-    bytes: 25662
-    sha256_16: 3E7677933BDD75A5
+    bytes: 26064
+    sha256_16: 58F38BD6E153F484
 
   - id: MB-REFIMPL
     name: tdca-mailbox-refimpl
@@ -169,8 +169,8 @@ packages:
     safety: [B-1, B-6]
     deps: [stdlib]
     online: false
-    bytes: 19630
-    sha256_16: B0FE22EB52FF2DBC
+    bytes: 20125
+    sha256_16: B37ED83323504595
 
   - id: MB-BUNDLE
     name: tdca-mailbox-bundle
@@ -180,14 +180,82 @@ packages:
     when_to_use: [首次部署需要快速验证协议可用]
     when_not_to_use: [生产数据初建（须人工核）]
     entrypoints:
-      - {type: cli, target: "python _mailbox_init_v1.py --root ./mailbox"}
+      - {type: cli, target: "python _mailbox_init_v1.py --mailbox-root ./mailbox"}
     inputs: {root: path}
     outputs: {dirs: list, selftest: object}
     safety: [B-1]
     deps: [stdlib]
     online: false
-    bytes: 7383
-    sha256_16: 834DA8BB322D6C50
+    bytes: 7671
+    sha256_16: E7B7A5B0D1CD0BF0
+
+  - id: CONN
+    name: tdca-connector
+    one_line: 适配器匹配辅助（合规条款→原理条目 Top-K）＋COP 语料语义连接器
+    purpose: 适配器匹配与 COP 语料语义连接（TF-IDF 加权＋负空间反向降权）
+    capabilities: [connector.adapter_match, connector.cop_semantic]
+    when_to_use: [需要把合规条款匹配到原理条目, 需要 COP 语料语义检索]
+    when_not_to_use: [替代人工合规裁定]
+    entrypoints:
+      - {type: cli, target: "python selftest.py"}
+    inputs: {query: string}
+    outputs: {matches: list}
+    safety: [B-3]
+    deps: [stdlib, PyYAML]
+    online: true
+    bytes: 17700
+    sha256_16: C6409AC3599A2485
+
+  - id: INV
+    name: tdca-inverse-solver
+    one_line: 反函数求解器（目标效用反推配置方案）
+    purpose: 给定目标效用反推配置方案：可行域采样＋硬约束预筛＋成本择优；无解即熔断留痕
+    capabilities: [solver.inverse_solve, solver.fuse_trace]
+    when_to_use: [需要从目标效用反推配置, 需要无解熔断留痕]
+    when_not_to_use: [替代人工方案评审]
+    entrypoints:
+      - {type: cli, target: "python selftest.py"}
+    inputs: {target: object}
+    outputs: {plan: object, ok: bool}
+    safety: [B-3]
+    deps: [stdlib]
+    online: true
+    bytes: 13957
+    sha256_16: D89DEE8FA3CAC884
+
+  - id: SKILLS
+    name: tdca-skills
+    one_line: 技能包（在册对外技能定义 SKILL.md）
+    purpose: 在册对外技能定义（SKILL.md）：计量池／存证标准化／编排编译／制度编译／设备池接入
+    capabilities: [skills.definitions]
+    when_to_use: [需要加载在册技能定义]
+    when_not_to_use: [需要工具本体运行时（另配协议仓 tools/）]
+    entrypoints:
+      - {type: cli, target: "python selftest.py"}
+    inputs: {}
+    outputs: {report: string}
+    safety: [B-3]
+    deps: []
+    online: true
+    bytes: 11289
+    sha256_16: 600D83E19C50DA0C
+
+  - id: TPLS
+    name: tdca-templates
+    one_line: 表单等模板归并一包（授权件／契约／六要素／治理记录）
+    purpose: 公开区模板 21 件归并一包：授权件（冻结四件）／契约模板／六要素声明／研发治理记录 12 份
+    capabilities: [templates.pack]
+    when_to_use: [需要授权件/契约/六要素等公开模板原件]
+    when_not_to_use: [需要已填写生效文书（须另经授权流程）]
+    entrypoints:
+      - {type: cli, target: "python selftest.py"}
+    inputs: {}
+    outputs: {report: string}
+    safety: [B-3]
+    deps: []
+    online: true
+    bytes: 34000
+    sha256_16: 8A269F5D6351F804
 
 boundaries:
   - {id: B-1, rule: 信箱协作为半自动档；投放由人决定，全自动未上线}
@@ -216,12 +284,12 @@ license:
   endorsement_note: 不声称与任何上游项目存在背书关系
 
 machine_assertions:
-  - {id: MA-1, claim: packages 项数九, expect: 9}
+  - {id: MA-1, claim: packages 项数十三, expect: 13}
   - {id: MA-2, claim: boundaries 条数六, expect: 6}
   - {id: MA-3, claim: 每包载 deps 与 sha256_16, expect: true}
   - {id: MA-4, claim: 人读版与机读版包名集合一致, expect: true}
-  - {id: MA-5, claim: 人读版六模式内部编号零命中, expect: 0}
+  - {id: MA-5, claim: 人读版全文内部记号码（L1-SI／Reasonix／GSEQ／NCA-）零命中, expect: 0}
   - {id: MA-6, claim: 每包 capabilities 非空（智能体可判用途）, expect: true}
   - {id: MA-7, claim: 每包 when_to_use 与 when_not_to_use 非空, expect: true}
-  - {id: MA-8, claim: 每包 entrypoints 非空（可调用面）, expect: true}
+  - {id: MA-8, claim: 每包 entrypoints 可执行（python/cli 逐条 dry-run 退出码 0；doc 型验包内件在）, expect: true, runner: tools/ci_toolshelf_manual_assert.py}
   - {id: MA-9, claim: 每包 safety 所引边界皆在 boundaries 中存在, expect: true}
