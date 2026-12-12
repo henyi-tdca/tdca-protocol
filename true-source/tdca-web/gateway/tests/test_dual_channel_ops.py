@@ -44,6 +44,9 @@ def test_required_fields_non_empty():
             assert e.get(f) not in (None, "", []), f"条目{i}（{e.get('domain')}）缺字段 {f}"
         assert e.get("updated_at"), f"条目{i}缺 updated_at"
         assert e.get("institution_ref"), f"条目{i}缺 institution_ref"
+        # DRIFTFIX-CLOSE-001 待办二（2026-12-12）：新增 machine_note 字段（说明括注移入处），
+        # 全表非空（无说明者记 n/a）
+        assert e.get("machine_note") not in (None, "", []), f"条目{i}缺 machine_note"
         assert e["equivalence_type"] in ("甲", "乙", "丙"), f"条目{i}等价型非法"
         if e["equivalence_type"] in ("甲", "乙"):
             # DUAL12FIX-001（2026-12-12）：域9「运行态查询」人面 /ops 改表为非路径描述，
@@ -64,6 +67,23 @@ def test_bing_single_side():
     assert "仅人" in e["single_side_reason"]
     assert "不造公开机读镜像" in e["single_side_reason"] or "非公开机通道" in e["single_side_reason"]
     assert e["shared_backend"] is False
+
+
+# ---- ⑤ machine_path 纯路化（DRIFTFIX-CLOSE-001 待办二） ----
+def test_machine_path_pure():
+    """machine_path 只留纯路：⛔ 半角空格、⛔ 说明括注（说明已移入 machine_note）。
+    唯一例外：域3 节点网络之 slug 本体含全角括号（「（机读版·对外公开版·V1.0）」为路径一部分，
+    机取时 URL 编码），其 machine_path 允许保留该全角括号。"""
+    data = _get()
+    for e in data:
+        mp = e["machine_path"]
+        if e["domain"] == "运维手册":
+            assert mp == "none"
+            continue
+        assert " " not in mp, f"{e['domain']} machine_path 含空格：{mp}"
+        if "（" in mp:
+            assert e["domain"] == "节点网络", (
+                f"{e['domain']} machine_path 含说明括注（应移入 machine_note）：{mp}")
 
 
 # ---- ④ 人视读数字段零内部编号 ----
