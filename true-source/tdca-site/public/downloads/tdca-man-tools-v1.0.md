@@ -8,21 +8,28 @@
 
 ---
 
-## 一、⭐ 这是什么（⭐ 九包 ⭐ 一览 ⭐ ）
+## 一、⭐ 这是什么（⭐ 十三包 ⭐ 一览 ⭐ ）
 
 | ⭐ 包 | ⭐ 一句话 | ⭐ 依赖 | ⭐ 线上 |
 |---|---|---|---|
 | `tdca-microtax` ⭐ （`A-2` ⭐ ） | ⭐ 微交付税收计算（⭐ 调度税 ⭐ ／⭐ 交易费 ⭐ ／⭐ 净额 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ 同货架 ⭐ `A-3` ⭐ 环境 ⭐ | ✅ `62,136 B` |
 | `tdca-nsfl-compiler` ⭐ （`A-3` ⭐ ） | ⭐ 负空间语言词法与编译 | ⭐ 标准库 | ✅ `52,498 B`（v1.1 `73,879 B`） |
-| `tdca-cert-tool` ⭐ （`A-4` ⭐ ） | ⭐ 存证自检工具 | ⭐ 标准库 | ✅ `8,541 B` |
-| `tdca-call-rules` ⭐ （`A-5` ⭐ ） | ⭐ 商业调用规则引擎（⭐ 判定 ⭐ ／⭐ 税明细 ⭐ ） | ⭐ 标准库 | ✅ `12,128 B` |
-| `tdca-govtools` ⭐ （`A-1` ⭐ ） | ⭐ 治理工具七件（⭐ 见第五节 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ **`PyYAML`** ⭐ | ✅ `35,668 B` |
-| `tdca-legal-agent` ⭐ （`A-6` ⭐ ） | ⭐ 法务智能体（⭐ 冲突检测 ⭐ ／⭐ 负空间过滤 ⭐ ） | ⭐ **纯标准库** | ✅ `29,135 B` |
+| `tdca-cert-tool` ⭐ （`A-4` ⭐ ） | ⭐ 存证自检工具 | ⭐ 标准库 | ✅ `8,620 B` |
+| `tdca-call-rules` ⭐ （`A-5` ⭐ ） | ⭐ 商业调用规则引擎（⭐ 判定 ⭐ ／⭐ 税明细 ⭐ ） | ⭐ 标准库 | ✅ `10,894 B` |
+| `tdca-govtools` ⭐ （`A-1` ⭐ ） | ⭐ 治理工具七件（⭐ 见第五节 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ **`PyYAML`** ⭐ | ✅ `36,512 B` |
+| `tdca-legal-agent` ⭐ （`A-6` ⭐ ） | ⭐ 法务智能体（⭐ 冲突检测 ⭐ ／⭐ 负空间过滤 ⭐ ） | ⭐ **纯标准库** | ✅ `29,772 B` |
+| `tdca-connector` | ⭐ 适配器匹配辅助 ⭐ ＋ ⭐ COP 语料语义连接器 | ⭐ 标准库 ⭐ ＋ ⭐ **`PyYAML`** ⭐ | ✅ `17,700 B` |
+| `tdca-inverse-solver` | ⭐ 反函数求解器（⭐ 目标效用反推配置 ⭐ ） | ⭐ 标准库 | ✅ `13,957 B`（v1.4；v1.0~v1.3 并陈回退） |
+| `tdca-skills` | ⭐ 技能包（⭐ 在册对外 ⭐ `SKILL.md` ⭐ ） | ⭐ 纯文本 | ✅ `11,289 B` |
+| `tdca-templates` | ⭐ 表单等模板一包（⭐ 授权件／契约／六要素／治理记录 ⭐ ） | ⭐ 纯文本 | ✅ `34,000 B` |
 | ⭐ `tdca-mailbox-spec` | ⭐ 信箱协作协议（⭐ 规范 ⭐ ） | ⭐ 无 ⭐ （⭐ 纯文档 ⭐ ） | 📦 ⭐ 已出包待上架 |
 | ⭐ `tdca-mailbox-refimpl` | ⭐ 信箱协作参考实现（⭐ 五件 ⭐ ） | ⭐ **纯标准库** | 📦 ⭐ 同上 |
 | ⭐ `tdca-mailbox-bundle` | ⭐ 信箱协作一键起盘 | ⭐ **纯标准库** | 📦 ⭐ 同上 |
 
 ---
+
+
+> ⭐ 版本并陈与推荐 ⭐：`tdca-inverse-solver` ⭐ v1.0 ⭐ ~ ⭐ v1.4 ⭐ 五版并陈（⭐ 回退与对核可用旧版 ⭐ ）；⭐ **推荐 v1.4** ⭐（⭐ 最新熔断留痕与自测覆盖 ⭐ ，⭐ 新装请用最新 ⭐ ）。
 
 ## 二、⭐ 怎么拿到
 
@@ -80,6 +87,10 @@ A-3: python -m nsfl_compiler <源文件>     # 词法 token 序列
 A-4: python cert_l1.py --help             # selfcheck / endpoint 两参
 A-5: python engine/call_rules_engine.py --caller u1 --scene s1 --value 1000 --tax 200
 A-6: from legal_agent.interface import LegalAgentInterface
+CONN: python selftest.py      # 连接器自测（匹配＋语义连接）
+INV:  python selftest.py      # 反解器自测（含无解熔断留痕路径）
+SKILLS: python selftest.py    # 技能包自测
+TPLS: python selftest.py      # 模板包自测
 ```
 
 ### ⭐ 信箱三包
