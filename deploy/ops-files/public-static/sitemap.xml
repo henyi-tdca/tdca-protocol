@@ -68,6 +68,5 @@
   <url><loc>https://tdca.com.cn/register</loc></url>
   <url><loc>https://tdca.com.cn/formal</loc></url>
   <url><loc>https://tdca.com.cn/market-sim</loc></url>
-  <!-- PAGEGROUP3-001（2026-12-12）：/node-net 入图（组三静态化；App.tsx 内 Navigate→/nodes 为站内导航行为，nginx 直出静态页优先） -->
   <url><loc>https://tdca.com.cn/node-net</loc></url>
 </urlset>
