@@ -5,3 +5,8 @@ probe:
   stage: test
   script:
     - echo "codechina-ci probe ok"
+
+toolshelf-manual:
+  stage: test
+  script:
+    - python tools/ci_toolshelf_manual_assert.py
