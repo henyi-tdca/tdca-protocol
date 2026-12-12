@@ -40,15 +40,15 @@ packages:
     when_to_use: [需要按在册税率算单笔微交付税负, 需要核对税明细]
     when_not_to_use: [法定税务申报, 真实资金划拨, 跨场景聚合计税]
     entrypoints:
-      - {type: python, target: "microtax.compute_taxes", call: "compute_taxes(...) -> {schedule, fee, total, net}"}
+      - {type: python, target: "from microtax.tax_calculator import MicroTaxCalculator; MicroTaxCalculator().compute_taxes(delivery)", call: "compute_taxes(MicroDelivery) -> TaxBreakdown（调度税/交易费/合计/净额）"}
       - {type: cli, target: "python -m microtax --help"}
     inputs: {amount: number, scene: string, tax_base: number}
     outputs: {schedule: number, fee: number, total: number, net: number}
     safety: [B-2, B-4]
     deps: [stdlib, same_env_as:A-3]
     online: true
-    bytes: 64278
-    sha256_16: F830375CC327BDBE
+    bytes: 62136
+    sha256_16: C7130D67C1225780
 
   - id: A-3
     name: tdca-nsfl-compiler
@@ -64,8 +64,8 @@ packages:
     safety: [B-3, B-5]
     deps: [stdlib]
     online: true
-    bytes: 54989
-    sha256_16: 333C8BCB12C026CC
+    bytes: 52498
+    sha256_16: 1A354C29DF931DF7
 
   - id: A-4
     name: tdca-cert-tool
@@ -180,7 +180,7 @@ packages:
     when_to_use: [首次部署需要快速验证协议可用]
     when_not_to_use: [生产数据初建（须人工核）]
     entrypoints:
-      - {type: cli, target: "python _mailbox_init_v1.py --root ./mailbox"}
+      - {type: cli, target: "python _mailbox_init_v1.py --mailbox-root ./mailbox"}
     inputs: {root: path}
     outputs: {dirs: list, selftest: object}
     safety: [B-1]
@@ -220,8 +220,8 @@ machine_assertions:
   - {id: MA-2, claim: boundaries 条数六, expect: 6}
   - {id: MA-3, claim: 每包载 deps 与 sha256_16, expect: true}
   - {id: MA-4, claim: 人读版与机读版包名集合一致, expect: true}
-  - {id: MA-5, claim: 人读版六模式内部编号零命中, expect: 0}
+  - {id: MA-5, claim: 人读版全文内部记号码（L1-SI／Reasonix／GSEQ／NCA-）零命中, expect: 0}
   - {id: MA-6, claim: 每包 capabilities 非空（智能体可判用途）, expect: true}
   - {id: MA-7, claim: 每包 when_to_use 与 when_not_to_use 非空, expect: true}
-  - {id: MA-8, claim: 每包 entrypoints 非空（可调用面）, expect: true}
+  - {id: MA-8, claim: 每包 entrypoints 可执行（python/cli 逐条 dry-run 退出码 0；doc 型验包内件在）, expect: true, runner: tools/ci_toolshelf_manual_assert.py}
   - {id: MA-9, claim: 每包 safety 所引边界皆在 boundaries 中存在, expect: true}

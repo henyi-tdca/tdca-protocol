@@ -12,8 +12,8 @@
 
 | ⭐ 包 | ⭐ 一句话 | ⭐ 依赖 | ⭐ 线上 |
 |---|---|---|---|
-| `tdca-microtax` ⭐ （`A-2` ⭐ ） | ⭐ 微交付税收计算（⭐ 调度税 ⭐ ／⭐ 交易费 ⭐ ／⭐ 净额 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ 同货架 ⭐ `A-3` ⭐ 环境 ⭐ | ✅ `64,278 B` |
-| `tdca-nsfl-compiler` ⭐ （`A-3` ⭐ ） | ⭐ 负空间语言词法与编译 | ⭐ 标准库 | ✅ `54,989 B` |
+| `tdca-microtax` ⭐ （`A-2` ⭐ ） | ⭐ 微交付税收计算（⭐ 调度税 ⭐ ／⭐ 交易费 ⭐ ／⭐ 净额 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ 同货架 ⭐ `A-3` ⭐ 环境 ⭐ | ✅ `62,136 B` |
+| `tdca-nsfl-compiler` ⭐ （`A-3` ⭐ ） | ⭐ 负空间语言词法与编译 | ⭐ 标准库 | ✅ `52,498 B`（v1.1 `73,879 B`） |
 | `tdca-cert-tool` ⭐ （`A-4` ⭐ ） | ⭐ 存证自检工具 | ⭐ 标准库 | ✅ `8,541 B` |
 | `tdca-call-rules` ⭐ （`A-5` ⭐ ） | ⭐ 商业调用规则引擎（⭐ 判定 ⭐ ／⭐ 税明细 ⭐ ） | ⭐ 标准库 | ✅ `12,128 B` |
 | `tdca-govtools` ⭐ （`A-1` ⭐ ） | ⭐ 治理工具七件（⭐ 见第五节 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ **`PyYAML`** ⭐ | ✅ `35,668 B` |
@@ -75,7 +75,7 @@ sha256sum tdca-xxx-v1.0.zip | cut -c1-16 | tr 'a-f' 'A-F'
 ### ⭐ `A-2`~`A-6` ⭐ 一行
 
 ```
-A-2: from microtax import compute_taxes   # 输出 调度税/交易费/合计/净额
+A-2: from microtax.tax_calculator import MicroTaxCalculator   # calc.compute_taxes(delivery) → 调度税/交易费/合计/净额
 A-3: python -m nsfl_compiler <源文件>     # 词法 token 序列
 A-4: python cert_l1.py --help             # selfcheck / endpoint 两参
 A-5: python engine/call_rules_engine.py --caller u1 --scene s1 --value 1000 --tax 200
@@ -85,7 +85,7 @@ A-6: from legal_agent.interface import LegalAgentInterface
 ### ⭐ 信箱三包
 
 ```
-bundle: python _mailbox_init_v1.py --root ./mailbox    # 建五夹＋写样例＋自测
+bundle: python _mailbox_init_v1.py --mailbox-root ./mailbox    # 建五夹＋写样例＋自测
 refimpl: python _mailbox_ledger_v1.py --check --mailbox-root ./mailbox
          python _mailbox_drop_v1.py --file x.md --to TO-EXEC --mailbox-root ./mailbox
 ```
