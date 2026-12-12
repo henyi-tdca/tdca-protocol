@@ -124,14 +124,15 @@ describe('MIGRATE 批7：站点地图 ≡ 真源清单（prerender-routes.mjs SI
     return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])
   })()
 
-  it('条目数≡真源清单数（机取机算，⛔手编塞条目；68 条口径＝63＋SITE3ACT-001 ext-rules 族页 1＋四件页 4）', () => {
+  it('条目数≡真源清单数（机取机算，⛔手编塞条目；69 条口径＝63＋SITE3ACT-001 ext-rules 族页 1＋四件页 4＋PAGEGROUP3-001 /node-net 1）', () => {
     // L1SI218-ALIAS301-001 项2（GSEQ-8493）：/acceptance 公示面入预渲染，57→58
     // SITEA-RESIDUAL-001 余项1（GSEQ-8809）：/register /formal /market-sim 三公开页补入，58→61
     // SITEA-RESIDUAL-001 余项2：/authorization/panel（受护面）移出，61→60
     // DUALCH-021 上批：/dual-channel 公示面入预渲染，60→61（存量口径未跟上批，B1-001 顺手修）
     // NOTICEFAM-001（L1SI242，GSEQ-9943）：/docs/notice 人读族页入图，62→63
     // SITE3ACT-001（2026-12-11）：/docs/ext-rules 族页＋四件页补入真源，63→68
-    expect(CANONICAL_SITEMAP).toHaveLength(68)
+    // PAGEGROUP3-001（2026-12-12）：/node-net 入图（组三静态化对象），68→69
+    expect(CANONICAL_SITEMAP).toHaveLength(69)
     expect(SITEMAP_ENTRIES).toHaveLength(CANONICAL_SITEMAP.length)
     expect(new Set(SITEMAP_ENTRIES)).toEqual(new Set(CANONICAL_SITEMAP))
   })
