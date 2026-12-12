@@ -22,9 +22,11 @@ const siteRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(siteRoot, 'dist')
 const shellPath = join(dist, 'index.html')
 
-// ── 一、sitemap 68 条（57＋/acceptance·L1SI218-ALIAS301-001＋/register /formal /market-sim·SITEA-RESIDUAL-001＋/closed-loop-settlement·L1SI238＋/docs/notice·NOTICEFAM-001＋ext-rules 五面·SITE3ACT-001）──
+// ── 一、sitemap 69 条（57＋/acceptance·L1SI218-ALIAS301-001＋/register /formal /market-sim·SITEA-RESIDUAL-001＋/closed-loop-settlement·L1SI238＋/docs/notice·NOTICEFAM-001＋ext-rules 五面·SITE3ACT-001＋/node-net·PAGEGROUP3-001）──
 // DUALCH-021（2026-11-23）：＋/dual-channel 双通道等价对照页（纯新增公域面）＝61 条；MERGEALL-001 D组（2026-12-01）＋/closed-loop-settlement＝62 条
 // SITE3ACT-001（2026-12-11）：＋/docs/ext-rules 族页与四件页＝68 条；四件页已在 sitemap 部署副本、真源补齐，零新增公开面
+// PAGEGROUP3-001（2026-12-12）：＋/node-net＝69 条——该路由 App.tsx 现为 Navigate→/nodes，
+// 头壳落盘后 nginx try_files 直出静态页（真静态化对象即本路由；站内实时页仍在 /nodes 不动）
 const SITEMAP_ROUTES = [
   '/', '/about', '/academy', '/academy/outline', '/announcements',
   '/attestation/history', '/audit', '/authorization-registry',
@@ -52,6 +54,8 @@ const SITEMAP_ROUTES = [
   '/docs/ext-rules/工业和信息化部办公厅关于规范互联网数据中心业务计费管理工作的通知（工信厅信管函〔2026〕459号）',
   '/docs/ext-rules/TDCA适用法律文献清单（法律索引件·九组）',
   '/docs/ext-rules/TDCA政策全景目录（政策目录件·十二区）',
+  // PAGEGROUP3-001（2026-12-12）：/node-net 入图 68→69（三源匿名实测在册·题述照 /nodes PageShell 实读）
+  '/node-net',
 ]
 
 // ── 二、PAGE_META 真源直读（src/pages/PagesIndex.tsx，单一事实源，⛔手抄）──
@@ -110,6 +114,9 @@ const SUPPLEMENT = {
   // SITEA-RESIDUAL-001 余项1：/formal 与 /market-sim 题述照各页 PageShell 实读（/register 已见于 PAGE_META 真源，不重复登）
   '/formal': { title: '形式化与实验线结论入站（P3）', description: '只收结论面：不转公式、不引数值、不带内部编号；数据性质随文显式标注。' },
   '/market-sim': { title: '规范索引与沙盒最小链（P9）', description: '规范入册＋最小可用挂接（⛔ 不承诺 L2 市场全功能）：索引入口只列名目；最小链发布→准入→撮合→结算全 SIMULATED。' },
+  // PAGEGROUP3-001（2026-12-12）：/node-net 题述照本静态面内容实读（条例条款公开面；与 /nodes 页壳题名「节点网络」
+  // 撞唯一性对账，头壳题名加限定语——页内 h1 仍「节点网络」，NodeNetPage PageShell 描述照录于下）
+  '/node-net': { title: '节点网络 · 接入条例公开面', description: '业务端节点接入的公开面：呈现《业务端节点接入与同构契约条例》机读版条目标题与要点（三端界分、同构接口与接入规程）；节点可视图与状态以站内 /nodes 实时页为准。' },
 }
 for (const [p, v] of Object.entries(SUPPLEMENT)) meta.set(p, v)
 
@@ -118,7 +125,7 @@ const errors = []
 for (const r of SITEMAP_ROUTES) if (!meta.has(r)) errors.push(`缺 meta：${r}`)
 for (const p of meta.keys()) if (!SITEMAP_ROUTES.includes(p)) { /* PAGE_META 私域面（/me/* 等）不入 sitemap、不预渲染，登记即可 */ }
 if (!existsSync(shellPath)) errors.push('dist/index.html 不存在（须在 vite build 之后运行）')
-if (SITEMAP_ROUTES.length !== 68) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 68（63＋SITE3ACT-001：/docs/ext-rules 族页一条＋已在部署副本之四件页四条；变动须人工复核）`)
+if (SITEMAP_ROUTES.length !== 69) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 69（68＋PAGEGROUP3-001：/node-net；变动须人工复核）`)
 if (errors.length) { console.error('预渲染对账失败：\n' + errors.join('\n')); process.exit(1) }
 
 // ── 五、生成：每条路由独立 title/description/og ──
@@ -439,6 +446,80 @@ function purposeLineOf(kind) {
 }
 
 // =============================================================================
+// PAGEGROUP3-001（L1SI250，2026-12-12）：/acceptance＋/market-sim＋/node-net 页级真静态化
+// 依 TDCA-HANDOFF-EXEC-L1SI250-PAGEGROUP3-001：
+// - 三页数据源皆在册匿名机读面（12-12 公网实测：verdicts 200/674 B/count 2；
+//   chains 200/1,797 B/count 3/simulated:true；条例 slug 200/6,238 B），构建期直取（同前两组取数法）；
+// - ⛔ 私域、⛔ 登录面；⛔ 改内容（源文措辞／条序／数值照源）；market-sim 之 simulated 性质随文显式标注；
+// - /node-net 之 slug 全角括号为路径本体（api 字段存 URL 编码后路，⛔ 依赖 dual-channel 表值——
+//   其剥离另行在册待办，⛔ 等它）；条例正文为 yaml，仓内无 yaml 依赖 ⟹ 自带小型解析器，
+//   对账 article_count/id 连续/title·text 非空，漂移即 fail-closed（⛔ 手写死 S-3）；
+// - fail-closed：条数对账不齐、信封缺字段、解析缺条、敏感命中、超 200 KB ⟹ 构建失败不写产物。
+// =============================================================================
+
+function renderAcceptance(data, snapshot) {
+  const e = esc
+  let h = `<div id="prerender-page" data-page="acceptance">\n<article>\n<h1>验收记录（C-3）</h1>\n<p>${e(purposeLineOf('acceptance'))}</p>\n`
+  h += `<p>数据性质：simulated（随接口信封 data_nature 标注，照源随文显式标注）。</p>\n`
+  h += `<h2>验收结论公示（匿名面 · 共 ${data.count} 条）</h2>\n<ul>\n`
+  for (const v of data.verdicts) {
+    h += `<li><strong>${e(v.subject_type)}</strong> ｜ 对象：${e(v.subject_ref)} ｜ 结论：${e(v.verdict)} ｜ 判定时刻：${e(v.decided_at)}</li>\n`
+  }
+  h += `</ul>\n<p>${e(data.note)}</p>\n`
+  h += `<p>机读面（同源，匿名只读）：<a href="/api/v1/acceptance/verdicts">/api/v1/acceptance/verdicts</a></p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+function renderMarketsim(data, snapshot) {
+  const e = esc
+  let h = `<div id="prerender-page" data-page="market-sim">\n<article>\n<h1>规范索引与沙盒最小链（P9）</h1>\n<p>${e(purposeLineOf('marketsim'))}</p>\n`
+  h += `<p><strong>全链 SIMULATED（模拟数据，随信封 simulated 字段照源标注；不构成 L2 市场全功能承诺）。</strong></p>\n`
+  h += `<h2>最小链运行记录（共 ${data.count} 条）</h2>\n`
+  for (const run of data.runs) {
+    h += `<h3>${e(run.run_id)} ｜ 结果：${e(run.result)} ｜ ${e(run.created_at)}</h3>\n`
+    h += `<p>要约：${e(run.offer.asset_summary)}（场景 ${e(run.offer.scene)}·${e(String(run.offer.price_points))} 点）</p>\n<ul>\n`
+    for (const s of run.steps) h += `<li>${e(s.step)}：${s.ok ? '通过' : '未过'}——${e(s.detail)}</li>\n`
+    h += `</ul>\n`
+  }
+  h += `<p>机读面（同源，匿名只读）：<a href="/api/v1/market-sim/chains">/api/v1/market-sim/chains</a></p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+/** 条例机读 yaml 之头字段＋条文小型解析（fail-closed：头字段／条数／id 连续／title·text 非空，
+ *  漂移即构建失败；⛔ 手写死 S-3——状态与生效日照源文解析随文标注） */
+function parseRegulation(content) {
+  const g = (key) => content.match(new RegExp(`^${key}: '([^']*)'`, 'm'))?.[1]
+  const meta = { title: g('title'), version: g('version'), status: g('status'), effective_date: g('effective_date') }
+  if (!meta.title || !meta.version || !meta.status || !meta.effective_date) return null
+  const articles = []
+  const blocks = content.split(/\n\s+- id: /).slice(1)
+  for (const b of blocks) {
+    const id = Number(b.match(/^(\d+)/)?.[1])
+    const title = b.match(/\n\s+title: '([^']*)'/)?.[1]
+    const binding = b.match(/\n\s+binding: '([^']*)'/)?.[1]
+    const text = b.match(/\n\s+text: '([^']*)'/)?.[1]
+    if (!Number.isInteger(id) || !title || !binding || !text) return null
+    articles.push({ id, title, binding, text })
+  }
+  return { meta, articles }
+}
+
+function renderNodenet(item, parsed, snapshot) {
+  const e = esc
+  const { meta, articles } = parsed
+  let h = `<div id="prerender-page" data-page="node-net">\n<article>\n<h1>节点网络</h1>\n<p>${e(purposeLineOf('nodenet'))}</p>\n`
+  h += `<h2>《${e(meta.title)}》条目标题与要点（机读版 · ${e(meta.version)} · 共 ${articles.length} 条）</h2>\n`
+  h += `<p>制度状态：${e(meta.status)} ｜ 生效日：${e(meta.effective_date)} ｜ 生效不等于部署不等于上线不等于对外不等于入仓，五事分别。</p>\n<ol>\n`
+  for (const a of articles) h += `<li><strong>第 ${a.id} 条 ${e(a.title)}</strong>（${e(a.binding)}）：${e(a.text)}</li>\n`
+  h += `</ol>\n`
+  h += `<p>源件（同源，匿名只读）：<a href="${e(item.apiPath)}">${e(item.apiPath)}</a>（slug 全角括号为路径本体，机取须 URL 编码）；人读版与节点可视图以站内实时页为准。</p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 源 sha256_16 ${e(item.sha256_16 ?? '')} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+// =============================================================================
 // PAGESTATIC2-001（L1SI249，2026-12-12）：/status 公开健康面静态化
 // 依 TDCA-HANDOFF-EXEC-L1SI249-PAGESTATIC2-001：
 // - 内容边界写死（§二）：只入 ①health status/deps ②证书到期日与余期 ③公开端口面
@@ -534,6 +615,53 @@ if (cat) {
     if (!Object.prototype.hasOwnProperty.call(NATURE_LABEL, c.data_nature)) pageErrors.push(`formal 数据性质越表：${c.data_nature}`)
   }
 }
+// PAGEGROUP3-001：/acceptance 之 verdicts 信封断言（fail-closed）
+const acc = pageData.acceptance
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'acceptance')) {
+  if (!acc) pageErrors.push('acceptance 页 verdicts 取数缺失（fail-closed）')
+  else {
+    if (typeof acc.count !== 'number' || !Array.isArray(acc.verdicts)) pageErrors.push('acceptance 信封缺 count/verdicts')
+    else if (acc.verdicts.length !== acc.count) pageErrors.push(`acceptance 条数 ${acc.verdicts.length} ≠ count ${acc.count}（fail-closed）`)
+    for (const v of acc.verdicts || []) {
+      for (const f of ['subject_type', 'subject_ref', 'verdict', 'decided_at']) {
+        if (typeof v[f] !== 'string' || !v[f].trim()) pageErrors.push(`acceptance 缺字段 ${f}（fail-closed）`)
+      }
+    }
+  }
+}
+// PAGEGROUP3-001：/market-sim 之 chains 信封断言（fail-closed；simulated 必真，随文标注之据）
+const mk = pageData.marketsim
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'marketsim')) {
+  if (!mk) pageErrors.push('market-sim 页 chains 取数缺失（fail-closed）')
+  else {
+    if (mk.simulated !== true) pageErrors.push(`market-sim simulated=${mk.simulated} ≠ true（fail-closed）`)
+    if (typeof mk.count !== 'number' || !Array.isArray(mk.runs)) pageErrors.push('market-sim 信封缺 count/runs')
+    else if (mk.runs.length !== mk.count) pageErrors.push(`market-sim 条数 ${mk.runs.length} ≠ count ${mk.count}（fail-closed）`)
+    for (const r of mk.runs || []) {
+      if (!r.offer || !Array.isArray(r.steps) || r.steps.length === 0) pageErrors.push(`market-sim ${r.run_id ?? '?'} 缺 offer/steps（fail-closed）`)
+    }
+  }
+}
+// PAGEGROUP3-001：/node-net 之条例件断言＋条文解析（fail-closed；解析漂移即停，⛔ 手写死 S-3）
+const nn = pageData.nodenet
+let nnParsed = null
+const nnApi = (PAGESTATIC_PAGES.find((x) => x.kind === 'nodenet') || {}).api
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'nodenet')) {
+  if (!nn) pageErrors.push('node-net 页条例取数缺失（fail-closed）')
+  else {
+    if (nn.version !== 'V1.0') pageErrors.push(`node-net 条例版本 ${nn.version} ≠ V1.0（fail-closed）`)
+    if (typeof nn.content !== 'string' || !nn.content.trim()) pageErrors.push('node-net 条例 content 缺失（fail-closed）')
+    else {
+      nnParsed = parseRegulation(nn.content)
+      if (!nnParsed) pageErrors.push('node-net 条例 yaml 解析失败（格式漂移，fail-closed）')
+      else {
+        const arts = nnParsed.articles
+        if (arts.length !== 23) pageErrors.push(`node-net 条例条数 ${arts.length} ≠ 23（fail-closed）`)
+        arts.forEach((a, i) => { if (a.id !== i + 1) pageErrors.push(`node-net 条文 id 不连续：第 ${i + 1} 位实 ${a.id}（fail-closed）`) })
+      }
+    }
+  }
+}
 // PAGESTATIC2-001：/status 之 health 信封断言（fail-closed）
 const st = pageData.status
 if (PAGESTATIC_PAGES.some((x) => x.kind === 'status')) {
@@ -561,6 +689,9 @@ if (!pageErrors.length) {
   const snapshot = pageSnapshotAt.toISOString()
   const rendered = { negspace: renderNegspace(ns, snapshot), formal: renderFormal(cat, snapshot) }
   if (statusExtra && st) rendered.status = renderStatus(st, statusExtra, snapshot)
+  if (acc) rendered.acceptance = renderAcceptance(acc, snapshot)
+  if (mk) rendered.marketsim = renderMarketsim(mk, snapshot)
+  if (nn && nnParsed) rendered.nodenet = renderNodenet({ ...nn, apiPath: nnApi }, nnParsed, snapshot)
   for (const pg of PAGESTATIC_PAGES) {
     const shellFile = join(dist, pg.route, 'index.html')
     if (!existsSync(shellFile)) { pageErrors.push(`${pg.route} 头壳不存在（须先过头壳段）`); continue }
