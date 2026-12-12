@@ -38,6 +38,17 @@ JURISDICTION_BRANCHES = {
     "trademark": {"branch": "商标法", "entry": "标识"},
 }
 
+# MINPATH-001（2026-12-12，L1SI250）：登记三态——TDCA-STD-L1SI250-REGINTERNAL-001
+# RG-1 值域封闭；RG-2 REG-INTERNAL ⟹ third_party_effect==false；
+# RG-3 REG-NATIONAL ⟹ 必携 certificate_no（建设期国家登记机构不可达，见下 REG_NATIONAL_BLOCKED）
+REG_STATES = ("REG-NATIONAL", "REG-INTERNAL", "REG-NONE")
+# 页面/匿名面显示全称（RG-5：⛔ 简写「已登记」——仅 REG-NATIONAL 可用该字样）
+REG_STATE_DISPLAY = {
+    "REG-NATIONAL": "已登记（国家登记）",
+    "REG-INTERNAL": "内部登记（未接通国家登记）",
+    "REG-NONE": "未登记",
+}
+
 # 四条不公开负空间（写入拦截／读取兜底脱敏；命中只报类别，⛔ 不回显内容）
 _PUBLIC_SPACE_PATTERNS = [
     ("凭据密钥形态", re.compile(
@@ -79,14 +90,27 @@ def _record_view(r: M.OwnershipRecord) -> dict:
         "work_title": r.work_title, "owner_ref": r.owner_ref,
         "expression_form": r.expression_form, "source_lineage": r.source_lineage,
         "scene": r.scene, "note": r.note,
+        "evidence": getattr(r, "evidence", None),
+        "certificate_no": getattr(r, "certificate_no", None),
     })
     return {
         "record_id": r.record_id, "status": r.status,
         "jurisdiction_branch": r.jurisdiction_branch,
         "jurisdiction_index": JURISDICTION_BRANCHES.get(r.jurisdiction_branch),
+        "registration": {
+            "state": getattr(r, "registration_state", None),
+            "state_display": REG_STATE_DISPLAY.get(
+                getattr(r, "registration_state", None), "未登记"),
+            "third_party_effect": bool(getattr(r, "third_party_effect", False)),
+            "as_of": getattr(r, "as_of", None),
+            "evidence": redacted["evidence"],
+            "certificate_no": redacted["certificate_no"],
+        },
         "nca_ref": r.nca_ref, "data_provenance": r.data_provenance,
         "created_at": r.created_at, "updated_at": r.updated_at,
-        **redacted,
+        **{k: v for k, v in redacted.items()
+           if k in ("work_title", "owner_ref", "expression_form",
+                    "source_lineage", "scene", "note")},
     }
 
 
@@ -107,6 +131,17 @@ def ownership_rules(request: Request):
         "out_of_scope": "转让／许可属权利处分，⛔ 一期不做（归 8b 后续）；"
                         "所有权转让属交易合约，可备案存档（⛔ 非确权）",
         "non_public_four": ["内部编号", "凭据密钥", "自然人敏感信息", "负空间词面"],
+        "registration_states": [
+            {"state": k, "display": v} for k, v in REG_STATE_DISPLAY.items()],
+        "registration_rules": {
+            "rg1": "任一登记记录 state ∈ 三态（值域封闭）",
+            "rg2": "REG-INTERNAL ⟹ third_party_effect=false（不对抗第三人）",
+            "rg3": "REG-NATIONAL ⟹ 必携 certificate_no（建设期不受理国家登记）",
+            "rg4": "对外交易前置＝REG-NATIONAL",
+            "rg5": "页面⛔简写「已登记」——REG-INTERNAL 显全称「内部登记（未接通国家登记）」",
+            "as_of_evidence_required": "每态必带 as_of＋evidence",
+            "no_rewrite": "内部登记记录不回改；国家登记后追加 REG-NATIONAL 记录并指向前件",
+        },
         "authority": "《TDCA 注册登记制度》（V1.0-FROZEN）为唯一权威源——"
                      "本端只列名目与索引入口（/api/v1/regulations/index），"
                      "⛔ 不重写正文、⛔ 不复制另存",
@@ -133,6 +168,8 @@ def ownership_catalog(request: Request):
             "权属信息": r.work_title or "未提供",
             "授权信息": "本登记不载授权内容（授权登记另册）",
             "授权状态": r.status or "registered",
+            "登记态": REG_STATE_DISPLAY.get(
+                getattr(r, "registration_state", None), "未登记"),
             "获取方式": "公开登记状态可查 ≠ 已获授权（使用须另立授权登记）",
         }
         if _public_space_hits(fields):   # fail-closed：命中禁项整行不列（⛔回显命中内容）
@@ -143,10 +180,13 @@ def ownership_catalog(request: Request):
         "count": len(items),
         "items": items,
         "dropped_forbidden": dropped,
-        "public_fields": ["权属信息", "授权信息", "授权状态", "获取方式"],
+        "public_fields": ["权属信息", "授权信息", "授权状态", "登记态", "获取方式"],
+        "reg_states": [{"state": k, "display": v} for k, v in REG_STATE_DISPLAY.items()],
         "simulated": True,
-        "note": "匿名目录面：仅登记状态四字段；权利人引用（owner_ref）不入匿名面（fail-closed "
-                "从简）；获取方式≠已获授权；未登记者视为不存在"})
+        "note": "匿名目录面：仅登记状态五字段；登记态显全称（RG-5：内部登记显"
+                "「内部登记（未接通国家登记）」，⛔ 简写「已登记」）；权利人引用"
+                "（owner_ref）不入匿名面（fail-closed 从简）；"
+                "获取方式≠已获授权；未登记者视为不存在"})
 
 
 class RegisterIn(BaseModel):
@@ -158,6 +198,12 @@ class RegisterIn(BaseModel):
     jurisdiction_branch: str = "unspecified"
     scene: str = ""              # ⛔ 非必须
     note: str = ""
+    # MINPATH-001 登记三态（TDCA-STD-L1SI250-REGINTERNAL-001；每态必带 as_of＋evidence）
+    registration_state: str = "REG-INTERNAL"   # RG-1 值域封闭（三态之一）
+    third_party_effect: bool = False           # RG-2：REG-INTERNAL 必为 false
+    as_of: str = ""            # 效力基准日（缺省＝登记日）
+    evidence: str = ""         # 依据引用（必填；空 → 400 fail-closed）
+    certificate_no: str = ""   # RG-3：REG-NATIONAL 必携（建设期不受理，见端内守卫）
 
 
 @router.post("/register", status_code=201)
@@ -171,13 +217,30 @@ def ownership_register(req: RegisterIn, request: Request,
         raise HTTPException(400, "work_title 与 owner_ref 为必填（权属登记）")
     if not req.source_lineage.strip():
         raise HTTPException(400, "登记须载生成来源谱系 source_lineage（⛔ 不得空缺）")
+    # MINPATH-001 登记三态守卫（RG-1~RG-3；效力边界：建设期 ⛔ 国家登记）
+    if req.registration_state not in REG_STATES:
+        raise HTTPException(400, f"registration_state 须为 {'／'.join(REG_STATES)} 之一"
+                                 "（RG-1 值域封闭）")
+    if req.registration_state == "REG-INTERNAL" and req.third_party_effect:
+        raise HTTPException(400, "RG-2：内部登记（REG-INTERNAL）third_party_effect 必为 "
+                                 "false——内部登记不对抗第三人")
+    if req.registration_state == "REG-NATIONAL":
+        raise HTTPException(400, "建设期 ⛔ 受理国家登记（REG-NATIONAL）——国家登记机构"
+                                 "为外部依赖；开通后同一路径追加并须携 certificate_no"
+                                 "（RG-3）")
+    if req.registration_state == "REG-NONE" and req.third_party_effect:
+        raise HTTPException(400, "未登记（REG-NONE）不得声明对抗第三人效力")
+    if not req.evidence.strip():
+        raise HTTPException(400, "登记三态须带依据引用 evidence（⛔ 不得空缺）")
+    as_of = req.as_of.strip() or _utc()[:10]
     try:
         note_norm, _rb, rb_anomaly = rb_parse(req.note)
     except ValueError as e:
         raise HTTPException(400, str(e))
     fields = {"work_title": req.work_title, "owner_ref": req.owner_ref,
               "expression_form": req.expression_form, "source_lineage": req.source_lineage,
-              "scene": req.scene, "note": note_norm}
+              "scene": req.scene, "note": note_norm,
+              "evidence": req.evidence, "certificate_no": req.certificate_no}
     hits = _public_space_hits(fields)
     if hits:
         raise HTTPException(400, f"PUBLIC_SPACE_VIOLATION: 命中四条不公开负空间之 "
@@ -193,12 +256,28 @@ def ownership_register(req: RegisterIn, request: Request,
             jurisdiction_branch=req.jurisdiction_branch,
             source_lineage=req.source_lineage.strip(),
             scene=req.scene.strip() or None, note=note_norm.strip() or None,
-            status="registered", nca_ref=nca_ref, created_at=_utc(), updated_at=_utc()))
+            status="registered", nca_ref=nca_ref,
+            registration_state=req.registration_state,
+            third_party_effect=bool(req.third_party_effect),
+            as_of=as_of,
+            evidence=req.evidence.strip(),
+            certificate_no=req.certificate_no.strip() or None,
+            created_at=_utc(), updated_at=_utc()))
     payload = {
         "record_id": rid, "status": "registered", "nca_ref": nca_ref,
+        "registration": {
+            "state": req.registration_state,
+            "state_display": REG_STATE_DISPLAY[req.registration_state],
+            "third_party_effect": bool(req.third_party_effect),
+            "as_of": as_of,
+            "evidence": req.evidence.strip(),
+            "certificate_no": req.certificate_no.strip() or None,
+        },
         "simulated": True,
         "scene_recorded": bool(req.scene.strip()),
-        "note": "权属登记已入册（NCA 存证）；场景非必须——未载明不影响登记"}
+        "note": "权属登记已入册（NCA 存证；登记态＝"
+                f"{REG_STATE_DISPLAY[req.registration_state]}）；"
+                "场景非必须——未载明不影响登记"}
     if rb_anomaly:
         payload["rb_anomaly"] = rb_anomaly
     return _nca_watermark(payload)

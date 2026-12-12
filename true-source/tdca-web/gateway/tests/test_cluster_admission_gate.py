@@ -47,7 +47,8 @@ def _seed_contracted(u="cg-owner"):
     h = _register(u)
     ow = client.post("/api/v1/ownership/register",
                      json={"work_title": "闸门测试资产", "owner_ref": u,
-                           "source_lineage": "admission-gate 测试"}, headers=h)
+                           "source_lineage": "admission-gate 测试",
+                           "evidence": "测试依据-REGTHREE"}, headers=h)
     # basis: D2 2026-10-08开工令G-1~G-5·L0
     assert ow.status_code == 201, ow.text
     ar = client.post("/api/v1/authorization/register",
@@ -94,7 +95,8 @@ def test_g2_ownership_gates_403():
     other = _register("cg-other")
     ow_other = client.post("/api/v1/ownership/register",
                            json={"work_title": "他人资产", "owner_ref": "cg-other",
-                                 "source_lineage": "admission-gate 测试"},
+                                 "source_lineage": "admission-gate 测试",
+                                 "evidence": "测试依据-REGTHREE"},
                            headers=other)
     # basis: D2 2026-10-08开工令G-1~G-5·L0
     assert ow_other.status_code == 201
@@ -106,7 +108,8 @@ def test_g2_ownership_gates_403():
     # 已注销权属
     ow_c = client.post("/api/v1/ownership/register",
                        json={"work_title": "将注销资产", "owner_ref": "cg-owner",
-                             "source_lineage": "admission-gate 测试"}, headers=h)
+                             "source_lineage": "admission-gate 测试",
+                             "evidence": "测试依据-REGTHREE"}, headers=h)
     client.post("/api/v1/ownership/cancel",
                 json={"record_id": ow_c.json()["data"]["record_id"], "note": "测试注销"},
                 headers=h)

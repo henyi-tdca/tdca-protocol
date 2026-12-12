@@ -53,7 +53,8 @@ def _gates(uname, h):
     """备齐 G-2~G-5 成件，返回 (ownership_record_id, authorization_record_id)。"""
     ow = client.post("/api/v1/ownership/register",
                      json={"work_title": "链路断言测试资产", "owner_ref": uname,
-                           "source_lineage": "chain-assert-sup 测试"}, headers=h)
+                           "source_lineage": "chain-assert-sup 测试",
+                           "evidence": "测试依据-REGTHREE"}, headers=h)
     assert ow.status_code == 201, ow.text
     ar = client.post("/api/v1/authorization/register",
                      json={"asset_ref": "五族资产·测试", "grantee_ref": "被授权方·测试",

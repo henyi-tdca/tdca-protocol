@@ -40,7 +40,7 @@ def _rb_note(granted, retained, tail=""):
 
 def _or_body(**over):
     body = {"work_title": "权利束样例作品", "owner_ref": "rbtester01",
-            "source_lineage": "测试谱系"}
+            "source_lineage": "测试谱系", "evidence": "测试依据-REGTHREE"}
     body.update(over)
     return body
 

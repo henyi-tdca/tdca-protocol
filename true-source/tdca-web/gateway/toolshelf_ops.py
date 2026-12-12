@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from pathlib import Path  # noqa: E402  MINPATH-001：模块级 _load_overlay 用 Path（同 fix/searchfix-assert-realign 一字修复，双 PR 同改动可净并）
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
