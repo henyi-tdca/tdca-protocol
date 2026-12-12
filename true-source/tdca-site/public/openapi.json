@@ -72,6 +72,32 @@
         }
       }
     },
+    "/api/v1/audit/nca/{nca_id}": {
+      "get": {
+        "summary": "按存证编号取回单条：件体哈希、前序链、时间与数据性质（匿名只读）",
+        "responses": {
+          "200": {
+            "description": "该条全字段＋件体 sha256＋公开复算方法一句"
+          },
+          "404": {
+            "description": "该序号不在链上"
+          }
+        }
+      }
+    },
+    "/api/v1/audit/nca/{nca_id}/recalc": {
+      "get": {
+        "summary": "按公开方法对单条自行重算并比对在链值（匿名只读）",
+        "responses": {
+          "200": {
+            "description": "独立复算值与在链 rec_hash 一致即该条未被改写"
+          },
+          "404": {
+            "description": "该序号不在链上"
+          }
+        }
+      }
+    },
     "/api/v1/sandbox/sea-status": {
       "get": {
         "summary": "沙盒海状态（公开观察）",
