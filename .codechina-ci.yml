@@ -10,3 +10,10 @@ toolshelf-manual:
   stage: test
   script:
     - python tools/ci_toolshelf_manual_assert.py
+
+# PIPELINE-004 段D（2026-12-13，L1SI251）：ext-rules 机读→人读产出链断言——
+# 缺脚本/缺件/复算不符即 FAIL（exit 1）；⛔ 本 job 不自动覆写人读件（S-5 候裁）。
+ext-rules-md-gen:
+  stage: test
+  script:
+    - python tools/ext_rules_md_gen.py
