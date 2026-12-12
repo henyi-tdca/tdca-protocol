@@ -206,7 +206,8 @@ def test_admission_config_denied_then_admitted():
     # 备齐 G-2~G-5 成件（走站点登记端点）
     ow = client.post("/api/v1/ownership/register",
                      json={"work_title": "集群编排测试资产", "owner_ref": "cltester01",
-                           "source_lineage": "cluster 闸门测试"}, headers=h)
+                           "source_lineage": "cluster 闸门测试",
+                           "evidence": "测试依据-REGTHREE"}, headers=h)
     assert ow.status_code == 201, ow.text
     ar = client.post("/api/v1/authorization/register",
                      json={"asset_ref": "五族资产·测试", "grantee_ref": "被授权方·测试",

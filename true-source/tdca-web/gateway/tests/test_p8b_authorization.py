@@ -332,7 +332,8 @@ def test_p3_asset_ref_soft_warn_and_readback_flag():
     h = _auth("p8btester06")
     ro = client.post("/api/v1/ownership/register", json={
         "work_title": "P3 样例作品", "owner_ref": "p8btester06",
-        "source_lineage": "测试生成谱系"}, headers=h)
+        "source_lineage": "测试生成谱系",
+        "evidence": "测试依据-REGTHREE"}, headers=h)
     # basis: D2 P8b/A-24·L0
     assert ro.status_code == 201, ro.text
     or_id = ro.json()["data"]["record_id"]

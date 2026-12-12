@@ -31,6 +31,14 @@ interface RecordView {
   scene: string | null
   nca_ref: string
   data_provenance: string
+  registration?: {
+    state: string
+    state_display: string
+    third_party_effect: boolean
+    as_of: string
+    evidence: string | null
+    certificate_no: string | null
+  }
 }
 
 interface TimelineEvent {
@@ -73,6 +81,7 @@ export function OwnershipRegistryPage() {
   const [title, setTitle] = useState('')
   const [owner, setOwner] = useState('')
   const [lineage, setLineage] = useState('')
+  const [evidence, setEvidence] = useState('')
   const [branch, setBranch] = useState('unspecified')
   const [scene, setScene] = useState('')
   const [amendId, setAmendId] = useState('')
@@ -104,10 +113,13 @@ export function OwnershipRegistryPage() {
     const r = await api.post<{ record_id: string }>(
       '/api/v1/ownership/register',
       { work_title: title, owner_ref: owner, source_lineage: lineage,
-        jurisdiction_branch: branch, scene })
+        jurisdiction_branch: branch, scene,
+        registration_state: 'REG-INTERNAL', third_party_effect: false,
+        evidence })
     if (!r.ok) { setMsg(`登记失败：${r.reason}`); return }
-    setMsg(`已登记：${r.data.record_id}（场景非必须；未载明不影响登记）`)
-    setTitle(''); setOwner(''); setLineage(''); setScene('')
+    // RG-5：⛔ 简写「已登记」——内部登记显全称（MINPATH-001／TDCA-STD-L1SI250-REGINTERNAL-001）
+    setMsg(`内部登记（未接通国家登记）：${r.data.record_id}（场景非必须；未载明不影响登记）`)
+    setTitle(''); setOwner(''); setLineage(''); setScene(''); setEvidence('')
     void loadRecords()
   }
   const onAmend = async () => {
@@ -162,6 +174,8 @@ export function OwnershipRegistryPage() {
             onChange={(e) => setOwner(e.target.value)} />
           <input placeholder="生成来源谱系·必填（如：agent-001 × 场景写生 × 2026-10）" value={lineage}
             onChange={(e) => setLineage(e.target.value)} />
+          <input placeholder="登记依据·必填（引用编号，如自许可件号或 NCA 号）" value={evidence}
+            onChange={(e) => setEvidence(e.target.value)} />
           <select value={branch} onChange={(e) => setBranch(e.target.value)}
             aria-label="法域分支">
             <option value="unspecified">不预判法域</option>
@@ -200,6 +214,7 @@ export function OwnershipRegistryPage() {
                 <tr className="text-left text-gray-500">
                   <th className="py-1 pr-2">登记号</th>
                   <th className="py-1 pr-2">状态</th>
+                  <th className="py-1 pr-2">登记态</th>
                   {/* DEPLOY-002 步7：状态面列（读 /api/v1/state/asset 取单，DEPLOY-002 授权） */}
                   <th className="py-1 pr-2">状态面</th>
                   <th className="py-1 pr-2">登记对象</th>
@@ -221,6 +236,10 @@ export function OwnershipRegistryPage() {
                         {r.status === 'registered'
                           ? <span className="rounded bg-green-50 px-1.5 py-0.5 text-[10px] text-green-700">{STATUS_LABEL.registered}</span>
                           : <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] text-gray-400">{STATUS_LABEL[r.status] ?? r.status}</span>}
+                      </td>
+                      <td className="py-1 pr-2 whitespace-nowrap text-xs"
+                        data-testid={`or-regstate-${r.record_id}`}>
+                        {r.registration?.state_display ?? '—'}
                       </td>
                       <td className="py-1 pr-2" data-testid={`or-stateface-${r.record_id}`}>
                         <StateFaceBadge assetId={r.record_id} />
