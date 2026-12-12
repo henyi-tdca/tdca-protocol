@@ -204,9 +204,16 @@ class BridgeServer:
             headers["X-TDCA-Agent-Card"] = json.dumps(card, ensure_ascii=True)
         if contract:
             headers["X-TDCA-Contract"] = str(contract)
+        # ENG1-001 A件（MCP 层）：args 经 ensure_ascii=False 拼 JSON，含代理字符时
+        # 裸 .encode("utf-8") 在 Request 构造前抛 UnicodeEncodeError——用既有 JSON-RPC
+        # -32603 出口承载（⛔新建码、⛔replace）。
+        try:
+            payload = json.dumps(args, ensure_ascii=False).encode("utf-8")
+        except UnicodeEncodeError:
+            return self._err(rid, -32603, "invoke 参数含不可编码字符（代理字符），拒绝转发")
         req = urllib.request.Request(
             OFFICIAL_INVOKE_URL,
-            data=json.dumps(args, ensure_ascii=False).encode("utf-8"),
+            data=payload,
             headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=15) as resp:
@@ -214,11 +221,16 @@ class BridgeServer:
         except urllib.error.HTTPError as e:  # API 面 4xx/5xx：原样承载，不包传输错
             try:
                 payload = json.loads(e.read().decode("utf-8"))
+            except UnicodeDecodeError:
+                return self._err(rid, -32603, f"invoke upstream HTTP {e.code} 且错误体非 UTF-8")
             except Exception:
                 return self._err(rid, -32603, f"invoke upstream HTTP {e.code} 且无 JSON 体")
             return self._ok(rid, {"isError": e.code >= 400,
                                   "content": [{"type": "text",
                                                "text": json.dumps(payload, ensure_ascii=False)}]})
+        except UnicodeDecodeError:
+            # ENG1-001 A件（响应解析侧清扫）：upstream 响应体非 UTF-8 显式承接 -32603
+            return self._err(rid, -32603, "invoke upstream 响应体非 UTF-8")
         except Exception as e:
             return self._err(rid, -32603, f"invoke transport error: {e}")
         return self._ok(rid, {"content": [{"type": "text",

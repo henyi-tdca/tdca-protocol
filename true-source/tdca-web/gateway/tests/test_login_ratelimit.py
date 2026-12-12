@@ -44,8 +44,10 @@ def test_login_ratelimit_429_after_burst(_rate_limit_setup):
     """同一账号连续失败：前 3 次 401，第 4 次 429。"""
     for i in range(3):
         r = client.post(_URL, json={"username": "rl-burst", "password": f"wrong-{i}9x"})
+        # basis: D2 F-5小修件·L0
         assert r.status_code == 401, r.text[:200]
     r = client.post(_URL, json={"username": "rl-burst", "password": "wrong-99x"})
+    # basis: D2 F-5小修件·L0
     assert r.status_code == 429, r.text[:200]
 
 
@@ -54,8 +56,10 @@ def test_login_ratelimit_keyed_per_account(_rate_limit_setup):
     api_v1._LOGIN_MAX = 1
     client.post(_URL, json={"username": "rl-a", "password": "wrong1x9"})
     r_a2 = client.post(_URL, json={"username": "rl-a", "password": "wrong2x9"})
+    # basis: D2 F-5小修件·L0
     assert r_a2.status_code == 429, r_a2.text[:200]      # A 第二次失败即超限（阈值 1）
     r_b1 = client.post(_URL, json={"username": "rl-b", "password": "wrong1x9"})
+    # basis: D2 F-5小修件·L0
     assert r_b1.status_code == 401, r_b1.text[:200]      # B 独立预算，未受 A 影响
 
 
@@ -65,6 +69,7 @@ def test_login_success_not_counted(_rate_limit_setup):
     _mkuser("rl-ok")
     for _ in range(3):
         r = client.post(_URL, json={"username": "rl-ok", "password": "pw-rl-ok"})
+        # basis: D2 F-5小修件·L0
         assert r.status_code == 200, r.text[:200]
 
 
@@ -73,6 +78,9 @@ def test_login_ratelimit_message_fail_closed(_rate_limit_setup):
     api_v1._LOGIN_MAX = 1
     client.post(_URL, json={"username": "rl-msg", "password": "wrong1x9"})
     r = client.post(_URL, json={"username": "rl-msg", "password": "wrong2x9"})
+    # basis: D2 F-5小修件·L0
     assert r.status_code == 429
+    # basis: D2 F-5小修件·L0
     assert "登录尝试过于频繁" in r.json()["detail"]
+    # basis: D2 F-5小修件·L0
     assert "用户名或密码错误" not in r.json()["detail"]

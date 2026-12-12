@@ -1,28 +1,35 @@
 # ⭐ **TDCA 官方工具 ⭐ 使用手册**（⭐ 总册 ⭐ `V0.1-DRAFT` ⭐ ）
 
 > 件号：**`TDCA-MAN-TOOLS-001`** ｜ 版本：**`V0.1-DRAFT`** ｜ 日期：**`2026-11-05`**（+08）
-> 编制：**`Reasonix`**（智库）｜ 操作类型：**`Manual`**
+> 编制：**TDCA 智库侧** ｜ 操作类型：**`Manual`**
 > 性质: ⚠️ **草案 · 待验收 · 拟对外（⛔ 未生效 · ⛔ 未上站）**
 > 来处：⭐ 创始人 ⭐ 本框 ⭐ 选定 ——⭐ 形态 ⭐ 乙 ⭐ （⭐ 一本总册 ＋ ⭐ 九页速查 ⭐ ）／⭐ 起草 ⭐ 本侧 ⭐
-> 依据：内部缺口评估件（另册，⛔ 对外）§五 十节骨架
+> 依据：公开缺口评估结论（§五 十节骨架）
 
 ---
 
-## 一、⭐ 这是什么（⭐ 九包 ⭐ 一览 ⭐ ）
+## 一、⭐ 这是什么（⭐ 十三包 ⭐ 一览 ⭐ ）
 
 | ⭐ 包 | ⭐ 一句话 | ⭐ 依赖 | ⭐ 线上 |
 |---|---|---|---|
-| `tdca-microtax` ⭐ （`A-2` ⭐ ） | ⭐ 微交付税收计算（⭐ 调度税 ⭐ ／⭐ 交易费 ⭐ ／⭐ 净额 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ 同货架 ⭐ `A-3` ⭐ 环境 ⭐ | ✅ `64,278 B` |
-| `tdca-nsfl-compiler` ⭐ （`A-3` ⭐ ） | ⭐ 负空间语言词法与编译 | ⭐ 标准库 | ✅ `54,989 B` |
-| `tdca-cert-tool` ⭐ （`A-4` ⭐ ） | ⭐ 存证自检工具 | ⭐ 标准库 | ✅ `8,541 B` |
-| `tdca-call-rules` ⭐ （`A-5` ⭐ ） | ⭐ 商业调用规则引擎（⭐ 判定 ⭐ ／⭐ 税明细 ⭐ ） | ⭐ 标准库 | ✅ `12,128 B` |
-| `tdca-govtools` ⭐ （`A-1` ⭐ ） | ⭐ 治理工具七件（⭐ 见第五节 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ **`PyYAML`** ⭐ | ✅ `35,668 B` |
-| `tdca-legal-agent` ⭐ （`A-6` ⭐ ） | ⭐ 法务智能体（⭐ 冲突检测 ⭐ ／⭐ 负空间过滤 ⭐ ） | ⭐ **纯标准库** | ✅ `29,135 B` |
+| `tdca-microtax` ⭐ （`A-2` ⭐ ） | ⭐ 微交付税收计算（⭐ 调度税 ⭐ ／⭐ 交易费 ⭐ ／⭐ 净额 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ 同货架 ⭐ `A-3` ⭐ 环境 ⭐ | ✅ `62,136 B` |
+| `tdca-nsfl-compiler` ⭐ （`A-3` ⭐ ） | ⭐ 负空间语言词法与编译 | ⭐ 标准库 | ✅ `52,498 B`（v1.1 `73,879 B`） |
+| `tdca-cert-tool` ⭐ （`A-4` ⭐ ） | ⭐ 存证自检工具 | ⭐ 标准库 | ✅ `8,620 B` |
+| `tdca-call-rules` ⭐ （`A-5` ⭐ ） | ⭐ 商业调用规则引擎（⭐ 判定 ⭐ ／⭐ 税明细 ⭐ ） | ⭐ 标准库 | ✅ `10,894 B` |
+| `tdca-govtools` ⭐ （`A-1` ⭐ ） | ⭐ 治理工具七件（⭐ 见第五节 ⭐ ） | ⭐ 标准库 ⭐ ＋ ⭐ **`PyYAML`** ⭐ | ✅ `36,512 B` |
+| `tdca-legal-agent` ⭐ （`A-6` ⭐ ） | ⭐ 法务智能体（⭐ 冲突检测 ⭐ ／⭐ 负空间过滤 ⭐ ） | ⭐ **纯标准库** | ✅ `29,772 B` |
+| `tdca-connector` | ⭐ 适配器匹配辅助 ⭐ ＋ ⭐ COP 语料语义连接器 | ⭐ 标准库 ⭐ ＋ ⭐ **`PyYAML`** ⭐ | ✅ `17,700 B` |
+| `tdca-inverse-solver` | ⭐ 反函数求解器（⭐ 目标效用反推配置 ⭐ ） | ⭐ 标准库 | ✅ `13,957 B`（v1.4；v1.0~v1.3 并陈回退） |
+| `tdca-skills` | ⭐ 技能包（⭐ 在册对外 ⭐ `SKILL.md` ⭐ ） | ⭐ 纯文本 | ✅ `11,289 B` |
+| `tdca-templates` | ⭐ 表单等模板一包（⭐ 授权件／契约／六要素／治理记录 ⭐ ） | ⭐ 纯文本 | ✅ `34,000 B` |
 | ⭐ `tdca-mailbox-spec` | ⭐ 信箱协作协议（⭐ 规范 ⭐ ） | ⭐ 无 ⭐ （⭐ 纯文档 ⭐ ） | 📦 ⭐ 已出包待上架 |
 | ⭐ `tdca-mailbox-refimpl` | ⭐ 信箱协作参考实现（⭐ 五件 ⭐ ） | ⭐ **纯标准库** | 📦 ⭐ 同上 |
 | ⭐ `tdca-mailbox-bundle` | ⭐ 信箱协作一键起盘 | ⭐ **纯标准库** | 📦 ⭐ 同上 |
 
 ---
+
+
+> ⭐ 版本并陈与推荐 ⭐：`tdca-inverse-solver` ⭐ v1.0 ⭐ ~ ⭐ v1.4 ⭐ 五版并陈（⭐ 回退与对核可用旧版 ⭐ ）；⭐ **推荐 v1.4** ⭐（⭐ 最新熔断留痕与自测覆盖 ⭐ ，⭐ 新装请用最新 ⭐ ）。
 
 ## 二、⭐ 怎么拿到
 
@@ -75,17 +82,21 @@ sha256sum tdca-xxx-v1.0.zip | cut -c1-16 | tr 'a-f' 'A-F'
 ### ⭐ `A-2`~`A-6` ⭐ 一行
 
 ```
-A-2: from microtax import compute_taxes   # 输出 调度税/交易费/合计/净额
+A-2: from microtax.tax_calculator import MicroTaxCalculator   # calc.compute_taxes(delivery) → 调度税/交易费/合计/净额
 A-3: python -m nsfl_compiler <源文件>     # 词法 token 序列
 A-4: python cert_l1.py --help             # selfcheck / endpoint 两参
 A-5: python engine/call_rules_engine.py --caller u1 --scene s1 --value 1000 --tax 200
 A-6: from legal_agent.interface import LegalAgentInterface
+CONN: python selftest.py      # 连接器自测（匹配＋语义连接）
+INV:  python selftest.py      # 反解器自测（含无解熔断留痕路径）
+SKILLS: python selftest.py    # 技能包自测
+TPLS: python selftest.py      # 模板包自测
 ```
 
 ### ⭐ 信箱三包
 
 ```
-bundle: python _mailbox_init_v1.py --root ./mailbox    # 建五夹＋写样例＋自测
+bundle: python _mailbox_init_v1.py --mailbox-root ./mailbox    # 建五夹＋写样例＋自测
 refimpl: python _mailbox_ledger_v1.py --check --mailbox-root ./mailbox
          python _mailbox_drop_v1.py --file x.md --to TO-EXEC --mailbox-root ./mailbox
 ```
@@ -150,9 +161,9 @@ refimpl: python _mailbox_ledger_v1.py --check --mailbox-root ./mailbox
 
 ## ⭐ 边界（⭐ 本件 ⭐ 自身 ⭐ ）
 
-- ⚠️ ⭐ 草案 ⭐ · ⭐ 待验收 ⭐ · ⛔ 生效 ⛔ 上站 ⛔ 对外 ⭐。
+- ⚠️ ⭐ 草案 ⭐ · ⭐ 待验收 ⭐ · ⛔ 生效 ⛔ 上站 ⛔ 公开发布 ⭐。
 - ⭐ 九页 ⭐ `QUICKREF.md` ⭐ 与 ⭐ 随包挂载 ⭐ 另批 ⭐（⭐ 本件 ⭐ 只出总册 ⭐ ）⭐ 。
 
 ---
 
-*Reasonix · L1-SI-197 · Manual（工具总册 V0.1） · 2026-11-05（+08）*
+*TDCA 智库侧 · 工具总册 V0.1 · 2026-11-05（+08）*

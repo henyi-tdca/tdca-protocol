@@ -1,0 +1,32 @@
+{
+  "overlay": "toolshelf-catalog-face/1.0",
+  "generated": "2026-12-12",
+  "note": "匿名目录公开面整改（TOOLSHELF-D1/D3/D4）：净名（clean_name）／用途重写（用于…；不用于…）／类目收口（metric 度量·audit 审计）。键=目录现名；不含内部编号与凭据。",
+  "items": {
+    "制度函数编译器": {"clean_name": "制度函数编译器", "category": "compiler", "purpose": "用于将制度规则文本编译为可执行约束函数；不用于替代制度条文本身。"},
+    "约束解释器": {"clean_name": "约束解释器", "category": "other", "purpose": "用于对制度约束条目给出人读解释；不用于生成可执行代码。"},
+    "输出校验器": {"clean_name": "输出校验器", "category": "other", "purpose": "用于校验智能体输出是否满足制度约束；不用于制定或修改制度条文。"},
+    "链验器": {"clean_name": "链验器", "category": "audit", "purpose": "用于核验审计链各环节完整性（断链／重号）；不用于替代第三方审计。"},
+    "认知距离度量": {"clean_name": "认知距离度量", "category": "metric", "purpose": "用于度量两认知载体间认知距离；不用于评价真人能力。"},
+    "模糊距离度量": {"clean_name": "模糊距离度量", "category": "metric", "purpose": "用于在模糊刻画下度量距离；不用于精确数值结算。"},
+    "记账器": {"clean_name": "记账器", "category": "other", "purpose": "用于按制度口径登记资产与行为台账；不用于法定会计记账。"},
+    "工具统一入口": {"clean_name": "工具统一入口", "category": "other", "purpose": "用于按准入闸门分派调用各在架工具；不用于绕过准入闸门。"},
+    "认知对齐": {"clean_name": "认知对齐", "category": "other", "purpose": "用于度量并比对多主体认知偏差；不用于强制统一思想。"},
+    "一致性测试套件": {"clean_name": "一致性测试套件", "category": "audit", "purpose": "用于对协议实现做一致性测试；不用于生产数据初判。"},
+    "跨场景适配": {"clean_name": "跨场景适配", "category": "adapter", "purpose": "用于跨场景之制度与数据适配；不用于绕过场景约束。"},
+    "配置权计量": {"clean_name": "配置权计量", "category": "metric", "purpose": "用于计量配置权调用并出账（模拟态）；不用于真实资金划拨。"},
+    "流程编排": {"clean_name": "流程编排", "category": "other", "purpose": "用于编排多环节流程并留痕；不用于全自动无人工参与流程。"},
+    "知识图谱编译器": {"clean_name": "知识图谱编译器", "category": "compiler", "purpose": "用于将知识图谱编译为可查结构；不用于图谱内容审定。"},
+    "存证审计": {"clean_name": "存证审计", "category": "audit", "purpose": "用于把事件日志转为可核存证；不用于司法取证。"},
+    "通道桥接": {"clean_name": "通道桥接", "category": "adapter", "purpose": "用于桥接机器可读通道与外部调用；不用于开放无闸门外联。"},
+    "商户闭环": {"clean_name": "商户闭环", "category": "other", "purpose": "用于跑通商户侧闭环并出账（模拟态）；不用于真实结算。"},
+    "协作编排": {"clean_name": "协作编排", "category": "compiler", "purpose": "用于把协作语义编译为可核步骤；不用于替代人工协作判断。"},
+    "编码代理": {"clean_name": "编码代理", "category": "compiler", "purpose": "用于在制度约束下生成与登记代码；不用于无约束自动生成。"},
+    "效用价值评估": {"clean_name": "效用价值评估", "category": "metric", "purpose": "用于按制度口径评估资产效用；不用于市场定价。"},
+    "增值服务包": {"clean_name": "增值服务包", "category": "other", "purpose": "用于打包对外增值服务能力；不用于承诺服务效果。"},
+    "物联计量网关": {"clean_name": "物联计量网关", "category": "metric", "purpose": "用于接入设备数据流并计量；不用于设备控制指令下发。"},
+    "审计锚离线复算器": {"clean_name": "审计锚离线复算器", "category": "audit", "purpose": "用于第三方独立离线复算批锚与日锚并比对接口发布值；不用于在线决策。"},
+    "本地门禁一键跑法器": {"clean_name": "本地门禁一键跑法器", "category": "other", "purpose": "用于把工程测试在本地一键跑起并留痕（结果 JSON＋文本两态）；不用于替代 CI 强制门禁。"},
+    "数据新鲜度门": {"clean_name": "数据新鲜度门", "category": "metric", "purpose": "用于动态状态通道新鲜度判定与冻结决策（快照缺失／断流／超 SLA 即降级并标注 unverified）；不用于静态制度推理。"}
+  }
+}

@@ -36,8 +36,11 @@ class TestM2Prepay:
         d = _delivery_with_taxes(value=1000.0)
         adapter = TaxPrepayAdapter()
         record = adapter.prepay(d)
+        # basis: D2 M-2验收件·L0
         assert record.amount == 27.50
+        # basis: D2 M-2验收件·L0
         assert record.verify_semantic() is True
+        # basis: D2 M-2验收件·L0
         assert record.tax_breakdown["total"] == 27.50
 
     @pytest.mark.parametrize("value,royalty_base", [
@@ -51,7 +54,9 @@ class TestM2Prepay:
         d = _delivery_with_taxes(value=value, royalty_base=royalty_base)
         adapter = TaxPrepayAdapter()
         record = adapter.prepay(d)
+        # basis: D2 M-2验收件·L0
         assert record.amount == d.taxes["total"]
+        # basis: D2 M-2验收件·L0
         assert abs(record.amount - d.tax_total) < 1e-9
 
     def test_prepay_updates_delivery_state(self):
@@ -59,7 +64,9 @@ class TestM2Prepay:
         d = _delivery_with_taxes(value=500.0)
         adapter = TaxPrepayAdapter()
         record = adapter.prepay(d)
+        # basis: D2 M-2验收件·L0
         assert d.prepay_status == "PREPAID"
+        # basis: D2 M-2验收件·L0
         assert d.prepay_ref == record.transaction_id
 
     def test_prepay_semantics_distinct_from_budget_escrow(self):
@@ -67,7 +74,9 @@ class TestM2Prepay:
         record_fields = {f.name for f in TaxPrepayRecord.__dataclass_fields__.values()}
         # 预算 escrow（MOUEscrowVerifier）按 ratio×budget 分割；税款预缴按 amount=计税额
         # 语义差异由 verify_semantic（amount==total）强制——断言存在该语义校验
+        # basis: D2 M-2验收件·L0
         assert hasattr(TaxPrepayRecord, "verify_semantic")
+        # basis: D2 M-2验收件·L0
         assert "amount" in record_fields
 
     def test_escrow_isolation_no_withdraw(self):
@@ -75,6 +84,7 @@ class TestM2Prepay:
         adapter = TaxPrepayAdapter()
         withdraw_attrs = [a for a in dir(adapter) if any(
             k in a.lower() for k in ("withdraw", "transfer", "refund", "release"))]
+        # basis: D2 M-2验收件·L0
         assert withdraw_attrs == [], f"发现提款路径: {withdraw_attrs}"
 
     def test_simulated_flag_explicit(self):
@@ -82,6 +92,7 @@ class TestM2Prepay:
         d = _delivery_with_taxes(value=1000.0)
         adapter = TaxPrepayAdapter()
         record = adapter.prepay(d)
+        # basis: D2 M-2验收件·L0
         assert record.simulated is True
 
 
@@ -110,6 +121,7 @@ class TestM2Verify:
         d = _delivery_with_taxes(value=1000.0)
         adapter = TaxPrepayAdapter()
         record = adapter.prepay(d)
+        # basis: D2 M-2验收件·L0
         assert adapter.verify(record) is True
 
     def test_verify_tampered_amount_fails(self):
@@ -117,6 +129,7 @@ class TestM2Verify:
         adapter = TaxPrepayAdapter()
         record = adapter.prepay(d)
         record.amount = 999.99  # 篡改预缴额
+        # basis: D2 M-2验收件·L0
         assert adapter.verify(record) is False
 
     def test_verify_tampered_hash_fails(self):
@@ -124,6 +137,7 @@ class TestM2Verify:
         adapter = TaxPrepayAdapter()
         record = adapter.prepay(d)
         record.data_hash = "0" * 64
+        # basis: D2 M-2验收件·L0
         assert adapter.verify(record) is False
 
     def test_query_and_total(self):
@@ -132,7 +146,9 @@ class TestM2Verify:
         d2 = _delivery_with_taxes(value=2000.0)
         r1 = adapter.prepay(d1)
         adapter.prepay(d2)
+        # basis: D2 M-2验收件·L0
         assert adapter.get(r1.transaction_id) is r1
+        # basis: D2 M-2验收件·L0
         assert adapter.total_prepaid() == round(27.50 + 55.00, 2)  # 27.50 + (40+0+15)=55.00
 
     def test_tx_id_derived(self):
@@ -140,6 +156,7 @@ class TestM2Verify:
         d = _delivery_with_taxes(value=1000.0)
         adapter = TaxPrepayAdapter()
         record = adapter.prepay(d)
+        # basis: D2 M-2验收件·L0
         assert record.transaction_id == f"TAXPRE-{d.delivery_id}"
 
     def test_custom_escrow_account(self):
@@ -147,5 +164,7 @@ class TestM2Verify:
         d = _delivery_with_taxes(value=1000.0)
         adapter = TaxPrepayAdapter(escrow_account="TAX-ESCROW-TEST-002")
         record = adapter.prepay(d)
+        # basis: D2 M-2验收件·L0
         assert record.escrow_account == "TAX-ESCROW-TEST-002"
+        # basis: D2 M-2验收件·L0
         assert adapter.verify(record) is True

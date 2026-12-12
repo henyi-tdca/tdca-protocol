@@ -92,6 +92,28 @@
         }
       }
     },
+    "/api/v1/three-state/negative-space": {
+      "get": {
+        "summary": "负空间清单（公开）",
+        "description": "五类×三操作符十五格，逐格条款或理由＋依据；条款级清单不载词面，匿名只读。",
+        "responses": {
+          "200": {
+            "description": "负空间清单"
+          }
+        }
+      }
+    },
+    "/api/v1/three-state/sandbox": {
+      "get": {
+        "summary": "沙盒可行域（公开观察）",
+        "description": "可行域两源＋功能／安全／性能／合规四维分项，匿名只读。",
+        "responses": {
+          "200": {
+            "description": "沙盒可行域与四维分项"
+          }
+        }
+      }
+    },
     "/api/v1/notifier/mrcr-status": {
       "get": {
         "summary": "通告收发状态（公开）",

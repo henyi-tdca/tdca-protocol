@@ -23,12 +23,19 @@ class TestTaxOfficerOnDelivery:
     def test_full_pipeline(self):
         agent = TaxOfficerAgent(agent_id="TAX-OFFICER-TEST")
         out = agent.on_delivery(_d("MD-O1"))
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["agent_id"] == "TAX-OFFICER-TEST"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["taxes"]["total"] == 20.0          # 1000 × 2%
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["prepay"]["status"] == "PREPAID"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["prepay"]["tax_fact_recorded"] is True
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["ledger_event"] == "EVT-00000000"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert len(out["nca"]["watermark"]) == 16
+        # basis: D1 税务官编排行为为设计主张·L0
         assert agent.dashboard()["ledger_events"] == 1
 
     def test_fail_closed_path(self):
@@ -37,10 +44,15 @@ class TestTaxOfficerOnDelivery:
         d = _d("MD-FC1", tax_in=10.0, tax_out=10.0,
                event_type=TaxEventType.NCA_COMPOUND)   # total 95 > MOU 20
         out = agent.on_delivery(d)
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["prepay"]["status"] == "FAIL_CLOSED"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["prepay"]["tax_fact_recorded"] is True
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["regulatory"] == []
+        # basis: D1 税务官编排行为为设计主张·L0
         assert agent.dashboard()["fail_closed_count"] == 1
+        # basis: D1 税务官编排行为为设计主张·L0
         assert agent.dashboard()["total_tax_settled"] == "0"
 
     def test_fuse_path(self):
@@ -49,7 +61,9 @@ class TestTaxOfficerOnDelivery:
         d = _d("MD-FS1", event_type=TaxEventType.NEGATIVE_SPACE_FUSE,
                tax_in=0.0, tax_out=0.0)
         out = agent.on_delivery(d)
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["prepay"]["status"] == "FAIL_CLOSED"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert agent.dashboard()["fused_count"] == 1
 
 
@@ -60,11 +74,16 @@ class TestTaxOfficerDomain1:
         agent = TaxOfficerAgent()
         batch = [_d(f"MD-B{i}") for i in range(3)]
         out = agent.domain1_aggregate(batch)
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["count"] == 3
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["drift_verified"] is True
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["total_tax"] == "60.00"          # 3 × 20.00
         # 聚合后仍逐笔入账
+        # basis: D1 税务官编排行为为设计主张·L0
         assert agent.dashboard()["ledger_events"] == 3
+        # basis: D1 税务官编排行为为设计主张·L0
         assert agent.dashboard()["total_tax_settled"] == "60.00"
 
 
@@ -76,8 +95,11 @@ class TestTaxOfficerDomain2:
         d = _d("MD-D2-1")
         agent.on_delivery(d)
         out = agent.domain2_settle(d, ContractForm.ONE_TO_ONE)
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["settled"] is True
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["state"] == "settled"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert agent.dashboard()["settled_domain2"] == 1
 
     def test_offline_requires_completion(self):
@@ -86,6 +108,7 @@ class TestTaxOfficerDomain2:
         agent.on_delivery(d)
         # domain2_settle 内部 complete_offline → settle（线下完成路径）
         out = agent.domain2_settle(d, ContractForm.ONE_TO_ONE)
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["settled"] is True
 
     def test_settle_without_prepay_rejected(self):
@@ -104,10 +127,15 @@ class TestTaxOfficerDispute:
         d = _d("MD-DSP1")
         agent.on_delivery(d)
         out = agent.handle_dispute(d, "quality-dispute", at_fault_agent="agent-b")
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["verdict"] == "FAULT"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["utility_recorded"] is True
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["credit_measure"] == "bond_pledge"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert out["dispute_status"] == "credit_adjusted"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert agent.dashboard()["disputes"] == 1
 
 
@@ -119,17 +147,24 @@ class TestTaxOfficerReport:
         for i in range(5):
             agent.on_delivery(_d(f"MD-R{i}"))
         dash = agent.dashboard()
+        # basis: D1 税务官编排行为为设计主张·L0
         assert dash["total_deliveries"] == 5
+        # basis: D1 税务官编排行为为设计主张·L0
         assert dash["total_tax_settled"] == "100.00"     # 5 × 20
+        # basis: D1 税务官编排行为为设计主张·L0
         assert dash["avg_latency_ms"] < 10.0
+        # basis: D1 税务官编排行为为设计主张·L0
         assert dash["simulated"] is True
 
     def test_periodic_report_zero_report_tax(self):
         agent = TaxOfficerAgent()
         agent.on_delivery(_d("MD-RP1"))
         report = agent.periodic_report(0, 2 ** 40)
+        # basis: D1 税务官编排行为为设计主张·L0
         assert report["event_type"] == "periodic_report"
+        # basis: D1 税务官编排行为为设计主张·L0
         assert report["tax_amount"] == "0"               # 裁决③
+        # basis: D1 税务官编排行为为设计主张·L0
         assert report["mou_value"] == "20.00"
 
     def test_no_three_pool_split(self):
@@ -138,4 +173,5 @@ class TestTaxOfficerReport:
         dash = agent.dashboard()
         pool_keys = [k for k in dash if any(
             p in k for p in ("treasury", "social", "ecology", "pool"))]
+        # basis: D1 税务官编排行为为设计主张·L0
         assert pool_keys == []

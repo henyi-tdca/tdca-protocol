@@ -3,6 +3,9 @@
 // FC-ID: TDCA-FC-SITE-001 | 目标函数: MIGRATE 批1 — 构建时生成全站检索静态索引 JSON
 // 约束矩阵: L1SI206 MIGRATE-B1-001（检索整块迁产线 ⛔迁产物；条目 ≥549；三族覆盖；
 //   索引内容零内部编号；⛔ 不写回、⛔ 不改原文；产物落 public/search-index.json）
+// SEARCHFIX-002（L1SI249，2026-12-12，依 TDCA-HANDOFF-EXEC-L1SI249-SEARCHFIX-002 §二全裁）：
+//   补接入适配 18／法律原文 3／适用说明 5／外部规则 4 四段（total 应 1,284，fail-closed 硬断言）；
+//   ⛔ 改内容/族划分/公开题名；adapt JSON 件题名去扩展名、url/slug 保留 .json（公开端点同形实测）。
 // 算法谱系: 自旧版 scripts/build-search-index.mjs 移植（L1SI177 SITE-FIND-CODE-001 批3），
 //   排序/化名逐字保留（⛔ 不另写一套）；「栏目」源由旧版 PAGE_META 改为
 //   本树 App.tsx 静态路由 ∩ 题名录（未迁面不入索引，防死链）。
@@ -44,9 +47,13 @@ const OUT = join(OUT_DIR, 'search-index.json')
 // 键序须与白名单文件内族块顺序一致（解析器顺序向后找），故 help/ops-guides 在前。
 // NOTICEFAM-001（L1SI242，GSEQ-9943）：notice 族立族——源目录仍为 docs/regulations/
 //（另编非撤除·五件 physically 未移）；索引 url /docs/notice/<件> 与端点同形。
-const FAMILY_DIRS = { help: 'help', 'ops-guides': 'ops-guides', regulation: 'regulations', notice: 'regulations', whitepapers: 'whitepapers', papers: 'papers', 'cop-library': 'cop-library' }
-const FAMILY_LABEL = { help: '帮助', 'ops-guides': '操作指引', regulation: '制度', notice: '说明与通知', whitepapers: '白皮书', papers: '论文', 'cop-library': '素材' }
-const FAMILY_ORDER = ['帮助', '操作指引', '制度', '说明与通知', '白皮书', '论文', '素材', '术语', '栏目']
+const FAMILY_DIRS = { help: 'help', 'ops-guides': 'ops-guides', regulation: 'regulations', notice: 'regulations', whitepapers: 'whitepapers', papers: 'papers', 'cop-library': 'cop-library', adapt: 'adapt', laws: 'laws', 'law-notes': 'law-notes', 'ext-rules': 'ext-rules' }
+const FAMILY_LABEL = { help: '帮助', 'ops-guides': '操作指引', regulation: '制度', notice: '说明与通知', whitepapers: '白皮书', papers: '论文', 'cop-library': '素材', adapt: '接入适配', laws: '法律原文', 'law-notes': '适用说明', 'ext-rules': '外部规则' }
+// SEARCHFIX-002（L1SI249，依 TDCA-HANDOFF-EXEC-L1SI249-SEARCHFIX-002 §二全裁）：四新段照令序在尾。
+// 白名单字面键顺序（public_docs_ops.py）：help／ops-guides／whitepapers／papers／cop-library／
+// adapt／laws／law-notes／terms／ext-rules；readWhitelist 自前向后顺序找键，新四键在 cop-library
+// 之后与文件序一致（terms 不走族管线——registry 文件不入索引，术语段维持 151，候裁4）。
+const FAMILY_ORDER = ['帮助', '操作指引', '制度', '说明与通知', '白皮书', '论文', '素材', '术语', '栏目', '法律原文', '适用说明', '接入适配', '外部规则']
 
 // ---------------------------------------------------------------- 净名⟶盘名映射（制度族）
 // 来源逐字：NETNAME-001（A 档 41 ＋ 已净名）／NETNAME-002（B 档四件终名）；
@@ -511,6 +518,16 @@ for (const [famKey, items] of Object.entries(whitelist)) {
       }
     } else if (entry.endsWith('.yaml')) {
       meta = yamlEntry(text, entry)
+    } else if (entry.endsWith('.json')) {
+      // SEARCHFIX-002：adapt 族 12 件为 JSON（schema/字典/示例件）——题名取净文件名（去 .json），
+      // summary 置空（JSON 首行非人读句）；url/slug 保留 .json 与公开详情端点同形
+      // （实测 /api/site/docs/adapt/<名>.json 200）。正文仍全文入 body 供检索。
+      meta = {
+        title: pubName.replace(/\.json$/, ''),
+        summary: '',
+        nature: mdNature(text, famKey),
+        version: mdVersion(entry, text.slice(0, 4000)),
+      }
     } else {
       meta = {
         title: mdTitle(text.slice(0, 4000)) || pubName,
@@ -634,10 +651,26 @@ if (residual.length > 0) {
 const counts = {}
 for (const f of FAMILY_ORDER) counts[f] = entries.filter((e) => e.family === f).length
 
+// SEARCHFIX-002（L1SI249，依放行令 §二/§三 fail-closed）：四新段应入数与 total 硬断言——
+// 不符即构建失败（⛔ 半套产物）。
+// 2026-12-12 DRIFTFIX-001 回填七件法条入 ext-rules 白名单（4→11）后本断言未随行校准致 main 构建 fail-closed 阻断；
+// 此处照在册白名单实测随行校准：外部规则 4→11，total 1284→1291（+7），余三段不变。
+const EXPECTED_NEW_SEG_COUNTS = { 法律原文: 3, 适用说明: 5, 接入适配: 18, 外部规则: 11 }
+for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
+  if (counts[label] !== n) {
+    console.error(`✗ SEARCHFIX-002 应入数不符：${label} 实 ${counts[label]} ≠ 应 ${n}（fail-closed）`)
+    process.exit(1)
+  }
+}
+if (entries.length !== 1291) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1291（fail-closed）`)
+  process.exit(1)
+}
+
 // FRONTEND-PERF-001（L1SI207）：998KB 单件索引改「清单＋按族分段」按需装载。
 // search-index.json 退为清单（元数据＋分段目录，无 entries）；条目按族落 search-index.seg.*.json，
 // 素材族 290 条过大再对半两段；检索逻辑一字未改（装载侧合并后同源喂 searchEntries）。
-const SEG_FAMILY_KEY = { 帮助: 'help', 操作指引: 'ops-guides', 制度: 'regulation', '说明与通知': 'notice', 白皮书: 'whitepaper', 论文: 'paper', 素材: 'material', 术语: 'term', 栏目: 'column' }
+const SEG_FAMILY_KEY = { 帮助: 'help', 操作指引: 'ops-guides', 制度: 'regulation', '说明与通知': 'notice', 白皮书: 'whitepaper', 论文: 'paper', 素材: 'material', 术语: 'term', 栏目: 'column', 法律原文: 'laws', 适用说明: 'law-notes', 接入适配: 'adapt', 外部规则: 'ext-rules' }
 const SEG_PARTS = { 素材: 2 } // 最大族对半分段，单段 ≤ 全量 1/4
 
 const segments = []

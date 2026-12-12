@@ -84,6 +84,7 @@ def _mkuser(username: str, role: str = "viewer") -> str:
                          iterations=iters, role=role, created_at=_NOW))
     r = _client.post("/api/v1/auth/login",
                      json={"username": username, "password": f"pw-{username}"})
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 200, r.text[:200]
     return r.json()["data"]["token"]
 
@@ -95,13 +96,17 @@ def _h(token: str) -> dict:
 # ---- 断言 1：无 Session（未登录）→ 401（⛔403）----
 def test_aw1_anonymous_login_tier_401():
     r = tclient.post("/t/login-tier", json={})
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 401
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code != 403
 
 
 def test_aw1b_anonymous_operator_tier_401():
     r = tclient.post("/t/operator-tier", json={})
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 401
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code != 403
 
 
@@ -109,7 +114,9 @@ def test_aw1b_anonymous_operator_tier_401():
 def test_aw2_viewer_operator_tier_403_action_text():
     tok = _mkuser("aw-viewer-op", "viewer")
     r = tclient.post("/t/operator-tier", json={}, headers=_h(tok))
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 403
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert _ACTION_OP in r.json()["detail"]
 
 
@@ -117,6 +124,7 @@ def test_aw2_viewer_operator_tier_403_action_text():
 def test_aw3_operator_operator_tier_ok():
     tok = _mkuser("aw-operator", "operator")
     r = tclient.post("/t/operator-tier", json={}, headers=_h(tok))
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 200
 
 
@@ -126,6 +134,7 @@ def test_aw4_owner_match_ok():
     tok = _mkuser(u, "viewer")
     r = tclient.post("/t/owner-or-operator-tier",
                      json={"verdict_owner": u}, headers=_h(tok))
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 200
 
 
@@ -134,6 +143,7 @@ def test_aw5_owner_mismatch_403():
     tok = _mkuser("aw-owner-b", "viewer")
     r = tclient.post("/t/owner-or-operator-tier",
                      json={"verdict_owner": "aw-owner-a"}, headers=_h(tok))
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 403
 
 
@@ -141,14 +151,18 @@ def test_aw5_owner_mismatch_403():
 def test_aw6_founder_tier_operator_negative_403_action_text():
     tok = _mkuser("aw-operator-not-founder", "operator")   # 非 founder
     r = tclient.post("/t/founder-tier", json={}, headers=_h(tok))
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 403
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert _ACTION_FOUNDER in r.json()["detail"]
 
 
 def test_aw6b_founder_tier_viewer_negative_403():
     tok = _mkuser("aw-viewer-not-founder", "viewer")
     r = tclient.post("/t/founder-tier", json={}, headers=_h(tok))
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 403
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert _ACTION_FOUNDER in r.json()["detail"]
 
 
@@ -156,10 +170,12 @@ def test_aw6b_founder_tier_viewer_negative_403():
 def test_aw6c_founder_tier_founder_ok():
     tok = _mkuser("aw-founder", "founder")
     r = tclient.post("/t/founder-tier", json={}, headers=_h(tok))
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 200
 
 
 def test_aw0_login_tier_logged_in_ok():
     tok = _mkuser("aw-viewer-login", "viewer")
     r = tclient.post("/t/login-tier", json={}, headers=_h(tok))
+    # basis: D2 AUTHTEST-001+AMEND-1·L0
     assert r.status_code == 200

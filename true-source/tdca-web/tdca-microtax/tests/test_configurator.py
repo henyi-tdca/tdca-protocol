@@ -40,12 +40,18 @@ class TestS15Configure:
             enterer_bias=-0.5,
             target_scene_bias={"me": 0.5, "seller-X": -0.6},
             eco_spillover=2000.0)
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert result.full_cognition is True
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert result.cognition.taxation["tax_total"] == 200.0
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert result.cognition.taxation["mou_value"] == 5000.0
         # 配置匹配: me（互补）前置
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert result.top_candidate["subject_id"] == "me"
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert result.top_candidate["complementary"] is True
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert result.config_matches[0]["rank_hint"] == "preferred"
 
     def test_satisfaction_values_linked_from_cognition(self):
@@ -59,6 +65,7 @@ class TestS15Configure:
         # 目标场景主体满意解值 = 认知 positive_sum allocations 对应值
         allocs = result.cognition.positive_sum["allocations"]
         for m in result.config_matches:
+            # basis: D2 TDCA-TASK-ECOCOG-001·L0
             assert m["satisfaction_value"] == pytest.approx(
                 allocs.get(m["subject_id"], 0.0), abs=1e-6)
 
@@ -71,6 +78,7 @@ class TestS15Configure:
             target_scene_bias={"me": 0.5, "seller-X": -0.6},
             eco_spillover=2000.0)
         ids = [m["subject_id"] for m in result.config_matches]
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert ids == ["me", "seller-X"]
 
     def test_regulatory_fail_closed(self):
@@ -90,6 +98,8 @@ class TestS15Configure:
             enterer_bias=-0.5, target_scene_bias={"me": 0.5},
             eco_spillover=2000.0)
         d = result.to_dict()
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert set(d.keys()) == {"delivery_id", "cognition", "config_matches",
                                  "top_candidate", "full_cognition", "simulated"}
+        # basis: D2 TDCA-TASK-ECOCOG-001·L0
         assert d["simulated"] is True
