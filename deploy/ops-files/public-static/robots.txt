@@ -4,6 +4,24 @@ Disallow: /auth
 Disallow: /ops
 Disallow: /studio
 Disallow: /governance
+# ROBOTS-005（L1SI251，2026-12-13）：解 robots 与 openapi 自相矛盾——
+# 逐条放 openapi 已声明之只读面（最长匹配下显式 Allow 优先于下方 Disallow: /api/）。
+# 口径证据：仓内路由表 91 个写端点（POST/PUT/PATCH/DELETE）逐一核过，
+# /api/public/ 与 /api/v1/library/ 两个二级前缀下零写端点（全 GET 只读），故可对前缀放；
+# 其余只读路径一律逐条列，⛔ /api/v1/ 与 /api/site/ 整前缀（其下含写端点）。
 Allow: /api/public/
+Allow: /api/v1/announcements/list
+Allow: /api/v1/assets/five-orders
+Allow: /api/v1/attestation/history
+Allow: /api/v1/attestation/queue
+Allow: /api/v1/audit/ledger-public
+Allow: /api/v1/health
+Allow: /api/v1/knowledge/terms
+Allow: /api/v1/library/
+Allow: /api/v1/notifier/mrcr-status
+Allow: /api/v1/sandbox/sea-status
+Allow: /api/v1/three-state/negative-space
+Allow: /api/v1/three-state/sandbox
+Allow: /api/site/error-reports/count
 Disallow: /api/
 Sitemap: https://tdca.com.cn/sitemap.xml
