@@ -27,6 +27,25 @@ router = APIRouter(prefix="/api/v1/toolshelf", tags=["toolshelf"])
 # 匿名面脱敏：正则本体已并入单一真源 public_sanitize（TWO-001 B-1/B-2），此处仅保留别名
 _CATALOG_PURPOSE_LEN = 80
 
+# TOOLSHELF-D1/D3/D4：公开目录整改覆写层（净名／用途重写／类目收口）。
+# 单一事实源为本 JSON（在仓、随渠发布）；DB 仅存原始登记值。键=目录现名。
+import json as _json
+
+_CATEGORIES = ("compiler", "adapter", "template", "other", "metric", "audit")
+
+
+def _load_overlay() -> dict:
+    fpath = Path(__file__).resolve().parent / "toolshelf_catalog_overlay.json"
+    if not fpath.is_file():
+        return {}
+    try:
+        return _json.loads(fpath.read_text(encoding="utf-8")).get("items", {})
+    except Exception:  # noqa: BLE001 - 覆写层损坏时按原面呈现（fail-open 到原值，不造数）
+        return {}
+
+
+_OVERLAY = _load_overlay()
+
 
 def _one_line_purpose(description: str) -> str:
     """一句用途：取 description 首句（。！？!?换行截断），超 80 字截断。"""
@@ -48,9 +67,13 @@ def tool_catalog(request: Request):
     out = []
     for r in rows:
         purpose = _one_line_purpose(r.description)
+        ov = _OVERLAY.get(r.name or "", {})
+        if ov.get("purpose"):
+            purpose = ov["purpose"]
         if _CATALOG_SENSITIVE.search(r.name or "") or _CATALOG_SENSITIVE.search(purpose):
             continue
-        out.append({"name": r.name, "category": r.category, "purpose": purpose})
+        out.append({"name": r.name, "clean_name": ov.get("clean_name", r.name),
+                    "category": ov.get("category", r.category), "purpose": purpose})
     return _nca_watermark({
         "count": len(out),
         "tools": out,
@@ -60,12 +83,12 @@ def tool_catalog(request: Request):
 
 @router.get("/list")
 def tool_list(request: Request, category: str = ""):
-    """货架列表（可按类目过滤：compiler/adapter/template/other）。"""
+    """货架列表（可按类目过滤：compiler/adapter/template/other/metric/audit）。"""
     _require_session_user(request)
     with get_session() as s:
         q = s.query(M.ToolItem).order_by(M.ToolItem.created_at)
         if category:
-            if category not in ("compiler", "adapter", "template", "other"):
+            if category not in _CATEGORIES:
                 raise HTTPException(400, "category 过滤值非法")
             q = q.filter_by(category=category)
         rows = q.all()
@@ -82,7 +105,7 @@ def tool_list(request: Request, category: str = ""):
 class ToolRegister(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str
-    category: str = ""            # compiler/adapter/template/other
+    category: str = ""            # compiler/adapter/template/other/metric/audit
     description: str = ""
     version: str = ""
     requires_grant: bool = False
@@ -94,7 +117,7 @@ def tool_register(req: ToolRegister, request: Request,
     """工具上架（operator/founder；类目闭集机验；配置类如实标记）。"""
     if not req.name or not req.name.strip():
         raise HTTPException(400, "name 不得为空")
-    if req.category not in ("compiler", "adapter", "template", "other"):
+    if req.category not in _CATEGORIES:
         raise HTTPException(400, "category 须为 compiler / adapter / template / other")
     tid = f"TL-{uuid.uuid4().hex[:10]}"
     nca_ref = _nca_append("TOOL_REGISTER", user["username"],
@@ -118,6 +141,7 @@ def tool_register(req: ToolRegister, request: Request,
 # 两者分别标注来源，⛔ 不得合并成单一字样。
 # =====================================================================
 
+from pathlib import Path  # noqa: E402
 from pathlib import Path as _Path  # noqa: E402
 import re as _re  # noqa: E402
 

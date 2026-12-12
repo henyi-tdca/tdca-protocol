@@ -46,11 +46,11 @@ function ToolManualSection() {
         <a className="ml-1 text-blue-700 underline hover:bg-blue-50" href="/downloads/tdca-man-tools-v1.0.md">
           人读版 tdca-man-tools-v1.0.md
         </a>
-        （8,331 B · sha256 前 16 位 693BCE15C134F41A）｜
+        （9,600 B · sha256 前 16 位 C302F202369B80C8）｜
         <a className="ml-1 text-blue-700 underline hover:bg-blue-50" href="/downloads/tdca-man-tools-v1.0.yaml">
           机读版 tdca-man-tools-v1.0.yaml
         </a>
-        （9,480 B · 812CF890C448D8D2）
+        （12,360 B · sha256 前 16 位 4236A5DAD26E265C）
       </p>
       <details className="rounded-lg border border-gray-200 bg-white p-3">
         <summary className="cursor-pointer text-xs font-medium text-gray-700">人读版全文（站内可读）</summary>
