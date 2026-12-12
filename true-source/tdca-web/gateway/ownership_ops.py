@@ -92,6 +92,7 @@ def _record_view(r: M.OwnershipRecord) -> dict:
         "scene": r.scene, "note": r.note,
         "evidence": getattr(r, "evidence", None),
         "certificate_no": getattr(r, "certificate_no", None),
+        "rights_holder_full": getattr(r, "rights_holder_full", None),
     })
     return {
         "record_id": r.record_id, "status": r.status,
@@ -110,7 +111,8 @@ def _record_view(r: M.OwnershipRecord) -> dict:
         "created_at": r.created_at, "updated_at": r.updated_at,
         **{k: v for k, v in redacted.items()
            if k in ("work_title", "owner_ref", "expression_form",
-                    "source_lineage", "scene", "note")},
+                    "source_lineage", "scene", "note",
+                    "rights_holder_full")},
     }
 
 
@@ -391,6 +393,71 @@ def ownership_cancel(req: CancelIn, request: Request,
     return _nca_watermark({"record_id": row.record_id, "status": "cancelled",
                            "nca_ref": nca_ref, "simulated": True,
                            "note": "权属注销已登记（NCA 存证；记录留存为历史档案）"})
+
+
+# RIGHTHOLDER-002（2026-12-13，L1SI251）：权利人全称补记——在册裁定取值（TDCA-AMEND-L1SI250-CREATION-001
+# §二 权利人三类表；TDCA-HANDOFF-L1SI251-002 §四 P0-③）。值域封闭两全称：
+# 创世节点类＋理论著作类 → 恒益场景（厦门）数字经济研究院；工具与运营类 → 思为函数智能科技有限公司。
+# ⛔ 简写 ⛔ 自然人姓名；扩域须另案裁定。归类依据 source_lineage 之 _fam_of 族。
+_HOLDERS_ALLOWLIST = (
+    "恒益场景（厦门）数字经济研究院",
+    "思为函数智能科技有限公司",
+)
+
+
+class HolderBackfillIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    record_id: str
+    rights_holder_full: str
+
+
+@router.post("/holder-backfill")
+def ownership_holder_backfill(req: HolderBackfillIn, request: Request,
+                              user: dict = Depends(require_write_privilege("login"))):
+    """权利人全称补记（RIGHTHOLDER-002 甲案：只录不公开）。
+
+    只准「空→有」或「旧值→新值且旧值入 NCA 链」；cancelled 记录 409 不受理；
+    每次补记必写 NCA 链（action=OWNERSHIP_HOLDER_BACKFILL·
+    artifact_path=ownership:{record_id}）；旧值经 handshake_id 列入链留痕。
+    ⛔ 改 owner_ref（锁语义）⛔ 改历史字段原值（追加制）⛔ 匿名面返回该字段。
+    """
+    new = req.rights_holder_full.strip()
+    if new not in _HOLDERS_ALLOWLIST:
+        raise HTTPException(400, "rights_holder_full 须为在册两全称之一"
+                                 "（⛔ 简写／⛔ 自然人姓名／⛔ 域外自定）")
+    hits = _public_space_hits({"rights_holder_full": new})
+    if hits:
+        raise HTTPException(400, f"PUBLIC_SPACE_VIOLATION: 命中四条不公开负空间之 "
+                                 f"{'／'.join(hits)}——已 fail-closed 拦截（⛔ 内容不回显）")
+    with get_session() as s:
+        row = s.get(M.OwnershipRecord, req.record_id)
+    if row is None:
+        raise HTTPException(404, "record_id 不存在")
+    if row.status == "cancelled":
+        raise HTTPException(409, "该记录已注销——⛔ 不得补记（历史档案不回改）")
+    old = (row.rights_holder_full or "").strip() or None
+    if old == new:
+        return _nca_watermark({"record_id": row.record_id,
+                               "rights_holder_full": new, "changed": False,
+                               "simulated": True,
+                               "note": "权利人全称已在册，幂等返回（未重复写链）"})
+    # 旧值入链：_nca_append 无自由文本列，handshake_id（可空 Text）为本动作承载
+    # prev_holder 留痕之唯一可用列；空→有分支无旧值，保持 NULL（⛔ 造值）。
+    nca_ref = _nca_append(
+        "OWNERSHIP_HOLDER_BACKFILL", user["username"],
+        artifact_path=f"ownership:{row.record_id}",
+        handshake_id=(f"prev_holder={old}" if old else None))
+    with get_sessionmaker().begin() as s:
+        r = s.get(M.OwnershipRecord, req.record_id)
+        r.rights_holder_full = new
+        r.updated_at = _utc()
+    return _nca_watermark({"record_id": row.record_id,
+                           "rights_holder_full": new, "changed": True,
+                           "previous_present": bool(old),
+                           "nca_ref": nca_ref, "simulated": True,
+                           "note": ("权利人全称已补记（NCA 存证；旧值入链留痕）"
+                                    if old else
+                                    "权利人全称已补记（NCA 存证；空→有）")})
 
 
 @router.get("/query")

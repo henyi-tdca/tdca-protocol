@@ -170,13 +170,17 @@ def init_nca_fork_baseline() -> None:
 
 def _nca_append(action: str, actor: str, artifact_path: str = "", prov: str = "simulated",
                 subject_ref: str | None = None, authz_ref: str | None = None,
-                compare_result: str | None = None) -> str:
+                compare_result: str | None = None,
+                handshake_id: str | None = None) -> str:
     """写路径通用：向 nca_chain 追加一条存证（链式 prev_nca 自动取最新）。
 
     SMALL2-001 块 B（迁移 0018）：可选带举证三字段——subject_ref（主体脱敏形）、
     authz_ref（授权件编号）、compare_result（比对结论）。写端 fail-closed（C-1）：
     compare_result 非法值在写前即拒（值域封闭三值；库层另有 CHECK 双保险）；
     无源不传即 null，读端 fail-soft 如实显「本期无」（C-2）。⛔ 不回填历史行。
+    RIGHTHOLDER-002（2026-12-13）：handshake_id（可空 Text，公开重算口径本就含
+    此位）开放为可选参——补记类动作以 `prev_holder=…` 承载旧值入链留痕；
+    缺省 None，行为与既往逐字节一致（⛔ 不回填历史行）。
 
     NCA-ATOMIC-001 原子性整改（只防新断，不重接历史断链）：
       · 原始连接显式 BEGIN IMMEDIATE + BUSY 退避重试——"取尾号→落本行"成
@@ -222,14 +226,15 @@ def _nca_append(action: str, actor: str, artifact_path: str = "", prov: str = "s
                 detached = 1 if broken else 0
                 detach_reason = "missing_predecessor" if broken else None
             rh = rec_hash_of(nca_id, tail, action, actor, artifact_path,
-                             sha8, None, prov, ts)
+                             sha8, handshake_id, prov, ts)
             cur.execute(
                 "INSERT INTO nca_chain (nca_id, prev_nca, action, actor, artifact_path,"
-                " sha256_8, data_provenance, ts, rec_hash, prev_hash, anchor_ok,"
-                " detached, detach_reason, subject_ref, authz_ref, compare_result)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " sha256_8, handshake_id, data_provenance, ts, rec_hash, prev_hash,"
+                " anchor_ok, detached, detach_reason, subject_ref, authz_ref,"
+                " compare_result)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (nca_id, tail, action, actor, artifact_path or None, sha8,
-                 prov, ts, rh, prev_hash, 0, detached, detach_reason,
+                 handshake_id, prov, ts, rh, prev_hash, 0, detached, detach_reason,
                  subject_ref, authz_ref, compare_result))
             dbapi.commit()
             break
