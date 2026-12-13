@@ -169,6 +169,14 @@ export function HelpPage() {
         {/* 帮助族条目（动态，⛔ 不预置） */}
         <section data-testid="help-list">
           <h3 className="mb-2 text-sm font-semibold text-gray-800">帮助</h3>
+          {/* UXWRITE-B6KICK-006（L1SI253）：标尺一句——照令审定版逐字落页（⛔改写⛔扩写）；
+              前半月同义总令 §七、后半月照录否定句（SITE2-001 步D 同款「逐字⛔改字」先例） */}
+          <p
+            data-testid="help-ruler-line"
+            className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700"
+          >
+            可核的是动作，担责的是人——智能体所做之可核动作不等于人已担责
+          </p>
           {error && (
             <p data-testid="help-fail-closed" className="rounded bg-red-50 p-3 text-sm text-red-600">
               [fail-closed] 帮助族暂不可用：{error}
