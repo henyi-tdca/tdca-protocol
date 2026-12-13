@@ -56,6 +56,8 @@ const SITEMAP_ROUTES = [
   '/docs/ext-rules/TDCA政策全景目录（政策目录件·十二区）',
   // PAGEGROUP3-001（2026-12-12）：/node-net 入图 68→69（三源匿名实测在册·题述照 /nodes PageShell 实读）
   '/node-net',
+  // UXWRITE-B4KICK-005（L1SI253，2026-12-14）：B-4 教学演练独立路径入图 69→70（入口与教材目录并列·题述照页壳实读）
+  '/academy/drill',
 ]
 
 // ── 二、PAGE_META 真源直读（src/pages/PagesIndex.tsx，单一事实源，⛔手抄）──
@@ -125,7 +127,7 @@ const errors = []
 for (const r of SITEMAP_ROUTES) if (!meta.has(r)) errors.push(`缺 meta：${r}`)
 for (const p of meta.keys()) if (!SITEMAP_ROUTES.includes(p)) { /* PAGE_META 私域面（/me/* 等）不入 sitemap、不预渲染，登记即可 */ }
 if (!existsSync(shellPath)) errors.push('dist/index.html 不存在（须在 vite build 之后运行）')
-if (SITEMAP_ROUTES.length !== 69) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 69（68＋PAGEGROUP3-001：/node-net；变动须人工复核）`)
+if (SITEMAP_ROUTES.length !== 70) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 70（69＋UXWRITE-B4KICK-005：/academy/drill；变动须人工复核）`)
 if (errors.length) { console.error('预渲染对账失败：\n' + errors.join('\n')); process.exit(1) }
 
 // ── 五、生成：每条路由独立 title/description/og ──

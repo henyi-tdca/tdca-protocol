@@ -59,6 +59,7 @@ export const PAGE_META: PageMeta[] = [
   { path: '/help', title: '帮助与联系', layer: 'L0', dataSource: 'GET /api/site/docs/help（只读面）', permission: '公开', description: '站点帮助与官方联系入口；帮助族未入站则如实空栏（空栏为常态，不预置）。' },
   { path: '/negativespace', title: '负空间 · 什么不能做', layer: 'L0', dataSource: '静态文案（站内审定口径）', permission: '公开', description: 'TDCA 三空间之一：负空间管「什么不能做」——只讲原则与类别，是拒绝清单面向公众的说明面。' },
   { path: '/academy/outline', title: '教材目录（纲要）', layer: 'L0', dataSource: '静态文案（照贴）', permission: '公开', description: '商学院教材目录（纲要）：五卷 35 章编排（原文明载「章」），正文不入站。' },
+  { path: '/academy/drill', title: '教学演练', layer: 'L0', dataSource: '纯前端内存态（零接口调用·零落库）', permission: '公开', description: '商学院教学演练 · 供学员练习：条款识别、要素填写、驳回改稿三场景，章目录驱动跳转；记录只留本页内存，关闭即失。' },
   { path: '/start/three-questions', title: '三问向导 · 贡献前自述', layer: 'L0', dataSource: '纯前端表单（零接口调用）；提交功能待后端就绪', permission: '公开', description: '交素材前的三问：原创吗／用过 AI 吗／用在什么场景。系统只汇总成自述草稿，⛔ 代判；提交功能在建，如实标注。' },
   { path: '/verify', title: '怎么验证 · 5 分钟三件自查', layer: 'L0', dataSource: '匿名只读三件：/api/v1/audit/ledger-public ＋ /api/v1/ci/badge ＋ /api/v1/formal/conclusion/catalog', permission: '公开', description: '不注册 5 分钟三件自查全路径：公开账本 → 机验徽章 → 形式化清单；三个端点匿名只读：锚点摘要可复算，记录哈希可核对不可复算。' },
   { path: '/five-orders', title: '五序资产总览', layer: 'L0', dataSource: 'GET /api/v1/assets/five-orders（DB 实读）', permission: '公开', description: '五序资产池总览：效用权／配置权／NCA 资产／MOU 凭证／跨场景画像；真实资产待生态接入，本页只读展示，不含任何交易入口。' },
