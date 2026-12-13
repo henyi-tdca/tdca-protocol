@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """FIX-PR772-001 补正机验（TDCA-HANDOFF-EXEC-L1SI250-FIX-PR772-001）。
 
-匿名只读复算通道：
+匿名只读复算通道（B1NARROW-001-AMEND-2 收窄后）：
   - GET /api/v1/audit/nca/{nca_id}/recalc 无 Cookie 无 token 可读
-  - 只返非敏感五字段（件体 sha256/prev_nca/ts/data_nature/self_sha256_16）＋一行复算方法
-  - 按方法对返回值独立重算 == self_sha256_16
+  - 只返 nca_id/sha256/prev_nca/self_sha256_16＋一行复算方法（ts/data_nature/permission/
+    note/sha256_null_reason 已移出公开面）
+  - 按公开承诺式对库行五值独立重算 == self_sha256_16（响应不再含 ts/data_nature，
+    取值走库行，判据不变）
   - ⛔ 主体实名／⛔ 凭据／⛔ 内部路径：键值双重扫描零命中（S-1）
   - 未知序号 404（⛔ 臆造）；畸形输入 400
 """
@@ -38,10 +40,19 @@ def _reg(uname):
         "evidence": "SELFLIC-自许可件-测试依据"}, headers=_auth(uname))
 
 
-def _recompute(d):
-    s = "|".join([d["nca_id"] or "", d["prev_nca"] or "", d["sha256"] or "",
-                  d["ts"] or "", d["data_nature"] or ""])
+def _recompute(nca_id, prev_nca, sha256, ts, data_nature):
+    # AMEND-2 后响应不含 ts/data_nature——承诺式五值中的 ts/data_nature 取库行，
+    # sha256 取响应回填值（不可导得时为空串，同服务端口径）。
+    s = "|".join([nca_id or "", prev_nca or "", sha256 or "",
+                  ts or "", data_nature or ""])
     return hashlib.sha256(s.encode("utf-8")).hexdigest().upper()[:16]
+
+
+def _row5(nca_id):
+    """库行取承诺式所需的 ts/data_provenance（响应已不出此二字段）。"""
+    with get_session() as s:
+        row = s.get(M.NcaChain, nca_id)
+        return row.ts, row.data_provenance
 
 
 def test_anon_recalc_anonymous_ok_five_fields():
@@ -52,11 +63,10 @@ def test_anon_recalc_anonymous_ok_five_fields():
     v = client.get(f"/api/v1/audit/nca/{nca}/recalc")
     assert v.status_code == 200, v.text[:300]
     d = v.json()["data"]
-    for k in ("nca_id", "sha256", "prev_nca", "ts", "data_nature",
-              "self_sha256_16", "recalc_method"):
-        assert k in d, f"缺字段 {k}"
+    # AMEND-2 终表五键；收窄字段零残留
+    assert set(d.keys()) == {"nca_id", "sha256", "prev_nca",
+                             "self_sha256_16", "recalc_method"}, d.keys()
     assert d["nca_id"] == nca
-    assert d["data_nature"] in ("real", "simulated", "mixed")
     assert len(d["self_sha256_16"]) == 16
     assert "SHA256" in d["recalc_method"]
 
@@ -66,7 +76,9 @@ def test_anon_recalc_independent_recompute_matches():
     r = _reg("arec02")
     nca = r.json()["data"]["nca_ref"]
     d = client.get(f"/api/v1/audit/nca/{nca}/recalc").json()["data"]
-    assert _recompute(d) == d["self_sha256_16"], "独立复算 != self_sha256_16"
+    ts, prov = _row5(nca)
+    assert _recompute(d["nca_id"], d["prev_nca"], d["sha256"], ts,
+                      prov) == d["self_sha256_16"], "独立复算 != self_sha256_16"
 
 
 def test_anon_recalc_artifact_sha256_participates():
@@ -92,10 +104,12 @@ def test_anon_recalc_artifact_sha256_participates():
         ar_nca_id = row.nca_id
     d = client.get(f"/api/v1/audit/nca/{ar_nca_id}/recalc").json()["data"]
     assert d["sha256"] == sha_body
-    assert _recompute(d) == d["self_sha256_16"]
-    d2 = dict(d)
-    d2["sha256"] = hashlib.sha256(b"tampered").hexdigest()
-    assert _recompute(d2) != d["self_sha256_16"], "件体哈希改后承诺值应漂移"
+    ts, prov = _row5(ar_nca_id)
+    assert _recompute(d["nca_id"], d["prev_nca"], d["sha256"], ts,
+                      prov) == d["self_sha256_16"]
+    tampered = hashlib.sha256(b"tampered").hexdigest()
+    assert _recompute(d["nca_id"], d["prev_nca"], tampered, ts,
+                      prov) != d["self_sha256_16"], "件体哈希改后承诺值应漂移"
 
 
 def test_anon_recalc_s1_zero_sensitive():
