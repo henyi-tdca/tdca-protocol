@@ -4,7 +4,7 @@
 // 约束矩阵: TDCA-HANDOFF-EXEC-L1SI175-B26-001（6194·前五卡流水）＋ TDCA-HANDOFF-EXEC-L1SI175-B26-003（6206·后三剧本）
 //   口径照 TDCA-RULING-L1SI175-B26-002（6205）；积分面额照设计件 6146 §四；纯前端零后端
 //   （页内 useState，⛔ localStorage、⛔ 接口、⛔ 后端）
-// 红线: 五卡必带文案逐字；负余额即拦（提示语逐字「积分不足，去签到或做任务」）；
+// 红线: 五卡必带文案逐字；负演示结存即拦（提示语逐字「积分不足，去签到或做任务」）；
 //   ⛔ 任何金额字样（¥／￥／元／价格／档位／付费），单位只用「积分」；税率处必标「示例比例，⛔ 真实税率」；
 //   小数允许一位（120 × 2% = 2.4），⛔ 四舍五入成整数；单据复制为文本、不触发文件下载；
 //   S3 哈希用 crypto.subtle.digest('SHA-256') 真算，⛔ 写死假串，环境不支持须明示；锚四档照在册
@@ -14,14 +14,14 @@ import { useState } from 'react'
 import { PageShell } from '../components/PageShell'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
 
-/** 流水一条：八字段全值（流水号／时点／类型／来源或场景／变动值／变动后余额／关联 NCA 号／演练编号） */
+/** 流水一条：八字段全值（流水号／时点／类型／来源或场景／变动值／变动后演示结存／关联 NCA 号／演练编号） */
 interface Flow {
   no: string // SIM-FLOW-0001（四位序）
   time: string // YYYY-MM-DD HH:mm:ss +08
   type: '发放' | '消耗' | '不计量'
   scene: Scene
   delta: number // +10 / −30 / −2.4（全角减号展示）
-  after: number // 变动后余额
+  after: number // 变动后演示结存
   nca: string // SIM-NCA-0001（明标模拟）
   run: string // SIM-RUN-0001
 }
@@ -55,7 +55,7 @@ function ts08(d: Date): string {
 const RULES: { type: '发放' | '消耗' | '不计量'; scene: Scene; text: string }[] = [
   { type: '发放', scene: '签到', text: '签到 +10 积分／日（每日一次，断签不补）' },
   { type: '发放', scene: '任务', text: '做任务 +20 积分／件（每日 4 件）' },
-  { type: '发放', scene: '充值', text: '充值面额 100／500／1000，支持自定义面额（发放路径，非改余额）' },
+  { type: '发放', scene: '充值', text: '充值面额 100／500／1000，支持自定义面额（发放路径，非改演示结存）' },
   { type: '发放', scene: '交付', text: '演练完成 +50 积分／次（每日一次，三步走完才算；领取入口后续批次接入，本批只展示规则）' },
   { type: '消耗', scene: '交付', text: '模拟交付 −30 积分／件（剧本一 步 1 已开通）' },
   { type: '消耗', scene: '结算', text: '模拟结算额 120 积分（剧本一环销：乙 −120／甲 +120，已开通）' },
@@ -128,7 +128,7 @@ export function LabPage() {
     return f
   }
 
-  /** 负余额即拦：余额不足时出提示语，余额与流水都不动 */
+  /** 负演示结存即拦：演示结存不足时出提示语，演示结存与流水都不动 */
   function tryConsume(scene: Scene, cost: number): boolean {
     if (balance < cost) {
       setBlockMsg(BLOCK_MSG)
@@ -203,7 +203,7 @@ export function LabPage() {
       {
         ordNo: no2,
         kind: '税单',
-        text: [`模拟税单 ${no2}`, `演练编号 ${runNo}`, `计税基数 ${S1_SETTLE_AMOUNT} 积分`, `示例比例 ${TAX_RATIO_PCT}%（⛔ 真实税率）`, `税额 ${fmt(S1_TAX)} 积分（120 × 2% = 2.4）`, '演示，不涉真实资金与真实税'].join('\n'),
+        text: [`模拟税单 ${no2}`, `演练编号 ${runNo}`, `计税基数 ${S1_SETTLE_AMOUNT} 积分`, `示例比例 ${TAX_RATIO_PCT}%（⛔ 真实税率）`, `税额 ${fmt(S1_TAX)} 积分（120 × 2% = 2.4）`, '演示 · 不涉真实资金与真实税'].join('\n'),
       },
       {
         ordNo: no1,
@@ -313,12 +313,17 @@ export function LabPage() {
           本演示为单次会话，刷新即清空；不是你的资产，也不会保存
         </p>
 
-        {/* 拦截／提示语横幅（全页共用一处，负余额即拦逐字「积分不足，去签到或做任务」） */}
+        {/* 拦截／提示语横幅（全页共用一处，负演示结存即拦逐字「积分不足，去签到或做任务」） */}
         {blockMsg && (
           <p data-testid="lab-block-msg" className="rounded-lg border border-red-300 bg-red-50 p-2 text-center text-xs font-bold text-red-600">
             {blockMsg}
           </p>
         )}
+
+        {/* UXWRITE-010 处置2：五卡面保留加标注（逐字） */}
+        <p data-testid="lab-cards-phase2-badge" className="rounded-lg border border-slate-300 bg-slate-50 p-2 text-center text-xs font-semibold text-slate-600">
+          二期预留演示 · 现在只供了解，暂不开放操作
+        </p>
 
         {/* 卡 1：演示钱包（发放入口：签到／做任务） */}
         <section data-testid="lab-wallet" className="rounded-lg border border-gray-200 p-4">
@@ -326,10 +331,10 @@ export function LabPage() {
             演示钱包 <SimulatedBadge nature="simulated" />
           </h3>
           <p className="text-xs text-gray-700">
-            演示钱包：站内虚拟积分，不可提现、不可转让、不可兑人民币
+            演示钱包：站内虚拟积分，不可取出现金（取出不支持·仅演示）、不可转让、不可兑人民币
           </p>
           <p className="mt-2 text-xs text-gray-700">
-            当前余额：<strong data-testid="lab-balance" className="text-gray-900">{fmt(balance)}</strong> 积分
+            当前演示结存：<strong data-testid="lab-balance" className="text-gray-900">{fmt(balance)}</strong> 积分
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -349,10 +354,10 @@ export function LabPage() {
           </div>
           {checkinDone && <p className="mt-2 text-xs text-green-700">今日已签到 ✓（断签不补）</p>}
           <p className="mt-2 text-xs text-gray-500">流水号：{flows.find((f) => f.scene === '签到' || f.scene === '任务')?.no ?? '暂无，操作后生成'}</p>
-          <p className="mt-1 text-xs text-gray-500">演示，不涉真实资金与真实税</p>
+          <p className="mt-1 text-xs text-gray-500">演示 · 不涉真实资金与真实税</p>
         </section>
 
-        {/* 卡 2：模拟充值（发放路径：面额按钮＋自定义面额，非改余额） */}
+        {/* 卡 2：模拟充值（发放路径：面额按钮＋自定义面额，非改演示结存） */}
         <section data-testid="lab-topup" className="rounded-lg border border-gray-200 p-4">
           <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-900">
             模拟充值 <SimulatedBadge nature="simulated" />
@@ -390,9 +395,9 @@ export function LabPage() {
               加入
             </button>
           </div>
-          <p className="mt-2 text-xs text-gray-500">自定义面额（模拟）属发放路径，⛔ 改余额输入框</p>
+          <p className="mt-2 text-xs text-gray-500">自定义面额（模拟）属发放路径，⛔ 改演示结存输入框</p>
           <p className="mt-1 text-xs text-gray-500">流水号：{lastNo('充值')}</p>
-          <p className="mt-1 text-xs text-gray-500">演示，不涉真实资金与真实税</p>
+          <p className="mt-1 text-xs text-gray-500">演示 · 不涉真实资金与真实税</p>
         </section>
 
         {/* 卡 3：模拟结算（独立试流程；剧本 S1 的环销扣款见下方剧本区） */}
@@ -419,7 +424,7 @@ export function LabPage() {
             </p>
           )}
           <p className="mt-2 text-xs text-gray-500">流水号：{lastNo('结算')}</p>
-          <p className="mt-1 text-xs text-gray-500">演示，不涉真实资金与真实税</p>
+          <p className="mt-1 text-xs text-gray-500">演示 · 不涉真实资金与真实税</p>
         </section>
 
         {/* 卡 4：模拟计税（独立试算免费；剧本 S1 的 2.4 演算见下方剧本区） */}
@@ -450,7 +455,7 @@ export function LabPage() {
             </p>
           )}
           <p className="mt-2 text-xs text-gray-500">流水号：{lastNo('计税')}</p>
-          <p className="mt-1 text-xs text-gray-500">演示，不涉真实资金与真实税</p>
+          <p className="mt-1 text-xs text-gray-500">演示 · 不涉真实资金与真实税</p>
         </section>
 
         {/* 卡 5：模拟锚认证（速通路径 −20／次；剧本 S2 的等级＋三要素见下方剧本区） */}
@@ -473,7 +478,7 @@ export function LabPage() {
             </ul>
           )}
           <p className="mt-2 text-xs text-gray-500">流水号：{lastNo('锚认证')}</p>
-          <p className="mt-1 text-xs text-gray-500">演示，不涉真实资金与真实税</p>
+          <p className="mt-1 text-xs text-gray-500">演示 · 不涉真实资金与真实税</p>
         </section>
 
         {/* 积分面额规则表（照设计件 6146 与在册口径，面额一个字不改） */}
@@ -491,7 +496,7 @@ export function LabPage() {
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-gray-600">两条硬规矩：① 负余额即拦，提示语逐字「{BLOCK_MSG}」；② ⛔ 出「改余额」输入框。</p>
+          <p className="mt-2 text-xs text-gray-600">两条硬规矩：① 负演示结存即拦，提示语逐字「{BLOCK_MSG}」；② ⛔ 出「改演示结存」输入框。</p>
         </section>
 
         {/* 选剧本区：三段能走完的剧本（2.6-后新增，各 entry 可展开） */}
@@ -509,7 +514,7 @@ export function LabPage() {
               剧本一 · 交付 → 结算 → 计税（一条直线，四步走完）
             </summary>
             <div className="space-y-2 border-t border-gray-100 p-3 text-xs text-gray-700">
-              <p>① 甲把一件素材交付给乙（模拟）−30 积分 → ② 双方确认发起环销结算 +120 积分（乙 −120 为对侧模拟）→ ③ 按示例比例 {TAX_RATIO_PCT}% 演算调度税 −2.4 积分 → ④ 出模拟结算单＋模拟税单（单号可回查）。</p>
+              <p>① 甲把一件素材交付给乙（模拟）−30 积分 → ② 双方确认发起环销结算 +120 积分（乙 −120 为对侧模拟）→ ③ 按示例比例 {TAX_RATIO_PCT}% 演算调度税 −2.4 积分 → ④ 出模拟结算单＋模拟税单（单号请当场记下，本站不留存、事后无法回查）。</p>
               <p className="font-semibold text-amber-700">示例比例 {TAX_RATIO_PCT}%，⛔ 真实税率</p>
               <ol className="list-inside list-decimal space-y-1">
                 <li>
@@ -559,6 +564,9 @@ export function LabPage() {
               剧本二 · 通知机模拟锚认证（选等级＋设备／令牌／见证三要素）
             </summary>
             <div className="space-y-2 border-t border-gray-100 p-3 text-xs text-gray-700">
+              <p data-testid="lab-s2-phase2-badge" className="rounded border border-slate-300 bg-slate-50 p-1.5 text-center text-[11px] font-semibold text-slate-600">
+                二期预留演示 · 现在只供了解，暂不开放操作
+              </p>
               <p>
                 步 1 选锚等级（四档，照在册 TDCA-PUB-CORPUS-046 定名，档名以在册为准）→ 步 2 走模拟认证（设备／令牌／见证三要素，缺一即「模拟不通过＋原因」）→ 步 3 出模拟认证记录（SIMULATED＋三期换真根）。
               </p>
@@ -716,7 +724,7 @@ export function LabPage() {
                   <th className="border border-gray-200 px-2 py-1">类型</th>
                   <th className="border border-gray-200 px-2 py-1">来源或场景</th>
                   <th className="border border-gray-200 px-2 py-1">变动值</th>
-                  <th className="border border-gray-200 px-2 py-1">变动后余额</th>
+                  <th className="border border-gray-200 px-2 py-1">变动后演示结存</th>
                   <th className="border border-gray-200 px-2 py-1">关联 NCA 号</th>
                   <th className="border border-gray-200 px-2 py-1">演练编号</th>
                 </tr>
