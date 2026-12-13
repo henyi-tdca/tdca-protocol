@@ -12,6 +12,7 @@ import { HufModal } from '@/lib/huf-modal'
 import { api } from '@/lib/client'
 import { LifecycleTimeline, DetailPanel, NCAChain, ExportButton, type LifecycleNode } from '@/components/LifecycleDashboard/LifecycleDashboard'
 import { TopologyEngine, hashAgentId, type TopoData } from '@/lib/TopologyEngine'
+import { StudioCreateWizard } from '@/components/StudioCreateWizard'
 
 // ---- 生命周期六阶段（诞生→教育→沙盒→市场→化合衍生；F3 模拟数据）----
 const LIFECYCLE_NODES: LifecycleNode[] = [
@@ -93,6 +94,8 @@ export function StudioPage() {
       description="智能体全生命周期：诞生→教育→沙盒→出盒终裁（/attestation/meta）→市场→化合衍生。"
     >
       <div className="space-y-5">
+        {/* UXWRITE-004 B-2：创建收敛三步（选模板→填四要素→沙盒试跑；纯前端模拟跑） */}
+        <StudioCreateWizard />
         {/* 生命周期看板（复用 LifecycleDashboard + 时间轴动画增强） */}
         <section data-testid="studio-lifecycle" className="rounded-lg border border-gray-200 p-4">
           <div className="mb-2 flex items-center justify-between">

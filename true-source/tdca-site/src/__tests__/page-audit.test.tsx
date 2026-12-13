@@ -41,7 +41,7 @@ describe('F1 橱窗层页面接线 · 审计透明', () => {
     render(<AuditPage />)
     await waitFor(() => expect(screen.getByTestId('audit-ledger')).toBeInTheDocument())
     expect(screen.getByText('EV-001')).toBeInTheDocument()
-    // L1SI206：审计页新增公开存证自查块（自带查询按钮），无按钮断言收窄到账本块内
+    // L1SI206：审计页新增公开存证自查块（自带查询按钮），无按钮断言收窄至记录生成账本块内
     expect(within(screen.getByTestId('audit-ledger')).queryByRole('button')).not.toBeInTheDocument()
   })
 })

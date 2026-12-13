@@ -195,6 +195,24 @@ export function RegisterPage() {
           已有账号？<Link to="/auth" className="font-medium text-emerald-700 underline">去登录 →</Link>
         </div>
       </div>
+
+      {/* UXWRITE-010 B-1 示范件一（智库出·逐字呈现）：只展示不预填（硬约束②），两句原样显示（硬约束③） */}
+      <div data-testid="register-sample" className="mt-4 max-w-md rounded border border-slate-200 bg-slate-50 p-4">
+        <p data-testid="register-sample-intro" className="text-xs font-semibold text-slate-700">
+          这份是「个人或机构在站上注册并签约」的填法示例——照这样填，一次就能过
+        </p>
+        <pre data-testid="register-sample-body" className="mt-2 whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-slate-600">{`用户名（username）        ：chen-xiaoming-01
+口令（password）          ：示例口令（≥8 位、同时含字母与数字；⛔ 照抄本串）
+显示名（display_name）    ：陈小明（可留空）
+同意缔约（agree_contract）：☑ 我已阅读并同意《注册登记与缔约条款》
+条款版本（contract_version）：V1.0（页面自动带出·⛔ 手改）
+身份类型（identity_type） ：native（个人自建）
+锚定方式（anchor_kind）   ：暂不选择（可留空；日后可补）
+   锚定凭据（anchor_evidence_ref）：（留空·选了锚定方式才填）`}</pre>
+        <p data-testid="register-sample-note" className="mt-2 text-xs text-amber-700">
+          注册即缔约：勾选同意并提交后，你就是缔约方；口令牌只显示一次，请自己保存，本站不留存
+        </p>
+      </div>
     </PageShell>
   )
 }
