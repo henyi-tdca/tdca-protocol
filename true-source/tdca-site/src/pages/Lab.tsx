@@ -10,7 +10,7 @@
 //   S3 哈希用 crypto.subtle.digest('SHA-256') 真算，⛔ 写死假串，环境不支持须明示；锚四档照在册
 //   （TDCA-PUB-CORPUS-046：固锚级／移锚级／记名级／未达门槛）；零内部编号；会话限制句必写
 // =============================================================================
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { PageShell } from '../components/PageShell'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
 
@@ -106,6 +106,12 @@ export function LabPage() {
   const [s3Hash, setS3Hash] = useState('')
   const [s3Link, setS3Link] = useState('')
   const [s3Stage, setS3Stage] = useState<'idle' | 'generated' | 'verified' | 'unsupported'>('idle')
+
+  // ---------- B-5 模拟写（UXWRITE-B5KICK-007）：纯前端沙盒·零接口零落库零落链·不入线索池 ----------
+  const [b5Name, setB5Name] = useState('')
+  const [b5Brief, setB5Brief] = useState('')
+  const [b5Receipt, setB5Receipt] = useState<{ no: string; time: string } | null>(null)
+  const b5CountRef = useRef(0)
 
   function pushFlow(scene: Scene, delta: number, forceType?: '发放' | '消耗' | '不计量'): Flow {
     const nextFlow = flowSeq + 1
@@ -285,6 +291,15 @@ export function LabPage() {
   /** 每卡最新流水号；无操作显示「暂无，操作后生成」 */
   function lastNo(scene: Scene): string {
     return flows.find((f) => f.scene === scene)?.no ?? '暂无，操作后生成'
+  }
+
+  // B-5 模拟写提交：只进本页内存（零接口零落库零落链·不入线索池）；单号当场看，不留存、不可下载
+  function b5Submit() {
+    if (!b5Name.trim()) return
+    b5CountRef.current += 1
+    const no = `SIM-${String(b5CountRef.current).padStart(4, '0')}`
+    const time = new Date().toLocaleTimeString('zh-CN', { hour12: false })
+    setB5Receipt({ no, time })
   }
 
   const filtered = flows.filter(
@@ -684,6 +699,56 @@ export function LabPage() {
               <p className="text-[11px] text-gray-500">演示 · 不涉真实资金与真实税</p>
             </div>
           </details>
+        </section>
+
+        {/* UXWRITE-B5KICK-007（L1SI253）：B-5 模拟写——纯前端沙盒（端点隔离取「无写」法：零接口、零网络写） */}
+        <section data-testid="lab-b5" className="rounded-lg border border-gray-200 p-4">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-900">
+            模拟写（学习试手） <SimulatedBadge nature="simulated" />
+          </h3>
+          {/* 话术三句照 SIMZERO-001 §四／POOL-001 逐字（⛔改写） */}
+          <p data-testid="lab-b5-gate" className="mb-2 rounded border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-800">
+            本区只供学习试手：不留记录，退出即清，事后查不到
+          </p>
+          <p data-testid="lab-b5-nopool" className="mb-2 text-xs text-gray-600">
+            演练不产生任何提交，不入线索池
+          </p>
+          <p data-testid="lab-b5-rights" className="mb-3 text-xs font-semibold text-gray-700">
+            本次演练不产生权利
+          </p>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <input
+              data-testid="lab-b5-name"
+              value={b5Name}
+              onChange={(e) => setB5Name(e.target.value)}
+              placeholder="素材名（模拟写）"
+              className="w-40 rounded border border-gray-300 px-2 py-1 text-xs"
+            />
+            <input
+              data-testid="lab-b5-brief"
+              value={b5Brief}
+              onChange={(e) => setB5Brief(e.target.value)}
+              placeholder="一句简介（选填）"
+              className="w-56 rounded border border-gray-300 px-2 py-1 text-xs"
+            />
+            <button
+              data-testid="lab-b5-submit"
+              onClick={b5Submit}
+              disabled={!b5Name.trim()}
+              className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300"
+            >
+              模拟提交（只进本页内存）
+            </button>
+          </div>
+          {b5Receipt && (
+            <div data-testid="lab-b5-receipt" className="rounded border border-gray-200 bg-gray-50 p-2 text-xs text-gray-700">
+              <p>演练单号：{b5Receipt.no}（simulated）</p>
+              <p>时点：{b5Receipt.time}　素材名：{b5Name.trim()}{b5Brief.trim() ? `　简介：${b5Brief.trim()}` : ''}</p>
+              <p className="mt-1 font-semibold text-gray-800">单号当场看：不留存、不可下载、关闭即失；⛔ 下载 ⛔ 保存 ⛔ 生成文件</p>
+            </div>
+          )}
+          {/* 角标句：照 B-3KICK-001 核证单 §四-1 裁示以测试锚（中点版）为准；令面全角逗号版之误由智库更正件承载 */}
+          <p className="mt-2 text-[11px] text-gray-500">演示 · 不涉真实资金与真实税</p>
         </section>
 
         {/* 流水表：八字段全值；按类型／场景筛；导出＝复制为文本 */}
