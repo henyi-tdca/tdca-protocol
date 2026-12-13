@@ -199,6 +199,8 @@ const COLUMN_TITLES = {
   '/help': '帮助与联系',
   '/negativespace': '负空间 · 什么不能做',
   '/academy/outline': '教材目录（纲要）',
+  // UXWRITE-B4KICK-005（L1SI253）：B-4 教学演练题名照页壳实读入栏目索引
+  '/academy/drill': '教学演练',
   // 追平批B2（L1SI206-PARITY-B2）：五序资产／官方资产／系统健康／术语检索四面题名照旧版净名入栏目索引
   // （/ops/logs 两件为运维私域面 ⛔入索引——与上方 MIGRATE 批5 同红线）
   '/five-orders': '五序资产总览',
