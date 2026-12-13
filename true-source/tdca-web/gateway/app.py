@@ -161,6 +161,10 @@ if _os.environ.get("TDCA_AUDIT_ANCHOR_INTERNAL") == "1":
 from nca_public_ops import router as nca_public_router  # noqa: E402
 app.include_router(nca_public_router)
 
+# CHAINPUB-002（L1SI252，2026-12-13）：智库治理链公开面只读 API（跨链不同源，⛔ 与站侧 NCA 读口合并）
+from chain_public_ops import router as chain_public_router  # noqa: E402
+app.include_router(chain_public_router)
+
 # A-18: P7 站点运维端（/api/v1/ops/*——红线八项分类器；触碰升 DCD；上线 NCA 存证＋对账可回滚）
 from ops_ops import router as ops_ops_router  # noqa: E402
 app.include_router(ops_ops_router)
