@@ -204,7 +204,7 @@ export function RegisterPage() {
         <pre data-testid="register-sample-body" className="mt-2 whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-slate-600">{`用户名（username）        ：chen-xiaoming-01
 口令（password）          ：示例口令（≥8 位、同时含字母与数字；⛔ 照抄本串）
 显示名（display_name）    ：陈小明（可留空）
-同意缔约（agree_contract）：☑ 我已阅读并同意《注册登记与缔约条款》
+同意缔约（agree_contract）：☑ 我已阅读并同意《TDCA 缔约注册协议》
 条款版本（contract_version）：V1.0（页面自动带出·⛔ 手改）
 身份类型（identity_type） ：native（个人自建）
 锚定方式（anchor_kind）   ：暂不选择（可留空；日后可补）
