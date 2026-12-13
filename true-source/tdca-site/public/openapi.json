@@ -262,6 +262,61 @@
           }
         }
       }
+    },
+    "/api/public/registrations": {
+      "get": {
+        "summary": "内部权属登记公开列表（建设期）",
+        "description": "首批三族内部权属登记·匿名只读面；OR-G7-% 脱敏视图。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    "/api/public/registrations/{record_id}": {
+      "get": {
+        "summary": "内部权属登记单条详情（脱敏）",
+        "description": "匿名只读；逐字段脱敏（content_sha256_16／nca_ref 掩码）。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    "/api/public/registrations/{record_id}/evidence": {
+      "get": {
+        "summary": "内部权属登记证据包索引",
+        "description": "匿名只读；证据索引与指纹，不含原始材料。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    "/api/v1/market-sim/chains": {
+      "get": {
+        "summary": "沙盒最小链运行清单（匿名视图）",
+        "description": "匿名脱敏视图（SIMULATED；存证指针登录可见）；result 过滤 settled/denied。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    "/api/v1/regulations/index": {
+      "get": {
+        "summary": "规范索引区总目",
+        "description": "匿名只读；只列名目与在册状态，⛔ 不复制正文；未入册件依赖端点 503 fail-closed。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
     }
   }
 }
