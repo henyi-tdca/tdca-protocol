@@ -98,6 +98,42 @@
         }
       }
     },
+    "/api/v1/audit/chain-public": {
+      "get": {
+        "summary": "智库治理链公开面（只含件号、链字段与逐件哈希；匿名只读；since/until 按 gseq 过滤）",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "GSEQ-数字 形，含界"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "GSEQ-数字 形，含界"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "meta（含 records_digest_sha256 版本指纹）＋records；无参直返全件"
+          },
+          "400": {
+            "description": "since/until 形不合"
+          },
+          "404": {
+            "description": "公开面件不在位"
+          }
+        }
+      }
+    },
     "/api/v1/sandbox/sea-status": {
       "get": {
         "summary": "沙盒海状态（公开观察）",
