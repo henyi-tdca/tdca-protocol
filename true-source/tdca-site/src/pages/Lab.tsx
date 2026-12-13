@@ -90,7 +90,7 @@ export function LabPage() {
   const [typeFilter, setTypeFilter] = useState<'全部' | '发放' | '消耗' | '不计量'>('全部')
   const [sceneFilter, setSceneFilter] = useState<'全部' | Scene>('全部')
   const [exportNote, setExportNote] = useState('')
-  // 剧本一：交付 → 结算 → 计税（步 0~4）
+  // 剧本一：甲交付 → 双方确认 → 环销结算 → 演算调度税 → 出单（步 0~5，照 UXWRITE-B3KICK-004 五步）
   const [s1Step, setS1Step] = useState(0)
   const [s1Receipts, setS1Receipts] = useState<Receipt[]>([])
   const [s1CopyNote, setS1CopyNote] = useState('')
@@ -185,14 +185,19 @@ export function LabPage() {
     setS1Step(1)
   }
 
-  function s1Settle() {
-    pushFlow('结算', S1_SETTLE_AMOUNT, '发放') // 甲 +120；乙 −120 为对侧模拟，不入本方账本
+  /** 步 2：双方确认（乙确认收妥；只推进状态，不动演示结存） */
+  function s1Confirm() {
     setS1Step(2)
   }
 
-  function s1Tax() {
-    pushFlow('计税', -S1_TAX) // 甲 −2.4（示例比例，⛔ 真实税率）
+  function s1Settle() {
+    pushFlow('结算', S1_SETTLE_AMOUNT, '发放') // 甲 +120；乙 −120 为对侧模拟，不入本方账本
     setS1Step(3)
+  }
+
+  function s1Tax() {
+    pushFlow('计税', -S1_TAX) // 甲 −2.4（在册默认 2%，示例比例，⛔ 真实税率）
+    setS1Step(4)
   }
 
   function s1Issue() {
@@ -203,15 +208,15 @@ export function LabPage() {
       {
         ordNo: no2,
         kind: '税单',
-        text: [`模拟税单 ${no2}`, `演练编号 ${runNo}`, `计税基数 ${S1_SETTLE_AMOUNT} 积分`, `示例比例 ${TAX_RATIO_PCT}%（⛔ 真实税率）`, `税额 ${fmt(S1_TAX)} 积分（120 × 2% = 2.4）`, '演示 · 不涉真实资金与真实税'].join('\n'),
+        text: [`模拟税单 ${no2}`, `演练编号 ${runNo}`, `计税基数 演示值 ${S1_SETTLE_AMOUNT} 单位`, `调度税在册默认 ${TAX_RATIO_PCT}%（示例比例，⛔ 真实税率）`, `税额 演示值 ${fmt(S1_TAX)} 单位（120 × 2% = 2.4，一位小数，⛔ 四舍五入）`, '演示 · 不涉真实资金与真实税', '单号请当场记下：本站不留存、事后无法回查'].join('\n'),
       },
       {
         ordNo: no1,
         kind: '结算单',
-        text: [`模拟结算单 ${no1}`, `演练编号 ${runNo}`, `环销结算额 ${S1_SETTLE_AMOUNT} 积分（乙 −120／甲 +120，对侧为模拟）`, 'SIMULATED · 复制为文本，不触发文件下载'].join('\n'),
+        text: [`模拟结算单 ${no1}`, `演练编号 ${runNo}`, `环销结算额 演示值 ${S1_SETTLE_AMOUNT} 单位（乙 −120／甲 +120，对侧为模拟）`, 'SIMULATED · 复制为文本，不触发文件下载', '单号请当场记下：本站不留存、事后无法回查'].join('\n'),
       },
     ])
-    setS1Step(4)
+    setS1Step(5)
   }
 
   function copyReceipt(r: Receipt) {
@@ -508,38 +513,44 @@ export function LabPage() {
             三段剧本把「加积分 → 花积分 → 出单据 → 留痕」连成一条路；算法真、数据假。积分变动照常记入下方流水表。
           </p>
 
-          {/* 剧本 S1：交付 → 结算 → 计税（一条直线） */}
+          {/* 剧本 S1：交付 → 双方确认 → 结算 → 计税 → 出单（一条直线，五步；演算口径照 UXWRITE-B3KICK-004：演示值 N 单位） */}
           <details data-testid="lab-s1" className="mb-3 rounded-lg border border-gray-200">
             <summary className="cursor-pointer px-3 py-2 text-xs font-semibold text-gray-800">
-              剧本一 · 交付 → 结算 → 计税（一条直线，四步走完）
+              剧本一 · 交付 → 确认 → 结算 → 计税 → 出单（一条直线，五步走完）
             </summary>
             <div className="space-y-2 border-t border-gray-100 p-3 text-xs text-gray-700">
-              <p>① 甲把一件素材交付给乙（模拟）−30 积分 → ② 双方确认发起环销结算 +120 积分（乙 −120 为对侧模拟）→ ③ 按示例比例 {TAX_RATIO_PCT}% 演算调度税 −2.4 积分 → ④ 出模拟结算单＋模拟税单（单号请当场记下，本站不留存、事后无法回查）。</p>
-              <p className="font-semibold text-amber-700">示例比例 {TAX_RATIO_PCT}%，⛔ 真实税率</p>
+              <p>① 甲把一件素材「交付」给乙（模拟）−30 积分 → ② 双方确认 → ③ 发起环销结算（演示值 120 单位，乙 −120 为对侧模拟）→ ④ 按在册默认 {TAX_RATIO_PCT}% 演算调度税（演示值 2.4 单位）→ ⑤ 出模拟结算单＋模拟税单（单号请当场记下，本站不留存、事后无法回查）。</p>
+              <p className="font-semibold text-amber-700">在册默认 {TAX_RATIO_PCT}%，示例比例，⛔ 真实税率</p>
               <ol className="list-inside list-decimal space-y-1">
                 <li>
                   <button data-testid="lab-s1-deliver" onClick={s1Deliver} disabled={s1Step !== 0} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
-                    步 1 · 模拟交付给乙（−30 积分）
+                    步 1 · 甲把素材「交付」给乙（−30 积分，照在册规则）
                   </button>
-                  {s1Step >= 1 && <span className="ml-2 text-green-700">✓ 已交付，流水已记</span>}
+                  {s1Step >= 1 && <span className="ml-2 text-green-700">✓ 已交付，待双方确认</span>}
                 </li>
                 <li>
-                  <button data-testid="lab-s1-settle" onClick={s1Settle} disabled={s1Step !== 1} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
-                    步 2 · 双方确认并环销结算（+120 积分）
+                  <button data-testid="lab-s1-confirm" onClick={s1Confirm} disabled={s1Step !== 1} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
+                    步 2 · 双方确认（乙确认收妥）
                   </button>
-                  {s1Step >= 2 && <span className="ml-2 text-green-700">✓ 已结算（乙 −120 对侧模拟）</span>}
+                  {s1Step >= 2 && <span className="ml-2 text-green-700">✓ 双方已确认收妥</span>}
                 </li>
                 <li>
-                  <button data-testid="lab-s1-tax" onClick={s1Tax} disabled={s1Step !== 2} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
-                    步 3 · 演算调度税（120 × {TAX_RATIO_PCT}% = 2.4，−2.4 积分）
+                  <button data-testid="lab-s1-settle" onClick={s1Settle} disabled={s1Step !== 2} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
+                    步 3 · 发起环销结算（演示值 120 单位）
                   </button>
-                  {s1Step >= 3 && <span className="ml-2 text-green-700">✓ 已演算（一位小数，⛔ 四舍五入）</span>}
+                  {s1Step >= 3 && <span className="ml-2 text-green-700">✓ 已结算（乙 −120 对侧模拟）</span>}
                 </li>
                 <li>
-                  <button data-testid="lab-s1-issue" onClick={s1Issue} disabled={s1Step !== 3} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
-                    步 4 · 出模拟结算单＋模拟税单
+                  <button data-testid="lab-s1-tax" onClick={s1Tax} disabled={s1Step !== 3} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
+                    步 4 · 演算调度税（120 × {TAX_RATIO_PCT}% = 2.4，演示值 2.4 单位）
                   </button>
-                  {s1Step >= 4 && <span className="ml-2 text-green-700">✓ 两单已出，可复制</span>}
+                  {s1Step >= 4 && <span className="ml-2 text-green-700">✓ 已演算（一位小数，⛔ 四舍五入）</span>}
+                </li>
+                <li>
+                  <button data-testid="lab-s1-issue" onClick={s1Issue} disabled={s1Step !== 4} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
+                    步 5 · 出模拟结算单＋模拟税单
+                  </button>
+                  {s1Step >= 5 && <span className="ml-2 text-green-700">✓ 两单已出，可复制</span>}
                 </li>
               </ol>
               {s1Receipts.length > 0 && (
@@ -555,6 +566,7 @@ export function LabPage() {
                   {s1CopyNote && <p data-testid="lab-s1-copy-note" className="text-[11px] text-green-700">{s1CopyNote}</p>}
                 </div>
               )}
+              <p className="text-[11px] text-gray-500">演示 · 不涉真实资金与真实税</p>
             </div>
           </details>
 
@@ -617,6 +629,7 @@ export function LabPage() {
                   ))}
                 </ul>
               )}
+              <p className="text-[11px] text-gray-500">演示 · 不涉真实资金与真实税</p>
             </div>
           </details>
 
@@ -626,7 +639,7 @@ export function LabPage() {
               剧本三 · 跨域引用（接 NCA 两域一致，哈希真算）
             </summary>
             <div className="space-y-2 border-t border-gray-100 p-3 text-xs text-gray-700">
-              <p>步 1 私域沙盒生成一枚 NCA（simulated，有链位与自哈希）→ 步 2 交「件＋哈希」给公域，公域只读验 → 步 3 公域出「已验」标记（只引哈希，⛔ 搬内容）。哈希用浏览器内置 SHA-256 真算，⛔ 写死假串。</p>
+              <p>步 1 私域沙盒生成一枚模拟存证（simulated，有链位与自哈希）→ 步 2 交「件＋哈希」给公域 → 步 3 公域只读验哈希吻合 → 步 4 出「已验」标记（只引哈希，⛔ 搬内容）。哈希用浏览器内置 SHA-256 真算，⛔ 写死假串。</p>
               <p className="text-gray-500">哈希覆盖范围：件名＋换行＋正文（分隔符固定为换行一种；换件名即改哈希，消「同名异件」歧义）。</p>
               <div className="flex flex-wrap items-center gap-2">
                 <input
@@ -646,10 +659,10 @@ export function LabPage() {
               />
               <div className="flex flex-wrap gap-2">
                 <button data-testid="lab-s3-generate" onClick={s3Generate} className="rounded bg-gray-800 px-3 py-1 text-xs text-white">
-                  步 1 · 私域沙盒生成 NCA
+                  步 1 · 私域沙盒生成模拟存证
                 </button>
                 <button data-testid="lab-s3-verify" onClick={s3Verify} disabled={s3Stage === 'idle' || s3Stage === 'unsupported'} className="rounded bg-gray-800 px-3 py-1 text-xs text-white disabled:bg-gray-300">
-                  步 2 · 交给公域只读验
+                  步 2 · 交「件＋哈希」给公域只读验
                 </button>
               </div>
               {s3Stage === 'unsupported' && (
@@ -668,6 +681,7 @@ export function LabPage() {
                   </p>
                 </div>
               )}
+              <p className="text-[11px] text-gray-500">演示 · 不涉真实资金与真实税</p>
             </div>
           </details>
         </section>
