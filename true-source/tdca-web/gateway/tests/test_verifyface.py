@@ -59,12 +59,19 @@ def test_nca_view_anonymous_ok_and_fields():
     v = client.get(f"/api/v1/audit/nca/{nca}")   # 匿名（无 Authorization 头）
     assert v.status_code == 200, v.text[:300]
     d = v.json()["data"]
+    # B1NARROW-001-AMEND-2 字段终表：data 层只留件号/链字段/逐件哈希＋recalc_method
     assert d["nca_id"] == nca
     assert d["prev_nca"] in ("GENESIS",) or d["prev_nca"].startswith("NCA-")
-    assert d["ts"] and d["data_nature"] in ("real", "simulated", "mixed")
     assert d["rec_hash"] and len(d["rec_hash"]) == 16
+    assert d["prev_hash"] is not None
     assert "sha256(" in d["recalc_method"]
-    assert v.json()["data_nature"] == "real"
+    for removed in ("actor", "action", "artifact_path", "handshake_id", "ts",
+                    "data_nature", "subject_ref", "authz_ref", "compare_result",
+                    "permission", "note"):
+        assert removed not in d, f"收窄后仍出 {removed}"
+    # 信封层：保留 nca_watermark，移除 ts/data_nature
+    assert v.json()["nca_watermark"].startswith("sha256:")
+    assert "ts" not in v.json() and "data_nature" not in v.json()
 
 
 def test_nca_view_recalc_matches():
@@ -72,10 +79,14 @@ def test_nca_view_recalc_matches():
     r = _reg("vface02")
     nca = r.json()["data"]["nca_ref"]
     d = client.get(f"/api/v1/audit/nca/{nca}").json()["data"]
-    s = "|".join([d["nca_id"], d["prev_nca"] or "", d["action"], d["actor"],
-                  d["artifact_path"] or "", d["sha256_8"] or "",
-                  d["handshake_id"] or "", d["data_nature"], d["ts"]])
-    recomputed = hashlib.sha256(s.encode("utf-8")).hexdigest().upper()[:16]
+    # AMEND-2 后响应不含复算口径九字段（actor 等已移出公开面）——判据改为：
+    # 按公开口径（api_v1.rec_hash_of 逐字公开）对库行独立重算 == 端点 rec_hash。
+    with get_session() as s:
+        row = s.get(M.NcaChain, nca)
+        recomputed = api_v1.rec_hash_of(
+            row.nca_id, row.prev_nca, row.action, row.actor,
+            row.artifact_path, row.sha256_8, row.handshake_id,
+            row.data_provenance, row.ts)
     assert recomputed == d["rec_hash"], "独立复算 != 端点 rec_hash（行被改写或口径漂移）"
 
 

@@ -4,13 +4,15 @@
 # VERIFYFACE-001 第一项（L1SI250，2026-12-12）：NCA 公开查询/复算入口
 # 约束：只读；匿名可用（ riding /api/v1/audit 白名单面）；⛔ 暴露实名/凭据（S-1）
 # =============================================================================
-"""NCA 公开复算入口（VERIFYFACE-001 项 1）：审计可信＝第三方可独立复算。
+"""NCA 公开复算入口（VERIFYFACE-001 项 1；B1NARROW-001-AMEND-2 收窄）：审计可信＝第三方可独立复算。
 
-GET /api/v1/audit/nca/{nca_id} —— 按序号返 nca_chain 全字段
-（十三字段之外另给 ① 件体 sha256（可导得时）② prev_nca ③ ts ④ data_nature），
-并附单件复算方法一句：rec_hash 公开口径（api_v1.rec_hash_of 逐字公开）——
+GET /api/v1/audit/nca/{nca_id} —— 收窄后只返件号/链字段/逐件哈希＋recalc_method
+（rec_hash/prev_hash/anchor_ok/detached/detach_reason/sha256_8/件体 sha256 两组），
+recalc_method 逐字公开 rec_hash 公开口径：
 sha256('nca_id|prev_nca|action|actor|artifact_path|sha256_8|handshake_id|data_provenance|ts')
 取十六进制大写前 16 位，空值按空串；与端点返回 rec_hash 一致即「该行未被改写」。
+（AMEND-2 移除 action/actor/artifact_path/handshake_id/ts/data_nature/subject_ref/
+authz_ref/compare_result/permission/note 与信封 ts/data_nature。）
 
 S-1 自查：本面只读 nca_chain 库列——actor 为账号柄（非实名），subject_ref 库面
 已脱敏形（sha256(actor)[:12]），无凭据/密钥列；artifact_path 为件径非件体。
@@ -51,33 +53,29 @@ def nca_public_view(nca_id: str):
             artifact_sha256_16 = sha16
         else:
             artifact_sha256_16 = None
-    return _nca_watermark({
+    resp = _nca_watermark({
+        # B1NARROW-001-AMEND-2（L1SI252，2026-12-13）字段终表：只留件号/链字段/逐件哈希
+        # ＋recalc_method（FIX-PR772 既有对外承诺，S-3 之反面：有承诺者⛔删）；移除
+        # action/actor/artifact_path/handshake_id/ts/data_nature/subject_ref/authz_ref/
+        # compare_result/permission/note。
         "nca_id": row.nca_id,
         "prev_nca": row.prev_nca,
-        "action": row.action,
-        "actor": row.actor,
-        "artifact_path": row.artifact_path,
-        "sha256_8": row.sha256_8,
-        "handshake_id": row.handshake_id,
-        "data_nature": row.data_provenance,
-        "ts": row.ts,
         "rec_hash": row.rec_hash,
         "prev_hash": row.prev_hash,
         "anchor_ok": row.anchor_ok,
         "detached": row.detached,
         "detach_reason": row.detach_reason,
-        "subject_ref": row.subject_ref,
-        "authz_ref": row.authz_ref,
-        "compare_result": row.compare_result,
+        "sha256_8": row.sha256_8,
         "artifact_sha256": artifact_sha256,
         "artifact_sha256_16": artifact_sha256_16,
         "recalc_method": "sha256('nca_id|prev_nca|action|actor|artifact_path|sha256_8|"
                          "handshake_id|data_provenance|ts')→大写前16位；空值按空串；"
-                         "应等于 rec_hash（rec_hash_of 公开口径）",
-        "permission": "公开（匿名可用）",
-        "note": "VERIFYFACE-001 项1：十三字段之外给件体sha256/prev_nca/ts/data_nature；"
-                "件体sha256仅在可导得时给出（⛔ 造值）；actor为账号柄非实名"},
+                         "应等于 rec_hash（rec_hash_of 公开口径）"},
         nature="real")
+    # 信封层照终表：保留 nca_watermark（链字段），移除 ts/data_nature。
+    resp.pop("ts", None)
+    resp.pop("data_nature", None)
+    return resp
 
 
 # ── FIX-PR772-001 补正（L1SI250，2026-12-13）：匿名只读复算通道 ──
@@ -113,33 +111,25 @@ def nca_anon_recalc(nca_id: str):
         if row is None:
             raise HTTPException(404, "该 NCA 序号不在链上（⛔ 臆造、⛔ 猜测返回）")
         # 件体 sha256 导出（与公开查询面同口径）：artifact_path 内嵌 sha256:<16>
-        # 时回填 uploads 账本全哈希；不可导得时 ⛔ 造值，置 null 并给原因。
+        # 时回填 uploads 账本全哈希；不可导得时 ⛔ 造值，置 null（AMEND-2 收窄后
+        # sha256_null_reason 不再出响应，原因只留此注释）。
         artifact_sha256 = None
-        null_reason = None
         m = _SHA16_IN_PATH.search(row.artifact_path or "")
         if m:
             sha16 = m.group(1).upper()
             up = (s.query(M.UploadRecord)
                   .filter(M.UploadRecord.sha256_16 == sha16).first())
             artifact_sha256 = up.sha256 if up else None
-            if artifact_sha256 is None:
-                null_reason = "件体哈希未入 uploads 账本，不可导得（⛔ 造值）"
-        else:
-            null_reason = "该存证径不内嵌件体哈希，不可导得（⛔ 造值）"
         self16 = _self_sha256_16(row.nca_id, row.prev_nca, artifact_sha256,
                                  row.ts, row.data_provenance)
+    # B1NARROW-001-AMEND-2 字段终表：保留 nca_id/prev_nca/sha256/self_sha256_16/
+    # recalc_method（FIX-PR772 对外承诺，⛔删）；移除 ts/data_nature/permission/note
+    # 及 sha256_null_reason（收窄后响应只含终表五键）。
     body = {
         "nca_id": row.nca_id,
         "sha256": artifact_sha256,
         "prev_nca": row.prev_nca,
-        "ts": row.ts,
-        "data_nature": row.data_provenance,
         "self_sha256_16": self16,
         "recalc_method": _RECALC_METHOD,
-        "permission": "公开（匿名只读）",
-        "note": "FIX-PR772-001：只返非敏感五字段＋一行复算方法；"
-                "⛔ 主体实名／⛔ 凭据／⛔ 内部路径（S-1 自查零暴露）",
     }
-    if null_reason:
-        body["sha256_null_reason"] = null_reason
     return _nca_watermark(body, nature="real")

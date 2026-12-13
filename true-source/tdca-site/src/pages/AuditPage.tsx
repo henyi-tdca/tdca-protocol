@@ -13,9 +13,11 @@ import { SimulatedBadge } from '@/lib/SimulatedBadge'
 const SELFCHECK_DISCLAIMER =
   '本查询可证：该条记录存在于台账，且其内容与写入时一致；台账当日形态与公开锚一致。历史各日是否被改写，取决于每日锚是否连续可核。'
 
+// B1NARROW-001-AMEND-2（L1SI252，2026-12-13）：公开面收窄——行只留件号/链字段/逐件哈希；
+// 金额与时间戳移出公开面（金额依件号另查，另案）。
 interface LedgerData {
-  events: { event_id: string; type: string; ts: string; amount: string }[]
-  items?: { event_id: string; type: string; ts: string; amount: string }[]
+  events: { event_id: string; type: string; rec_hash: string; prev_hash: string }[]
+  items?: { event_id: string; type: string; rec_hash: string; prev_hash: string }[]
   total: number
   note: string
 }
@@ -155,15 +157,15 @@ export function AuditPage() {
         <div data-testid="audit-ledger" className="space-y-3">
           <div className="flex items-center gap-2 text-xs text-gray-500">
             公共账本（只读，BV-3）：共 {data.total} 条 <SimulatedBadge nature={nature ?? 'simulated'} />
+            <span className="block">本页只列件号、链字段与哈希；金额不公开</span>
           </div>
           {(data.items ?? data.events).length === 0 && <p className="text-sm text-gray-400">暂无账本事件（模拟态）</p>}
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
-                <th className="py-1.5">event_id</th>
+                <th className="py-1.5">事件号</th>
                 <th className="py-1.5">类型</th>
-                <th className="py-1.5">金额</th>
-                <th className="py-1.5">时间戳</th>
+                <th className="py-1.5">哈希</th>
               </tr>
             </thead>
             <tbody>
@@ -171,8 +173,7 @@ export function AuditPage() {
                 <tr key={e.event_id} data-event={e.event_id} className="border-b border-gray-100">
                   <td className="py-1.5 font-mono text-xs text-gray-700">{e.event_id}</td>
                   <td className="py-1.5 text-xs text-gray-600">{e.type}</td>
-                  <td className="py-1.5 text-xs text-gray-600">{e.amount}</td>
-                  <td className="py-1.5 font-mono text-[10px] text-gray-400">{e.ts}</td>
+                  <td className="py-1.5 font-mono text-[10px] text-gray-400" title={e.rec_hash}>{e.rec_hash ? e.rec_hash.slice(0, 8) : '—'}</td>
                 </tr>
               ))}
             </tbody>

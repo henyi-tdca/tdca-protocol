@@ -35,9 +35,17 @@ _NOW = "2026-08-21T00:00:00Z"
 
 
 def _add_event(eid, ts, amount=100):
+    # B1NARROW-001-AMEND-2：公开面行须由同链取 rec_hash/prev_hash（S-4 ⛔编造）——
+    # 测试事件须挂同链行，否则 ledger-public 按规约 500 停手。
     with get_sessionmaker().begin() as s:
+        s.add(M.NcaChain(
+            nca_id=f"NCA-T-{eid}", prev_nca="GENESIS", action="dispatch_tax",
+            actor="AGENT-A", artifact_path=None, sha256_8=None, handshake_id=None,
+            data_provenance="simulated", ts=ts,
+            rec_hash=hashlib.sha256(eid.encode()).hexdigest().upper()[:16],
+            prev_hash="", anchor_ok=1, detached=0))
         s.add(M.TaxEvent(event_id=eid, type="dispatch_tax", agent_id="AGENT-A",
-                         call_id="CALL-A", amount=amount, ts=ts,
+                         call_id="CALL-A", amount=amount, ts=ts, nca_ref=f"NCA-T-{eid}",
                          data_provenance="simulated"))
 
 
@@ -45,6 +53,9 @@ def _clean(prefix):
     with get_sessionmaker().begin() as s:
         for r in s.query(M.TaxEvent).all():
             if r.event_id.startswith(prefix):
+                s.delete(r)
+        for r in s.query(M.NcaChain).all():
+            if r.nca_id.startswith(f"NCA-T-{prefix}"):
                 s.delete(r)
         for r in s.query(M.AuditDayAnchor).all():
             if r.date.startswith("2026-08-2"):
