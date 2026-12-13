@@ -657,6 +657,7 @@ for (const f of FAMILY_ORDER) counts[f] = entries.filter((e) => e.family === f).
 // 不符即构建失败（⛔ 半套产物）。
 // 2026-12-12 DRIFTFIX-001 回填七件法条入 ext-rules 白名单（4→11）后本断言未随行校准致 main 构建 fail-closed 阻断；
 // 此处照在册白名单实测随行校准：外部规则 4→11，total 1284→1291（+7），余三段不变。
+// UXWRITE-B4KICK-005（L1SI253，2026-12-14）：栏目页 /academy/drill 教学演练入索引，total 1291→1292（+1），四新段不变。
 const EXPECTED_NEW_SEG_COUNTS = { 法律原文: 3, 适用说明: 5, 接入适配: 18, 外部规则: 11 }
 for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
   if (counts[label] !== n) {
@@ -664,8 +665,8 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
     process.exit(1)
   }
 }
-if (entries.length !== 1291) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1291（fail-closed）`)
+if (entries.length !== 1292) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1292（fail-closed）`)
   process.exit(1)
 }
 
