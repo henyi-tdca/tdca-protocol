@@ -150,7 +150,8 @@ def test_s12_toolshelf_catalog_anonymous(_seed):
     tools = r.json()["data"]["tools"]
     assert len(tools) == 1            # TL-B1TEST-02 描述含凭据措辞 → 整件不列
     row = tools[0]
-    assert set(row.keys()) == {"name", "category", "purpose"}
+    assert set(row.keys()) == {"name", "clean_name", "category", "purpose"}
+    # clean_name 入键集：TOOLSHELF-D 目录收口公开面用净名展示（b1d51211，在册本来之由）
     assert row["name"] == "NSFL 编译器"
     assert row["purpose"] == "将 NSFL 源编译为可执行目标"   # 首句截断，第二句不返
     assert "tool_id" not in row and "nca_ref" not in row and "version" not in row
