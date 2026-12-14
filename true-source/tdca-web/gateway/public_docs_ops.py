@@ -25,7 +25,7 @@ import threading
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from error_codes import with_code  # L1SI153 段一：拒绝体仅增设 code 字段
@@ -1494,3 +1494,19 @@ def alias_docs_family(family: str, request: Request):
 @alias_router.get("/docs/{family}/{slug:path}")
 def alias_docs_get(family: str, slug: str, request: Request):
     return public_docs_get(family, slug, request)
+
+# =====================================================================
+# FINAL3-001 段A 批收：尾斜杠空段钉 400（乙案逐端点精确路由；实测 2026-12-15）
+# 背景：下列固定段本有精确路由，其尾斜杠空段变体 /<seg>/ 原无命中，被 starlette
+# redirect_slashes 307 折入前缀内捕获路由（或同资源精确路由）→ 终态旁路
+# （与 DFACE-001 /gate/ 同型）。逐段钉精确路由吃掉空段请求，旁路即断；
+# ⛔ 不动捕获路由本身——合法号尾斜杠 307 在册行为保留（DFACE-001 A-3 判据 2）。
+# 新增路由纳入机制（DFACE-001 A-2 附句）：凡本前缀新增固定段，其 /<seg>/ 空段变体
+# 须同步钉 400，列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/docs/")
+def empty_segment_docs_f3a():
+    """FINAL3-001 段A：/docs/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/docs/ ⛔为空（FINAL3-001 段A）")
+
+

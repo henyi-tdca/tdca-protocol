@@ -115,3 +115,19 @@ def me_token_revoke(tid: str, request: Request,
 def me_token_revoke_wrong_method(tid: str, request: Request):
     """读/改路径形态一律 404（fail-closed：⛔ 以 405 泄露路由存在性；S-3 同码口径）。"""
     raise HTTPException(404, "Not Found")
+
+# =====================================================================
+# FINAL3-001 段A 批收：尾斜杠空段钉 400（乙案逐端点精确路由；实测 2026-12-15）
+# 背景：下列固定段本有精确路由，其尾斜杠空段变体 /<seg>/ 原无命中，被 starlette
+# redirect_slashes 307 折入前缀内捕获路由（或同资源精确路由）→ 终态旁路
+# （与 DFACE-001 /gate/ 同型）。逐段钉精确路由吃掉空段请求，旁路即断；
+# ⛔ 不动捕获路由本身——合法号尾斜杠 307 在册行为保留（DFACE-001 A-3 判据 2）。
+# 新增路由纳入机制（DFACE-001 A-2 附句）：凡本前缀新增固定段，其 /<seg>/ 空段变体
+# 须同步钉 400，列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/tokens/")
+def empty_segment_tokens_f3a():
+    """FINAL3-001 段A：/tokens/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/tokens/ ⛔为空（FINAL3-001 段A）")
+
+
