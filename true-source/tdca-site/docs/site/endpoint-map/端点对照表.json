@@ -25,12 +25,28 @@
       "一句话用途": "登记整改（须登录；rejected 方可登记；→ re_judging 待复判）；或 operator 解冻"
     },
     {
+      "path": "/api/v1/acceptance/rectify/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/rectify/ 空段钉 400（原 307→/{acceptance_id} 折入公开捕获）"
+    },
+    {
       "path": "/api/v1/acceptance/standard",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "登记验收标准（须登录；delivery_id 必填且清单已落证；标准须事前、逐条带判据）"
+    },
+    {
+      "path": "/api/v1/acceptance/standard/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/standard/ 空段钉 400（原 307→/{acceptance_id} 折入公开捕获）"
     },
     {
       "path": "/api/v1/acceptance/verdict",
@@ -41,12 +57,28 @@
       "一句话用途": "逐条判定（须登录；pending/re_judging 可判；结论须对应事前标准）"
     },
     {
+      "path": "/api/v1/acceptance/verdict/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/verdict/ 空段钉 400（原 307→/{acceptance_id} 折入公开捕获）"
+    },
+    {
       "path": "/api/v1/acceptance/verdicts",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "公示结论面（甲型全共享：人面页面/机取接口同源同数，⛔只给壳）"
+    },
+    {
+      "path": "/api/v1/acceptance/verdicts/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/verdicts/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
     },
     {
       "path": "/api/v1/acceptance/verdicts/register",
@@ -65,12 +97,28 @@
       "一句话用途": "公开读（免会话）：标准／结论／整改／状态；⛔ 验收人账号。无存证视未发生（404）"
     },
     {
+      "path": "/api/v1/agent-channel/claims/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/claims/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/classifications",
       "methods": [
         "POST"
       ],
       "鉴权要求": "证书 TDCA-CRT",
       "一句话用途": "判级事件写入（引擎判级档之输入面；系统内写口，⛔ 非施加径）"
+    },
+    {
+      "path": "/api/v1/agent-channel/classifications/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/classifications/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/classifications/queue",
@@ -81,12 +129,44 @@
       "一句话用途": "待裁队列（裁决面只读）：pending 判级事件呈人类裁决（founder）"
     },
     {
+      "path": "/api/v1/agent-channel/classifications/queue/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/classifications/queue/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
+    },
+    {
       "path": "/api/v1/agent-channel/classifications/{event_id}/rule",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "判级裁决（待裁闭环收口）：adopt 须回绑既有惩罚端点之存证（施加已发生之实证）"
+    },
+    {
+      "path": "/api/v1/agent-channel/credentials/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/credentials/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/deposit-actions/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/deposit-actions/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/deposits/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/deposits/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/execute",
@@ -97,12 +177,44 @@
       "一句话用途": "⑤ 正空间执行＋计量落账（fail-closed 全序：⛔ 不可跳不可互替）"
     },
     {
+      "path": "/api/v1/agent-channel/execute/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/execute/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/gate/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATEOPEN-001：空段（末段为空）钉死 400（段不合法），⛔ 返 200/5xx"
+    },
+    {
       "path": "/api/v1/agent-channel/gate/{reg_no}",
       "methods": [
         "GET"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "工作台实况查询（面接真，只读）：六步总闸实况＋有效授权件数＋计量合计"
+    },
+    {
+      "path": "/api/v1/agent-channel/grants/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/grants/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/insurance-policies/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/insurance-policies/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/ns-review",
@@ -113,6 +225,22 @@
       "一句话用途": "③ 负空间审查：申报与判定（fail-closed：不过 → ⛔ 拒绝入网）"
     },
     {
+      "path": "/api/v1/agent-channel/ns-review/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/ns-review/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/promotion-token/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/promotion-token/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/promotion-token/verify",
       "methods": [
         "POST"
@@ -121,12 +249,36 @@
       "一句话用途": "转正令牌验伪（fail-closed：不明即 invalid；active 方有效；每 IP 限流）"
     },
     {
+      "path": "/api/v1/agent-channel/promotion/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/promotion/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/protocol-load",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "① 通道本体＝协议加载验证：版本登记＋协议包哈希校验＋回执可机验凭证"
+    },
+    {
+      "path": "/api/v1/agent-channel/protocol-load/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/protocol-load/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/punishments/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/punishments/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/register",
@@ -145,6 +297,38 @@
       "一句话用途": "智能体自助登记（登记即创建·唯一创建口；块 E：六要素逐项点名 fail-closed、"
     },
     {
+      "path": "/api/v1/agent-channel/register/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/register/ 空段钉 400（原 307→/register 405；空段语义⛔为注册口）"
+    },
+    {
+      "path": "/api/v1/agent-channel/remediate/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/remediate/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/restore/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/restore/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/reverify/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/reverify/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/sandbox",
       "methods": [
         "POST"
@@ -153,12 +337,28 @@
       "一句话用途": "④ 沙盒验证：要件绑定与结果登记（fail-closed：未过 → ⛔ 不得正空间执行）"
     },
     {
+      "path": "/api/v1/agent-channel/sandbox/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/sandbox/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/token",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "② 执行令牌：签发／轮换／吊销（人类会话内；锚无效不发令牌；吊销即时生效）"
+    },
+    {
+      "path": "/api/v1/agent-channel/token/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/token/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/{reg_no}",
@@ -321,12 +521,28 @@
       "一句话用途": "三锚状态（全 SIMULATED 硬标注＋组件在位核查）"
     },
     {
+      "path": "/api/v1/anchor/status/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/status/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
+    },
+    {
       "path": "/api/v1/announcements/list",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "公告栏公开列表（对外可见；按发布时间倒序；初始空栏如实报 count=0）"
+    },
+    {
+      "path": "/api/v1/announcements/list/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/list/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
     },
     {
       "path": "/api/v1/announcements/publish",
@@ -473,12 +689,28 @@
       "一句话用途": "授权变更（已注销者 409；变更须载明事项；⛔ 不代定未裁取值）"
     },
     {
+      "path": "/api/v1/authorization/amend/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/amend/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
+    },
+    {
       "path": "/api/v1/authorization/cancel",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "授权注销（协作终结留痕口径；已注销者 409）"
+    },
+    {
+      "path": "/api/v1/authorization/cancel/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/cancel/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
     },
     {
       "path": "/api/v1/authorization/draft",
@@ -489,12 +721,36 @@
       "一句话用途": "起草（须登录；四要件缺一即 400 fail-closed，且提示缺哪一项）"
     },
     {
+      "path": "/api/v1/authorization/draft/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/draft/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
+    },
+    {
       "path": "/api/v1/authorization/operate",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "授权操作面板（五操作：预收权／实时授权／追加授权／许可变更／多层级授权"
+    },
+    {
+      "path": "/api/v1/authorization/operate/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/operate/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
+    },
+    {
+      "path": "/api/v1/authorization/public/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/public/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
     },
     {
       "path": "/api/v1/authorization/public/{record_id}",
@@ -513,6 +769,14 @@
       "一句话用途": "授权查询（内部呈现；输出经四条不公开负空间兜底脱敏）"
     },
     {
+      "path": "/api/v1/authorization/query/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/query/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
+    },
+    {
       "path": "/api/v1/authorization/query/{record_id}",
       "methods": [
         "GET"
@@ -529,6 +793,14 @@
       "一句话用途": "授权登记（四要件缺一即 400 fail-closed——⛔ 不代填代证）"
     },
     {
+      "path": "/api/v1/authorization/register/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/register/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
+    },
+    {
       "path": "/api/v1/authorization/revoke",
       "methods": [
         "POST"
@@ -537,12 +809,28 @@
       "一句话用途": "撤回（须起草人本人；撤回后已发生使用另记一笔——事件流水 append-only，⛔ 抹）"
     },
     {
+      "path": "/api/v1/authorization/revoke/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/revoke/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
+    },
+    {
       "path": "/api/v1/authorization/rules",
       "methods": [
         "GET"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "授权登记口径（登记二分·四要件·五操作·公开四字段·四条不公开负空间）"
+    },
+    {
+      "path": "/api/v1/authorization/rules/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/rules/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
     },
     {
       "path": "/api/v1/authorization/rules/catalog",
@@ -559,6 +847,14 @@
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "本人签署（签署人＝起草人；⛔ 智能体代签代填）；或 operator 复核解冻（resume）"
+    },
+    {
+      "path": "/api/v1/authorization/sign/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/sign/ 空段钉 400（原 307→/{auth_id} 折入捕获）"
     },
     {
       "path": "/api/v1/authorization/{auth_id}",
@@ -591,6 +887,30 @@
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/ci/runs/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/runs/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
+    },
+    {
+      "path": "/api/v1/clue-pool",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "线索池提交口（公开，auth.py 豁免清单登记）"
+    },
+    {
+      "path": "/api/v1/clue-pool/count",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "公开面只出条数（⛔ 正文、⛔ 单条详情）；对外口径同提交口"
     },
     {
       "path": "/api/v1/cluster/admission/check",
@@ -665,6 +985,14 @@
       "一句话用途": "交付确认（须登录）：uploading→delivered→received"
     },
     {
+      "path": "/api/v1/delivery/confirm/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/confirm/ 空段钉 400（原 307→/{delivery_id} 折入公开捕获）"
+    },
+    {
       "path": "/api/v1/delivery/items",
       "methods": [
         "POST"
@@ -673,12 +1001,28 @@
       "一句话用途": "补件（须登录；draft/uploading 可补；逐件哈希必填；大件拆件请填分卷注明）"
     },
     {
+      "path": "/api/v1/delivery/items/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/items/ 空段钉 400（原 307→/{delivery_id} 折入公开捕获）"
+    },
+    {
       "path": "/api/v1/delivery/manifest",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "开清单（须登录；auth_id 必填且在 C-1 登记；逐件哈希必填）"
+    },
+    {
+      "path": "/api/v1/delivery/manifest/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/manifest/ 空段钉 400（原 307→/{delivery_id} 折入公开捕获）"
     },
     {
       "path": "/api/v1/delivery/{delivery_id}",
@@ -695,6 +1039,14 @@
       ],
       "鉴权要求": "匿名",
       "一句话用途": "匿名只读对照清单（DUALCH-021）：单一数据源直出，JSON 数组，十二功能域"
+    },
+    {
+      "path": "/api/v1/dual-channel/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/（前缀根）/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
     },
     {
       "path": "/api/v1/eios/cluster-status",
@@ -833,6 +1185,22 @@
       "一句话用途": "文库族列表。匿名仅返 _OPEN_FAMILIES 十一族（⛔ 泄他族名）"
     },
     {
+      "path": "/api/v1/library/families/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/families/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
+    },
+    {
+      "path": "/api/v1/library/paper/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "DFACE-001：/paper/ 空段钉 400（原 307→/{family} 返回 paper 族列表 200）"
+    },
+    {
       "path": "/api/v1/library/paper/catalog",
       "methods": [
         "GET"
@@ -841,12 +1209,28 @@
       "一句话用途": "纸族匿名目录＋摘要（ S1-4）"
     },
     {
+      "path": "/api/v1/library/paper/catalog/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/paper/catalog/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
+    },
+    {
       "path": "/api/v1/library/weekly",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/library/weekly/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/weekly/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 410）"
     },
     {
       "path": "/api/v1/library/{family}",
@@ -935,6 +1319,14 @@
       "一句话用途": "公开面（免会话）：仅 active／paused；下架即撤出公开面；四字段投影"
     },
     {
+      "path": "/api/v1/market-admin/public/listings/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/public/listings/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
+    },
+    {
       "path": "/api/v1/market-admin/public/listings/{listing_id}",
       "methods": [
         "GET"
@@ -951,12 +1343,28 @@
       "一句话用途": "管理面口径回读（四操作·闸门·权限·留痕）"
     },
     {
+      "path": "/api/v1/market-admin/rules/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/rules/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
+    },
+    {
       "path": "/api/v1/market-sim/chain",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "沙盒最小链：发布→准入审查→撮合→结算（全程 SIMULATED，逐步 NCA 留痕）"
+    },
+    {
+      "path": "/api/v1/market-sim/chain/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/chain/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 405）"
     },
     {
       "path": "/api/v1/market-sim/chain/{run_id}",
@@ -1063,6 +1471,14 @@
       "一句话用途": "A 项：列本人名下令牌（⛔ 参数；⛔ 他人；⛔ 令牌值回显）"
     },
     {
+      "path": "/api/v1/me/tokens/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/tokens/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
+    },
+    {
       "path": "/api/v1/me/tokens/{tid}",
       "methods": [
         "DELETE"
@@ -1095,12 +1511,28 @@
       "一句话用途": "A-9: 通知机 MRCR 四角色状态（agents 表实读；空表回退 NmMrcrManager）"
     },
     {
+      "path": "/api/v1/notifier/mrcr-status/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/notifier/mrcr-status/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
+    },
+    {
       "path": "/api/v1/ops/acceptance-records",
       "methods": [
         "GET"
       ],
       "鉴权要求": "运维私域（会话 TDCA-SES／机面 X-TDCA-Ops-Auth）",
       "一句话用途": "私域全量列表（登录或 O-1 授权）；坏件跳过不反转（写入侧 fail-closed）"
+    },
+    {
+      "path": "/api/v1/ops/acceptance-records/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/（前缀根）/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
     },
     {
       "path": "/api/v1/ops/acceptance-verdicts",
@@ -1111,12 +1543,52 @@
       "一句话用途": "私域全量（含作业五字段）：人类会话照原路；机面 O-1 只读放行（闸内校验）"
     },
     {
+      "path": "/api/v1/ops/acceptance-verdicts/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/（ops 根）/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
+    },
+    {
       "path": "/api/v1/ops/classify",
       "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "红线分类器（operator/founder）：命中红线 → 升 ESCALATED_DCD，运维端无权处置"
+    },
+    {
+      "path": "/api/v1/ops/clue-pool",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "池内清单（运维面；⛔ 此面不外发）。status 过滤：未认定／已认定／作废"
+    },
+    {
+      "path": "/api/v1/ops/clue-pool/cleanup",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "证书 TDCA-CRT",
+      "一句话用途": "件 3：软清「未认定」条目——标「作废」（⛔ 物理删除、⛔ 破 append-only）"
+    },
+    {
+      "path": "/api/v1/ops/clue-pool/cleanups",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "五要素清次清单（append-only 留痕面；⛔ 此面不外发）"
+    },
+    {
+      "path": "/api/v1/ops/clue-pool/{clue_id}/adjudicate",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "证书 TDCA-CRT",
+      "一句话用途": "件 1：升「已认定」——须记谁认定、何时（adjudicated_by/at）"
     },
     {
       "path": "/api/v1/ops/feedback",
@@ -1133,6 +1605,14 @@
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "在册七件清单（现读现算 sha256_16；缺件如实标 missing，⛔ 不伪造）"
+    },
+    {
+      "path": "/api/v1/ops/files/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/（前缀根）/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
     },
     {
       "path": "/api/v1/ops/files/{name}",
@@ -1167,12 +1647,28 @@
       "一句话用途": "导出 CSV（区间；供周汇总/月报；⛔ 不含凭据值——入库已过 V-2"
     },
     {
+      "path": "/api/v1/ops/logs/export/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/export/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
+    },
+    {
       "path": "/api/v1/ops/logs/today",
       "methods": [
         "GET"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "红点用：{filled, date, missing_streak, escalation}（轻量、无敏感明细）"
+    },
+    {
+      "path": "/api/v1/ops/logs/today/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/today/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）"
     },
     {
       "path": "/api/v1/ops/propose",
@@ -1295,6 +1791,14 @@
       "一句话用途": "规范索引区总目（只列名目与在仓状态；版本/生效读件内，⛔ 不硬编码）"
     },
     {
+      "path": "/api/v1/regulations/index/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/index/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
+    },
+    {
       "path": "/api/v1/regulations/spec/{key}",
       "methods": [
         "GET"
@@ -1341,6 +1845,14 @@
       ],
       "鉴权要求": "匿名",
       "一句话用途": "ATTEST-SCRUB-001：白名单公开规格——只列检查项名称与公开结论"
+    },
+    {
+      "path": "/api/v1/selfcheck/spec/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/spec/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
     },
     {
       "path": "/api/v1/state/anchor",
@@ -1439,6 +1951,14 @@
       "一句话用途": "匿名货架清单（ S1-2）：只返 name ＋ 一句用途 ＋ category"
     },
     {
+      "path": "/api/v1/toolshelf/catalog/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/catalog/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）"
+    },
+    {
       "path": "/api/v1/toolshelf/list",
       "methods": [
         "GET"
@@ -1477,6 +1997,14 @@
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "交素材（单文件直传：请求体＝文件字节；文件名走 X-Upload-Filename 头）"
+    },
+    {
+      "path": "/api/v1/use/upload/",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "FINAL3-001 段A：/upload/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 404）"
     },
     {
       "path": "/api/v1/use/upload/{upload_id}",
