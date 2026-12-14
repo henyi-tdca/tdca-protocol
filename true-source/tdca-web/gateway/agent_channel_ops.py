@@ -1204,6 +1204,130 @@ def gate_status_empty_segment(request: Request):
     raise HTTPException(400, "登记号段为空（段不合法）：/gate/{reg_no} 末段⛔为空")
 
 
+# =====================================================================
+# DFACE-001 段A 批收：本前缀固定段空段钉 400（乙案逐端点精确路由；实测 2026-12-14）
+# 背景：下列固定段本皆 POST 精确路由，其尾斜杠空段变体 /<seg>/ 原无命中，被 starlette
+# redirect_slashes 307 折入匿名公开查 /{reg_no}（reg_no=<seg>）→ 匿名 200 幽灵态旁路
+# （与 GATEOPEN-001 /gate/ 同型，站机实测 19 段全部 307→200）。
+# 逐段钉精确路由吃掉空段请求，旁路即断；⛔ 不动 /{reg_no} 捕获本身——合法号尾斜杠 307
+# （/SAR-…/ → 公开查）为在册既有正常行为，保留（DFACE-001 A-3 判据 2）。
+# 新增路由纳入机制（乙案附句，DFACE-001 A-2）：凡本前缀新增深度一层固定段，其 /<seg>/
+# 空段变体须同步钉 400，列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/execute/")
+def empty_segment_execute():
+    """DFACE-001：/execute/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/execute/ ⛔为空（DFACE-001）")
+
+
+@router.get("/classifications/")
+def empty_segment_classifications():
+    """DFACE-001：/classifications/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/classifications/ ⛔为空（DFACE-001）")
+
+
+@router.get("/register/")
+def empty_segment_register():
+    """DFACE-001：/register/ 空段钉 400（原 307→/register 405；空段语义⛔为注册口）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/register/ ⛔为空（DFACE-001）")
+
+
+@router.get("/protocol-load/")
+def empty_segment_protocol_load():
+    """DFACE-001：/protocol-load/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/protocol-load/ ⛔为空（DFACE-001）")
+
+
+@router.get("/token/")
+def empty_segment_token():
+    """DFACE-001：/token/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/token/ ⛔为空（DFACE-001）")
+
+
+@router.get("/ns-review/")
+def empty_segment_ns_review():
+    """DFACE-001：/ns-review/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/ns-review/ ⛔为空（DFACE-001）")
+
+
+@router.get("/sandbox/")
+def empty_segment_sandbox():
+    """DFACE-001：/sandbox/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/sandbox/ ⛔为空（DFACE-001）")
+
+
+@router.get("/grants/")
+def empty_segment_grants():
+    """DFACE-001：/grants/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/grants/ ⛔为空（DFACE-001）")
+
+
+@router.get("/punishments/")
+def empty_segment_punishments():
+    """DFACE-001：/punishments/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/punishments/ ⛔为空（DFACE-001）")
+
+
+@router.get("/credentials/")
+def empty_segment_credentials():
+    """DFACE-001：/credentials/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/credentials/ ⛔为空（DFACE-001）")
+
+
+@router.get("/remediate/")
+def empty_segment_remediate():
+    """DFACE-001：/remediate/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/remediate/ ⛔为空（DFACE-001）")
+
+
+@router.get("/reverify/")
+def empty_segment_reverify():
+    """DFACE-001：/reverify/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/reverify/ ⛔为空（DFACE-001）")
+
+
+@router.get("/restore/")
+def empty_segment_restore():
+    """DFACE-001：/restore/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/restore/ ⛔为空（DFACE-001）")
+
+
+@router.get("/deposits/")
+def empty_segment_deposits():
+    """DFACE-001：/deposits/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/deposits/ ⛔为空（DFACE-001）")
+
+
+@router.get("/deposit-actions/")
+def empty_segment_deposit_actions():
+    """DFACE-001：/deposit-actions/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/deposit-actions/ ⛔为空（DFACE-001）")
+
+
+@router.get("/insurance-policies/")
+def empty_segment_insurance_policies():
+    """DFACE-001：/insurance-policies/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/insurance-policies/ ⛔为空（DFACE-001）")
+
+
+@router.get("/promotion/")
+def empty_segment_promotion():
+    """DFACE-001：/promotion/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/promotion/ ⛔为空（DFACE-001）")
+
+
+@router.get("/claims/")
+def empty_segment_claims():
+    """DFACE-001：/claims/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/claims/ ⛔为空（DFACE-001）")
+
+
+@router.get("/promotion-token/")
+def empty_segment_promotion_token():
+    """DFACE-001：/promotion-token/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/promotion-token/ ⛔为空（DFACE-001）")
+
+
 @router.get("/gate/{reg_no}")
 def gate_status(reg_no: str, request: Request):
     """工作台实况查询（面接真，只读）：六步总闸实况＋有效授权件数＋计量合计。
@@ -1729,3 +1853,19 @@ async def _prs_sweep_loop() -> None:
         except Exception:  # pragma: no cover — 扫掠失败不打断服务
             pass
         await asyncio.sleep(_SWEEP_INTERVAL_SECONDS)
+
+# =====================================================================
+# FINAL3-001 段A 批收：尾斜杠空段钉 400（乙案逐端点精确路由；实测 2026-12-15）
+# 背景：下列固定段本有精确路由，其尾斜杠空段变体 /<seg>/ 原无命中，被 starlette
+# redirect_slashes 307 折入前缀内捕获路由（或同资源精确路由）→ 终态旁路
+# （与 DFACE-001 /gate/ 同型）。逐段钉精确路由吃掉空段请求，旁路即断；
+# ⛔ 不动捕获路由本身——合法号尾斜杠 307 在册行为保留（DFACE-001 A-3 判据 2）。
+# 新增路由纳入机制（DFACE-001 A-2 附句）：凡本前缀新增固定段，其 /<seg>/ 空段变体
+# 须同步钉 400，列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/classifications/queue/")
+def empty_segment_queue_f3a():
+    """FINAL3-001 段A：/classifications/queue/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 401）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/classifications/queue/ ⛔为空（FINAL3-001 段A）")
+
+

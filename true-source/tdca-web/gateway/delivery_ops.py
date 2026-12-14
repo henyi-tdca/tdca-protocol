@@ -498,3 +498,29 @@ def delivery_public(delivery_id: str):
 @router.get("")
 def delivery_list_guard():
     raise HTTPException(404, "该端点未上线或不存在")
+
+
+# =====================================================================
+# DFACE-001 段A 批收：本族固定段空段钉 400（乙案逐端点精确路由；实测 2026-12-14）
+# 背景：/manifest//items//confirm/ 空段变体原被 redirect_slashes 307 折入公开捕获
+# /{delivery_id}（站机实测三段皆 307→404）；钉 400 后空段⛔再折入，「段不合法 400」
+# 与「交付件不存在 404」仍可区分（DFACE-001 A-3 判据 3）。
+# 新增路由纳入机制：凡本前缀新增深度一层固定段，其 /<seg>/ 空段变体须同步钉 400，
+# 列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/manifest/")
+def empty_segment_manifest():
+    """DFACE-001：/manifest/ 空段钉 400（原 307→/{delivery_id} 折入公开捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/manifest/ ⛔为空（DFACE-001）")
+
+
+@router.get("/items/")
+def empty_segment_items():
+    """DFACE-001：/items/ 空段钉 400（原 307→/{delivery_id} 折入公开捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/items/ ⛔为空（DFACE-001）")
+
+
+@router.get("/confirm/")
+def empty_segment_confirm():
+    """DFACE-001：/confirm/ 空段钉 400（原 307→/{delivery_id} 折入公开捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/confirm/ ⛔为空（DFACE-001）")

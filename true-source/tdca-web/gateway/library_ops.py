@@ -507,3 +507,45 @@ def library_detail_write_guard(family: str, slug: str, request: Request):
 @router.api_route("/{family}", methods=_WRITE_METHODS)
 def library_list_write_guard(family: str, request: Request):
     _write_guard(family)
+
+
+# =====================================================================
+# DFACE-001 段A 批收：族名空段钉 400（乙案逐端点精确路由；实测 2026-12-14）
+# 背景：/paper/ 之空段变体原被 redirect_slashes 307 折入 /{family} 捕获（family="paper"）
+# → 200 返回 paper 族列表（站机实测）；「/paper/ 空段 400」与「族不存在 404/401」可区分。
+# families/weekly 等其余固定段折入各自精确路由（同资源 307），列回报清单⛔本批不动。
+# 新增路由纳入机制：凡新增可被 /{family} 捕获折入之固定单段名，其 /<name>/ 空段变体
+# 须同步钉 400，列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/paper/")
+def empty_segment_paper():
+    """DFACE-001：/paper/ 空段钉 400（原 307→/{family} 返回 paper 族列表 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/paper/ ⛔为空（DFACE-001）")
+
+# =====================================================================
+# FINAL3-001 段A 批收：尾斜杠空段钉 400（乙案逐端点精确路由；实测 2026-12-15）
+# 背景：下列固定段本有精确路由，其尾斜杠空段变体 /<seg>/ 原无命中，被 starlette
+# redirect_slashes 307 折入前缀内捕获路由（或同资源精确路由）→ 终态旁路
+# （与 DFACE-001 /gate/ 同型）。逐段钉精确路由吃掉空段请求，旁路即断；
+# ⛔ 不动捕获路由本身——合法号尾斜杠 307 在册行为保留（DFACE-001 A-3 判据 2）。
+# 新增路由纳入机制（DFACE-001 A-2 附句）：凡本前缀新增固定段，其 /<seg>/ 空段变体
+# 须同步钉 400，列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/families/")
+def empty_segment_families_f3a():
+    """FINAL3-001 段A：/families/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/families/ ⛔为空（FINAL3-001 段A）")
+
+
+@router.get("/weekly/")
+def empty_segment_weekly_f3a():
+    """FINAL3-001 段A：/weekly/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 410）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/weekly/ ⛔为空（FINAL3-001 段A）")
+
+
+@router.get("/paper/catalog/")
+def empty_segment_paper_catalog_f3a():
+    """FINAL3-001 段A：/paper/catalog/ 尾斜杠空段钉 400（原 307 折入捕获 → 终态 200）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/paper/catalog/ ⛔为空（FINAL3-001 段A）")
+
+
