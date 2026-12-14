@@ -723,8 +723,10 @@ def audit_ledger_public(limit: int = 100, cursor: str = "", since: str = "", unt
     """A-7: 公共账本查询（tax_events 最近 100 条；制度即公开，O(n) 可审计）。
 
     AUDIT-ANCHOR-001 补真分页：limit 真生效（默认 100、上限 500）、cursor 不透明复合位标、
-    since/until 区间过滤；既有事件字段、note 与水位一字不改（currency 按规格五项补齐——
-    库无该列，缺者空串）。total＝区间内事件总数（与游标无关）。"""
+    since/until 区间过滤。B1NARROW-001-AMEND-2（2026-12-13）收窄：行只留件号/链字段/
+    逐件哈希（rec_hash/prev_hash 由同链 nca_ref→nca_chain 取值，⛔ 编造，S-4 停手）；
+    amount/currency/ts 移出公开面，note 改文「金额不公开，依件号另查」。
+    total＝区间内事件总数（与游标无关）。"""
     try:
         if not 1 <= limit <= 500:
             raise HTTPException(400, "limit 须为 1..500 之整数")
@@ -742,15 +744,36 @@ def audit_ledger_public(limit: int = 100, cursor: str = "", since: str = "", unt
                                       M.TaxEvent.event_id < ceid)))
             rows = q.order_by(M.TaxEvent.ts.desc(), M.TaxEvent.event_id.desc()) \
                     .limit(limit + 1).all()
+            # B1NARROW-001-AMEND-2（L1SI252，2026-12-13）：公开面收窄——行只留件号/链字段/
+            # 逐件哈希；rec_hash/prev_hash 由同链取值（nca_ref→nca_chain），⛔ 编造哈希（S-4：
+            # 同链取不到即停手报；本件施工前已实测在役 4 事件全数可取）。先取同链映射，
+            # 事件行在截断（limit+1→limit）后于会话外构造。
+            chain = {}
+            refs = [r.nca_ref for r in rows if r.nca_ref]
+            if refs:
+                for c in s.query(M.NcaChain).filter(M.NcaChain.nca_id.in_(refs)).all():
+                    chain[c.nca_id] = (c.rec_hash, c.prev_hash)
         next_cursor = ""
         if len(rows) > limit:
             rows = rows[:limit]
             next_cursor = _encode_cursor(rows[-1])
-        events = [{"event_id": r.event_id, "type": r.type, "ts": r.ts,
-                   "amount": f"{r.amount / 100:.2f}", "currency": ""} for r in rows]
+        events = []
+        missing_hash = []
+        for r in rows:
+            rh, ph = chain.get(r.nca_ref, (None, None))
+            if not rh:
+                missing_hash.append(r.event_id)
+            events.append({"event_id": r.event_id, "type": r.type,
+                           "rec_hash": rh, "prev_hash": ph})
+        if missing_hash:
+            _ERR_LOG.error("A-7 ledger-public S-4 停手：同链无哈希可取 %s",
+                           ",".join(missing_hash))
+            raise HTTPException(
+                500, "公开账本哈希缺位（S-4），已停手保护；请联系运维。")
         return _nca_watermark({"events": events, "items": events, "total": total,
                                "next_cursor": next_cursor,
-                               "note": "公共账本（只读，BV-3）"},
+                               "note": "公开面只列件号、链字段与逐件哈希；"
+                                       "金额不公开，依件号另查"},
                               nature=_nature_of([r.data_provenance for r in rows]))
     except HTTPException:
         raise

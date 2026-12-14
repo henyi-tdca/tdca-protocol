@@ -6,6 +6,7 @@
 // =============================================================================
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { AcademyPage } from '@/pages/AcademyPage'
 
 function envelope(payload: unknown) {
@@ -39,7 +40,8 @@ describe('F1 橱窗层页面接线 · 知识学院', () => {
       total: 2,
       note: 'G-1 子集',
     })
-    render(<AcademyPage />)
+    // UXWRITE-B4KICK-005：页内入教学演练/教材目录入口（react-router Link），补 MemoryRouter 上下文（生产恒在 Router 内，⛔ 断言语句未动）
+    render(<MemoryRouter><AcademyPage /></MemoryRouter>)
     await waitFor(() => expect(screen.getByTestId('academy-terms')).toBeInTheDocument())
     expect(screen.getByText('配置权')).toBeInTheDocument()
     fireEvent.change(screen.getByTestId('academy-search'), { target: { value: 'MOU' } })

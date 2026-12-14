@@ -1,0 +1,31 @@
+# gate-docdep-hint —— DEPV4-001 C 段：制度类文件两字段缺项提示（提示，不阻断）
+name: gate-docdep-hint
+on:
+  workflow_dispatch:
+  push:
+    paths: ["docs/**", ".github/workflows/gate-docdep-hint.yml"]
+  pull_request:
+    paths: ["docs/**", ".github/workflows/gate-docdep-hint.yml"]
+permissions:
+  contents: read
+jobs:
+  doc-dep-hint:
+    name: 制度类文件两字段缺项提示（exit 0，不阻断）
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 取本次变更/新增文件并跑提示器
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.event.after }}"
+          fi
+          git diff --name-only --diff-filter=ACMR "$BASE" "$HEAD" > /tmp/changed.txt
+          echo "changed files: $(wc -l < /tmp/changed.txt)"
+          python3 tools/ci_doc_dep_fields.py $(cat /tmp/changed.txt | tr '\n' ' ')

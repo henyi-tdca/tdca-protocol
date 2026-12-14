@@ -161,6 +161,10 @@ if _os.environ.get("TDCA_AUDIT_ANCHOR_INTERNAL") == "1":
 from nca_public_ops import router as nca_public_router  # noqa: E402
 app.include_router(nca_public_router)
 
+# CHAINPUB-002（L1SI252，2026-12-13）：智库治理链公开面只读 API（跨链不同源，⛔ 与站侧 NCA 读口合并）
+from chain_public_ops import router as chain_public_router  # noqa: E402
+app.include_router(chain_public_router)
+
 # A-18: P7 站点运维端（/api/v1/ops/*——红线八项分类器；触碰升 DCD；上线 NCA 存证＋对账可回滚）
 from ops_ops import router as ops_ops_router  # noqa: E402
 app.include_router(ops_ops_router)
@@ -204,6 +208,14 @@ app.include_router(registrations_public_ops_router)
 # A-23: 公告栏（/api/v1/announcements/*——对外公告区；公开读；发布须 operator/founder 且经创始人明示；NCA 存证）
 from announcements_ops import router as announcements_ops_router  # noqa: E402
 app.include_router(announcements_ops_router)
+
+# B-7 线索池（UXWRITE-B7KICK-001，判据照 POOL-001）：公开提交口（低门槛可收·每条必带
+# 「未认定」·端内限流 10/分 200/日）＋公开条数面＋运维面（认定/软清/五要素留痕）。
+# 与 B-5 模拟写端点隔离（/lab 零留存不入池）；池 ≠ 链，升链须另件。
+from clue_pool_ops import router as clue_pool_router  # noqa: E402
+app.include_router(clue_pool_router)
+from clue_pool_ops import ops_router as clue_pool_ops_router  # noqa: E402
+app.include_router(clue_pool_ops_router)
 
 # A-24: P8b 授权登记管理（/api/v1/authorization/*——登记／变更／注销／查询／操作＋公开查四字段；
 # 四要件缺一即拒；四条不公开负空间 fail-closed；签名须本人、智能体不代持代填）

@@ -28,6 +28,7 @@ import json
 import os
 import secrets
 import time
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -82,6 +83,10 @@ _NSFL_COMPILER = "true-source/tdca-web/tdca-nsfl-compiler/nsfl_compiler"
 def _reg_no() -> str:
     """登记号：SAR-＋12 位十六进制（站点通道族内部序号，⛔ 非 TDID、非新编号体例）。"""
     return "SAR-" + uuid.uuid4().hex[:12].upper()
+
+
+# GATEOPEN-001/MERGE-001：登记号段合法性（与生成规则同一形：SAR-＋12 位大写十六进制）
+_REG_NO_RE = re.compile(r"^SAR-[0-9A-F]{12}$")
 
 
 def _cred_no() -> str:
@@ -1188,17 +1193,38 @@ def execute(req: ExecuteReq, request: Request):
 # ⛔ 只读端点：不改任何状态、不造旁路；人类会话内、仅登记主体本人可查。
 # =====================================================================
 
+@router.get("/gate/")
+def gate_status_empty_segment(request: Request):
+    """GATEOPEN-001：空段（末段为空）钉死 400（段不合法），⛔ 返 200/5xx。
+
+    原状：/gate/ 无精确路由命中，被 starlette redirect_slashes 307 到 /gate，
+    落入本路由器匿名公开查 `/{reg_no}`（reg_no="gate"）→ 匿名 200 幽灵态旁路
+    （鉴权约束非全局成立之一分支）。此精确路由吃掉空段请求，旁路即断。
+    """
+    raise HTTPException(400, "登记号段为空（段不合法）：/gate/{reg_no} 末段⛔为空")
+
+
 @router.get("/gate/{reg_no}")
 def gate_status(reg_no: str, request: Request):
     """工作台实况查询（面接真，只读）：六步总闸实况＋有效授权件数＋计量合计。
 
-    fail-closed：未登记／惩罚态 → 403；非登记主体本人 → 403（人类签名权不可绕）。
-    计量数值按方案标模拟（SIMULATED 水印）；六步状态如实呈现（⛔ 未达不虚报通过）。
+    fail-closed：段不合法 → 400（GATEOPEN-001/MERGE-001 复测项 3）；未登记 → 404
+    （格式合法而不在档，与「无权」403 区分）；惩罚态 → 403；非登记主体本人 → 403
+    （人类签名权不可绕）。计量数值按方案标模拟（SIMULATED 水印）；六步状态如实呈现。
     """
     v = _require_session_user(request)
     actor = v["username"]
+    # 段合法性先于存在性：格式非法 400（与「格式合法·不在档」404 码不同，可区分）。
+    if not _REG_NO_RE.fullmatch(reg_no):
+        raise HTTPException(400, "登记号段不合法：须为 SAR-＋12 位十六进制（段不合法 400，"
+                                 "区别于格式合法而不在档 404）")
     with get_session() as s:
-        row = gate_assert(s, reg_no)
+        # GATEOPEN-001：先查存在性——不在档 404，与「无权」403 可区分（⛔ 与 gate_assert
+        # 的 403 混同）；存在性公开面本可由公开查 ghost 推得，404 不增泄露。
+        row = s.get(M.SiteAgentRegistry, reg_no)
+        if row is None:
+            raise HTTPException(404, "登记号不存在（不在档）：未登记即未创建，不受保护")
+        row = gate_assert(s, reg_no)   # 惩罚态等仍 403（gate_assert 共享件不动）
         guest = (row.channel_type == "GUEST")
         if not guest and row.owner_username != actor:
             raise HTTPException(403, "人类签名权不可绕：仅登记主体本人可查看其智能体通道实况")

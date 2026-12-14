@@ -385,6 +385,14 @@
       "一句话用途": "A-11: 动态确权待审队列（attestation_requests pending，紧急度排序）"
     },
     {
+      "path": "/api/v1/audit/chain-public",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "智库治理链公开面（匿名只读）：件号、链字段与逐件哈希；since/until 按 gseq 过滤"
+    },
+    {
       "path": "/api/v1/audit/ledger-public",
       "methods": [
         "GET"
@@ -399,6 +407,22 @@
       ],
       "鉴权要求": "证书 TDCA-CRT",
       "一句话用途": "A-7: NCA 哈希校验 + nca_chain 在链核验"
+    },
+    {
+      "path": "/api/v1/audit/nca/{nca_id}",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "NCA 单件公开视图（只读）：全字段＋件体 sha256（可导得时）＋复算方法一句"
+    },
+    {
+      "path": "/api/v1/audit/nca/{nca_id}/recalc",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "匿名只读复算通道：五非敏感字段＋一行复算方法（FIX-PR772-001 取甲）"
     },
     {
       "path": "/api/v1/auth/identity-annotation",
@@ -521,6 +545,14 @@
       "一句话用途": "授权登记口径（登记二分·四要件·五操作·公开四字段·四条不公开负空间）"
     },
     {
+      "path": "/api/v1/authorization/rules/catalog",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "匿名目录面：授权规则名目索引（与内部 /rules 同一权威源；⛔不含主体数据／凭据／自然人信息）"
+    },
+    {
       "path": "/api/v1/authorization/sign",
       "methods": [
         "POST"
@@ -599,6 +631,14 @@
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "谱系查询：该智能体的授权件全量 + 转授链（只增不改，历史可溯）"
+    },
+    {
+      "path": "/api/v1/collab/deliveries",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "状态面「协作交付」块数据源：三件之当前态（值源＝台账件）"
     },
     {
       "path": "/api/v1/config-right/call",
@@ -790,7 +830,7 @@
         "GET"
       ],
       "鉴权要求": "会话 TDCA-SES",
-      "一句话用途": "文库族列表。匿名仅返 _OPEN_FAMILIES 九族（⛔ 泄他族名）"
+      "一句话用途": "文库族列表。匿名仅返 _OPEN_FAMILIES 十一族（⛔ 泄他族名）"
     },
     {
       "path": "/api/v1/library/paper/catalog",
@@ -1191,12 +1231,28 @@
       "一句话用途": "权属注销（协作终结留痕口径；已注销者 409）"
     },
     {
+      "path": "/api/v1/ownership/catalog",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "PUBLICFACE-001 A2（2026-12-07，，唯一归因本令）：权属登记匿名目录面"
+    },
+    {
       "path": "/api/v1/ownership/history/{record_id}",
       "methods": [
         "GET"
       ],
       "鉴权要求": "会话 TDCA-SES",
       "一句话用途": "权属确权历史（只读）：单件 登记／变更／注销 事件时间轴＋四要件齐备度标记"
+    },
+    {
+      "path": "/api/v1/ownership/holder-backfill",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "权利人全称补记（RIGHTHOLDER-002 甲案：只录不公开）"
     },
     {
       "path": "/api/v1/ownership/query",
@@ -1388,7 +1444,7 @@
         "GET"
       ],
       "鉴权要求": "会话 TDCA-SES",
-      "一句话用途": "货架列表（可按类目过滤：compiler/adapter/template/other）"
+      "一句话用途": "货架列表（可按类目过滤：compiler/adapter/template/other/metric/audit）"
     },
     {
       "path": "/api/v1/toolshelf/register",
