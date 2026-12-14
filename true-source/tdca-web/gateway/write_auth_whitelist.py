@@ -140,4 +140,11 @@ WHITELIST = [
      "紧急熔断（NSFL fail-closed，事件落库）",
      "GATEEXPAND-002：同上——_gov_gate 之 GOVGATE-001 留痕语义不可由统一依赖复刻，"
      "维持手写"),
+
+    # ── B-7 增补（CIFIX-001 #5）：clue_pool_ops 公开提交口 ──
+    ("clue_pool_ops", "POST", "/api/v1/clue-pool",
+     "线索池公开提交（B-7：匿名可达＝产品语义，限流每来源每分钟 10 条；"
+     "auth.py 豁免清单登记，每条必带「未认定」）",
+     "B-7 有意公开面：挂任一档＝公开线索口破环（同 GATEEXPAND-002 sandbox/apply "
+     "先例形态）；ops_router 两写口（adjudicate/cleanup）经 _ops_user 运维闸覆盖，不在此列"),
 ]

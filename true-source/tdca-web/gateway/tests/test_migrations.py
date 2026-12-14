@@ -25,7 +25,7 @@ from alembic.config import Config  # noqa: E402
 
 _ROOT = Path(__file__).resolve().parents[1]            # gateway/
 _SCRIPT = _ROOT / "db" / "migrations"
-_EXPECTED_HEAD = "f4a7c2e9b1d3"   # 0032 ownership_reg_three_state（MINPATH-001 登记三态·链 0031→0032 实证：down_revision=c7d9e1f3a5b6；三件失败皆为期头常量随行改）
+_EXPECTED_HEAD = "a3b4c5d6e7f8"   # 0033 clue_pool（B-7 线索池·链 0032→0033 实证：down_revision=e6cf9cc39fb6；期头常量随行改，照 CIRED 4e7b0619 同型先例形态）
 _PREV_HEAD = "f0a1b2c3d4e5"      # 0026 acceptance_verdicts
 
 
