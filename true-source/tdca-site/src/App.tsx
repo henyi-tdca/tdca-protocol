@@ -69,6 +69,8 @@ const ClosedLoopSettlementPage = lazy(() => import('./pages/ClosedLoopSettlement
 const HelpPage = lazy(() => import('./pages/HelpPage').then((m) => ({ default: m.HelpPage })))
 const NegativeSpacePage = lazy(() => import('./pages/NegativeSpacePage').then((m) => ({ default: m.NegativeSpacePage })))
 const AcademyOutlinePage = lazy(() => import('./pages/academy/AcademyOutlinePage').then((m) => ({ default: m.AcademyOutlinePage })))
+// UXWRITE-B4KICK-005（L1SI253）：B-4 商学院教学演练（纯前端内存态·零留存）
+const AcademyDrillPage = lazy(() => import('./pages/academy/AcademyDrillPage').then((m) => ({ default: m.AcademyDrillPage })))
 const FiveOrdersPage = lazy(() => import('./pages/FiveOrdersPage').then((m) => ({ default: m.FiveOrdersPage })))
 const OfficialAssetsPage = lazy(() => import('./pages/OfficialAssetsPage').then((m) => ({ default: m.OfficialAssetsPage })))
 const StatusPage = lazy(() => import('./pages/StatusPage').then((m) => ({ default: m.StatusPage })))
@@ -233,6 +235,8 @@ export default function App() {
         <Route path="/help" element={<HelpPage />} />
         <Route path="/negativespace" element={<NegativeSpacePage />} />
         <Route path="/academy/outline" element={<AcademyOutlinePage />} />
+        {/* UXWRITE-B4KICK-005：B-4 教学演练独立路径（入口在 /academy 与教材目录并列） */}
+        <Route path="/academy/drill" element={<AcademyDrillPage />} />
         <Route path="/use/upload" element={<UseUploadPage />} />
         <Route path="/use/agent" element={<UseAgentPage />} />
         {/* 追平批B2（L1SI206-PARITY-B2）：五序资产／官方资产／系统健康／术语检索四面（旧版权直拷·接缝仅适配） */}

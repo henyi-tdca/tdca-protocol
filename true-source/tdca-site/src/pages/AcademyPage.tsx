@@ -4,6 +4,7 @@
 // 约束矩阵: FRAMEWORK-001 §四 /academy + A-6 契约 + G-1（术语基线）
 // =============================================================================
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { useApiGet } from '@/lib/useApi'
 import { PageShell } from '@/components/PageShell'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
@@ -34,6 +35,23 @@ export function AcademyPage() {
       permission="公开"
       description="商学院教材 + 教学模拟器 + 考核测评（E-EDU 生态）。"
     >
+      {/* UXWRITE-B4KICK-005：教学演练入口——独立路径 /academy/drill，与教材目录并列 */}
+      <div data-testid="academy-entries" className="mb-3 flex flex-wrap gap-2 text-sm">
+        <Link
+          to="/academy/outline"
+          data-testid="academy-outline-entry"
+          className="rounded-lg border border-gray-300 px-3 py-1.5 text-blue-700 hover:bg-gray-50"
+        >
+          教材目录（纲要）→
+        </Link>
+        <Link
+          to="/academy/drill"
+          data-testid="academy-drill-entry"
+          className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-700"
+        >
+          教学演练 →
+        </Link>
+      </div>
       {status === 'loading' && <p className="text-sm text-gray-400">加载中（NCA 水印校验）…</p>}
       {status === 'fail' && (
         <p className="rounded bg-red-50 p-3 text-sm text-red-600" data-testid="academy-fail-closed">

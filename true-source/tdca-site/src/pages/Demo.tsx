@@ -30,7 +30,7 @@ interface TaxResult {
 const CREDIT_USES = ['看公开资产', '用自助验链', '走三问向导']
 
 const DISCLAIMERS = [
-  '本页所有数字为模拟值，不是你的真实资产，⛔ 可提现 / ⛔ 可交易。',
+  '本页所有数字为模拟值，不是你的真实资产，⛔ 可取出 / ⛔ 可交易。',
   '体验期站内功能免费；演示值不代表将来定价，也不算报价。',
   '真实钱包 / 充值 / 结算 / 税收 / 税务票据 均在三期实现，届时另立制度。',
 ]
@@ -82,7 +82,7 @@ export function DemoPage() {
           <p className="text-xs text-gray-700">
             剩余积分：<strong className="text-gray-900">1,200</strong>（示例值）
           </p>
-          <p className="mt-1 text-xs text-gray-600">体验期站内功能免费，积分不换钱、不可提现。</p>
+          <p className="mt-1 text-xs text-gray-600">体验期站内功能免费，积分不换钱、不可取出现金（取出不支持·仅演示）。</p>
           <p className="mt-2 text-xs text-gray-600">
             积分能做什么：
           </p>
@@ -99,9 +99,9 @@ export function DemoPage() {
             钱包 <SimulatedBadge nature="simulated" />
           </h3>
           <p className="text-xs text-gray-700">
-            钱包内：积分 1,200 ／ 现金余额：<strong className="text-gray-900">三期开放</strong>
+            钱包内：积分 1,200 ／ 现金演示结存：<strong className="text-gray-900">三期开放</strong>
           </p>
-          <p className="mt-1 text-xs text-gray-600">真实充值、提现、支付均在三期。</p>
+          <p className="mt-1 text-xs text-gray-600">真实充值、取出、支付均在三期。</p>
         </section>
 
         {/* 块 3：结算中心（可点跑一次） */}
@@ -199,7 +199,7 @@ export function DemoPage() {
 
         {/* L1SI175-B26：一句一链，通往模拟演练区 */}
         <p data-testid="demo-b2-lab" className="text-center text-xs text-gray-600">
-          想动手走一遍 → <Link to="/lab" className="text-purple-700 underline">模拟演练区</Link>
+          想动手走一遍 → <Link to="/lab" className="text-purple-700 underline">模拟演练区（剧本演练段）</Link>
         </p>
       </div>
     </PageShell>

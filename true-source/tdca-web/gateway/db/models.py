@@ -1346,3 +1346,55 @@ class SubjectBinding(Base):
         CheckConstraint("ref_value LIKE 'reg:%' OR ref_value LIKE 'tok:%'",
                         name="ck_sb_anchor_format"),
     )
+
+
+class CluePoolEntry(Base):
+    """41. 线索池条目（B-7，POOL-001/UXWRITE-B7KICK-001）：真实外部提交之池（⛔非链）。
+
+    状态位两态默认「未认定」；升「已认定」须记谁认定（adjudicated_by）何时
+    （adjudicated_at）；状态位落地前 ⛔ 对外称「已登记／已认定／可核验存证」。
+    软清＝标「作废」（⛔物理删除、⛔破 append-only），留 void_* 与 cleanup_id。
+    source_key＝限流来源键（客户端 IP 之 sha256 前 16，⛔明文 IP 入库）；
+    source_tier＝来源分级：留空（NULL）——待 CHANNEL-MCP-001 乙案①（去常量 caller／
+    加来源标识）落地后填，⛔自造分级。池只收真实外部提交，模拟写（B-5）⛔入池。
+    """
+
+    __tablename__ = "clue_pool_entries"
+    clue_id: Mapped[str] = mapped_column(Text, primary_key=True)   # CLU-xxxxxxxx
+    body: Mapped[str] = mapped_column(Text, nullable=False)        # 线索正文（API 限 10..2000 字）
+    page: Mapped[str | None] = mapped_column(Text)                 # 线索所指页面路径（可空，≤300）
+    source_key: Mapped[str] = mapped_column(Text, nullable=False)  # sha256(ip)[:16]（限流键）
+    source_tier: Mapped[str | None] = mapped_column(Text)          # 来源分级：留空待 CHANNEL-MCP-001
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="未认定")
+    adjudicated_by: Mapped[str | None] = mapped_column(Text)       # 谁认定（operator/founder 会话名）
+    adjudicated_at: Mapped[str | None] = mapped_column(Text)       # 何时认定（ISO 时刻）
+    void_reason: Mapped[str | None] = mapped_column(Text)          # 软清作废依据（清次 basis）
+    void_by: Mapped[str | None] = mapped_column(Text)              # 软清执行者
+    void_at: Mapped[str | None] = mapped_column(Text)              # 软清时刻
+    cleanup_id: Mapped[str | None] = mapped_column(Text)           # 关联清次（clue_pool_cleanups）
+    data_provenance: Mapped[str] = mapped_column(Text, nullable=False, default="real")
+    created_at: Mapped[str] = mapped_column(Text, nullable=False)
+    __table_args__ = (
+        CheckConstraint("status IN ('未认定','已认定','作废')", name="ck_clue_status"),
+        CheckConstraint(_PROVENANCE_CHECK, name="ck_clue_prov"),
+        Index("idx_clue_status", "status"),
+    )
+
+
+class CluePoolCleanup(Base):
+    """42. 线索池软清留痕（B-7 件3）：五要素 append-only（⛔改⛔删）。
+
+    五要素：日期（cleaned_at）／条数（count）／被清条目 ID 清单（id_list，JSON 数组）／
+    依据（basis）／执行者（executor）；另有清前导出留档位置（export_path）。
+    ⛔ 清「已认定」条目、⛔ 清真实业务账（S-4）。
+    """
+
+    __tablename__ = "clue_pool_cleanups"
+    cleanup_id: Mapped[str] = mapped_column(Text, primary_key=True)  # CLC-xxxxxxxx
+    cleaned_at: Mapped[str] = mapped_column(Text, nullable=False)    # 日期（ISO 时刻）
+    count: Mapped[int] = mapped_column(Integer, nullable=False)      # 条数
+    id_list: Mapped[str] = mapped_column(Text, nullable=False)       # 被清条目 ID 清单（JSON 数组）
+    basis: Mapped[str] = mapped_column(Text, nullable=False)         # 依据
+    executor: Mapped[str] = mapped_column(Text, nullable=False)      # 执行者（会话名）
+    export_path: Mapped[str] = mapped_column(Text, nullable=False)   # 清前导出留档位置
+    created_at: Mapped[str] = mapped_column(Text, nullable=False)

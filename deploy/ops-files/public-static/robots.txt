@@ -15,6 +15,7 @@ Allow: /api/v1/assets/five-orders
 Allow: /api/v1/attestation/history
 Allow: /api/v1/attestation/queue
 Allow: /api/v1/audit/ledger-public
+Allow: /api/v1/clue-pool/count
 Allow: /api/v1/health
 Allow: /api/v1/knowledge/terms
 Allow: /api/v1/library/

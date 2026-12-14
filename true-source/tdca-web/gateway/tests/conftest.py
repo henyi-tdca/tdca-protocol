@@ -91,11 +91,25 @@ def _seed():
                         endpoint=ep, capability=meta["capability"],
                         status="active", created_at=_NOW,
                         data_provenance="simulated"))
+        # B1NARROW-001-AMEND-2：公开面行须由同链取哈希（S-4）——种子事件挂同链行。
+        s.add(NcaChain(
+            nca_id="NCA-SEED-T1", prev_nca="GENESIS", action="dispatch_tax",
+            actor="AGENT-A", artifact_path=None, sha256_8=None, handshake_id=None,
+            data_provenance="simulated", ts=_NOW,
+            rec_hash="A1B2C3D4E5F60708", prev_hash="", anchor_ok=1, detached=0))
+        s.add(NcaChain(
+            nca_id="NCA-SEED-T2", prev_nca="NCA-SEED-T1", action="royalty",
+            actor="AGENT-B", artifact_path=None, sha256_8=None, handshake_id=None,
+            data_provenance="simulated", ts=_NOW,
+            rec_hash="B2C3D4E5F6070819", prev_hash="A1B2C3D4E5F60708",
+            anchor_ok=1, detached=0))
         s.add(TaxEvent(event_id="EVT-T1", type="dispatch_tax", agent_id="AGENT-A",
                        call_id="CALL-1", amount=4000, tax_rate_bp=200,
+                       nca_ref="NCA-SEED-T1",
                        ts=_NOW, data_provenance="simulated"))
         s.add(TaxEvent(event_id="EVT-T2", type="royalty", agent_id="AGENT-B",
                        call_id="CALL-1", amount=15000, tax_rate_bp=750,
+                       nca_ref="NCA-SEED-T2",
                        ts=_NOW, data_provenance="simulated"))
         s.commit()
 

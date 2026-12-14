@@ -179,7 +179,7 @@ describe('追平批B1·10a：首页五元拓扑 Ω（AMEND-1 必办）', () => {
 
 describe('追平批B1：站点地图入册（26→30）', () => {
   it('四面入册 ROUTE_PATHS（题名净名照旧版）', () => {
-    expect(PAGE_META).toHaveLength(39) /* MERGEALL-001 D组：+1（/closed-loop-settlement 闭环结算专栏） */ /* 追平批B4：+1（/verify） */ /* SMALL2-001：+2（/me/compile /me/privacy 入册） */
+    expect(PAGE_META).toHaveLength(40) /* UXWRITE-B4KICK-005：+1（/academy/drill 教学演练） */ /* MERGEALL-001 D组：+1（/closed-loop-settlement 闭环结算专栏） */ /* 追平批B4：+1（/verify） */ /* SMALL2-001：+2（/me/compile /me/privacy 入册） */
     const titles: Record<string, string> = {
       '/rules': '制度地图',
       '/help': '帮助与联系',

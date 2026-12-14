@@ -11,6 +11,32 @@
     }
   ],
   "paths": {
+    "/api/v1/clue-pool": {
+      "post": {
+        "summary": "线索池提交（B-7/UXWRITE-B7KICK-001/POOL-001）：低门槛公开投递（匿名可提交），每条默认「未认定」；限流每来源每分钟 10 条、单日 200 条，超额 429（TDCA-E-RES-RES-001），⛔ 静默丢弃；不收个人身份信息（词面反扫 422）。可提交线索；认定须另行动作。",
+        "responses": {
+          "201": {
+            "description": "clue_id＋status=未认定＋口径句（可提交线索；认定须另行动作）"
+          },
+          "429": {
+            "description": "限流：每来源每分钟 ≤10 条、单日 ≤200 条（TDCA-E-RES-RES-001）"
+          },
+          "422": {
+            "description": "正文过短/过长或词面反扫命中负空间清单，拒收"
+          }
+        }
+      }
+    },
+    "/api/v1/clue-pool/count": {
+      "get": {
+        "summary": "线索池公开条数面（B-7）：只出状态分布条数（未认定/已认定/作废），⛔ 不出正文",
+        "responses": {
+          "200": {
+            "description": "by_status 状态分布条数"
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "健康检查（最小可观察面）",
@@ -68,6 +94,68 @@
         "responses": {
           "200": {
             "description": "可复算公开账本面"
+          }
+        }
+      }
+    },
+    "/api/v1/audit/nca/{nca_id}": {
+      "get": {
+        "summary": "按存证编号取回单条：件体哈希、前序链、时间与数据性质（匿名只读）",
+        "responses": {
+          "200": {
+            "description": "该条全字段＋件体 sha256＋公开复算方法一句"
+          },
+          "404": {
+            "description": "该序号不在链上"
+          }
+        }
+      }
+    },
+    "/api/v1/audit/nca/{nca_id}/recalc": {
+      "get": {
+        "summary": "按公开方法对单条自行重算并比对在链值（匿名只读）",
+        "responses": {
+          "200": {
+            "description": "独立复算值与在链 rec_hash 一致即该条未被改写"
+          },
+          "404": {
+            "description": "该序号不在链上"
+          }
+        }
+      }
+    },
+    "/api/v1/audit/chain-public": {
+      "get": {
+        "summary": "智库治理链公开面（只含件号、链字段与逐件哈希；匿名只读；since/until 按 gseq 过滤）",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "GSEQ-数字 形，含界"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "GSEQ-数字 形，含界"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "meta（含 records_digest_sha256 版本指纹）＋records；无参直返全件"
+          },
+          "400": {
+            "description": "since/until 形不合"
+          },
+          "404": {
+            "description": "公开面件不在位"
           }
         }
       }
@@ -197,6 +285,61 @@
         "responses": {
           "200": {
             "description": "count＝实收条数（data_nature=real）"
+          }
+        }
+      }
+    },
+    "/api/public/registrations": {
+      "get": {
+        "summary": "内部权属登记公开列表（建设期）",
+        "description": "首批三族内部权属登记·匿名只读面；OR-G7-% 脱敏视图。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    "/api/public/registrations/{record_id}": {
+      "get": {
+        "summary": "内部权属登记单条详情（脱敏）",
+        "description": "匿名只读；逐字段脱敏（content_sha256_16／nca_ref 掩码）。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    "/api/public/registrations/{record_id}/evidence": {
+      "get": {
+        "summary": "内部权属登记证据包索引",
+        "description": "匿名只读；证据索引与指纹，不含原始材料。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    "/api/v1/market-sim/chains": {
+      "get": {
+        "summary": "沙盒最小链运行清单（匿名视图）",
+        "description": "匿名脱敏视图（SIMULATED；存证指针登录可见）；result 过滤 settled/denied。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    "/api/v1/regulations/index": {
+      "get": {
+        "summary": "规范索引区总目",
+        "description": "匿名只读；只列名目与在册状态，⛔ 不复制正文；未入册件依赖端点 503 fail-closed。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
           }
         }
       }

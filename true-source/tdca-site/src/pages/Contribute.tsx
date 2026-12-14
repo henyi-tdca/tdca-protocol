@@ -7,9 +7,13 @@
 //   ② 旧路 /channel/registry 在新版已居「登记与存证」频道首页，通道登记实页改挂
 //      /channel/register（MIGRATE 批2 并轨）——指路链接随轨改挂，注记在此；
 //   ③ 台阶内容／端点口径／testid 一字未动。
+//   ④ B-7（TDCA-HANDOFF-EXEC-L1SI254-UXWRITE-B7KICK-001）：新增「提交线索」低门槛
+//      块（POST /api/v1/clue-pool，匿名可提交、限流服务端 enforcing）；台阶本体未动。
 // =============================================================================
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { PageShell } from '@/components/PageShell'
+import { api } from '@/lib/client'
 
 interface Tier {
   name: string
@@ -60,6 +64,37 @@ const TIERS: Tier[] = [
 ]
 
 export function ContributePage() {
+  // ---- B-7 线索池提交面（与 B-5 模拟面零接口、零端点共用）----
+  const [clueBody, setClueBody] = useState('')
+  const [cluePage, setCluePage] = useState('')
+  const [clueMsg, setClueMsg] = useState('')
+  const [clueBusy, setClueBusy] = useState(false)
+
+  const onClueSubmit = async () => {
+    setClueMsg('')
+    const body = clueBody.trim()
+    if (body.length < 10 || body.length > 2000) {
+      setClueMsg(`线索正文须 10–2000 字（当前 ${body.length} 字），请补充后再交。`)
+      return
+    }
+    setClueBusy(true)
+    try {
+      const r = await api.post<{ clue_id: string; status: string }>(
+        '/api/v1/clue-pool',
+        { body, page: cluePage.trim() === '' ? undefined : cluePage.trim() },
+      )
+      if (!r.ok) {
+        setClueMsg(`提交失败：${r.detail ?? r.reason}`)
+        return
+      }
+      setClueMsg(`已收到线索 ${r.data.clue_id}（当前状态：${r.data.status}）。`)
+      setClueBody('')
+      setCluePage('')
+    } finally {
+      setClueBusy(false)
+    }
+  }
+
   return (
     <PageShell
       title="我要贡献 · 三级台阶"
@@ -107,6 +142,45 @@ export function ContributePage() {
             </li>
           ))}
         </ol>
+
+        <section data-testid="contribute-clue" className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+          <h3 className="mb-1 text-sm font-semibold text-gray-900">提交线索（低门槛，无需先登记）</h3>
+          <p className="mb-3 text-xs leading-relaxed text-gray-600">
+            看到公示数字对不上、页面有错字、说法与制度件有出入，都可以在这里写。可提交线索；认定须另行动作——提交不等于登记或认定，
+            站上核验之后会另行处理，处理与否以站内公示为准。请勿在正文里写个人身份信息（姓名、证件号、联系方式等一律不收）。
+          </p>
+          <div className="space-y-2">
+            <textarea
+              data-testid="contribute-clue-body"
+              value={clueBody}
+              onChange={(e) => setClueBody(e.target.value)}
+              rows={4}
+              placeholder="线索正文（10–2000 字：写清看到什么、在哪个位置）"
+              className="w-full rounded border border-gray-300 p-2 text-xs"
+            />
+            <input
+              data-testid="contribute-clue-page"
+              value={cluePage}
+              onChange={(e) => setCluePage(e.target.value)}
+              placeholder="所在页面路径（可选，如 /verify）"
+              className="w-full rounded border border-gray-300 p-2 text-xs"
+            />
+            <div className="flex items-center gap-3">
+              <button
+                data-testid="contribute-clue-submit"
+                type="button"
+                disabled={clueBusy}
+                onClick={() => void onClueSubmit()}
+                className="rounded bg-blue-700 px-3 py-1.5 text-xs text-white disabled:opacity-50"
+              >
+                {clueBusy ? '提交中…' : '提交线索'}
+              </button>
+              {clueMsg && (
+                <p data-testid="contribute-clue-msg" className="text-xs text-gray-700">{clueMsg}</p>
+              )}
+            </div>
+          </div>
+        </section>
 
         <section data-testid="contribute-note" className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4">
           <h3 className="mb-1 text-sm font-semibold text-gray-900">一句话口径</h3>
