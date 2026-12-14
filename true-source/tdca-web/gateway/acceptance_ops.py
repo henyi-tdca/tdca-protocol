@@ -463,3 +463,29 @@ def acceptance_public(acceptance_id: str):
 @router.get("")
 def acceptance_list_guard():
     raise HTTPException(404, "该端点未上线或不存在")
+
+
+# =====================================================================
+# DFACE-001 段A 批收：本族固定段空段钉 400（乙案逐端点精确路由；实测 2026-12-14）
+# 背景：/standard//verdict//rectify/ 空段变体原被 redirect_slashes 307 折入公开捕获
+# /{acceptance_id}（站机实测三段皆 307→404）；钉 400 后空段⛔再折入，「段不合法 400」
+# 与「验收件不存在 404」仍可区分（DFACE-001 A-3 判据 3）。
+# 新增路由纳入机制：凡本前缀新增深度一层固定段，其 /<seg>/ 空段变体须同步钉 400，
+# 列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/standard/")
+def empty_segment_standard():
+    """DFACE-001：/standard/ 空段钉 400（原 307→/{acceptance_id} 折入公开捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/standard/ ⛔为空（DFACE-001）")
+
+
+@router.get("/verdict/")
+def empty_segment_verdict():
+    """DFACE-001：/verdict/ 空段钉 400（原 307→/{acceptance_id} 折入公开捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/verdict/ ⛔为空（DFACE-001）")
+
+
+@router.get("/rectify/")
+def empty_segment_rectify():
+    """DFACE-001：/rectify/ 空段钉 400（原 307→/{acceptance_id} 折入公开捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/rectify/ ⛔为空（DFACE-001）")

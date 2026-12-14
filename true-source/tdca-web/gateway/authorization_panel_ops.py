@@ -525,3 +525,73 @@ def panel_public(auth_id: str):
     if doc is None or not doc.nca_seq:   # 无存证 → 未发生
         raise HTTPException(404, "auth_id 不存在（无存证视为未发生）")
     return _public_view(doc)
+
+
+# =====================================================================
+# DFACE-001 段A 批收：本前缀固定段空段钉 400（乙案逐端点精确路由；实测 2026-12-14）
+# 背景：本前缀两个路由器（authorization_ops 固定段＋本文件 draft/sign/revoke）共存，
+# 深度一层捕获 /{auth_id} 为公开读（免会话，未知返 404）；各固定段之 /<seg>/ 空段变体
+# 原被 redirect_slashes 307 折入该捕获（站机实测十段 307→401/404——rules/query 折入前
+# 先触会话闸返 401，其余返 404）。钉 400 后空段⛔再折入；「段不合法 400」与「不存在 404」
+# 仍可区分（DFACE-001 A-3 判据 3）。
+# 新增路由纳入机制：凡本前缀新增深度一层固定段，其 /<seg>/ 空段变体须同步钉 400，
+# 列入 code review 清单与新增端点自检模板第一项。
+# =====================================================================
+@router.get("/rules/")
+def empty_segment_rules():
+    """DFACE-001：/rules/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/rules/ ⛔为空（DFACE-001）")
+
+
+@router.get("/register/")
+def empty_segment_register():
+    """DFACE-001：/register/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/register/ ⛔为空（DFACE-001）")
+
+
+@router.get("/amend/")
+def empty_segment_amend():
+    """DFACE-001：/amend/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/amend/ ⛔为空（DFACE-001）")
+
+
+@router.get("/cancel/")
+def empty_segment_cancel():
+    """DFACE-001：/cancel/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/cancel/ ⛔为空（DFACE-001）")
+
+
+@router.get("/operate/")
+def empty_segment_operate():
+    """DFACE-001：/operate/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/operate/ ⛔为空（DFACE-001）")
+
+
+@router.get("/query/")
+def empty_segment_query():
+    """DFACE-001：/query/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/query/ ⛔为空（DFACE-001）")
+
+
+@router.get("/draft/")
+def empty_segment_draft():
+    """DFACE-001：/draft/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/draft/ ⛔为空（DFACE-001）")
+
+
+@router.get("/sign/")
+def empty_segment_sign():
+    """DFACE-001：/sign/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/sign/ ⛔为空（DFACE-001）")
+
+
+@router.get("/revoke/")
+def empty_segment_revoke():
+    """DFACE-001：/revoke/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/revoke/ ⛔为空（DFACE-001）")
+
+
+@router.get("/public/")
+def empty_segment_public():
+    """DFACE-001：/public/ 空段钉 400（原 307→/{auth_id} 折入捕获）。"""
+    raise HTTPException(400, "路径末段为空（段不合法）：/public/ ⛔为空（DFACE-001）")
