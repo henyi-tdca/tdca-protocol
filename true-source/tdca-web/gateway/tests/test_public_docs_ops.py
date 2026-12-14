@@ -343,9 +343,12 @@ def test_cross_family_same_name_readme_both_readable(tmp_path, monkeypatch):
 
 
 def test_rolemask001_legacy_slug_301(tmp_path, monkeypatch):
-    """ROLEMASK-001 段A（2026-11-26）：素材族审查请求函文件名去角色名——
-    旧 slug（含角色名）→ 新 slug 301（路由面跳转非内容响应，落点保留 query）；
-    新 slug 200；两挂载（/api/public 与 /api/site）同行为；未改名之他件不受影响（404）。"""
+    """ROLEMASK-001 段A（2026-11-26）＋SLUGNORM-001 步1（2026-12-06，10429c74）：
+    素材族审查请求函系内部流程件、已撤出公域白名单——旧 slug（含角色名）仍 301
+    （别名表留存，路由面跳转非内容响应，落点保留 query），但落点新 slug 非公域件
+    fail-closed 404（依 TDCA-RULING-L1SI244-SLUGNORM-001 R-3「公域内内部版一律退役」，
+    TESTEXP-001 甲案裁「应如此」）；两挂载（/api/public 与 /api/site）同行为；
+    未入别名表之他件不受影响（404）。"""
     d = tmp_path / "docs" / "engineering-three"  # env 覆盖时该目录即族目录（⛔不再含族名层）
     d.mkdir(parents=True)
     # TAILCLEAN-001 项1：别名落点＝去扩展名新 slug（ROLEMASK 旧名 301 一步直达）；
@@ -360,8 +363,7 @@ def test_rolemask001_legacy_slug_301(tmp_path, monkeypatch):
         assert r1.status_code == 301, (mount, r1.status_code, r1.text[:200])
         assert r1.headers["location"].endswith(f"/docs/cop-library/{new_slug}"), r1.headers.get("location")
         r2 = client.get(f"{mount}/docs/cop-library/{new_slug}", follow_redirects=False)
-        assert r2.status_code == 200, (mount, r2.status_code, r2.text[:200])
-        assert "审查请求函" in r2.json()["content"]
+        assert r2.status_code == 404, (mount, r2.status_code, r2.text[:200])  # SLUGNORM-001：内部件已撤出公域，落点 fail-closed 404（TESTEXP-001 甲案）
     r3 = client.get(f"/api/public/docs/cop-library/{old_slug}?x=1", follow_redirects=False)
     assert r3.status_code == 301 and "x=1" in r3.headers["location"]
     r4 = client.get("/api/public/docs/cop-library/engineering-three/not-a-doc.md",
