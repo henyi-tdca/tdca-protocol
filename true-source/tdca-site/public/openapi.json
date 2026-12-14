@@ -11,6 +11,32 @@
     }
   ],
   "paths": {
+    "/api/v1/clue-pool": {
+      "post": {
+        "summary": "线索池提交（B-7/UXWRITE-B7KICK-001/POOL-001）：低门槛公开投递（匿名可提交），每条默认「未认定」；限流每来源每分钟 10 条、单日 200 条，超额 429（TDCA-E-RES-RES-001），⛔ 静默丢弃；不收个人身份信息（词面反扫 422）。可提交线索；认定须另行动作。",
+        "responses": {
+          "201": {
+            "description": "clue_id＋status=未认定＋口径句（可提交线索；认定须另行动作）"
+          },
+          "429": {
+            "description": "限流：每来源每分钟 ≤10 条、单日 ≤200 条（TDCA-E-RES-RES-001）"
+          },
+          "422": {
+            "description": "正文过短/过长或词面反扫命中负空间清单，拒收"
+          }
+        }
+      }
+    },
+    "/api/v1/clue-pool/count": {
+      "get": {
+        "summary": "线索池公开条数面（B-7）：只出状态分布条数（未认定/已认定/作废），⛔ 不出正文",
+        "responses": {
+          "200": {
+            "description": "by_status 状态分布条数"
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "健康检查（最小可观察面）",
