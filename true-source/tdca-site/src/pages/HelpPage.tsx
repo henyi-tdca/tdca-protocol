@@ -229,6 +229,15 @@ export function HelpPage() {
 
           {/* SITE2-001 步C：错误报告通道（只收不回）——形态①站内表单＋POST端点 */}
           <ErrorReportForm />
+
+          {/* B-7（TDCA-HANDOFF-EXEC-L1SI254-UXWRITE-B7KICK-001 件④）：线索口径——帮助页一处 */}
+          <div data-testid="help-clue-note" className="mt-3 border-t border-gray-200 pt-3">
+            <h4 className="mb-1 text-sm font-semibold text-gray-800">提交线索</h4>
+            <p className="text-xs text-gray-500">
+              发现公示数字对不上、页面有错字、说法与制度件有出入，可提交线索；认定须另行动作。
+              提交入口在<Link to="/contribute" className="text-blue-700 underline">我要贡献页</Link>（低门槛、无需先登记）；请勿附个人身份信息。
+            </p>
+          </div>
         </section>
       </div>
     </PageShell>
