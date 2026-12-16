@@ -4,11 +4,9 @@ Disallow: /auth
 Disallow: /ops
 Disallow: /studio
 Disallow: /governance
-# ROBOTS-005（L1SI251，2026-12-13）：解 robots 与 openapi 自相矛盾——
-# 逐条放 openapi 已声明之只读面（最长匹配下显式 Allow 优先于下方 Disallow: /api/）。
-# 口径证据：仓内路由表 91 个写端点（POST/PUT/PATCH/DELETE）逐一核过，
-# /api/public/ 与 /api/v1/library/ 两个二级前缀下零写端点（全 GET 只读），故可对前缀放；
-# 其余只读路径一律逐条列，⛔ /api/v1/ 与 /api/site/ 整前缀（其下含写端点）。
+# 显式 Allow 逐条放行只读面（最长匹配下优先于下方 Disallow: /api/）。
+# /api/public/ 与 /api/v1/library/ 两前缀下全只读，故整前缀放行；
+# 其余只读路径逐条列，两前缀之其余部分不整前缀放行（其下含写端点）。
 Allow: /api/public/
 Allow: /api/v1/announcements/list
 Allow: /api/v1/assets/five-orders
