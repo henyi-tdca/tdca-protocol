@@ -291,19 +291,21 @@ def test_tailclean001_family_badge_equals_items_all_ten(_docs_table):
     匿名 /families 之 family.badge ≡ /{family} 件目 len(items)，逐族成立（开放原十族全数）；
     fail-closed：任一不等即红（⛔ 为过测试放宽断言）。
     P0P1-001 B块（L1SI246，2026-12-09）：adapt 文件态族随令入开放面——badge≡件目 不变式
-    仅及原十族（DB/白名单双背书）；adapt 单立断言：badge＝逐件面白名单件数（18·
-    _PUBLIC_DOCS 同一事实源），库面件目端点 DB 无 adapt 行（⛔ 动存储值）之差如实报 B 块。"""
+    原仅及原十族（DB/白名单双背书），adapt 单立断言 badge＝逐件面白名单件数（18）；
+    ADAPTLIST-001（L1SI257，2026-12-17）：adapt 件目端点改由 _PUBLIC_DOCS_SRC["adapt"]
+    同源派生（18 件）后，badge≡件目 对 adapt 亦成立，纳入逐族环不断言放宽。"""
     rf = client.get("/api/v1/library/families")
     assert rf.status_code == 200, rf.text[:200]
     badges = {x["family"]: x["count"] for x in rf.json()["data"]["items"]}
     assert set(badges) == set(library_ops._OPEN_FAMILIES)
-    for fam in tuple(f for f in library_ops._OPEN_FAMILIES if f != "adapt"):
+    for fam in tuple(library_ops._OPEN_FAMILIES):
         rl = client.get(f"/api/v1/library/{fam}")
         assert rl.status_code == 200, (fam, rl.status_code, rl.text[:200])
         data = rl.json()["data"]
+        # basis: ADAPTLIST-001——adapt 件目同源派生后 badge≡件目 对全开放族逐族成立
         assert badges[fam] == len(data["items"]), (
             fam, "badge", badges[fam], "items", len(data["items"]))
-    # P0P1-001 B块：adapt badge ≡ 逐件面 /api/public/docs/adapt 白名单件数（18）
+    # basis: ADAPTLIST-001——adapt badge ≡ 逐件面白名单件数（同一事实源·18）
     assert badges["adapt"] == 18 == len(library_ops._PUBLIC_DOCS_SRC["adapt"])
 
 

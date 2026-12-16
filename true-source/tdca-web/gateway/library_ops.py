@@ -433,6 +433,22 @@ def library_list(family: str, request: Request):
                      "/api/public/docs/ext-rules 在册公开清单（同一白名单·12）；"
                      "正文经 /ext-rules/{slug} 读取"},
             nature="real")
+    if family == "adapt":
+        # ADAPTLIST-001（L1SI257，2026-12-17，依 TDCA-HANDOFF-EXEC-L1SI257-ADAPTLIST-001 段A）：
+        # adapt 文件态族匿名件目——派生自 /api/public/docs/adapt 同一白名单
+        # （_PUBLIC_DOCS_SRC·18 件；⛔ 端点层自写第二套清单 S-7）；
+        # slug 口径与 docs 面 _display_slug 同（仅去 .md/.yaml，.json 不动，TAILCLEAN-001 项1）。
+        items = [{"slug": _reg_display_slug(fname), "title": _reg_display_slug(fname),
+                  "synced_at": None, "has_content": True}
+                 for fname in sorted(_PUBLIC_DOCS_SRC["adapt"])]
+        return _nca_watermark(
+            {"family": "adapt", "name": _FAMILIES["adapt"], "count": len(items),
+             "items": items,
+             "note": "adapt 族匿名只读面（ADAPTLIST-001 段A）：件目派生自 "
+                     "/api/public/docs/adapt 在册公开清单（同一白名单·18）；"
+                     "文件态族·无退役行·?include_retired=1 与默认同；"
+                     "正文经 /adapt/{slug} 读取"},
+            nature="real")
     _session_or_open(request, family)
     _check_family(family)
     try:
