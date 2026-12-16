@@ -522,6 +522,68 @@ function renderNodenet(item, parsed, snapshot) {
 }
 
 // =============================================================================
+// PAGEGROUP4-001（L1SI257，2026-12-16）：/dual-channel＋/announcements＋/docs/regulation＋/library 页级真静态化
+// 依 TDCA-HANDOFF-EXEC-L1SI257-PAGEGROUP4-001：
+// - 四页数据源皆在册匿名机读面（12-16 公网实测：dual-channel 200/5,685 B/12 条；
+//   announcements 200/155,651 B/76 条；regulation 200/37,353 B/count 86；families 200/1,273 B/11 族），
+//   构建期直取（同前三组取数法）；⛔ 私域、⛔ 登录面；⛔ 改内容（源文措辞／条序／数值照源）；
+// - /library 之族计数按族报 count 呈现（adapt「族报 18／库列表 0」两口径待 SITEFIX-001 回报裁决，
+//   ⛔ 以列表接口之 0 代族报）；/docs/regulation 条目链站内件页（dist 已在架）兼链机读面（同源）；
+// - fail-closed：条数／件数／族数对账不齐、信封缺字段、条目缺关键字段、敏感命中、超 200 KB ⟹
+//   构建失败不写产物（四页头壳保持原状，⛔ 半套）。
+// =============================================================================
+
+function renderDualchannel(list, snapshot) {
+  const e = esc
+  let h = `<div id="prerender-page" data-page="dual-channel">\n<article>\n<h1>双通道等价对照</h1>\n<p>${e(purposeLineOf('dualchannel'))}</p>\n`
+  h += `<h2>逐域对照（人与机两条通道 · 共 ${list.length} 条）</h2>\n<ul>\n`
+  for (const it of list) {
+    h += `<li><strong>${e(it.domain)}</strong> ｜ 人读面：<a href="${e(it.human_path)}">${e(it.human_path)}</a> ｜ 机读面：<a href="${e(it.machine_path)}">${e(it.machine_path)}</a> ｜ 等价类：${e(it.equivalence_type)} ｜ 共后端：${it.shared_backend ? '是' : '否'} ｜ 更新：${e(it.updated_at)}<br />\n`
+    h += `机读注：${e(it.machine_note)} ｜ 单面原因：${e(it.single_side_reason)} ｜ 机构依据：${e(it.institution_ref)} ｜ 机构等价认定：${it.institution_equivalent ? '成立' : '不成立'}</li>\n`
+  }
+  h += `</ul>\n<p>机读面（同源，匿名只读）：<a href="/api/v1/dual-channel">/api/v1/dual-channel</a></p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+function renderAnnouncements(data, snapshot) {
+  const e = esc
+  let h = `<div id="prerender-page" data-page="announcements">\n<article>\n<h1>公告栏</h1>\n<p>${e(purposeLineOf('announcements'))}</p>\n`
+  h += `<h2>对外公告（共 ${data.count} 条）</h2>\n`
+  for (const a of data.announcements) {
+    h += `<section class="announcement">\n<h3>${e(a.title)}</h3>\n<p><time>${e(a.published_at)}</time> ｜ ${e(a.announcement_id)}</p>\n<p>${e(a.body)}</p>\n</section>\n`
+  }
+  h += `<p>${e(data.note)}</p>\n<p>机读面（同源，匿名只读）：<a href="/api/v1/announcements/list">/api/v1/announcements/list</a></p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+function renderDocsregulation(data, snapshot) {
+  const e = esc
+  let h = `<div id="prerender-page" data-page="docs-regulation">\n<article>\n<h1>条例族文档</h1>\n<p>${e(purposeLineOf('docsregulation'))}</p>\n`
+  h += `<h2>在册规则与判据件索引（共 ${data.count} 件）</h2>\n<ul>\n`
+  for (const d of data.documents) {
+    const itemRoute = `/docs/regulation/${d.slug}`
+    h += `<li><a href="${e(encodeURI(itemRoute))}/">${e(d.display_name)}</a> ｜ 版本：${e(d.version || '未标注')} ｜ ${d.bytes} B ｜ 源 sha256_16 ${e(d.sha256_16)}</li>\n`
+  }
+  h += `</ul>\n<p>机读面（同源，匿名只读）：<a href="/api/public/docs/regulation">/api/public/docs/regulation</a>（逐件正文：/api/public/docs/regulation/{slug}）</p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+function renderLibraryfamilies(data, snapshot) {
+  const e = esc
+  let h = `<div id="prerender-page" data-page="library">\n<article>\n<h1>知识库（全族文档索引）</h1>\n<p>${e(purposeLineOf('libraryfamilies'))}</p>\n`
+  h += `<h2>开放族索引（共 ${data.total} 族 · 计数为族报口径）</h2>\n<ul>\n`
+  for (const f of data.items) {
+    h += `<li><strong>${e(f.name)}</strong> ｜ 族标识：${e(f.family)} ｜ 族报计数：${f.count}</li>\n`
+  }
+  h += `</ul>\n<p>族报计数＝各族全集（含未入站件），与件目端点列表数口径有别（adapt 族「族报 18／库列表 0」两口径待 SITEFIX-001 回报裁决）；族内件目浏览以站内实时页为准。</p>\n<p>机读面（同源，匿名只读）：<a href="/api/v1/library/families">/api/v1/library/families</a></p>\n`
+  h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
+  return h
+}
+
+// =============================================================================
 // PAGESTATIC2-001（L1SI249，2026-12-12）：/status 公开健康面静态化
 // 依 TDCA-HANDOFF-EXEC-L1SI249-PAGESTATIC2-001：
 // - 内容边界写死（§二）：只入 ①health status/deps ②证书到期日与余期 ③公开端口面
@@ -664,6 +726,67 @@ if (PAGESTATIC_PAGES.some((x) => x.kind === 'nodenet')) {
     }
   }
 }
+// PAGEGROUP4-001：/dual-channel 之列表断言（fail-closed）
+const dc = pageData.dualchannel
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'dualchannel')) {
+  if (!dc) pageErrors.push('dual-channel 页取数缺失（fail-closed）')
+  else {
+    if (!Array.isArray(dc) || dc.length === 0) pageErrors.push('dual-channel 非列表或为空（fail-closed）')
+    for (const it of dc || []) {
+      for (const f of ['domain', 'human_path', 'machine_path', 'machine_note', 'equivalence_type', 'single_side_reason', 'updated_at', 'institution_ref']) {
+        if (typeof it[f] !== 'string' || !it[f].trim()) pageErrors.push(`dual-channel 缺字段 ${f}（fail-closed）`)
+      }
+      if (typeof it.shared_backend !== 'boolean' || typeof it.institution_equivalent !== 'boolean') pageErrors.push('dual-channel 缺布尔字段 shared_backend/institution_equivalent（fail-closed）')
+    }
+  }
+}
+// PAGEGROUP4-001：/announcements 之信封断言（fail-closed）
+const an = pageData.announcements
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'announcements')) {
+  if (!an) pageErrors.push('announcements 页取数缺失（fail-closed）')
+  else {
+    if (typeof an.count !== 'number' || !Array.isArray(an.announcements)) pageErrors.push('announcements 信封缺 count/announcements（fail-closed）')
+    else if (an.announcements.length !== an.count) pageErrors.push(`announcements 条数 ${an.announcements.length} ≠ count ${an.count}（fail-closed）`)
+    for (const a of an.announcements || []) {
+      for (const f of ['announcement_id', 'title', 'body', 'published_at']) {
+        if (typeof a[f] !== 'string' || !a[f].trim()) pageErrors.push(`announcements 缺字段 ${f}（fail-closed）`)
+      }
+    }
+  }
+}
+// PAGEGROUP4-001：/docs/regulation 之族清单断言（fail-closed）
+const dr = pageData.docsregulation
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'docsregulation')) {
+  if (!dr) pageErrors.push('docs/regulation 页取数缺失（fail-closed）')
+  else {
+    if (dr.family !== 'regulation') pageErrors.push(`docs/regulation 族标 ${dr.family} ≠ regulation（fail-closed）`)
+    if (typeof dr.count !== 'number' || !Array.isArray(dr.documents)) pageErrors.push('docs/regulation 信封缺 count/documents（fail-closed）')
+    else if (dr.documents.length !== dr.count) pageErrors.push(`docs/regulation 件数 ${dr.documents.length} ≠ count ${dr.count}（fail-closed）`)
+    for (const d of dr.documents || []) {
+      // version 允许 null/空串照源呈现（12-16 实测闭环结算 5 件 version=null——键在必非缺失，⛔ 手补）
+      for (const f of ['slug', 'filename', 'display_name', 'sha256_16']) {
+        if (typeof d[f] !== 'string' || !d[f].trim()) pageErrors.push(`docs/regulation 缺字段 ${f}（fail-closed）`)
+      }
+      // version 允许 null/空串照源呈现（12-16 实测闭环结算 5 件 version=null——键在必非缺失，⛔ 手补）
+      if (d.version !== null && typeof d.version !== 'string') pageErrors.push('docs/regulation 缺字段 version（fail-closed）')
+      if (typeof d.bytes !== 'number') pageErrors.push('docs/regulation 缺 bytes（fail-closed）')
+    }
+  }
+}
+// PAGEGROUP4-001：/library 之族报断言（fail-closed；族计数按族报 count 呈现，⛔ 以列表接口 0 代族报）
+const lf = pageData.libraryfamilies
+if (PAGESTATIC_PAGES.some((x) => x.kind === 'libraryfamilies')) {
+  if (!lf) pageErrors.push('library 页取数缺失（fail-closed）')
+  else {
+    if (typeof lf.total !== 'number' || !Array.isArray(lf.items)) pageErrors.push('library 信封缺 total/items（fail-closed）')
+    else if (lf.items.length !== lf.total) pageErrors.push(`library 族数 ${lf.items.length} ≠ total ${lf.total}（fail-closed）`)
+    for (const f of lf.items || []) {
+      if (typeof f.family !== 'string' || !f.family.trim()) pageErrors.push('library 缺字段 family（fail-closed）')
+      if (typeof f.name !== 'string' || !f.name.trim()) pageErrors.push(`library 族 ${f.family} 缺 name（fail-closed）`)
+      if (typeof f.count !== 'number') pageErrors.push(`library 族 ${f.family} 缺 count（fail-closed）`)
+    }
+  }
+}
 // PAGESTATIC2-001：/status 之 health 信封断言（fail-closed）
 const st = pageData.status
 if (PAGESTATIC_PAGES.some((x) => x.kind === 'status')) {
@@ -694,6 +817,10 @@ if (!pageErrors.length) {
   if (acc) rendered.acceptance = renderAcceptance(acc, snapshot)
   if (mk) rendered.marketsim = renderMarketsim(mk, snapshot)
   if (nn && nnParsed) rendered.nodenet = renderNodenet({ ...nn, apiPath: nnApi }, nnParsed, snapshot)
+  if (dc) rendered.dualchannel = renderDualchannel(dc, snapshot)
+  if (an) rendered.announcements = renderAnnouncements(an, snapshot)
+  if (dr) rendered.docsregulation = renderDocsregulation(dr, snapshot)
+  if (lf) rendered.libraryfamilies = renderLibraryfamilies(lf, snapshot)
   for (const pg of PAGESTATIC_PAGES) {
     const shellFile = join(dist, pg.route, 'index.html')
     if (!existsSync(shellFile)) { pageErrors.push(`${pg.route} 头壳不存在（须先过头壳段）`); continue }
