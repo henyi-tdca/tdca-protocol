@@ -93,7 +93,8 @@ def test_families_endpoint_matches_open_families(_docs_table):
     assert {e["family"] for e in items} == set(library_ops._OPEN_FAMILIES)
     # NOTICEFAM-001（GSEQ-9943）：notice 族随源层另编入开放集，九族→十族
     # P0P1-001 B块（L1SI246，2026-12-09）：adapt 族入开放面，十族→十一族
-    assert len(items) == len(library_ops._OPEN_FAMILIES) == 11
+    # EXTRULESFAM-001（L1SI257，2026-12-16）：ext-rules 族入开放面，十一族→十二族
+    assert len(items) == len(library_ops._OPEN_FAMILIES) == 12
 
 
 def test_family_closed_set(_docs_table):
