@@ -127,6 +127,18 @@ def _parse_rule(path: Path, data: dict, pack_dir: Path) -> Rule:
         if side == "pass" and fx["expected"] != "green":
             raise LoadError(rid, "L4", f"pass fixture 期望须为 green，实得 {fx['expected']}")
 
+    # CCHKV10-INGEST-001（L1SI257，依 TDCA-STD-CCHK-001 V1.0-FROZEN 第六条·十三字段）：
+    # actor 与 effective_date 两元数据并入（键名照在册机读骨架·⛔ effective_from 一词两形 R-04）。
+    actor = data.get("actor")
+    if actor is not None:
+        actor = [str(x) for x in actor]
+    eff = data.get("effective_date")
+    if eff is not None:
+        eff = str(eff)
+        if eff != "not-yet" and not re.match(r"^\d{4}-\d{2}-\d{2}$", eff):
+            raise LoadError(rid, "SCHEMA.effective_date",
+                            "effective_date 须 YYYY-MM-DD 或 not-yet（照 V1.0 第六条；⛔ effective_from 一词两形）")
+
     return Rule(
         id=rid,
         title=str(_require(rid, data, "title")),
@@ -148,6 +160,8 @@ def _parse_rule(path: Path, data: dict, pack_dir: Path) -> Rule:
         fixtures=fixtures,
         adjudication=dict(_require(rid, data, "adjudication")),
         e4=e4,
+        actor=actor,
+        effective_date=eff,
         raw=data,
     )
 
