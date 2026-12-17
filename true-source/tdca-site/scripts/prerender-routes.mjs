@@ -263,6 +263,12 @@ function serialize(nodes) {
 }
 const plainText = (nodes) => nodes.map((n) => n.type === 'text' ? n.value : plainText(n.children || [])).join('')
 
+// ENWORD-001（L1SI258，2026-12-18，依 TDCA-RULING-L1SI258-ENWORD-001 取乙改良）：
+// 精确短语误报豁免——仅「protected as (a/an) trade secret(s)」一处剥除后复测；
+// ⛔ 宽免 secret 单词、⛔ 宽免 password/passwd、⛔ 改判定语义（SENSITIVE 表不动）；
+// 豁免逐处留痕（命中串＋语境＋依据）。
+const EXEMPT_FP = [/protected\s+as\s+(?:a\s+|an\s+)?trade\s+secrets?/gi]
+
 // ── S-3 扫描：内部编号／凭据／本机路径未净 → fail-closed ──
 const SENSITIVE = [
   [/\/root\//, '本机路径 /root/'], [/C:\\\\/, '本机路径 C:\\'], [/tdca-cloud-deploy/, '部署密钥名'],
@@ -271,9 +277,20 @@ const SENSITIVE = [
 ]
 function s3Scan(html, where) {
   const hits = []
+  // ENWORD-001：误报豁免前置（只剥精确短语·逐处留痕·复测仍走原表）
+  const exemptLog = []
+  let scrubbed = html
+  for (const re of EXEMPT_FP) {
+    scrubbed = scrubbed.replace(re, (m) => { exemptLog.push(m); return '' })
+  }
   for (const [re, label] of SENSITIVE) {
-    const m = html.match(re)
+    const m = scrubbed.match(re)
     if (m) hits.push(`${where}：${label}（命中「${m[0].slice(0, 24)}」）`)
+  }
+  for (const m of exemptLog) {
+    const idx = html.indexOf(m)
+    const ctx = html.slice(Math.max(0, idx - 40), idx + m.length + 16).replace(/\s+/g, ' ')
+    console.log(`误报豁免（ENWORD-001·乙改良）：命中串「${m}」 语境「…${ctx}…」 依据 TDCA-RULING-L1SI258-ENWORD-001`)
   }
   return hits
 }
