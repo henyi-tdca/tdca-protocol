@@ -67,6 +67,10 @@ FOURTEEN_RINGS = (
 # 非运行时检查时机（SELF 四条照册标 uncovered，不充通过）
 OFF_RING_TIMINGS = ("制度发布前", "装载时")
 
+# CCHKV10-INGEST-001（L1SI257，依 TDCA-AMEND-L1SI257-CCHKV10-D1D5-001 新增第二十四条）：
+# 检查器触发点两处皆挂（静态两处·⛔以「按需编译」为由跳过发起前检查）；L2 动态按需。
+TRIGGER_POINTS = ("制度件/工程件发布前", "协作发起前")
+
 RULE_ID_RE = r"^CCHK-(MOU|SELF|NS)-\d{3}$"
 
 
@@ -110,6 +114,11 @@ class Rule:
     fixtures: dict  # pass/fail（E-4 规则另有 e4_fail）
     adjudication: dict
     e4: dict | None = None  # E-4 要素闭合子判式（涉要素集规则必配）
+    # CCHKV10-INGEST-001（L1SI257，2026-12-17）：V1.0-FROZEN 十三字段并入之两元数据——
+    # actor（义务主体）与 effective_date（生效日期·YYYY-MM-DD 或 not-yet；⛔ effective_from 一词两形 R-04）。
+    # 未生效规则之判定处置（可读可列可报·⛔出红⛔出绿）在 cli/report 层（观测项），不在五态内造第六态。
+    actor: list | None = None
+    effective_date: str | None = None
     raw: dict = field(default_factory=dict)
 
     def five_state_output(self) -> list[CheckState]:

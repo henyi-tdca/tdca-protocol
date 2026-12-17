@@ -69,3 +69,9 @@ items:
     类别: index
     核验等级: mirror
     标注: 派生自本侧编制；索引类，⛔含裁决主张；✅/◐/✕ 已映射 verified/mirror/unverified
+  - 题名: "分布式数字身份互通互认应用规定"
+    file: 分布式数字身份互通互认应用规定.yaml
+    核验等级: verified
+    效力层级: dept-rule
+    生效日期: "2027-03-01"
+    sha256_16: 72AF1D678E16C338

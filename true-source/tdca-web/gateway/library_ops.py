@@ -42,6 +42,11 @@ from db import get_session  # noqa: E402
 # P0P1-001 B块（L1SI246，2026-12-09）：adapt 族角标与逐件面同一事实源——
 # _PUBLIC_DOCS["adapt"]（/api/public/docs/adapt 白名单，18 件），⛔ 端点层自写第二套清单（S-7 先例）
 from public_docs_ops import _PUBLIC_DOCS as _PUBLIC_DOCS_SRC  # noqa: E402
+# EXTRULESFAM-001（L1SI257，2026-12-16，依 TDCA-HANDOFF-EXEC-L1SI257-EXTRULESFAM-001 段B）：
+# ext-rules 族单件读路径与显示 slug→文件名映射同源取自 public_docs_ops（同一事实源，
+# ⛔ 端点层自写第二套清单/读径 S-7）；_read_doc 白名单＋路径穿越 fail-closed。
+from public_docs_ops import _FAMILY_SLUGS as _PUB_FAMILY_SLUGS  # noqa: E402
+from public_docs_ops import _read_doc as _pub_doc_read  # noqa: E402
 # TWO-001 B-1：脱敏单一真源——一处定义、多处调用（library 与 toolshelf 两处公开面同扫）
 from public_sanitize import CATALOG_SENSITIVE as _CATALOG_SENSITIVE  # noqa: E402
 
@@ -163,6 +168,10 @@ _FAMILIES: dict[str, str] = {
     # 逐件面 /api/public/docs/adapt 匿名可返 18 件，族全集端点缺列本族）：
     # 「接入适配包」族入闭集（仅增一键，⛔ 动他族；文件态族不走 docs 表，count 见 library_families 派生）
     "adapt": "接入适配包（adapt）",
+    # EXTRULESFAM-001（L1SI257，2026-12-16，依 TDCA-HANDOFF-EXEC-L1SI257-EXTRULESFAM-001 段A
+    # ＋TDCA-RULING-L1SI246-EXTRULES-001 §三「十一族→十二族」连带）：「外部法规与政策」族入闭集——
+    # 文件态族（不走 docs 表，源＝/api/public/docs/ext-rules 同一白名单），count 见 library_families 派生
+    "ext-rules": "外部法规与政策",
 }
 
 _SEL_LIST = text("SELECT slug, title, synced_at, LENGTH(body_md) AS body_chars"
@@ -255,7 +264,10 @@ _OPEN_FAMILIES = ("cop-library", "terms", "laws", "law-notes", "whitepaper", "pa
                   "notice",
                   # P0P1-001 B块（L1SI246，2026-12-09）：adapt 族并入匿名开放面——
                   # 依据同闭集注释；逐件面 /api/public/docs/adapt 本即匿名，族索引同档开放
-                  "adapt")
+                  "adapt",
+                  # EXTRULESFAM-001（L1SI257，2026-12-16）：ext-rules 族并入匿名开放面——
+                  # 逐件面 /api/public/docs/ext-rules 本即匿名（EXT2INGEST-001 起），族索引同档开放
+                  "ext-rules")
 
 # FAMNAME-011（L1SI227，2026-11-23，依 TDCA-HANDOFF-EXEC-L1SI227-FAMNAME-011 窄令放行）：
 # 族名两写·别名 301 层——仅 #1~#5 五对（#6 paper/papers、#7 whitepaper/whitepapers
@@ -311,7 +323,7 @@ def _check_family(family: str) -> None:
 
 @router.get("/families")
 def library_families(request: Request):
-    """文库族列表。匿名仅返 _OPEN_FAMILIES 十一族（⛔ 泄他族名）；
+    """文库族列表。匿名仅返 _OPEN_FAMILIES 十二族（⛔ 泄他族名）；
     会话通过则返全闭集（回归照旧）。"""
     try:
         _require_session_user(request)
@@ -331,14 +343,19 @@ def library_families(request: Request):
     # P0P1-001 B块（L1SI246，2026-12-09）：adapt 角标＝逐件面白名单件数（18·同一事实源派生，
     # 与 notice/regulation 源层派生同一先例）；DB 无 adapt 行（文件态族），docs 表计数不可用
     counts["adapt"] = len(_PUBLIC_DOCS_SRC["adapt"])
+    # EXTRULESFAM-001（L1SI257，2026-12-16，依 TDCA-HANDOFF-EXEC-L1SI257-EXTRULESFAM-001 段A）：
+    # ext-rules 角标＝逐件面 /api/public/docs/ext-rules 白名单件数（DIDINGEST-001 后 12·
+    # 同一事实源派生，与 adapt/notice/regulation 同一先例）；DB 无 ext-rules 行（文件态族）
+    counts["ext-rules"] = len(_PUBLIC_DOCS_SRC["ext-rules"])
     if not authed:
         items = [{"family": f, "name": _FAMILIES[f],
                   "count": counts.get(f, 0)} for f in _OPEN_FAMILIES]
         return _nca_watermark(
             {"items": items, "total": len(items),
              "note": "匿名只读面：cop-library＋terms＋laws＋law-notes＋whitepaper＋paper "
-                                     "＋help＋ops-guides＋regulation＋notice＋adapt 十一族开放（COP-LIB-OPEN-001／TERMS-OPEN-001／LAWINGEST-001／"
-                                     "CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001／NOTICEFAM-001／P0P1-001 B块）。"
+                                     "＋help＋ops-guides＋regulation＋notice＋adapt＋ext-rules 十二族开放（COP-LIB-OPEN-001／TERMS-OPEN-001／LAWINGEST-001／"
+                                     "CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001／NOTICEFAM-001／P0P1-001 B块／"
+                                     "EXTRULESFAM-001 段A）。"
                                      "分母口径：各族 count＝族全集（含未入站件）；"
                                      "已入站公开件口径另见 GET /api/site/docs/help（TEXTFIX-001）"},
             nature="real")
@@ -401,6 +418,37 @@ def library_list(family: str, request: Request):
              "note": "notice 族匿名只读面（NOTICEFAM-001·GSEQ-9943）：件目派生自 "
                      "REG_DOCS 源层分类（class:notice·5）＝5；正文经 /notice/{slug} 读取"},
             nature="real")
+    if family == "ext-rules":
+        # EXTRULESFAM-001（L1SI257，2026-12-16，依 TDCA-HANDOFF-EXEC-L1SI257-EXTRULESFAM-001 段B）：
+        # ext-rules 族匿名件目——派生自 /api/public/docs/ext-rules 同一白名单
+        # （_PUBLIC_DOCS_SRC·DIDINGEST-001 后 12 件；⛔ 端点层自写第二套清单 S-7）；
+        # slug 去扩展名（IDXURL-001 同口径，复用 _reg_display_slug）。
+        items = [{"slug": _reg_display_slug(fname), "title": _reg_display_slug(fname),
+                  "synced_at": None, "has_content": True}
+                 for fname in sorted(_PUBLIC_DOCS_SRC["ext-rules"])]
+        return _nca_watermark(
+            {"family": "ext-rules", "name": _FAMILIES["ext-rules"], "count": len(items),
+             "items": items,
+             "note": "ext-rules 族匿名只读面（EXTRULESFAM-001 段B）：件目派生自 "
+                     "/api/public/docs/ext-rules 在册公开清单（同一白名单·12）；"
+                     "正文经 /ext-rules/{slug} 读取"},
+            nature="real")
+    if family == "adapt":
+        # ADAPTLIST-001（L1SI257，2026-12-17，依 TDCA-HANDOFF-EXEC-L1SI257-ADAPTLIST-001 段A）：
+        # adapt 文件态族匿名件目——派生自 /api/public/docs/adapt 同一白名单
+        # （_PUBLIC_DOCS_SRC·18 件；⛔ 端点层自写第二套清单 S-7）；
+        # slug 口径与 docs 面 _display_slug 同（仅去 .md/.yaml，.json 不动，TAILCLEAN-001 项1）。
+        items = [{"slug": _reg_display_slug(fname), "title": _reg_display_slug(fname),
+                  "synced_at": None, "has_content": True}
+                 for fname in sorted(_PUBLIC_DOCS_SRC["adapt"])]
+        return _nca_watermark(
+            {"family": "adapt", "name": _FAMILIES["adapt"], "count": len(items),
+             "items": items,
+             "note": "adapt 族匿名只读面（ADAPTLIST-001 段A）：件目派生自 "
+                     "/api/public/docs/adapt 在册公开清单（同一白名单·18）；"
+                     "文件态族·无退役行·?include_retired=1 与默认同；"
+                     "正文经 /adapt/{slug} 读取"},
+            nature="real")
     _session_or_open(request, family)
     _check_family(family)
     try:
@@ -452,6 +500,29 @@ def library_detail(family: str, slug: str, request: Request):
             {"family": "notice", "slug": slug, "title": slug, "body_md": body_md,
              "source_path": f"docs/regulations/{fname}", "synced_at": None,
              "note": "notice 族（NOTICEFAM-001）；本站为内部阅读面；"
+                     "⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
+            nature="real")
+    if family == "ext-rules":
+        # EXTRULESFAM-001（L1SI257，2026-12-16，依 TDCA-HANDOFF-EXEC-L1SI257-EXTRULESFAM-001 段B）：
+        # 单件正文直读容器件——显示 slug→白名单文件名映射与读径同源取自 public_docs_ops
+        # （_read_doc 白名单＋路径穿越 fail-closed；⛔ 端点层自写读径 S-7）；
+        # 旧 slug（带扩展名）→ 新 slug 301（regulation/notice 先例）。
+        _wl_names = _PUBLIC_DOCS_SRC["ext-rules"]
+        if slug in _wl_names and slug != _reg_display_slug(slug):
+            qs = f"?{request.url.query}" if request.url.query else ""
+            return RedirectResponse(f"/api/v1/library/ext-rules/{_reg_display_slug(slug)}{qs}",
+                                    status_code=301)
+        fname = _PUB_FAMILY_SLUGS.get("ext-rules", {}).get(slug, slug)
+        got = _pub_doc_read(fname, "ext-rules")
+        if got is None:
+            # 统一 404：白名单外／读不到（fail-closed，与 public_docs_ops 同语义）
+            raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
+        _raw, _sha = got
+        return _nca_watermark(
+            {"family": "ext-rules", "slug": slug, "title": slug,
+             "body_md": _raw.decode("utf-8", "replace"),
+             "source_path": f"docs/ext-rules/{fname}", "synced_at": None,
+             "note": "ext-rules 族（EXTRULESFAM-001 段B）；本站为内部阅读面；"
                      "⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
             nature="real")
     _session_or_open(request, family)
