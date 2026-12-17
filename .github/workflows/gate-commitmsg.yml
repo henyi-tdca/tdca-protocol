@@ -29,6 +29,14 @@ jobs:
               ['git', 'rev-parse', '@{push}..HEAD'],
               capture_output=True, text=True).stdout.strip()
           if not rng:
+              # GATE400-001（L1SI257，2026-12-17）补判据空转：MR 合入推送场景
+              # @{push} 基准不可得，原「观察档 PASS」使平台按 MR 标题/正文生成的
+              # 合并提交消息（乱码 8/37 之来源面）整体漏检。退化为核 HEAD 单提交
+              # （合入推送 HEAD 即平台生成之合并提交）；仍不可得才观察档。
+              rng = subprocess.run(
+                  ['git', 'rev-parse', 'HEAD^..HEAD'],
+                  capture_output=True, text=True).stdout.strip()
+          if not rng:
               print('PASS 无新增提交（或推送基准不可得，观察档）')
               sys.exit(0)
           msgs = subprocess.run(
