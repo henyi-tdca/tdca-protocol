@@ -414,6 +414,46 @@ def register_method_not_allowed():
     raise HTTPException(405, "Method Not Allowed")
 
 
+# =====================================================================
+# GATE400-001（L1SI257，2026-12-17）：深度一层固定段「无斜杠形态」钉 400（穷举 19 段）
+# 背景：下列固定段本皆 POST 精确路由（gate 另有 GET /gate/{reg_no}），其**无斜杠**变体
+# /<seg> 原无 GET 命中，落入本前缀匿名公开查 `/{reg_no}`（reg_no=<seg>）→ 匿名 200
+# 幽灵态（站面自陈 ghost:true，2026-12-17 公网直核 19/19 全部 200——不只 /gate 一条）。
+# 与 DFACE-001（尾斜杠空段）同型互补：DFACE-001 钉 /<seg>/ 空段，本块钉 /<seg> 裸词；
+# 「register」裸词已由 E-1 钉 405（方法不对，且注册在先），不在此列。
+# ⚠️ 注册序即匹配序（starlette 首中先得·精确不优先于参数）：本块⛔ 须置于
+# `/{reg_no}` 捕获路由（下方第 417 行）**之前**，否则裸词请求先中捕获、幽灵旁路不断。
+# 穷举全集来源＝网关代码路由注册表（全 ops 文件 @router 装饰器＋APIRouter prefix 静态
+# 对账）：捕获式 depth-1 前缀共 8 个，逐一实测——authorization/delivery 各词 404、
+# library 非法族 401、public/docs 与 public/registrations 非法值 404、acceptance/
+# agents 404，唯 agent-channel 一族显幽灵 200（⛔ 只此一族须钉，⛔ 不顺手改他族）。
+# ⛔ 不动 /{reg_no} 捕获本身——合法登记号裸查仍为既有正常行为。
+# 新增路由纳入机制：凡本前缀新增深度一层固定段，其 /<seg> 裸词变体须同步钉 400，
+# 列入 code review 清单与新增端点自检模板第一项（DFACE-001 A-2 附句延伸）。
+# =====================================================================
+_GHOST_PIN_WORDS = (
+    "execute", "classifications", "protocol-load", "token", "ns-review",
+    "sandbox", "grants", "punishments", "credentials", "remediate",
+    "reverify", "restore", "deposits", "deposit-actions",
+    "insurance-policies", "promotion", "claims", "promotion-token", "gate",
+)
+
+
+def _make_ghost_pin(word: str):
+    def _ghost_pin():
+        raise HTTPException(
+            400, f"路径段歧义（⛔按登记号查）：/{word} 为本前缀固定段裸词、非登记号"
+                  f"（GATE400-001；合法登记号查询见 /{{reg_no}}）")
+    _ghost_pin.__name__ = f"ghost_pin_{word.replace('-', '_')}"
+    _ghost_pin.__doc__ = (f"GATE400-001：/{word} 裸词钉 400"
+                          f"（原落入 /{{reg_no}} 匿名幽灵 200）。")
+    return _ghost_pin
+
+
+for _w in _GHOST_PIN_WORDS:
+    router.add_api_route(f"/{_w}", _make_ghost_pin(_w), methods=["GET"])
+
+
 @router.get("/{reg_no}")
 def public_query(reg_no: str):
     """公开查（免会话）：公开面四字段（权属信息／授权信息／授权状态／获取方式）；
