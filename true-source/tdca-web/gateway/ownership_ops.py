@@ -404,6 +404,9 @@ def ownership_cancel(req: CancelIn, request: Request,
 # §二 权利人三类表；TDCA-HANDOFF-L1SI251-002 §四 P0-③）。值域封闭两全称：
 # 创世节点类＋理论著作类 → 恒益场景（厦门）数字经济研究院；工具与运营类 → 思为函数智能科技有限公司。
 # ⛔ 简写 ⛔ 自然人姓名；扩域须另案裁定。归类依据 source_lineage 之 _fam_of 族。
+# OWNERALL-002（2026-12-17，L1SI257，本侧裁示）：本白名单为历史值域承接 NCA 历史链旧值
+# （追加制留痕所必需）；「思为函数智能科技有限公司」一列系历史值域·非现行权利主张主体·
+# ⛔ 用于现行 rights_holder_full 赋值（现行一律恒益，见 TDCA-RULING-L1SI257-OWNERALL-001）。
 _HOLDERS_ALLOWLIST = (
     "恒益场景（厦门）数字经济研究院",
     "思为函数智能科技有限公司",
