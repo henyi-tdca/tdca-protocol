@@ -136,7 +136,11 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     # 「部署进站·公开面放行·净面去内部编号」）：合规检查规范 V1.0-FROZEN 对外净面版入册
     # （源＝governance/standards/ 人读版净面 12 处替换·逐处清单见回报 -1019；sha256_16 净面版实算；
     #  91→92·制度族 86→87）。
-    ('TDCA-STD-CCHK-001-合规检查规范（对外净面版·V1.0-FROZEN）.md', 'A1930E8E04E0B618'),
+    # CCHKV10-RECLEAN-001（L1SI257，2026-12-17，依 WITNESS-EXEC-L1SI257-CCHKDEPLOY-001 转 PASS 两条件
+    #  ＋ AMEND-L1SI257-CCHKV10-FROZEN-001）：净面版再净两处——附录 C「所在册 standards/」删册名、
+    # 「## 签批栏（待签）」改「## 签批栏」（⛔ 回改仓内 FROZEN 人读版·规范条文一字未动）；
+    #  11,097→11,058 B，sha256_16 重算见下。
+    ('TDCA-STD-CCHK-001-合规检查规范（对外净面版·V1.0-FROZEN）.md', '571A99036FA5354B'),
 )
 
 # ── NOTICEFAM-001（L1SI242，依 TDCA-RULING-L1SI242-NOTICEFAM-001·GSEQ-9943
