@@ -349,13 +349,14 @@ for (const fam of ITEM_FAMILIES) {
 }
 // 对账断言：注入件数 ＝ 清单件数（fail-closed，⛔ 出半套）
 const listedTotal = itemManifest.length + itemErrors.filter((e) => e.includes('取件失败') || e.includes('超 200 KB')).length
-if (itemTotal !== 129) itemErrors.push(`注入件数 ${itemTotal} ≠ 129（四族现册）——不齐即构建失败`)
+// CCHKV10-DEPLOY-001（L1SI257，2026-12-17）：合规检查规范 V1.0-FROZEN 净面版入制度族（86→87）后随行校准：129→130。
+if (itemTotal !== 130) itemErrors.push(`注入件数 ${itemTotal} ≠ 130（四族现册）——不齐即构建失败`)
 if (itemErrors.length) { rmSync(stageRoot, { recursive: true, force: true }); console.error('件级注入失败（fail-closed，半套不入 dist）：\n' + itemErrors.join('\n')); process.exit(1) }
 // 全功：暂存并入 dist（族壳页不动，件级为新增子目录）
 cpSync(join(stageRoot, 'docs'), join(dist, 'docs'), { recursive: true })
 rmSync(stageRoot, { recursive: true, force: true })
 const itemBytes = itemManifest.reduce((s, m) => s + m.bytes, 0)
-console.log(`件级注入完成：${itemTotal}/129 件；全量增量 ${itemBytes} B（${(itemBytes / 1024).toFixed(0)} KB，含壳重复计）；最大单页 ${Math.max(...itemManifest.map((m) => m.bytes))} B`)
+console.log(`件级注入完成：${itemTotal}/130 件；全量增量 ${itemBytes} B（${(itemBytes / 1024).toFixed(0)} KB，含壳重复计）；最大单页 ${Math.max(...itemManifest.map((m) => m.bytes))} B`)
 // 清单同落一份（含件级明细，对账输入）
 writeFileSync(join(dist, 'prerender-routes-manifest.json'), JSON.stringify({
   generated_at: new Date().toISOString(),

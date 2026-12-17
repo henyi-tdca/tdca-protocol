@@ -128,6 +128,32 @@ def evaluate_case(rules: list[Rule], case_inputs: dict, levels: dict | None = No
     return [evaluate_rule(r, case_inputs, levels) for r in rules]
 
 
+# ---- CCHKV10-INGEST-001（L1SI257）：未生效条文处置（V1.0 第七条（三）·追加制不落五态第六态） ----
+
+def partition_not_yet_effective(rules: list[Rule], as_of: str | None) -> tuple[list[Rule], list[Rule]]:
+    """按生效日切分规则集（fail-closed 第三款）。
+
+    未到 effective_date 之规则：**可读可列可报 · ⛔出红 ⛔出绿**，记「未生效条文」观测项——
+    故不进 evaluate_case（不出五态判定），由报告层单列观测。
+    包内任一带真实生效日（⛔ not-yet 占位）之规则而 as_of 缺 ⟹ 抛错拒跑
+    （确定性原则：结论只依赖（规则包, 案件输入），as_of 必为案件输入之一）。
+    """
+    dated = [r for r in rules if r.effective_date not in (None, "not-yet")]
+    if dated and not as_of:
+        raise ValueError(
+            "fail-closed（V1.0 第七条（三））：包内规则带 effective_date"
+            f"（{[r.id for r in dated]}）而案件输入缺 as_of，拒跑")
+    if not as_of:
+        return list(rules), []
+    active, not_yet = [], []
+    for r in rules:
+        if r.effective_date not in (None, "not-yet") and r.effective_date > as_of:
+            not_yet.append(r)
+        else:
+            active.append(r)
+    return active, not_yet
+
+
 # ---- SELF-003 跨文档一致性（真实缺陷回归用，承 TDCA-ASSESS-L1SI246-CCHKSEM-R-001） ----
 
 # 事实键之取值抽取：同一键多取值并存 ⟹ 不一致（yellow）。

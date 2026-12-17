@@ -93,7 +93,8 @@ def test_families_endpoint_matches_open_families(_docs_table):
     assert {e["family"] for e in items} == set(library_ops._OPEN_FAMILIES)
     # NOTICEFAM-001（GSEQ-9943）：notice 族随源层另编入开放集，九族→十族
     # P0P1-001 B块（L1SI246，2026-12-09）：adapt 族入开放面，十族→十一族
-    assert len(items) == len(library_ops._OPEN_FAMILIES) == 11
+    # EXTRULESFAM-001（L1SI257，2026-12-16）：ext-rules 族入开放面，十一族→十二族
+    assert len(items) == len(library_ops._OPEN_FAMILIES) == 12
 
 
 def test_family_closed_set(_docs_table):
@@ -185,9 +186,9 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     # 可复算式（SITE3-001 事1-c·随 NOTICEFAM-001 改口径）：族端点条目数＝源层分类
     # REGULATION_DOCS 条数−明列非制度件数，差额须恰为剔出件
     assert len(library_ops._REGULATION_DOCS_SRC) - len(library_ops._REG_LIST_EXCLUDED) == n_reg
-    # NOTICEFAM-001：另编恒等式 len(REG_DOCS)＝len(REGULATION_DOCS)＋len(NOTICE_DOCS)＝91
+    # NOTICEFAM-001：另编恒等式 len(REG_DOCS)＝len(REGULATION_DOCS)＋len(NOTICE_DOCS)＝92（CCHKV10-DEPLOY-001 后）
     assert (len(library_ops._REG_DOCS_SRC)
-            == len(library_ops._REGULATION_DOCS_SRC) + len(library_ops._NOTICE_DOCS_SRC) == 91)
+            == len(library_ops._REGULATION_DOCS_SRC) + len(library_ops._NOTICE_DOCS_SRC) == 92)
     assert set(library_ops._REG_LIST_EXCLUDED) <= set(library_ops._REG_WHITELIST)
     # AMEND-2 事3 机检差额（结构断言·⛔ 靠人记·随 NOTICEFAM-001 改口径）：
     # len(REGULATION_DOCS) − len(族视图 items) ＝ len(排除表)
@@ -258,9 +259,9 @@ def test_notice_family_noticeFam_001(_docs_table):
                       follow_redirects=False).status_code == 404
     # 写方法只读 403
     assert client.post("/api/v1/library/notice/x").status_code == 403
-    # 制度族件目不含五件（86＝91−5·另编非撤除）
+    # 制度族件目不含五件（87＝92−5·另编非撤除·CCHKV10-DEPLOY-001 后）
     rr = client.get("/api/v1/library/regulation")
-    assert rr.json()["data"]["count"] == 86
+    assert rr.json()["data"]["count"] == 87
     assert not (set(slugs) & {i["slug"] for i in rr.json()["data"]["items"]})
     # 五件逐件可读（须 docs 实目录在场；缺席则跳过——同 test_reg_corpus_manifest_files_exist_on_station 口径）
     reg_dir = os.environ.get("TDCA_REG_DIR", "/docs/regulations")
@@ -290,19 +291,21 @@ def test_tailclean001_family_badge_equals_items_all_ten(_docs_table):
     匿名 /families 之 family.badge ≡ /{family} 件目 len(items)，逐族成立（开放原十族全数）；
     fail-closed：任一不等即红（⛔ 为过测试放宽断言）。
     P0P1-001 B块（L1SI246，2026-12-09）：adapt 文件态族随令入开放面——badge≡件目 不变式
-    仅及原十族（DB/白名单双背书）；adapt 单立断言：badge＝逐件面白名单件数（18·
-    _PUBLIC_DOCS 同一事实源），库面件目端点 DB 无 adapt 行（⛔ 动存储值）之差如实报 B 块。"""
+    原仅及原十族（DB/白名单双背书），adapt 单立断言 badge＝逐件面白名单件数（18）；
+    ADAPTLIST-001（L1SI257，2026-12-17）：adapt 件目端点改由 _PUBLIC_DOCS_SRC["adapt"]
+    同源派生（18 件）后，badge≡件目 对 adapt 亦成立，纳入逐族环不断言放宽。"""
     rf = client.get("/api/v1/library/families")
     assert rf.status_code == 200, rf.text[:200]
     badges = {x["family"]: x["count"] for x in rf.json()["data"]["items"]}
     assert set(badges) == set(library_ops._OPEN_FAMILIES)
-    for fam in tuple(f for f in library_ops._OPEN_FAMILIES if f != "adapt"):
+    for fam in tuple(library_ops._OPEN_FAMILIES):
         rl = client.get(f"/api/v1/library/{fam}")
         assert rl.status_code == 200, (fam, rl.status_code, rl.text[:200])
         data = rl.json()["data"]
+        # basis: ADAPTLIST-001——adapt 件目同源派生后 badge≡件目 对全开放族逐族成立
         assert badges[fam] == len(data["items"]), (
             fam, "badge", badges[fam], "items", len(data["items"]))
-    # P0P1-001 B块：adapt badge ≡ 逐件面 /api/public/docs/adapt 白名单件数（18）
+    # basis: ADAPTLIST-001——adapt badge ≡ 逐件面白名单件数（同一事实源·18）
     assert badges["adapt"] == 18 == len(library_ops._PUBLIC_DOCS_SRC["adapt"])
 
 

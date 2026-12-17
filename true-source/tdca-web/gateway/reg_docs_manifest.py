@@ -4,7 +4,7 @@
 
 源形照录：library_ops._REG_WHITELIST 86 件（含批次依据注释）＋ 闭环结算净名六件
 （MERGEALL-001 D组入站，sha256_16=站上在役现算，NETGEN-001 实证六件全同）。
-行序＝公开面在役序（91 全量权威序·READMETOP-001 起 README 撤出清单）；
+行序＝公开面在役序（92 全量权威序·READMETOP-001 起 README 撤出清单）；
 库面与公开面两口径合一（SINGSRC-001／READMETOP-001 回报载明）。
 对账断言：tests/test_reg_corpus_singsrc.py（两面件数差须 0，异即构建失败）。
 """
@@ -132,11 +132,20 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     ('闭环结算流程.md', '2DEF641B7A0A330A'),
     ('闭环结算模板集.md', '2BDF83D3D0133132'),
     ('闭环结算材料清单.md', '49DB35AE43795E7A'),
+    # CCHKV10-DEPLOY-001（L1SI257，2026-12-17，依 TDCA-HANDOFF-EXEC-L1SI257-CCHKV10-DEPLOY-001
+    # 「部署进站·公开面放行·净面去内部编号」）：合规检查规范 V1.0-FROZEN 对外净面版入册
+    # （源＝governance/standards/ 人读版净面 12 处替换·逐处清单见回报 -1019；sha256_16 净面版实算；
+    #  91→92·制度族 86→87）。
+    # CCHKV10-RECLEAN-001（L1SI257，2026-12-17，依 WITNESS-EXEC-L1SI257-CCHKDEPLOY-001 转 PASS 两条件
+    #  ＋ AMEND-L1SI257-CCHKV10-FROZEN-001）：净面版再净两处——附录 C「所在册 standards/」删册名、
+    # 「## 签批栏（待签）」改「## 签批栏」（⛔ 回改仓内 FROZEN 人读版·规范条文一字未动）；
+    #  11,097→11,058 B，sha256_16 重算见下。
+    ('TDCA-STD-CCHK-001-合规检查规范（对外净面版·V1.0-FROZEN）.md', '571A99036FA5354B'),
 )
 
 # ── NOTICEFAM-001（L1SI242，依 TDCA-RULING-L1SI242-NOTICEFAM-001·GSEQ-9943
 #    创始人「一并处置」）────────────────────────────────────────────
-# ⭐ 源层分类（另编非撤除）：五件非制度件另编 notice 族——REG_DOCS 条数仍 91、
+# ⭐ 源层分类（另编非撤除）：五件非制度件另编 notice 族——REG_DOCS 条数 92（CCHKV10-DEPLOY-001 后）、
 #   ⛔ 删文件（五件正文仍可读）、⛔ 端点排除表（U-1／A-2 之禁）；分类标注为本源
 #   唯一分类场（class 体例），库面／公开面／检索索引／prerender-manifest 一律
 #   按本分类派生（⛔ 端点层自写排除 S-7、⛔ 各自手写 S-8）。
@@ -154,14 +163,14 @@ for _f, _s in REG_CLASS_NOTICE:
     if (_f, _s) not in REG_DOCS:
         raise RuntimeError(f"NOTICEFAM-001: 分类件不在 REG_DOCS 或固化哈希不符 {_f!r}（fail-closed）")
 del _f, _s
-# 派生口径（唯一源内派生·⛔ 端点层各自再算）：制度族 86 ＝ 91 − 5；notice 5。
-REGULATION_DOCS: tuple[tuple[str, str], ...] = tuple(x for x in REG_DOCS if x[0] not in _NOTICE_FNS)  # 86
+# 派生口径（唯一源内派生·⛔ 端点层各自再算）：制度族 87 ＝ 92 − 5；notice 5。
+REGULATION_DOCS: tuple[tuple[str, str], ...] = tuple(x for x in REG_DOCS if x[0] not in _NOTICE_FNS)  # 87
 NOTICE_DOCS: tuple[tuple[str, str], ...] = tuple(x for x in REG_DOCS if x[0] in _NOTICE_FNS)  # 5
 
 # ── SITE3-001 事1（L1SI242）＋ AMEND-1（GSEQ-9927）／AMEND-2（GSEQ-9930）
 #    ＋ READMETOP-001（GSEQ-9936·创始人裁定撤出）──────────────────────────
 # ⭐ 两视图口径（READMETOP-001 起）：README.md 已自 REG_DOCS 撤出；NOTICEFAM-001 起
-#   制度族口径 ＝ len(REGULATION_DOCS) ＝ 86；notice 族口径 ＝ len(NOTICE_DOCS) ＝ 5；
+#   制度族口径 ＝ len(REGULATION_DOCS) ＝ 87；notice 族口径 ＝ len(NOTICE_DOCS) ＝ 5；
 #   两族各自合一，族内差额恒 0。排除表结构保留、本体置空（⛔ 删表 T-2），以备后用。
 #   消费者（/api/public/docs 面、检索索引、prerender-manifest、/api/v1/library 两面）
 #   一律由本表派生（⛔ 端点层自写排除 S-7、⛔ 各自手写 S-8）。
@@ -169,8 +178,8 @@ NOTICE_DOCS: tuple[tuple[str, str], ...] = tuple(x for x in REG_DOCS if x[0] in 
 #   「如果在技术上构成妨碍，就撤了」；P3 挂账（README 制度族去留）随本裁定销。
 #   ⛔ 删站上 README 文件（正文面仍 200 可读）、⛔ 动仓内 README.md（仓库说明不在令范围）。
 # 机检差额断言（AMEND-2 事3·随 NOTICEFAM-001 改口径）：len(REGULATION_DOCS) −
-#   len(族视图 items) ＝ len(REG_LIST_EXCLUDED)（现 86 − 86 ＝ 0 ＝ len(空表)），
-#   另断言 len(REG_DOCS) ＝ 91 ＝ 86 ＋ 5（另编非撤除）——不达即测试失败。
+#   len(族视图 items) ＝ len(REG_LIST_EXCLUDED)（现 87 − 87 ＝ 0 ＝ len(空表)），
+#   另断言 len(REG_DOCS) ＝ 92 ＝ 87 ＋ 5（另编非撤除·CCHKV10-DEPLOY-001 后）——不达即测试失败。
 REG_LIST_EXCLUDED: tuple[tuple[str, str], ...] = (
     # (件名, 明列非制度件之由)——READMETOP-001 起清零（结构保留·⛔ 删表）；
     # 上一版唯一明列件：README.md（之由见 READMETOP-001 裁定照录，本表不再载）。

@@ -20,13 +20,15 @@ import yaml
 
 if __package__ in (None, ""):  # 支持 python tools/cchk/cli.py 直跑（甲件验收命令形态）
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from tools.cchk.evaluator import evaluate_case
+    from tools.cchk.evaluator import evaluate_case, partition_not_yet_effective
     from tools.cchk.loader import LoadError, load_pack
-    from tools.cchk.report import build_report, save_report, write_nca
+    from tools.cchk.report import build_release_record, build_report, save_report, write_nca
+    from tools.cchk.schema import TRIGGER_POINTS
 else:
-    from .evaluator import evaluate_case
+    from .evaluator import evaluate_case, partition_not_yet_effective
     from .loader import LoadError, load_pack
-    from .report import build_report, save_report, write_nca
+    from .report import build_release_record, build_report, save_report, write_nca
+    from .schema import TRIGGER_POINTS
 
 
 def _cmd_lint(pack: Path) -> int:
@@ -115,12 +117,30 @@ def _cmd_index(pack: Path, out: Path | None, md: Path | None = None) -> int:
     return 0
 
 
-def _cmd_check(pack: Path, case: Path, out: Path | None, nca: Path | None) -> int:
+def _cmd_check(pack: Path, case: Path, out: Path | None, nca: Path | None,
+               as_of: str | None, trigger: str | None) -> int:
     meta, rules = load_pack(pack / "pack.yaml")
     inputs = yaml.safe_load(case.read_text(encoding="utf-8")) or {}
     levels = inputs.get("规则包", None)  # 包级检查：输入保留，levels 另传
-    evaluations = evaluate_case(rules, inputs, levels=levels)
-    report = build_report(meta, meta.get("digest"), evaluations)
+    # CCHKV10-INGEST-001：未生效条文（V1.0 第七条（三））——可读可列可报·⛔出红⛔出绿，
+    # 单列观测项不进五态求值；as_of 缺而包内有生效日期规则 → fail-closed 拒跑。
+    as_of = as_of or inputs.get("as_of")
+    try:
+        active, not_yet = partition_not_yet_effective(rules, as_of)
+    except ValueError as exc:
+        print(f"REJECTED: {exc}", file=sys.stderr)
+        return 1
+    if trigger is not None and trigger not in TRIGGER_POINTS:
+        print(f"REJECTED: 触发点须为第二十四条两处之一：{TRIGGER_POINTS}", file=sys.stderr)
+        return 1
+    observations = [
+        {"rule": r.id, "effective_date": r.effective_date,
+         "note": "未生效条文（观测项）：可读可列可报·⛔出红⛔出绿（V1.0 第七条（三））"}
+        for r in not_yet
+    ]
+    evaluations = evaluate_case(active, inputs, levels=levels)
+    report = build_report(meta, meta.get("digest"), evaluations,
+                          observations=observations, trigger_point=trigger)
     text = json.dumps(report, ensure_ascii=False, indent=2)
     print(text)
     if out:
@@ -129,6 +149,26 @@ def _cmd_check(pack: Path, case: Path, out: Path | None, nca: Path | None) -> in
     if nca:
         path = write_nca(report, nca)
         print(f"nca: {path}", file=sys.stderr)
+    return 0
+
+
+def _cmd_release(adjudicator: str, reason: str, evidence_digest: str,
+                 at: str | None, out: Path) -> int:
+    """黄区放行留痕（第十八条填实·ADAPTLIST 令面）：一次裁定＋四要素留痕，
+    一级裁定即可（⛔一律创始人）。时点必填（CLI 显式传入，保确定性可复现）。"""
+    if not at:
+        print("REJECTED: 放行留痕须显式给定时点 --at（ISO 8601；确定性可复现）", file=sys.stderr)
+        return 1
+    try:
+        rec = build_release_record(adjudicator, at, reason, evidence_digest)
+    except ValueError as exc:
+        print(f"REJECTED: {exc}", file=sys.stderr)
+        return 1
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"release record saved: {out}", file=sys.stderr)
+    print(rec["release_sha256"])
     return 0
 
 
@@ -150,6 +190,17 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("--case", type=Path, required=True)
     p_check.add_argument("--out", type=Path, default=None)
     p_check.add_argument("--nca", type=Path, default=None)
+    p_check.add_argument("--as-of", dest="as_of", default=None,
+                         help="检查日 YYYY-MM-DD（未生效条文处置之判定日；包内有生效日期规则时必填）")
+    p_check.add_argument("--trigger", default=None,
+                        help="触发点（第二十四条两处皆挂）：制度件/工程件发布前｜协作发起前")
+
+    p_rel = sub.add_parser("release")
+    p_rel.add_argument("--adjudicator", required=True, help="裁定人（一级裁定即可·⛔一律创始人）")
+    p_rel.add_argument("--reason", required=True, help="放行理由")
+    p_rel.add_argument("--evidence-digest", required=True, help="证据摘要哈希")
+    p_rel.add_argument("--at", required=True, help="裁定时点 ISO 8601（显式传入·保确定性）")
+    p_rel.add_argument("--out", type=Path, required=True, help="留痕件输出路径")
 
     args = ap.parse_args(argv)
     if args.cmd == "lint":
@@ -157,7 +208,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "index":
         return _cmd_index(args.pack, args.out, args.md)
     if args.cmd == "check":
-        return _cmd_check(args.pack, args.case, args.out, args.nca)
+        return _cmd_check(args.pack, args.case, args.out, args.nca, args.as_of, args.trigger)
+    if args.cmd == "release":
+        return _cmd_release(args.adjudicator, args.reason, args.evidence_digest,
+                            args.at, args.out)
     return 2
 
 
