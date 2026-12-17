@@ -1,0 +1,121 @@
+# 件号：TDCA-REG-AGENT-DEFINITION-001-ADD-V1.1-COMPILED（所在册 documents/）｜ 版本：V1.0（本件文件版本）｜ 对象版本：V1.1-ADD-FROZEN ｜ 日期：2026-12-18（+08）
+# 性质：机读版追加件（内部件 · ⛔ 外发）｜ 操作类型：Document ｜ 会话框：L1-SI-258
+# 来处（创始人本框逐字）：⭐「继续」⭐
+# depends_on：TDCA-SIGNOFF-L1SI258-REGV11ADD-001（decisions/）｜TDCA-REG-AGENT-DEFINITION-001（documents/·V1.0 机读版）
+# 已查册：已跑 _tdca_family_lookup_v1.py——机读版 命中 59 条（decisions 27／checks 12／standards 12…）⟹ 体例在册
+# 所引最新表述件：TDCA-SIGNOFF-L1SI258-REGV11ADD-001（decisions/）
+# 闸前留痕（呈请闸／裁定闸）
+# 已读件（4 件）：TDCA-REG-AGENT-DEFINITION-001（所在册 documents/）｜TDCA-SIGNOFF-L1SI258-REGV11ADD-001（所在册 decisions/）｜TDCA-AMEND-L1SI258-REGV11ADD-001（所在册 amendments/）｜TDCA-AMEND-L1SI258-REGV11ADD-A1-001（所在册 amendments/）
+# 自检四问：① 在册真无答案否——追加件已签批生效，本件即其机读增补；② 真无权自决否——本件 ⛔ 新裁 ⛔ 代定；③ 写的是事还是编号——事为主；④ 能否再短一半——yaml 封套体例
+# 冲突检查节：在册位阶第一条（制度层＞提案层＞操作层）与后出者为准；依据条：TDCA-REG-AGENT-DEFINITION-001（所在册 documents/）第 21 条第 4 款；结论：无冲突（三出口之一）
+# 时区 +08 ｜ Space：PCM ｜ Meter：件 1／核证项 0／token n/a
+# TDCA-REG-AGENT-DEFINITION-001-ADD-V1.1 · 机读版追加件（所在册 documents/）（Machine-Readable Envelope · 追加）
+# 与人读版同编号、同版本；人读版为语义权威；追加制（append-only），不回改 V1.0 机读件一字
+doc_id: TDCA-REG-AGENT-DEFINITION-001  # 所在册 documents/
+amend_id: TDCA-REG-AGENT-DEFINITION-001-ADD-V1.1  # 所在册 documents/
+title_zh: 智能体定义条例（V1.1-ADD 追加件）
+version: V1.1-ADD-FROZEN
+base_version: V1.0-FROZEN
+status: EFFECTIVE
+effective_date: 2026-12-18
+effective_condition: 转正四步齐备 ＋ 签批（创始人逐字「签」）
+signoff_ref: TDCA-SIGNOFF-L1SI258-REGV11ADD-001  # 所在册 decisions/
+amend_source_zh: tdca-thinktank/governance/amendments/TDCA-AMEND-L1SI258-REGV11ADD-001-《智能体定义条例》V1.1-ADD追加件建议稿（十三项逐条可抄文字·追加制不改原文·待签批）.md
+amend_source_add_zh: tdca-thinktank/governance/amendments/TDCA-AMEND-L1SI258-REGV11ADD-A1-001-条例追加件建议稿补记（R-3补默会保护轨一句·保护与确权两事）.md
+promotion_trace:
+  step_1: TDCA-AMEND-L1SI258-REGV11ADD-001（＋ 补记 A1-001）  # 所在册 amendments/
+  step_2: TDCA-GOVKIT-L1SI258-REGV11ADD-001  # 所在册 checks/
+  step_3: TDCA-ASSERT-L1SI258-REGV11ADD-001  # 所在册 checks/
+  step_4: TDCA-SANDBOX-L1SI258-REGV11ADD-001  # 所在册 checks/
+  step_5: TDCA-SIGNOFF-L1SI258-REGV11ADD-001  # 所在册 decisions/
+authority: human_reading_version_is_authoritative
+merge_mode: append-only（与 V1.0 并存；后出者为准；不并版）
+
+additions:
+  R-1:
+    clause: 第 3 条（用语）
+    action: 增订用语
+    term: 执行命令牌
+    definition: 由可信锚签发、载明本次意图与边界、锚定人类账户与可信根之凭证
+    note_anchor: 可信锚＝绑定法律主体身份之设备或账号（四档：固锚级／移锚级／记名级／未达门槛）
+    note_root: 可信根＝根节点通知机令牌（物理根）
+    note_relation: 两者各指一物、不得归一；锚签发牌，根为物理根
+  R-2:
+    clause: 第 5 条（只认一类本体）
+    action: 增一款
+    rule: 确权以可固化对象为限——元函数的表达、协议／判据／函数、运行产物、运行实例（单次快照）可为确权对象；运行动态过程不可确权，只能观测
+    parallel_rule: 补登记约束字段与确权并行（不得以补登记替代确权）
+  R-3:
+    clause: 第 5 条
+    action: 增一款
+    rule: 能力之默会部分不可确权；能力可封装为函数资产，以三要件齐备为限
+    three_requirements: [接口明确, 判据可机检, 调用可计量]
+    not_asset: 不满足三要件者，仅属文档，不构成函数资产
+    protection_track: 能力之默会部分不可确权，但可受商业秘密保护（保护与确权两事，不得混用）
+  R-4:
+    clause: 第 7 条（层级）
+    action: 加注
+    note: 本条「两层」专指制度分层（元函数层 ⟷ 解释项层）；物理层（人／设备）为本体论底座，不构成第三制度层；两层不得拉平之纪律不变
+  R-5:
+    clause: 第 9 条（登记与幽灵态）
+    action: 加注
+    note: 本条「创建」＝论丛 v7 所称之「锚定」（不得与第 8 条之「锚定项」、第 11 条之「身份锚定」混用）；六要素申报＋登记＝创建；创建完成即制度意义上之诞生
+  R-6:
+    clause: 第 11 条（身份锚定 · 与通道分开）
+    action: 改词 ＋ 补款
+    text_1: 智能体不获得身份；智能体之执行命令牌锚定人类账户与可信根
+    text_2: 通道不验证身份——通道验证的是「是否加载 TDCA 协议」（不变）
+    text_3: 令牌可被多个智能体共用、皆指同一个（主体的）物理身份；不追踪智能体生命周期，根健康即无碍
+    change_kind: 对已生效第 11 条第 1 款之实质改词（以追加件立新文，不回改 V1.0 文件）
+  R-7:
+    clause: 第 14 条（被使用的功能二分）
+    action: 加注
+    note: 本条「运行功能／置换功能」按被使用功能分；「能力层／实例层」按调用时刻分——两套轴，不做对读；「智能体被使用」与「函数资产被调用」为两事，引用「被调用」须写明对象
+  R-8:
+    clause: 第 17 条（边界坐标系）
+    action: 加注
+    note: 本条例所称三空间（负空间／沙盒／正空间）是对象状态（禁／限、算、可执行），不是流程三站；意图、场景、知识认知、资产各有一套
+  R-9:
+    clause: 第 19 条（六步硬序）
+    action: 加注
+    note: 六步硬序与五段流水线、三空间，为同一划分在不同对象上的投影（通道／意图），不得互替
+  R-10:
+    clause: 第 12 条（主体与执行体二分）
+    action: 增一款
+    rule: 智能体调用其他函数资产、获得授权而增强能力者，为赋能；赋能属配置权行使（对价），不改变主体／执行体二分与第 8 条创世六要素
+  R-11:
+    clause: 第 12 条
+    action: 增一款
+    rule: 主体以组织形态对外为统一函数接口，对内以成员／解释项结构运行；公司函数＝个人函数之和＋组织协议；无组织协议者，仅属搭伙，不构成组织形态
+  R-12:
+    clause: 第 10 条（派生登记）
+    action: 加注
+    note: 能力封装为函数资产者，走本条派生登记；封装不回改第 8 条创世六要素
+  R-13:
+    clause: 第 8 条（创世声明）
+    action: 加注
+    note: 六要素为创世声明之要素；运行中调用其他函数资产获得之能力（赋能），按每次授权另立，不回改六要素
+
+definitions_extra:
+  command_token: 执行命令牌（R-1）
+  empowerment: 赋能（R-10）
+  organization_function: 组织函数（R-11：统一函数接口 ＋ 组织协议）
+
+assertions_index:
+  ids: [Q-13, Q-14, Q-15, Q-16, Q-17, Q-18, Q-19, Q-20, Q-21, Q-22, Q-23, Q-24, Q-25]
+  detail_ref: TDCA-ASSERT-L1SI258-REGV11ADD-001  # 所在册 checks/
+
+not_signed:
+  - 著作权保护轨一句（未签，维持不入）
+pending_explicit:
+  - 部署／上线
+  - 对外（含对外版本之发布与入站）
+  - 推送／合并／入仓
+open_items:
+  - 步④ 交叉核证待第二跑（他侧）
+  - 新增用语独立编号登记待办
+
+disclaimer: 本机读追加件为程序化封套，语义以人读版为权威；追加制，与 V1.0 并存，后出者为准
+revision:
+  mode: append-only
+  conflict_rule: 以最新件为准
