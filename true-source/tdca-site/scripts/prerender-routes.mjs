@@ -10,6 +10,7 @@
 //       $uri $uri/ 天然优先命中本件（@spa 壳降为后备）。
 // =============================================================================
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { annPresentationCleanBody } from '../src/lib/ann_presentation_clean.mjs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { connect } from 'node:net'
@@ -552,7 +553,7 @@ function renderAnnouncements(data, snapshot) {
   let h = `<div id="prerender-page" data-page="announcements">\n<article>\n<h1>公告栏</h1>\n<p>${e(purposeLineOf('announcements'))}</p>\n`
   h += `<h2>对外公告（共 ${data.count} 条）</h2>\n`
   for (const a of data.announcements) {
-    h += `<section class="announcement">\n<h3>${e(a.title)}</h3>\n<p><time>${e(a.published_at)}</time> ｜ ${e(a.announcement_id)}</p>\n<p>${e(a.body)}</p>\n</section>\n`
+    h += `<section class="announcement">\n<h3>${e(a.title)}</h3>\n<p><time>${e(a.published_at)}</time> ｜ ${e(a.announcement_id)}</p>\n<p>${e(annPresentationCleanBody(a.announcement_id, a.body))}</p>\n</section>\n`
   }
   h += `<p>${e(data.note)}</p>\n<p>机读面（同源，匿名只读）：<a href="/api/v1/announcements/list">/api/v1/announcements/list</a></p>\n`
   h += `<footer class="prerender-snapshot" data-snapshot-at="${snapshot}"><p>快照时点 ${snapshot} · 本页为构建期静态注入，交互形态以站内实时页为准</p></footer>\n</article>\n</div>`
