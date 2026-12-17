@@ -67,9 +67,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 构建网关镜像（仅扫描用·不推送）
-        run: docker build -f deploy/Dockerfile.gateway -t tdca-gateway:scan .
-      - name: trivy 镜像扫描（非阻断·严重度≥MEDIUM 入报告）
+      - name: 构建网关镜像（仅扫描用·不推送；runner 无 docker 时降级标记）
+        run: |
+          if ! docker info >/dev/null 2>&1; then
+            echo "runner 无 docker daemon：镜像构建不可行，本周期降级 trivy fs 源码扫描（同 job 内降级·仍出真实留痕，⛔非挂账）" >> "$GITHUB_STEP_SUMMARY"
+            echo "NO_DOCKER=1" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          docker build -f deploy/Dockerfile.gateway -t tdca-gateway:scan .
+      - name: trivy 镜像扫描（非阻断·严重度≥MEDIUM 入报告；有 docker 时）
+        if: env.NO_DOCKER != '1'
         uses: aquasecurity/trivy-action@0.24.0
         with:
           image-ref: "tdca-gateway:scan"
@@ -77,10 +84,25 @@ jobs:
           output: "trivy-report.json"
           severity: "MEDIUM,HIGH,CRITICAL"
           exit-code: "0"   # S-3：存量漏洞不阻断
+      - name: trivy 源码扫描（fs 降级；runner 无 docker 时承接·仍出报告）
+        if: env.NO_DOCKER == '1'
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: "fs"
+          scan-ref: "true-source/tdca-web/gateway"
+          format: "json"
+          output: "trivy-report.json"
+          severity: "MEDIUM,HIGH,CRITICAL"
+          exit-code: "0"
       - name: 摘要
         run: |
-          echo "## trivy 扫描完成（trivy-report.json）" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${NO_DOCKER:-0}" = "1" ]; then
+            echo "## trivy 源码（fs）扫描完成（runner 无 docker；镜像扫描待有 docker 之 runner 补跑 workflow_dispatch）" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## trivy 镜像扫描完成（trivy-report.json）" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: trivy-report
           path: trivy-report.json
