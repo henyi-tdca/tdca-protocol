@@ -662,6 +662,8 @@ for (const f of FAMILY_ORDER) counts[f] = entries.filter((e) => e.family === f).
 // ext-rules 白名单（11→12）后随行校准：外部规则 11→12，total 1292→1293（+1），余三段不变。
 // CCHKV10-DEPLOY-001（L1SI257，2026-12-17）：合规检查规范 V1.0-FROZEN 对外净面版入制度族白名单（86→87）
 // 后随行校准：total 1293→1294（+1），四新段不变。
+// ADDV11LAND/LANDGO-001（L1SI258，2026-12-18）：智能体定义条例 V1.1-ADD 十三项追加件两件入
+// 制度族白名单（87→89）后随行校准：total 1294→1296（+2），四新段不变。
 const EXPECTED_NEW_SEG_COUNTS = { 法律原文: 3, 适用说明: 5, 接入适配: 18, 外部规则: 12 }
 for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
   if (counts[label] !== n) {
@@ -669,8 +671,8 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
     process.exit(1)
   }
 }
-if (entries.length !== 1294) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1294（fail-closed）`)
+if (entries.length !== 1296) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1296（fail-closed）`)
   process.exit(1)
 }
 
