@@ -13,6 +13,7 @@ import { api } from '@/lib/client'
 import { useApiGet } from '@/lib/useApi'
 import { PageShell } from '@/components/PageShell'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
+import { annPresentationCleanBody } from '@/lib/ann_presentation_clean.mjs'
 
 interface AnnouncementView {
   announcement_id: string
@@ -140,7 +141,7 @@ export function AnnouncementsPage() {
                          className="rounded-lg border border-gray-200 bg-white p-4">
                   <h3 className="text-sm font-semibold text-gray-900">{a.title}</h3>
                   <p className="mt-0.5 text-xs text-gray-400">{a.published_at}</p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700">{a.body}</p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700">{annPresentationCleanBody(a.announcement_id, a.body)}</p>
                 </article>
               ))
             )}
