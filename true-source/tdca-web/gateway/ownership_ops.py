@@ -162,6 +162,10 @@ def ownership_catalog(request: Request):
 
     VERIFYFACE-001 项2（L1SI250，2026-12-12）：目录过滤——record_id 精确过滤、
     state 登记态过滤；未知参数 400 明示（⛔ 静默返全量）；无参仍返全量（向后兼容）。
+
+    OWNERNAME-001（L1SI257，2026-12-17，覆盖 RIGHTHOLDER-002 硬约束「匿名面 ⛔ 返回」）：
+    目录每行**须返回 rights_holder_full**（创始人明示对外可查；暴露面仅此一字段，
+    仍受四条不公开负空间 fail-closed 约束——该字段命中禁项整行不列）。
     """
     allowed = {"record_id", "state"}
     unknown = [k for k in request.query_params.keys() if k not in allowed]
@@ -191,6 +195,7 @@ def ownership_catalog(request: Request):
             "登记态": REG_STATE_DISPLAY.get(
                 getattr(r, "registration_state", None), "未登记"),
             "获取方式": "公开登记状态可查 ≠ 已获授权（使用须另立授权登记）",
+            "rights_holder_full": r.rights_holder_full,   # OWNERNAME-001：对外可查
         }
         if _public_space_hits(fields):   # fail-closed：命中禁项整行不列（⛔回显命中内容）
             dropped += 1

@@ -504,8 +504,10 @@ class OwnershipRecord(Base):
     evidence: Mapped[str] = mapped_column(Text, nullable=False, default="")
     certificate_no: Mapped[str | None] = mapped_column(Text)
     # RIGHTHOLDER-002（2026-12-13，L1SI251·甲案只录不公开）：权利人全称补记位。
-    # 取值域封闭两在册全称（见 ownership_ops._HOLDERS_ALLOWLIST）；⛔ 匿名面返回
-    # （/api/v1/ownership/catalog、/api/v1/registrations/* 均为显式列清单，天然不带出）；
+    # 取值域封闭两在册全称（见 ownership_ops._HOLDERS_ALLOWLIST）；⛔ 简写 ⛔ 自然人姓名。
+    # 匿名面返回口径：RIGHTHOLDER-002「⛔ 匿名面返回」已被 OWNERNAME-001（L1SI257，
+    # 2026-12-17，V1.1·创始人明示对外可查）**更正**——/api/v1/ownership/catalog
+    # 每行须带 rights_holder_full（仍受四条不公开负空间 fail-closed）；明细面 /query 同。
     # 只准「空→有」或「旧→新且旧值入 NCA 链」（holder-backfill 通道）。
     rights_holder_full: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False)
