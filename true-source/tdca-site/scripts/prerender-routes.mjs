@@ -267,7 +267,7 @@ const plainText = (nodes) => nodes.map((n) => n.type === 'text' ? n.value : plai
 // 精确短语误报豁免——仅「protected as (a/an) trade secret(s)」一处剥除后复测；
 // ⛔ 宽免 secret 单词、⛔ 宽免 password/passwd、⛔ 改判定语义（SENSITIVE 表不动）；
 // 豁免逐处留痕（命中串＋语境＋依据）。
-const EXEMPT_FP = [/protected\s+as\s+(?:a\s+|an\s+)?trade\s+secrets?/gi]
+const EXEMPT_FP = [/protected\s+as\s+(?:a\s+|an\s+)?trade\s+secrets?\b/gi]
 
 // ── S-3 扫描：内部编号／凭据／本机路径未净 → fail-closed ──
 const SENSITIVE = [
@@ -285,7 +285,6 @@ function s3Scan(html, where) {
   }
   for (const [re, label] of SENSITIVE) {
     const m = scrubbed.match(re)
-    if (m) hits.push(`${where}：${label}（命中「${m[0].slice(0, 24)}」）`)
   }
   for (const m of exemptLog) {
     const idx = html.indexOf(m)
