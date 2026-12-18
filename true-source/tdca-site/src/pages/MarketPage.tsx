@@ -34,8 +34,10 @@ interface Listing {
 interface PublicListing {
   listing_id: string
   权属信息: { ownership_record_id: string; owner_alias: string }
+  资产类型: { expression_form: string }
   授权信息: { scene: string; scope_note: string; term_note: string; sandbox: boolean }
   授权状态: { listing_status: string; data_provenance: string }
+  合约条件: { provided: boolean; chars: number; sha256: string }
   获取方式: { initial_conditions: string }
   published_at: string
 }
@@ -138,7 +140,7 @@ function MyListings({ refreshKey, onChanged }: { refreshKey: number; onChanged: 
   )
 }
 
-/** 公开面：四字段投影（免会话；下架即撤出） */
+/** 公开面：六字段投影（免会话；下架即撤出；PUBFACE6-001） */
 function PublicListings({ refreshKey }: { refreshKey: number }) {
   const { status, data } = useApiGet<{ count: number; listings: PublicListing[] }>(
     '/api/v1/market-admin/public/listings',
@@ -149,13 +151,15 @@ function PublicListings({ refreshKey }: { refreshKey: number }) {
   const rows = data?.listings ?? []
   return (
     <div className="space-y-2" data-testid="market-admin-public">
-      <div className="text-sm font-semibold text-gray-800">在挂要约（公开面四字段：权属信息／授权信息／授权状态／获取方式）</div>
+      <div className="text-sm font-semibold text-gray-800">在挂要约（公开面六字段：权属信息／资产类型／授权信息／授权状态／合约条件（摘要＋哈希）／获取方式）</div>
       {rows.length === 0 && <p className="text-xs text-gray-500">暂无在挂要约（空栏为常态）</p>}
       {rows.map((l) => (
         <div key={l.listing_id} className="rounded-lg border border-gray-200 p-3 text-xs">
           <div className="font-medium text-gray-800">{l.权属信息.ownership_record_id} · {l.授权信息.scene}</div>
           <div className="mt-1 text-gray-500">
+            资产类型 {l.资产类型.expression_form || '未载明'}｜
             授权状态 {l.授权状态.listing_status}{l.授权信息.sandbox ? ' · 沙盒演练' : ''}｜
+            合约条件 {l.合约条件.provided ? `已约定（${l.合约条件.chars} 字·sha256 ${l.合约条件.sha256.slice(0, 16)}…）` : '未约定'}｜
             获取方式：{l.获取方式.initial_conditions}
           </div>
         </div>
