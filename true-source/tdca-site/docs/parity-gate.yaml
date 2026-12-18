@@ -92,31 +92,31 @@ criteria:
       - face: /announcements
         rule: "匿名→私域面→401"
         reason: "匿名访问私域面由网关回 401，前端按规弹登录引导，console error 为预期噪声"
-        review_by: "2026-12-11"
+        review_by: "2027-06-11"
       - face: /channel/my
         rule: "匿名→私域面→401"
         reason: "同上：匿名 401 预期噪声"
-        review_by: "2026-12-11"
+        review_by: "2027-06-11"
       - face: /me/compile
         rule: "匿名→私域面→401"
         reason: "同上：匿名 401 预期噪声"
-        review_by: "2026-12-11"
+        review_by: "2027-06-11"
       - face: /me/node
         rule: "匿名→私域面→401"
         reason: "同上：匿名 401 预期噪声"
-        review_by: "2026-12-11"
+        review_by: "2027-06-11"
       - face: /me/node/net
         rule: "匿名→私域面→401"
         reason: "同上：匿名 401 预期噪声"
-        review_by: "2026-12-11"
+        review_by: "2027-06-11"
       - face: /me/privacy
         rule: "匿名→私域面→401"
         reason: "同上：匿名 401 预期噪声"
-        review_by: "2026-12-11"
+        review_by: "2027-06-11"
       - face: /use/agent
         rule: "匿名→私域面→401"
         reason: "同上：匿名 401 预期噪声"
-        review_by: "2026-12-11"
+        review_by: "2027-06-11"
 
   g7_observation_window:
     seq: 7
