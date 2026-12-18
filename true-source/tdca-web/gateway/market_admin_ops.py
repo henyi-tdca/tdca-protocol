@@ -8,8 +8,9 @@
             ＋授权四要件齐（场景约束／五阶资产形态／全构成已授权／法律主体签名）方准挂；
             例外仅沙盒／演练（可先挂、显式标记 sandbox_flag=1、出盒仍须授权）；
             初始条件必公开（空则拒）；
-      A-2 查询——本人查全量（含已下架）；公开面四字段（权属信息／授权信息／
-            授权状态／获取方式），⛔ 不公开四条负空间照守（写入 fail-closed 拦截）；
+      A-2 查询——本人查全量（含已下架）；公开面六字段（权属信息／资产类型／授权信息／
+            授权状态／合约条件（摘要＋sha256）／获取方式；PUBFACE6-001 由四字段扩为六字段），
+            ⛔ 不公开四条负空间照守（写入 fail-closed 拦截）；
       A-3 状态变更——暂停／恢复；原态与新态双留痕（事件表＋NCA 各一笔）；
       A-4 下架——不溯及已生成／已生效授权件（授权登记记录一字不动，存续至其期限）；
   - 权限：挂出／状态变更／下架限权属登记人本人（⛔ 不设代理人、⛔ 管理方不入本面）；
@@ -51,16 +52,35 @@ def _view(r: M.MarketListing) -> dict:
             "published_at": r.published_at, "updated_at": r.updated_at}
 
 
-def _public_view(r: M.MarketListing) -> dict:
-    """公开面四字段（照授权面公开投影之形；⛔ 不公开四条不入面）。"""
+def _pub_refs(s, r: M.MarketListing):
+    """公开面六字段之跨件引用（只读投影，⛔ 不动登记/授权写面）：
+    资产类型取权属件表达形式；合约条件取授权件特别条款（只出摘要＋哈希）。"""
+    ow = (s.get(M.OwnershipRecord, r.ownership_record_id)
+          if r.ownership_record_id else None)
+    ar = (s.get(M.AuthorizationRecord, r.authorization_record_id)
+          if r.authorization_record_id else None)
+    return ow, ar
+
+
+def _public_view(r: M.MarketListing, ow: M.OwnershipRecord | None = None,
+                 ar: M.AuthorizationRecord | None = None) -> dict:
+    """公开面六字段（PUBFACE6-001，依 TDCA-RULING-L1SI260-PUBFACE6-001＋创始人
+    dec-36ef0bf78af112b0 取甲）：既有四字段照旧；新增资产类型（权属件表达形式）
+    与合约条件（只出摘要＋sha256——⛔ 全文、⛔ 条件原文敏感项；不公开四条不入面）。"""
+    st = (ar.special_terms or "") if ar is not None else ""
     return {"listing_id": r.listing_id,
             "权属信息": {"ownership_record_id": r.ownership_record_id,
                         "owner_alias": r.owner_ref},
+            "资产类型": {"expression_form": (ow.expression_form or "")
+                        if ow is not None else ""},
             "授权信息": {"scene": r.scene, "scope_note": r.scope_note,
                         "term_note": r.term_note,
                         "sandbox": bool(r.sandbox_flag)},
             "授权状态": {"listing_status": r.status,
                         "data_provenance": r.data_provenance},
+            "合约条件": {"provided": bool(st), "chars": len(st),
+                        "sha256": (ar.special_terms_sha256 or "")
+                        if ar is not None else ""},
             "获取方式": {"initial_conditions": r.initial_conditions},
             "published_at": r.published_at}
 
@@ -118,14 +138,14 @@ def market_admin_rules(request: Request):
             {"key": "publish", "label": "挂出",
              "rule": "先有成件：权属成件（本人）＋授权成件＋四要件齐；例外仅沙盒演练（出盒须授权）；初始条件必公开"},
             {"key": "query", "label": "查询",
-             "rule": "本人查全量；公开面四字段（权属信息／授权信息／授权状态／获取方式）"},
+             "rule": "本人查全量；公开面六字段（权属信息／资产类型／授权信息／授权状态／合约条件（摘要＋哈希）／获取方式）"},
             {"key": "status", "label": "状态变更",
              "rule": "暂停／恢复；原态与新态双留痕（事件表＋NCA）"},
             {"key": "delist", "label": "下架",
              "rule": "不溯及已生成／已生效授权件（授权记录一字不动，存续至其期限）"}],
         "permission": "挂出／状态变更／下架限权属登记人本人（无代理人、管理方不入面）",
         "four_requirements": ["场景约束", "五阶资产形态", "全构成已授权", "法律主体签名"],
-        "public_four_fields": ["权属信息", "授权信息", "授权状态", "获取方式"],
+        "public_four_fields": ["权属信息", "资产类型", "授权信息", "授权状态", "合约条件", "获取方式"],
         "non_public_four": ["内部编号", "凭据密钥", "自然人敏感信息", "负空间词面"],
         "sandbox_exception": "仅沙盒／演练可先挂（sandbox_flag 显式标记；出盒仍须授权）",
         "not_doing": ["定价", "费率", "估值", "撮合", "结算", "争议", "推送排行"],
@@ -238,25 +258,28 @@ def listing_one_mine(listing_id: str, request: Request):
 
 @router.get("/public/listings")
 def listing_list_public():
-    """公开面（免会话）：仅 active／paused；下架即撤出公开面；四字段投影。"""
+    """公开面（免会话）：仅 active／paused；下架即撤出公开面；六字段投影（PUBFACE6-001）。"""
     with get_session() as s:
         rows = (s.query(M.MarketListing)
                 .filter(M.MarketListing.status.in_(("active", "paused")))
                 .order_by(M.MarketListing.published_at.desc()).all())
-    return _nca_watermark({"count": len(rows),
-                           "listings": [_public_view(r) for r in rows],
-                           "note": "公开面四字段（权属信息／授权信息／授权状态／获取方式）；"
-                                   "不公开四条照守"}, nature="real")
+        views = [_public_view(r, *_pub_refs(s, r)) for r in rows]
+    return _nca_watermark({"count": len(views), "listings": views,
+                           "note": "公开面六字段（权属信息／资产类型／授权信息／授权状态／"
+                                   "合约条件（摘要＋哈希）／获取方式）；合约只出摘要＋"
+                                   "sha256、不出全文；不公开四条照守"},
+                          nature="real")
 
 
 @router.get("/public/listings/{listing_id}")
 def listing_one_public(listing_id: str):
-    """公开面单件（下架件 404——公开面随操作同步）。"""
+    """公开面单件（下架件 404——公开面随操作同步；六字段投影 PUBFACE6-001）。"""
     with get_session() as s:
         r = s.get(M.MarketListing, listing_id)
         if r is None or r.status == "delisted":
             raise HTTPException(404, "listing 不存在或已下架")
-        return _nca_watermark({"listing": _public_view(r)}, nature="real")
+        return _nca_watermark(
+            {"listing": _public_view(r, *_pub_refs(s, r))}, nature="real")
 
 
 # ------------------------------------------------------- A-3 状态变更 / A-4 下架

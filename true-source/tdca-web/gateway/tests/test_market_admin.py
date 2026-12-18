@@ -208,14 +208,63 @@ def test_publish_requires_login():
 # ---------------------------------------------------------------- A-2 查询
 
 
-def test_public_list_four_fields_no_session():
+def test_public_list_six_fields_no_session():
     _, _, _, _, lid = _pub_once()
     r = client.get("/api/v1/market-admin/public/listings")
     assert r.status_code == 200
     rows = r.json()["data"]["listings"]
     row = [x for x in rows if x["listing_id"] == lid][0]
-    assert {"权属信息", "授权信息", "授权状态", "获取方式"}.issubset(row.keys())
+    # basis: PUBFACE6-001——公开面六字段（四字段照旧＋资产类型＋合约条件）
+    assert {"权属信息", "资产类型", "授权信息", "授权状态", "合约条件",
+            "获取方式"}.issubset(row.keys())
     assert row["授权状态"]["listing_status"] == "active"
+    assert row["资产类型"]["expression_form"] == "文本"
+    # 无授权特别条款时合约条件如实报未约定
+    assert row["合约条件"]["provided"] is False
+    assert row["合约条件"]["sha256"] == ""
+
+
+def test_public_six_fields_contract_summary_and_hash_only():
+    """PUBFACE6-001 硬约束①：合约条件只出摘要＋哈希——公开面不得出现约定文本原文。"""
+    import hashlib
+    u, _, ow_id, ar_id, lid = _pub_once()
+    terms = "验收后三十日内付讫；违约按日万分之五计违约金；争议提交仲裁。"
+    sha = hashlib.sha256(terms.encode("utf-8")).hexdigest()
+    with get_sessionmaker().begin() as s:
+        ar = s.get(M.AuthorizationRecord, ar_id)
+        ar.special_terms = terms
+        ar.special_terms_sha256 = sha
+    r = client.get(f"/api/v1/market-admin/public/listings/{lid}")
+    assert r.status_code == 200, r.text[:200]
+    d = r.json()["data"]["listing"]
+    assert d["资产类型"]["expression_form"] == "文本"
+    cc = d["合约条件"]
+    assert cc["provided"] is True
+    assert cc["chars"] == len(terms)
+    assert cc["sha256"] == sha
+    # basis: PUBFACE6-001 硬约束①——⛔ 合约全文入公开面
+    assert terms not in r.text
+    # 既有四字段语义不动
+    assert d["获取方式"]["initial_conditions"].startswith("初始条件")
+
+
+def test_public_six_fields_sandbox_no_contract():
+    """沙盒挂出无授权件：合约条件 provided=false、sha256 空串（⛔ 代填代证）。"""
+    u = f"o{uuid.uuid4().hex[:8]}"
+    h = _auth_headers(u)
+    ow_id = f"OR-{uuid.uuid4().hex[:8]}"
+    _mk_ownership(u, ow_id)
+    r = client.post("/api/v1/market-admin/listings",
+                    json=_publish_payload(ownership_record_id=ow_id,
+                                          authorization_record_id="",
+                                          sandbox=True),
+                    headers=h)
+    assert r.status_code == 201, r.text[:200]
+    lid = r.json()["data"]["listing"]["listing_id"]
+    d = client.get(f"/api/v1/market-admin/public/listings/{lid}").json()["data"]["listing"]
+    assert d["授权信息"]["sandbox"] is True
+    assert d["合约条件"]["provided"] is False
+    assert d["合约条件"]["sha256"] == ""
 
 
 def test_public_list_excludes_delisted():

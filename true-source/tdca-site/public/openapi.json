@@ -11,6 +11,32 @@
     }
   ],
   "paths": {
+  "/api/v1/market-admin/public/listings": {
+   "get": {
+    "summary": "配置权市场在挂要约公开清单（匿名只读·六字段）",
+    "description": "公开面六字段：权属信息／资产类型／授权信息／授权状态／合约条件（只出摘要＋sha256，不出全文）／获取方式；仅 active／paused，下架即撤出。",
+    "responses": {
+     "200": {
+      "description": "匿名只读"
+     }
+    }
+   }
+  },
+  "/api/v1/market-admin/public/listings/{listing_id}": {
+   "get": {
+    "summary": "配置权市场公开单件（匿名只读·六字段）",
+    "description": "同清单口径之单件；已下架 404。",
+    "responses": {
+     "200": {
+      "description": "匿名只读"
+     },
+     "404": {
+      "description": "不存在或已下架"
+     }
+    }
+   }
+  },
+  
     "/api/v1/clue-pool": {
       "post": {
         "summary": "线索池提交（B-7/UXWRITE-B7KICK-001/POOL-001）：低门槛公开投递（匿名可提交），每条默认「未认定」；限流每来源每分钟 10 条、单日 200 条，超额 429（TDCA-E-RES-RES-001），⛔ 静默丢弃；不收个人身份信息（词面反扫 422）。可提交线索；认定须另行动作。",
