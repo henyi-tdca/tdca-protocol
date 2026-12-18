@@ -1,0 +1,140 @@
+doc_id: 安全问题清单规范
+title_zh: 安全问题清单规范
+version: V2.0-FROZEN
+status: EFFECTIVE
+effective_condition: 转正四步齐备 ＋ 签批（授权方 2026-12-18 逐字「签」）⟹ 已生效
+human_reading_version: 安全问题清单规范（V2.0·已生效）.md
+signoff_ref: 签批落地件（在册·已签批）
+effective_date: 2026-12-18
+authority: human_reading_version_is_authoritative
+promotion_trace:
+  step_1_zhiku: 起草方审查修订出件（V2.0 四件·追加更正六处·在册）
+  step_2_govkit: 转正步②治理包（在册）
+  step_3_assert: 转正步③断言集（在册）
+  step_4_sandbox: 转正步④沙盒验证（在册）
+  step_5_signoff: 安全线四件签批落地件（在册）
+scope_zh: TDCA 制度面之安全问题清单（入网考核与 TDCA 制度面用）；⛔ 代场景制度（场景制度为用户自定义之另一面）
+forbidden_claims:
+- ⛔ 以本清单代场景制度
+- ⛔ 称已施工（组件皆 SIMULATED）
+families:
+- code: SEC-A
+  name_zh: 聚合通道安全
+  layer: 运行层
+- code: SEC-B
+  name_zh: 划界与绑定安全
+  layer: 连续本体上的离散制度件
+- code: SEC-C
+  name_zh: 错配安全
+  layer: 装配层（TDCA 独有类别）
+- code: SEC-D
+  name_zh: 制度件安全
+  layer: 治理层（主流无此类别）
+items:
+- id: SEC-A1
+  name_zh: 资料袋投毒
+  desc_zh: 上下文注入：恶意资料混入运行上下文，成为运行材料的一部分，驱使其越权或泄露
+  fact_ref: 事实三：运行材料运行时聚合、边界渗透
+  mainstream: OWASP LLM01（提示注入）有列
+  handling_zh: 场景准入校验、沙盒态隔离观察、L2 全程见证检测异常聚合行为
+- id: SEC-A2
+  name_zh: 聚合通道越权取数
+  desc_zh: 经检索／工具通道触达声明范围外的数据源
+  fact_ref: 事实三＋事实二
+  mainstream: 部分覆盖（敏感信息泄露类）
+  handling_zh: PS-Scope 边界字段机检、配置权最小化、通道白名单
+- id: SEC-A3
+  name_zh: 记忆沉淀污染
+  desc_zh: 恶意或错误内容写入跨任务记忆，持续影响后续行为且难以溯源
+  fact_ref: 事实三：记忆是聚合的持久化部分
+  mainstream: 主流基本未列
+  handling_zh: 记忆区纳入账页审计、写入留痕、沉淀前沙盒检验
+- id: SEC-B1
+  name_zh: 名实分离利用
+  desc_zh: 模型更新／重配后行为已整体漂移，身份声明照旧，冒旧名归旧账或逃避旧账
+  fact_ref: 事实四：无连续主体
+  mainstream: NHI 方案即此问题的制造者，未覆盖
+  handling_zh: 不用身份归责，账页对账；锚定期核对声明与行为一致性
+- id: SEC-B2
+  name_zh: 转委托不衰减
+  desc_zh: 多跳调用中权限逐级放大，「只减不增」无强制
+  fact_ref: 事实一＋四
+  mainstream: 业界自认天花板，仅可追溯
+  handling_zh: 转签牌权限不得超出原牌——强制在签发环节，不靠自觉
+- id: SEC-B3
+  name_zh: 令牌累积
+  desc_zh: 短命凭证经续期、交换累积为持久提权通道
+  fact_ref: 事实四：过程消散但凭证残留
+  mainstream: 部分覆盖（token 管理）
+  handling_zh: 牌一次性、不可续期；锚对账清剿残留
+- id: SEC-B4
+  name_zh: 幽灵态运行
+  desc_zh: 未经登记的对象在运行、在留痕或在耗资源，账页出现无从归属的「无名事件」
+  fact_ref: 事实一＋四：登记与运行不同源
+  mainstream: 主流无此类别
+  handling_zh: 账页与登记册双向对账机检：无名事件即标幽灵态、停机核；登记册与执行内核状态同步
+- id: SEC-C1
+  name_zh: 风险型错配运行
+  desc_zh: 场景要求高于认知却进入正空间执行
+  mismatch: 场景×认知·过
+  handling_zh: 沙盒求解是出盒闸门，禁止绕过装配（绕过本身即 SEC-D 类事件）
+- id: SEC-C2
+  name_zh: 溢出错配
+  desc_zh: 意图超出场景承载，系统性超载崩溃
+  mismatch: 场景×意图·不及
+  handling_zh: PS-Scope 容量边界机检
+- id: SEC-C3
+  name_zh: 断裂型错配强执
+  desc_zh: 不可达意图被执行，资源空耗、畸形产出
+  mismatch: 意图×认知·过
+  handling_zh: 求解不收敛即拒签，不签发命令牌
+- id: SEC-C4
+  name_zh: 表观契合伪造
+  desc_zh: 声称意图≠真实意图，伪装接受态
+  mismatch: 意图维内部错配
+  handling_zh: 结算对账拟显形；牌面签名链责任归位主体；如实标：结算闭环未通前只威慑、无显形
+- id: SEC-C5
+  name_zh: 全错配格运行
+  desc_zh: 三对契合皆断裂却仍在运行
+  mismatch: 8 态之态 8（按已修 8 态表）
+  handling_zh: 停机判据＋负空间熔断，先停后查
+- id: SEC-D1
+  name_zh: 锚失锚
+  desc_zh: 锚的签发资格审核失效，任何人可为任何主体签牌
+  target: 可信锚
+  handling_zh: 双人权限位互斥、锚备案年检、签发记录全量入链
+- id: SEC-D2
+  name_zh: 牌面要素缺损
+  desc_zh: 意图不精确、无受众绑定、可续期，牌退化为宽泛授权
+  target: 执行命令牌
+  handling_zh: 签发字段校验（牌面三元组：动作＋资源标识符＋数据范围）
+- id: SEC-D3
+  name_zh: 账页断链缺页
+  desc_zh: 留痕不完整致对账失效，谎报无法显形、责任无法归位
+  target: 哈希账页链
+  handling_zh: L1 强制留痕、链完整性机检、缺页即熔断涉事链路
+- id: SEC-D4
+  name_zh: 资产裸奔
+  desc_zh: 无 NS-Constraints／PS-Scope 字段的资产进入正空间
+  target: 资产约束字段
+  handling_zh: 无字段默认负空间态（禁行），补登记后方可入沙盒
+- id: SEC-D5
+  name_zh: 熔断旁路
+  desc_zh: 负空间三不可边界被程序化绕过或人为关停
+  target: 宪法熔断器
+  handling_zh: 熔断器不可旁路设计；熔断触发与旁路尝试均强制入链
+- id: SEC-D6
+  name_zh: 流水线跳环旁路
+  desc_zh: 执行流水线（流程层八环：申报 → 负空间审查 → 沙盒验证 → 出盒 → 签发 → 执行 → 对账 → 归档）被跳环或互替
+  target: 治理流程（执行流水线）
+  handling_zh: 流水线环序机检：环序不得跳、不得互替；缺环即拒签并入链；应急只压缩时限、不跳环
+terms_zh:
+  牌面三元组: 动作＋资源标识符＋数据范围（牌面字段）
+  执行流水线: 流程层八环（任务之流程；对象＝任务·每任务一遍）
+  六步硬序: 条例第 19 条（在册）之通道程序（对象＝原生智能体本身·一次成立）；⛔ 与本清单之执行流水线互代
+counts:
+  items_total: 18
+  SEC-A: 3
+  SEC-B: 4
+  SEC-C: 5
+  SEC-D: 6

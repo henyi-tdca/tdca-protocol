@@ -666,6 +666,8 @@ for (const f of FAMILY_ORDER) counts[f] = entries.filter((e) => e.family === f).
 // 制度族白名单（87→89）后随行校准：total 1294→1296（+2），四新段不变。
 // TAIL3-001 块A（L1SI259，2026-12-18）：术语机读快照随库表重导出（151→156，新增
 // 执行命令牌／赋能／组织函数／可信根／可信锚 5 条）后随行校准：total 1296→1301（+5），四新段不变。
+// SECTECOBJLAND-001（L1SI259，2026-12-19）：安全线四件＋准入方案十件入制度族白名单（89→99）
+// 后随行校准：total 1301→1311（+10），四新段不变。
 const EXPECTED_NEW_SEG_COUNTS = { 法律原文: 3, 适用说明: 5, 接入适配: 18, 外部规则: 12 }
 for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
   if (counts[label] !== n) {
@@ -673,8 +675,8 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
     process.exit(1)
   }
 }
-if (entries.length !== 1301) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1301（fail-closed）`)
+if (entries.length !== 1311) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1311（fail-closed）`)
   process.exit(1)
 }
 
