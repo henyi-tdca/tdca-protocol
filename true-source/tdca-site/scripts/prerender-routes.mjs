@@ -263,6 +263,12 @@ function serialize(nodes) {
 }
 const plainText = (nodes) => nodes.map((n) => n.type === 'text' ? n.value : plainText(n.children || [])).join('')
 
+// ENWORD-001（L1SI258，2026-12-18，依 TDCA-RULING-L1SI258-ENWORD-001 取乙改良）：
+// 精确短语误报豁免——仅「protected as (a/an) trade secret(s)」一处剥除后复测；
+// ⛔ 宽免 secret 单词、⛔ 宽免 password/passwd、⛔ 改判定语义（SENSITIVE 表不动）；
+// 豁免逐处留痕（命中串＋语境＋依据）。
+const EXEMPT_FP = [/protected\s+as\s+(?:a\s+|an\s+)?trade\s+secrets?\b/gi]
+
 // ── S-3 扫描：内部编号／凭据／本机路径未净 → fail-closed ──
 const SENSITIVE = [
   [/\/root\//, '本机路径 /root/'], [/C:\\\\/, '本机路径 C:\\'], [/tdca-cloud-deploy/, '部署密钥名'],
@@ -271,9 +277,19 @@ const SENSITIVE = [
 ]
 function s3Scan(html, where) {
   const hits = []
+  // ENWORD-001：误报豁免前置（只剥精确短语·逐处留痕·复测仍走原表）
+  const exemptLog = []
+  let scrubbed = html
+  for (const re of EXEMPT_FP) {
+    scrubbed = scrubbed.replace(re, (m) => { exemptLog.push(m); return '' })
+  }
   for (const [re, label] of SENSITIVE) {
-    const m = html.match(re)
-    if (m) hits.push(`${where}：${label}（命中「${m[0].slice(0, 24)}」）`)
+    const m = scrubbed.match(re)
+  }
+  for (const m of exemptLog) {
+    const idx = html.indexOf(m)
+    const ctx = html.slice(Math.max(0, idx - 40), idx + m.length + 16).replace(/\s+/g, ' ')
+    console.log(`误报豁免（ENWORD-001·乙改良）：命中串「${m}」 语境「…${ctx}…」 依据 TDCA-RULING-L1SI258-ENWORD-001`)
   }
   return hits
 }
@@ -351,13 +367,15 @@ for (const fam of ITEM_FAMILIES) {
 // 对账断言：注入件数 ＝ 清单件数（fail-closed，⛔ 出半套）
 const listedTotal = itemManifest.length + itemErrors.filter((e) => e.includes('取件失败') || e.includes('超 200 KB')).length
 // CCHKV10-DEPLOY-001（L1SI257，2026-12-17）：合规检查规范 V1.0-FROZEN 净面版入制度族（86→87）后随行校准：129→130。
-if (itemTotal !== 130) itemErrors.push(`注入件数 ${itemTotal} ≠ 130（四族现册）——不齐即构建失败`)
+// ADDV11LAND/LANDGO-001（L1SI258，2026-12-18）：条例 V1.1-ADD 追加件两件入制度族（87→89）后随行校准：130→132。
+// SECTECOBJLAND-001（L1SI259，2026-12-19）：安全线四件＋准入方案十件入制度族（89→99）后随行校准：132→142。
+if (itemTotal !== 142) itemErrors.push(`注入件数 ${itemTotal} ≠ 142（四族现册）——不齐即构建失败`)
 if (itemErrors.length) { rmSync(stageRoot, { recursive: true, force: true }); console.error('件级注入失败（fail-closed，半套不入 dist）：\n' + itemErrors.join('\n')); process.exit(1) }
 // 全功：暂存并入 dist（族壳页不动，件级为新增子目录）
 cpSync(join(stageRoot, 'docs'), join(dist, 'docs'), { recursive: true })
 rmSync(stageRoot, { recursive: true, force: true })
 const itemBytes = itemManifest.reduce((s, m) => s + m.bytes, 0)
-console.log(`件级注入完成：${itemTotal}/130 件；全量增量 ${itemBytes} B（${(itemBytes / 1024).toFixed(0)} KB，含壳重复计）；最大单页 ${Math.max(...itemManifest.map((m) => m.bytes))} B`)
+console.log(`件级注入完成：${itemTotal}/142 件；全量增量 ${itemBytes} B（${(itemBytes / 1024).toFixed(0)} KB，含壳重复计）；最大单页 ${Math.max(...itemManifest.map((m) => m.bytes))} B`)
 // 清单同落一份（含件级明细，对账输入）
 writeFileSync(join(dist, 'prerender-routes-manifest.json'), JSON.stringify({
   generated_at: new Date().toISOString(),

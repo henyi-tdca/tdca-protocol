@@ -11,9 +11,9 @@ import { NegativeSpaceListing } from '@/components/three-state/ThreeStateSection
 
 /** 三空间（原则级说明，照在册 TruthSpace 口径；⛔ 不涉内部编号） */
 const THREE_SPACES = [
-  { name: '正空间', desc: '成立、可证、可为——经制度确认可以做的事。' },
   { name: '负空间', desc: '不可为、不可算计——制度明令不可做的事。' },
-  { name: '未裁决', desc: '待定——尚无定论的事，先入沙盒试行，不作正空间对待。' },
+  { name: '沙盒', desc: '待验证、试算——尚无定论或须先试行验证的事在此试算，不作正空间对待。' },
+  { name: '正空间', desc: '成立、可证、可为——经制度确认可以做的事。' },
 ]
 
 /** 管理机制（类别级，⛔ 不含禁项词面） */
@@ -37,7 +37,8 @@ export function NegativeSpacePage() {
           <h3 className="mb-2 text-sm font-semibold text-gray-900">这一栏管什么</h3>
           <p className="text-sm leading-relaxed text-gray-600">
             负空间是 TDCA 三空间不可缺少的一部分，管的是「什么不能做」：不可为、禁项、以及被否决事项（拒绝清单）的对外说明。
-            与正空间相对——正空间讲「可以做什么」，负空间讲「不可做什么」；两者加上「未裁决」，构成完整的三空间。
+            与正空间相对——正空间讲「可以做什么」，负空间讲「不可做什么」；两者加上「沙盒」，构成完整的三空间。
+            「未裁决」是对事项状态的描述，不是三空间之一。
           </p>
         </section>
 
@@ -51,7 +52,8 @@ export function NegativeSpacePage() {
               </div>
             ))}
           </div>
-          <p className="mt-2 text-xs text-gray-500">三者两两互斥：同一件事不能既「可为」又「不可为」，「未裁决」事项也不按「可为」对待。</p>
+          <p className="mt-2 text-xs text-gray-500">三者两两互斥：同一件事不能既「可为」又「不可为」，「沙盒」事项也不按「可为」对待。</p>
+          <p className="mt-2 text-xs text-gray-500">三空间是对象状态，不是流程三站；意图、场景、知识认知、资产各有一套。</p>
         </section>
 
         <section>

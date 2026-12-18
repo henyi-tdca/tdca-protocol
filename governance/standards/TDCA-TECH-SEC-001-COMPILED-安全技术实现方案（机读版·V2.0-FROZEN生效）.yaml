@@ -1,0 +1,170 @@
+# 件号：TDCA-TECH-SEC-001-COMPILED（所在册 standards/）｜ 版本：V1.0（本件文件版本）｜ 对象版本：V2.0-FROZEN ｜ 日期：2026-12-18（+08）
+# 性质：机读版（内部件 · ⛔ 外发；⭐ 已签批生效（创始人 2026-12-18 逐字「签」）⭐）｜ 操作类型：Document ｜ 会话框：L1-SI-259
+# 人读版：TDCA-TECH-SEC-001-安全技术实现方案（V2.0·一链七件与制度件同构·牌面三元组·修订记六处）.md（所在册 standards/）—— 人读版为语义权威，本件只作机器可读信封与条目索引
+# 来处（创始人本框逐字）：⭐「按建议办」⭐（编号取甲：STD-SEC／TECH-SEC／STD-DISC／STD-OBJ）
+# 依据：TDCA-REG-AGENT-DEFINITION-001（所在册 documents/）第 21 条第 3 款：双版本同批
+# depends_on：TDCA-AMEND-L1SI259-SECTECOBJ-001/-002/-003/-004/-005/-006/-007（所在册 amendments/）｜TDCA-GOVKIT-L1SI259-SECTECOBJ-001（所在册 checks/）｜TDCA-ASSERT-L1SI259-SECTECOBJ-001（所在册 checks/）｜TDCA-SANDBOX-L1SI259-SECTECOBJ-001（所在册 checks/）
+# 冲突检查节：在册位阶第一条（制度层＞提案层＞操作层）；四件已签批生效（创始人 2026-12-18 逐字「签」），本件随之生效；结论：无冲突
+# 已查册：安全技术实现方案 命中 1 条（standards 1）⟹ 本件为四件之配对机读版；所引最新表述件：TDCA-SIGNOFF-L1SI259-SECTECOBJ-002（所在册 decisions/·签批落地件）
+# 时区 +08 ｜ Space：PCM ｜ Meter：件 1／核证项 0／token n/a
+# TDCA-TECH-SEC-001 · 机读版（所在册 standards/）（Machine-Readable Envelope · 双版本之一）
+doc_id: TDCA-TECH-SEC-001  # 所在册 standards/
+title_zh: 安全技术实现方案
+version: V2.0-FROZEN
+status: EFFECTIVE
+effective_condition: 转正四步齐备 ＋ 签批（创始人 2026-12-18 逐字「签」）⟹ 已生效；无组件已施工
+human_reading_version: TDCA-TECH-SEC-001-安全技术实现方案（V2.0·一链七件与制度件同构·牌面三元组·修订记六处）.md  # 所在册 standards/
+signoff_ref: TDCA-SIGNOFF-L1SI259-SECTECOBJ-002  # 所在册 decisions/
+effective_date: 2026-12-18
+authority: human_reading_version_is_authoritative
+promotion_trace:
+  step_1_zhiku: 智库审查修订出件（V2.0 四件 · amendments/ 六件追加更正）
+  step_2_govkit: TDCA-GOVKIT-L1SI259-SECTECOBJ-001（所在册 checks/）
+  step_3_assert: TDCA-ASSERT-L1SI259-SECTECOBJ-001（所在册 checks/·36 条机验全过）
+  step_4_sandbox: TDCA-SANDBOX-L1SI259-SECTECOBJ-001（所在册 checks/·回测式·三要件表·中档门槛）
+  step_5_signoff: TDCA-SIGNOFF-L1SI259-SECTECOBJ-002（所在册 decisions/·创始人 2026-12-18 逐字「签」）
+scope_zh: TDCA 制度面之技术实现方案；⛔ 代场景制度之技术实现
+components:
+- 'no': ①
+  name_zh: 锚签发服务
+  target_zh: 可信锚（主体身份签发确认）
+  position_zh: 签发服务端
+  treats:
+  - SEC-D1
+- 'no': ②
+  name_zh: 命令牌格式
+  target_zh: 执行命令牌
+  position_zh: 牌面 schema
+  treats:
+  - SEC-D2
+  - SEC-B2
+  - SEC-B3
+- 'no': ③
+  name_zh: 执行内核
+  target_zh: 正空间执行边界（执行入口）
+  position_zh: 执行环境入口
+  treats:
+  - SEC-C1
+  - SEC-C2
+  - SEC-A2
+  - SEC-D4
+- 'no': ④
+  name_zh: 哈希账页链
+  target_zh: 账页（可查点）
+  position_zh: append-only 写入
+  treats:
+  - SEC-D3
+  - SEC-B1
+  - SEC-B4
+- 'no': ⑤
+  name_zh: 结算对账引擎
+  target_zh: 结算闭环（谎报显形）
+  position_zh: 对账服务端
+  treats:
+  - SEC-C4
+- 'no': ⑥
+  name_zh: 沙盒求解器
+  target_zh: 沙盒（出盒闸门）
+  position_zh: 出盒闸门
+  treats:
+  - SEC-C1
+  - SEC-C3
+  - SEC-A1
+  - SEC-A3
+- 'no': ⑦
+  name_zh: 熔断器
+  target_zh: 宪法熔断器
+  position_zh: 独立执行域
+  treats:
+  - SEC-C5
+  - SEC-D5
+sec_matrix:
+- id: SEC-A1
+  tech:
+  - ⑥
+  - ④
+  handling_zh: 来源验签分级、沙盒行为基线检测、L2 见证
+- id: SEC-A2
+  tech:
+  - ③
+  - ②
+  handling_zh: PS-Scope 入口机检、audience 绑定
+- id: SEC-A3
+  tech:
+  - ⑥
+  - ④
+  handling_zh: 记忆写入准入、写入留痕审计
+- id: SEC-B1
+  tech:
+  - ④
+  handling_zh: 归责键＝牌＋账页，无实体可冒
+- id: SEC-B2
+  tech:
+  - ②
+  handling_zh: 转签 scope 子集强制（签发端集合运算）
+- id: SEC-B3
+  tech:
+  - ②
+  handling_zh: 一次性 nonce、无续期接口、锚扫链清剿
+- id: SEC-B4
+  tech:
+  - ④
+  - 登记册
+  handling_zh: 账页与登记册双向对账机检
+- id: SEC-C1
+  tech:
+  - ⑥
+  - ③
+  handling_zh: 出盒闸门、无牌不运行
+- id: SEC-C2
+  tech:
+  - ③
+  handling_zh: PS-Scope 容量边界机检
+- id: SEC-C3
+  tech:
+  - ⑥
+  handling_zh: 收敛判据，不收敛拒签
+- id: SEC-C4
+  tech:
+  - ⑤
+  - ②
+  handling_zh: 申报－行为对账、subject_sig 归责
+- id: SEC-C5
+  tech:
+  - ⑦
+  handling_zh: 停机判据＋熔断
+- id: SEC-D1
+  tech:
+  - ①
+  handling_zh: 双钥互斥、备案年检
+- id: SEC-D2
+  tech:
+  - ②
+  handling_zh: schema 强制校验
+- id: SEC-D3
+  tech:
+  - ④
+  handling_zh: 链完整性机检、缺页熔断
+- id: SEC-D4
+  tech:
+  - ③
+  - 登记
+  handling_zh: 无 NS-Constraints／PS-Scope 拒绝加载
+- id: SEC-D5
+  tech:
+  - ⑦
+  handling_zh: 独立执行域、旁路入链
+- id: SEC-D6
+  tech:
+  - ②
+  - ⑥
+  - ④
+  handling_zh: 流水线环序机检（不跳不互替）、缺环拒签入链
+terms_zh:
+  牌面三元组: 动作＋资源标识符＋数据范围
+  正空间执行环境: ⛔ 称「生产环境」
+  执行入口／出盒闸门: ③ 执行入口、⑥ 出盒闸门；⛔ 都称「唯一通道」
+  执行流水线: 流程层八环（沙盒在牌前）；⛔ 称「六步硬序」
+counts:
+  components: 7
+  sec_matrix_rows: 18

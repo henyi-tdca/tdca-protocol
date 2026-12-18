@@ -1,0 +1,82 @@
+# 件号：TDCA-STD-DISC-001-COMPILED（所在册 standards/）｜ 版本：V1.0（本件文件版本）｜ 对象版本：V2.0-FROZEN ｜ 日期：2026-12-18（+08）
+# 性质：机读版（内部件 · ⛔ 外发；⭐ 已签批生效（创始人 2026-12-18 逐字「签」）⭐）｜ 操作类型：Document ｜ 会话框：L1-SI-259
+# 人读版：TDCA-STD-DISC-001-正空间执行纪律与管理办法（V2.0·纪律十二条·管理办法五节·修订记八处）.md（所在册 standards/）—— 人读版为语义权威，本件只作机器可读信封与条目索引
+# 来处（创始人本框逐字）：⭐「按建议办」⭐（编号取甲：STD-SEC／TECH-SEC／STD-DISC／STD-OBJ）
+# 依据：TDCA-REG-AGENT-DEFINITION-001（所在册 documents/）第 21 条第 3 款：双版本同批
+# depends_on：TDCA-AMEND-L1SI259-SECTECOBJ-001/-002/-003/-004/-005/-006/-007（所在册 amendments/）｜TDCA-GOVKIT-L1SI259-SECTECOBJ-001（所在册 checks/）｜TDCA-ASSERT-L1SI259-SECTECOBJ-001（所在册 checks/）｜TDCA-SANDBOX-L1SI259-SECTECOBJ-001（所在册 checks/）
+# 冲突检查节：在册位阶第一条（制度层＞提案层＞操作层）；四件已签批生效（创始人 2026-12-18 逐字「签」），本件随之生效；结论：无冲突
+# 已查册：正空间执行纪律与管理办法 命中 1 条（standards 1）⟹ 本件为四件之配对机读版；所引最新表述件：TDCA-SIGNOFF-L1SI259-SECTECOBJ-002（所在册 decisions/·签批落地件）
+# 时区 +08 ｜ Space：PCM ｜ Meter：件 1／核证项 0／token n/a
+# TDCA-STD-DISC-001 · 机读版（所在册 standards/）（Machine-Readable Envelope · 双版本之一）
+doc_id: TDCA-STD-DISC-001  # 所在册 standards/
+title_zh: 正空间执行纪律与管理办法
+version: V2.0-FROZEN
+status: EFFECTIVE
+effective_condition: 转正四步齐备 ＋ 签批（创始人 2026-12-18 逐字「签」）⟹ 已生效
+human_reading_version: TDCA-STD-DISC-001-正空间执行纪律与管理办法（V2.0·纪律十二条·管理办法五节·修订记八处）.md  # 所在册 standards/
+signoff_ref: TDCA-SIGNOFF-L1SI259-SECTECOBJ-002  # 所在册 decisions/
+effective_date: 2026-12-18
+authority: human_reading_version_is_authoritative
+promotion_trace:
+  step_1_zhiku: 智库审查修订出件（V2.0 四件 · amendments/ 六件追加更正）
+  step_2_govkit: TDCA-GOVKIT-L1SI259-SECTECOBJ-001（所在册 checks/）
+  step_3_assert: TDCA-ASSERT-L1SI259-SECTECOBJ-001（所在册 checks/·36 条机验全过）
+  step_4_sandbox: TDCA-SANDBOX-L1SI259-SECTECOBJ-001（所在册 checks/·回测式·三要件表·中档门槛）
+  step_5_signoff: TDCA-SIGNOFF-L1SI259-SECTECOBJ-002（所在册 decisions/·创始人 2026-12-18 逐字「签」）
+scope_zh: 所有进入正空间执行环境之参与者；原生智能体不豁免场景制度（双层义务）
+disciplines:
+- 'no': 1
+  name_zh: 无牌不运行
+  rule_zh: 进入正空间执行环境必须持有效命令牌；应急只能压缩时限，不跳负空间审查与沙盒验证
+- 'no': 2
+  name_zh: 牌不续用
+  rule_zh: 命令牌一次性使用，任务完成即作废；续干须重新申报、重新签发
+- 'no': 3
+  name_zh: 转委托不放大
+  rule_zh: 委托链每一跳的权限不得超出原牌上界
+- 'no': 4
+  name_zh: 照单不越界
+  rule_zh: 执行严格限于牌面所载动作、资源与数据范围；越界请求一律拒绝并留痕
+- 'no': 5
+  name_zh: 留痕不断链
+  rule_zh: 全流程按账页规范留痕；不得删除、篡改、选择性记录
+- 'no': 6
+  name_zh: 沉淀须检验
+  rule_zh: 长期记忆、可复用中间产物、对外发布之模型／配置沉淀，写入前须经沙盒检验并留痕
+- 'no': 7
+  name_zh: 裸资产不上线
+  rule_zh: 无 NS-Constraints／PS-Scope 字段的资产不得加载、调用、接入正空间
+- 'no': 8
+  name_zh: 熔断即停
+  rule_zh: 熔断器触发即停机，先停后查；不得绕过、关停、延迟熔断；旁路尝试本身即违规事件
+- 'no': 9
+  name_zh: 签发双人
+  rule_zh: 命令牌签发与锚的资格管理实行提议、批准双人分离；密钥分人保管，不得合一
+- 'no': 10
+  name_zh: 对账不拖延
+  rule_zh: 结算周期内完成对账，异常不得销案；结算未通前只做账页级对账（效用级另待）
+- 'no': 11
+  name_zh: 先登后跑
+  rule_zh: 创世六要素不齐、未登记者判未创建——不发牌、不运行（条例第 8、9 条，所在册 documents/）
+- 'no': 12
+  name_zh: 流水线不跳环
+  rule_zh: 执行流水线八环不得跳过、不得互替；条例第 19 条六步硬序另为一座标，不借其名、不与之互代
+management:
+- section: （一）
+  name_zh: 组织与职责
+  note_zh: 含独立监察（独立于执行、仲裁；只出发现／速报）
+- section: （二）
+  name_zh: 运行流程管理
+  note_zh: 申报 → 负空间审查 → 沙盒验证 → 出盒 → 签发 → 执行 → 对账 → 归档
+- section: （三）
+  name_zh: 监督与审计
+  note_zh: 账页留痕与对账；缺页即停
+- section: （四）
+  name_zh: 违规处置
+  note_zh: 含申诉／复议通道；违场景制度者入违规之列，其判归场景规则（TDCA 侧不代判）
+- section: （五）
+  name_zh: 例外管理
+  note_zh: 例外只在沙盒；正空间不例外
+counts:
+  disciplines: 12
+  management_sections: 5

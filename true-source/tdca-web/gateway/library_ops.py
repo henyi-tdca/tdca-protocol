@@ -400,10 +400,10 @@ def library_list(family: str, request: Request):
         return _nca_watermark(
             {"family": "regulation", "name": _FAMILIES["regulation"], "count": len(items),
              "items": items,
-             "note": "制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 源层分类 "
-                     "（class:regulation·86·NOTICEFAM-001 五件另编 notice 族）−源层共享表 "
-                     "REG_LIST_EXCLUDED 明列非制度件（现 0 件）＝86；"
-                     "正文经 /regulation/{slug} 读取"},
+             "note": f"制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 源层分类 "
+                     f"（class:regulation·{len(items)}·NOTICEFAM-001 五件另编 notice 族）−源层共享表 "
+                     f"REG_LIST_EXCLUDED 明列非制度件（现 {len(_REG_LIST_EXCLUDED)} 件）＝{len(items)}；"
+                     f"正文经 /regulation/{{slug}} 读取"},
             nature="real")
     if family == "notice":
         # NOTICEFAM-001（GSEQ-9943）：notice 族匿名只读面——五件非制度件（签批记录／
@@ -500,6 +500,31 @@ def library_detail(family: str, slug: str, request: Request):
             {"family": "notice", "slug": slug, "title": slug, "body_md": body_md,
              "source_path": f"docs/regulations/{fname}", "synced_at": None,
              "note": "notice 族（NOTICEFAM-001）；本站为内部阅读面；"
+                     "⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
+            nature="real")
+    if family == "adapt":
+        # ADAPTLIST-001 段B（2026-12-19，补段A之漏：段A（L1SI257，2026-12-17）只并了件目端点，
+        # 单件直读分支缺如——实测 /api/v1/library/adapt/{slug} 18/18 404（DOC_NOT_FOUND，
+        # 前端「正文加载失败：http error」根因）；镜像 EXTRULESFAM-001 段B——
+        # 显示 slug→文件名映射与读径同源取自 public_docs_ops（同一事实源，
+        # ⛔ 端点层自写第二套清单/读径 S-7）；_read_doc 白名单＋路径穿越 fail-closed；
+        # 旧 slug（带扩展名）→ 新 slug 301（regulation/notice/ext-rules 先例）。
+        _wl_names = _PUBLIC_DOCS_SRC["adapt"]
+        if slug in _wl_names and slug != _reg_display_slug(slug):
+            qs = f"?{request.url.query}" if request.url.query else ""
+            return RedirectResponse(f"/api/v1/library/adapt/{_reg_display_slug(slug)}{qs}",
+                                    status_code=301)
+        fname = _PUB_FAMILY_SLUGS.get("adapt", {}).get(slug, slug)
+        got = _pub_doc_read(fname, "adapt")
+        if got is None:
+            # 统一 404：白名单外／读不到（fail-closed，与 public_docs_ops 同语义）
+            raise HTTPException(404, "DOC_NOT_FOUND: 件不存在或未入站")
+        _raw, _sha = got
+        return _nca_watermark(
+            {"family": "adapt", "slug": slug, "title": slug,
+             "body_md": _raw.decode("utf-8", "replace"),
+             "source_path": f"docs/adapt/{fname}", "synced_at": None,
+             "note": "adapt 族（ADAPTLIST-001 段B）；本站为内部阅读面；"
                      "⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
             nature="real")
     if family == "ext-rules":
