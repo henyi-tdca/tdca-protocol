@@ -1,0 +1,101 @@
+doc_id: 执行对象组织定义与分类规范
+title_zh: 执行对象组织定义与分类规范
+version: V2.0-FROZEN
+status: EFFECTIVE
+effective_condition: 转正四步齐备 ＋ 签批（授权方 2026-12-18 逐字「签」）⟹ 已生效
+human_reading_version: 执行对象组织定义与分类规范（V2.0·已生效）.md
+signoff_ref: 签批落地件（在册·已签批）
+effective_date: 2026-12-18
+authority: human_reading_version_is_authoritative
+promotion_trace:
+  step_1_zhiku: 起草方审查修订出件（V2.0 四件·追加更正六处·在册）
+  step_2_govkit: 转正步②治理包（在册）
+  step_3_assert: 转正步③断言集（在册）
+  step_4_sandbox: 转正步④沙盒验证（在册）
+  step_5_signoff: 安全线四件签批落地件（在册）
+definition_zh: 执行对象 ＝ 正空间执行中须登记的对象（盖产物与通道）；定义三元：牌（谁在何种意图下调用）· 约束（NS-Constraints 禁限／PS-Scope 边界）· 账（事件留痕序列）
+disambiguation_zh: 定义三元（牌·约束·账·对象层之定义）⛔ 同 牌面三元组（动作＋资源标识符＋数据范围·牌面字段）
+definition_bans:
+- 不得以身份定义对象——执行对象无人格档案
+- 不得以能力描述定义对象——能力由装配产生，只登记装配记录
+- 不得以平台归属定义对象——对象标识与云厂商、目录服务解耦
+classes:
+- name_zh: 执行体
+  def_zh: 模型×脚手架的一次实例化（运行态计算过程）
+  required_fields:
+  - 创世六要素：设备／算力／协议／角色／知识／权限时效
+  - 脚手架配置哈希
+  - 模型来源
+  - 持牌记录（nonce 关联）
+  - 创建者签名单列作锚定项
+  sec_refs:
+  - SEC-B1
+  - SEC-B3
+  - SEC-D6
+  layer_zh: 元函数层
+- name_zh: 工具对象
+  def_zh: 可调用的功能单元（函数接口）
+  required_fields:
+  - 接口 schema
+  - PS-Scope
+  - 来源签名
+  sec_refs:
+  - SEC-A2
+  - SEC-D2
+- name_zh: 资产对象
+  def_zh: 被运用的数字资源（数据／模型／内容）
+  required_fields:
+  - NS-Constraints
+  - PS-Scope
+  - 权属声明（主体签名）
+  sec_refs:
+  - SEC-D4
+  layer_zh: 解释项层
+- name_zh: 产物对象
+  def_zh: 执行的交付物
+  required_fields:
+  - 生成牌 nonce
+  - 源对象引用链
+  - 确权状态
+  sec_refs: []
+  note_zh: 结算对账依据
+- name_zh: 通道对象
+  def_zh: 环境聚合通道（检索源、数据源、记忆区）
+  required_fields:
+  - 来源可信度分级
+  - 准入检验记录
+  - 记忆写入准入记录
+  sec_refs:
+  - SEC-A1
+  - SEC-A3
+dual_labeling:
+  dim_1_three_state:
+  - 负空间态（禁／限）
+  - 沙盒态（算）
+  - 正空间态（行）
+  dim_1_note_zh: 迁移须走完整路径：负空间筛查 → 沙盒检验 → 出盒准入；逆向迁移由熔断与注销流程执行，迁移记录入链
+  dim_2_levels:
+  - level: 禁行
+    judge: NS-Constraints 命中
+    kernel_behavior: 入口拒绝，不入求解
+  - level: 限行
+    judge: 条件放行条款存在
+    kernel_behavior: 入沙盒，条件满足方可出盒
+  - level: 放行
+    judge: 落在 PS-Scope 内
+    kernel_behavior: 验牌后执行
+  - level: 未登记
+    judge: 两字段缺失
+    kernel_behavior: 默认禁行（裸资产不上线，纪律七）
+  open_items:
+  - NS-Constraints／PS-Scope 为资产带字段；执行体／通道是否同带待定（标 OPEN）
+structure_zh:
+  levels:
+  - 对象级
+  - 实例级
+  - 事件级
+  note_zh: ＝登记层级，⛔ 同 条例第 7 条两层、⛔ 同 论丛能力层／实例层（三个坐标不混）
+counts:
+  classes: 5
+  three_state: 3
+  constraint_levels: 4

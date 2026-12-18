@@ -188,7 +188,7 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     assert len(library_ops._REGULATION_DOCS_SRC) - len(library_ops._REG_LIST_EXCLUDED) == n_reg
     # NOTICEFAM-001：另编恒等式 len(REG_DOCS)＝len(REGULATION_DOCS)＋len(NOTICE_DOCS)＝94（ADDV11LAND/LANDGO-001 后）
     assert (len(library_ops._REG_DOCS_SRC)
-            == len(library_ops._REGULATION_DOCS_SRC) + len(library_ops._NOTICE_DOCS_SRC) == 94)
+            == len(library_ops._REGULATION_DOCS_SRC) + len(library_ops._NOTICE_DOCS_SRC) == 104)
     assert set(library_ops._REG_LIST_EXCLUDED) <= set(library_ops._REG_WHITELIST)
     # AMEND-2 事3 机检差额（结构断言·⛔ 靠人记·随 NOTICEFAM-001 改口径）：
     # len(REGULATION_DOCS) − len(族视图 items) ＝ len(排除表)
@@ -259,9 +259,9 @@ def test_notice_family_noticeFam_001(_docs_table):
                       follow_redirects=False).status_code == 404
     # 写方法只读 403
     assert client.post("/api/v1/library/notice/x").status_code == 403
-    # 制度族件目不含五件（89＝94−5·另编非撤除·ADDV11LAND/LANDGO-001 后）
+    # 制度族件目不含五件（99＝104−5·另编非撤除·SECTECOBJLAND-001 后）
     rr = client.get("/api/v1/library/regulation")
-    assert rr.json()["data"]["count"] == 89
+    assert rr.json()["data"]["count"] == 99
     assert not (set(slugs) & {i["slug"] for i in rr.json()["data"]["items"]})
     # 五件逐件可读（须 docs 实目录在场；缺席则跳过——同 test_reg_corpus_manifest_files_exist_on_station 口径）
     reg_dir = os.environ.get("TDCA_REG_DIR", "/docs/regulations")

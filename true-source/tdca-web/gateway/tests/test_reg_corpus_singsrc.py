@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """SINGSRC-001（L1-SI-239）制度族两面清单单源对账断言。
 
-NOTICEFAM-001（L1SI242，GSEQ-9943）改口径：源层分类——REG_DOCS 94 ＝
-REGULATION_DOCS（class:regulation·89·ADDV11LAND/LANDGO-001 后）＋ NOTICE_DOCS（class:notice·5）；
+NOTICEFAM-001（L1SI242，GSEQ-9943）改口径：源层分类——REG_DOCS 104 ＝
+REGULATION_DOCS（class:regulation·99·SECTECOBJLAND-001 后）＋ NOTICE_DOCS（class:notice·5）；
 两族各自两面件数差为 0（异即红＝构建失败，fail-closed，⛔仅日志告警）：
 
 断言（异即红＝构建失败，fail-closed，⛔仅日志告警）：
   1. 三面同集（按族）：库面白名单键 ＝ 公开面件名 ＝ 源层分类派生集合；
-     两族不交、并集＝REG_DOCS（94＝89＋5·另编非撤除·ADDV11LAND/LANDGO-001 后）
+     两族不交、并集＝REG_DOCS（104＝99＋5·另编非撤除·SECTECOBJLAND-001 后）
   2. 两族各自两面件数差为 0（含 .md/.yaml 分档差亦为 0）
   3. 源内零重复、固化 sha256_16 形态合法且两面哈希出自同一源
   4. 公开面件序＝源分类派生序（单源派生未静默重排）
@@ -37,7 +37,7 @@ def test_reg_corpus_single_source_three_faces_same_set():
     all_src = {f for f, _ in REG_DOCS}
     assert man.isdisjoint(man_n), f"两族交非空：{sorted(man & man_n)}"
     assert man | man_n == all_src, "两族并集≠REG_DOCS（分类须穷举源，⛔ 造件/丢件）"
-    assert len(REG_DOCS) == len(REGULATION_DOCS) + len(NOTICE_DOCS) == 94
+    assert len(REG_DOCS) == len(REGULATION_DOCS) + len(NOTICE_DOCS) == 104
 
 
 def test_reg_corpus_two_faces_count_diff_zero():
@@ -53,7 +53,7 @@ def test_reg_corpus_two_faces_count_diff_zero():
             a = sum(1 for k in wl if k.endswith(ext))
             b = sum(1 for n in public_docs_ops._PUBLIC_DOCS[pub_key] if n.endswith(ext))
             assert a == b, f"{fam} {ext} 分档差非 0：库 {a}／公开 {b}"
-    assert len(REGULATION_DOCS) == 89 and len(NOTICE_DOCS) == 5
+    assert len(REGULATION_DOCS) == 99 and len(NOTICE_DOCS) == 5
 
 
 def test_reg_corpus_sha_belongs_to_source():
