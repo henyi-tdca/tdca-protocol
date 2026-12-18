@@ -591,7 +591,10 @@ for (const [famKey, items] of Object.entries(whitelist)) {
 }
 
 for (const t of terms) {
-  const def = stripForbidden(t.def.replace(/〔内部编号〕/g, '（内部编号已脱敏）'))
+  // TERMSYNC-002（L1SI260，2026-12-19）：stripForbidden 双遍——T-172/T-174 释义含
+  // `TDCA-RULING-L1SI260-…-001` 嵌套链，首遍 L1SI 禁则先吞内嵌段致 TDCA 链断匹配残留；
+  // 双遍在 dash 归并后补剥（SLUG_RESTORE 同先例：定点修术语管线，⛔ 不动全局规则）。
+  const def = stripForbidden(stripForbidden(t.def.replace(/〔内部编号〕/g, '（内部编号已脱敏）')))
   entries.push({
     title: stripForbidden(t.term),
     family: '术语',
@@ -668,6 +671,9 @@ for (const f of FAMILY_ORDER) counts[f] = entries.filter((e) => e.family === f).
 // 执行命令牌／赋能／组织函数／可信根／可信锚 5 条）后随行校准：total 1296→1301（+5），四新段不变。
 // SECTECOBJLAND-001（L1SI259，2026-12-19）：安全线四件＋准入方案十件入制度族白名单（89→99）
 // 后随行校准：total 1301→1311（+10），四新段不变。
+// TERMSYNC-002（L1SI260，2026-12-19）：术语机读快照随库表重导出（156→160，新增
+// 最小场景（原子场景）／复合场景／配置单位／场景六元 4 条·照权威表 V3.3 号位 T-172~T-175）后
+// 随行校准：total 1311→1315（+4），四新段不变。
 const EXPECTED_NEW_SEG_COUNTS = { 法律原文: 3, 适用说明: 5, 接入适配: 18, 外部规则: 12 }
 for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
   if (counts[label] !== n) {
@@ -675,8 +681,8 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
     process.exit(1)
   }
 }
-if (entries.length !== 1311) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1311（fail-closed）`)
+if (entries.length !== 1315) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1315（fail-closed）`)
   process.exit(1)
 }
 
