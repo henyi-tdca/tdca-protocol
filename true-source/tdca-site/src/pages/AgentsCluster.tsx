@@ -137,6 +137,7 @@ export function AgentsPage() {
         {/* 身份标识（协作方查看处 · 可信锚点栏批 1：只上身份维，协作可信维待另批） */}
         <section data-testid="agents-identity-mark" className="rounded-lg border border-gray-200 p-4">
           <h3 className="mb-2 text-sm font-semibold text-gray-800">身份标识（协作方查看 · 身份维）</h3>
+          <p className="mb-2 text-[11px] text-gray-500">可信锚指绑定法律主体身份的设备或账号；锚签发凭证，与物理根（可信根）各指一物。</p>
           <IdentityMarkCard testid="collab-identity-card" heading="锚点身份标识" showPendingNote />
         </section>
 

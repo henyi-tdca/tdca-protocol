@@ -116,14 +116,23 @@ def regulations_index(request: Request):
     """规范索引区总目（只列名目与在仓状态；版本/生效读件内，⛔ 不硬编码）。
     RULING-ENTRY-CONTENT-DEPLOY-001 裁示3：恢复匿名可见——索引只列名目/键/在册状态
     （regulation_index_entry 白名单口径，⛔ 无内部字段），匿名直出；/spec/{key} 维持登录。"""
+    entries = [regulation_index_entry(s["key"]) for s in _REGULATIONS]
+    # GATES-001 块B（L1SI259，2026-12-18）：面级 note 随 present 派生（⛔ 再写死
+    # 件名与状态——旧句写「待转交未入册」而三件 present 皆 true，过时自相矛盾，
+    # 见 TDCA-CHECK-L1SI259-REGDOCSIDX-001）；simulated 维持写死字面（名目索引面
+    # 声明性标注，本侧已判不评缺陷），note 内加注说明。
+    n_present = sum(1 for e in entries if e["present"])
+    note = (f"规范索引区 {len(_REGULATIONS)} 件名目：在册 {n_present} 件／未入册 "
+            f"{len(_REGULATIONS) - n_present} 件；未入册件依赖端点一律 503 "
+            f"fail-closed（不冒充在册），以创始人转交之权威件为准；"
+            f"simulated 系名目索引面声明性标注（⛔ 模拟数据行聚合）")
     return _nca_watermark({
         "simulated": True,
         "index_dir": "docs/regulations/",
         "principle": "以在册规范为唯一权威源——只列名目与索引入口；"
                      "⛔ 不复制正文、⛔ 不另存副本、⛔ 不重写条文",
-        "regulations": [regulation_index_entry(s["key"]) for s in _REGULATIONS],
-        "note": "《注册登记制度》《配置权市场规范》待创始人转交权威件后入册；"
-                "未入册前依赖端点一律 503 fail-closed（不冒充在册）"})
+        "regulations": entries,
+        "note": note})
 
 
 @router.get("/spec/{key}")

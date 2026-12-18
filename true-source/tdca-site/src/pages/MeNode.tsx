@@ -20,7 +20,7 @@ type SpaceKey = 'neg' | 'sandbox' | 'pos'
 
 const TABS: { key: SpaceKey; label: string }[] = [
   { key: 'neg', label: '负空间' },
-  { key: 'sandbox', label: '沙盒出盒' },
+  { key: 'sandbox', label: '沙盒' },
   { key: 'pos', label: '正空间' },
 ]
 
@@ -68,7 +68,7 @@ export function MeNodePage() {
       title="场景节点管理区（私域三空间）"
       dataSource="纯前端样例态（页内状态）；零接口调用、零后端写入；载入门禁 GET /api/v1/auth/me"
       permission="须登录（谁的数据谁可见）"
-      description="私域三空间：负空间／沙盒出盒／正空间。不披露不可启用；六项硬核只读锁定；示例节点与条目均为虚构样例。"
+      description="私域三空间：负空间／沙盒／正空间。不披露不可启用；六项硬核只读锁定；示例节点与条目均为虚构样例。"
     >
       <div data-testid="me-node-page" className="space-y-6">
         {/* 私域门槛：接口 401/403 把守（未登录零渲染） */}
@@ -90,7 +90,7 @@ export function MeNodePage() {
               <div className="mt-4 flex flex-wrap gap-3">
                 <a href="#me-node-spaces" data-testid="me-node-entry-spaces"
                    className="rounded-lg bg-[#1a56db] px-5 py-2.5 text-sm text-white hover:bg-[#1746b3]">
-                  私域三栏（负空间／沙盒出盒／正空间）↓
+                  私域三栏（负空间／沙盒／正空间）↓
                 </a>
                 <Link to="/disclosure" data-testid="me-node-entry-disclosure"
                       className="rounded-lg border border-[#1a56db] bg-white px-5 py-2.5 text-sm text-[#1a56db] hover:bg-blue-50">

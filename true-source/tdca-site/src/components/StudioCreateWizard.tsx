@@ -38,7 +38,7 @@ interface FourElements {
   done: string // 怎么算完成
 }
 
-const STEP_LABELS = ['选模板', '填四要素', '沙盒试跑']
+const STEP_LABELS = ['选模板', '填四要素（向导四栏）', '沙盒试跑']
 
 export function StudioCreateWizard() {
   const [step, setStep] = useState(0)
@@ -113,7 +113,7 @@ export function StudioCreateWizard() {
 
       {step === 1 && tpl && (
         <div data-testid="studio-wizard-four" className="space-y-2">
-          <p className="text-xs text-gray-600">已选模板：{tpl.name}——下一步做什么：填下面四要素，其余字段默认可见可改。</p>
+          <p className="text-xs text-gray-600">已选模板：{tpl.name}——下一步做什么：填下面四要素（向导四栏），其余字段默认可见可改。</p>
           {([
             ['goal', '做什么'],
             ['tools', '能用什么'],

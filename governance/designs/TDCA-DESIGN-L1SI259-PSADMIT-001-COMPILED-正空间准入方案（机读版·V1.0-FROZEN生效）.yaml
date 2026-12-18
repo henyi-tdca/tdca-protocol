@@ -1,0 +1,58 @@
+# 件号：TDCA-DESIGN-L1SI259-PSADMIT-001-COMPILED（所在册 designs/）｜ 版本：V1.0（本件文件版本）｜ 对象版本：V1.0-FROZEN ｜ 日期：2026-12-19（+08）
+# 性质：机读版（内部件 · ⛔ 外发；⭐ 已签批生效（创始人 2026-12-19 逐字「签」）⭐）｜ 操作类型：Document ｜ 会话框：L1-SI-259
+# 人读版：TDCA-DESIGN-L1SI259-PSADMIT-001-正空间准入方案（V1.0-FROZEN·正式稿·签批生效）.md（所在册 designs/）—— 人读版为语义权威
+# 效力来源：TDCA-STD-INSTITUTION-PROMOTION-001（所在册 documents/·V1.0·EFFECTIVE-INTERNAL·制度转正程序规范）
+# 签批：TDCA-SIGNOFF-L1SI259-PSADMIT-001（所在册 decisions/·创始人 2026-12-19 逐字「签」）
+# 依据：TDCA-STD-SEC-001｜TDCA-TECH-SEC-001｜TDCA-STD-DISC-001｜TDCA-STD-OBJ-001（皆 V2.0-FROZEN·所在册 standards/）
+# promotion_trace：步①方案＋异审 R2 SURVIVED_CRITIQUE／步② TDCA-GOVKIT-L1SI259-PSADMIT-001（所在册 checks/）／步③ TDCA-ASSERT-L1SI259-PSADMIT-001（所在册 checks/·10 条·10/10·对抗 4/4）／步④ TDCA-SANDBOX-L1SI259-PSADMIT-001（所在册 checks/）／步⑤ TDCA-SIGNOFF-L1SI259-PSADMIT-001（所在册 decisions/）
+# 冲突检查节：在册位阶第一条（制度层＞提案层＞操作层）；已签批生效，依据在册四件与之无冲突；结论：无冲突
+# 已查册：正空间 准入 命中 55 条（decisions 40／assessments 6／checks 3／amendments 2／handoffs 2／standards 1）⟹ 本件为上列方案之配对机读版；所引最新表述件：TDCA-SIGNOFF-L1SI259-PSADMIT-001（所在册 decisions/）
+# 时区 +08 ｜ Space：PCM ｜ Meter：件 1／核证项 0／token n/a
+# TDCA-DESIGN-L1SI259-PSADMIT-001 · 机读版（所在册 designs/）（Machine-Readable Envelope · 双版本之一）
+
+doc_id: TDCA-DESIGN-L1SI259-PSADMIT-001  # 所在册 designs/
+title_zh: 正空间准入方案
+version: V1.0-FROZEN
+status: EFFECTIVE
+effective_date: 2026-12-19
+effective_condition: 转正四步齐备 ＋ 签批（创始人 2026-12-19 逐字「签」）⟹ 已生效
+signoff_ref: TDCA-SIGNOFF-L1SI259-PSADMIT-001  # 所在册 decisions/
+authority: human_reading_version_is_authoritative
+human_reading_version: TDCA-DESIGN-L1SI259-PSADMIT-001-正空间准入方案（V1.0-FROZEN·正式稿·签批生效）.md  # 所在册 designs/
+promotion_trace:
+  step_1: TDCA-DESIGN-L1SI259-PSADMIT-001 ＋ 异审 R2 SURVIVED_CRITIQUE（tdca-thinktank/research/critique/）  # 所在册 designs/
+  step_2: TDCA-GOVKIT-L1SI259-PSADMIT-001  # 所在册 checks/
+  step_3: TDCA-ASSERT-L1SI259-PSADMIT-001  # 所在册 checks/ · 10 条 · 10/10 · 对抗 4/4
+  step_4: TDCA-SANDBOX-L1SI259-PSADMIT-001  # 所在册 checks/
+  step_5: TDCA-SIGNOFF-L1SI259-PSADMIT-001  # 所在册 decisions/
+
+two_coordinates:
+  note_zh: 两坐标分列（本方案 ⛔ 混）—— ⛔「三坐标」
+  six_step_hard_order: 六步硬序（智能体入网·一次成立）— TDCA-REG-AGENT-DEFINITION-001 第 19 条（所在册 documents/）
+  eight_ring_pipeline: 执行流水线八环（任务·每任务一遍）— TDCA-STD-DISC-001 纪律十二（所在册 standards/）
+
+object_admission_steps:
+  - {no: 1, name_zh: 登记, judge_zh: 五类之一 ＋ 必备字段齐（创世六要素仅执行体适用）, ref: TDCA-STD-OBJ-001 §二／§四（所在册 standards/）}
+  - {no: 2, name_zh: 负空间筛查, judge_zh: NS-Constraints 命中 ⟹ 禁行；未登记 ⟹ 默认禁行, ref: TDCA-STD-OBJ-001 §三 维度二 ＋ 纪律七（所在册 standards/）}
+  - {no: 3, name_zh: 沙盒检验, judge_zh: 沙盒求解收敛（不收敛 ⟹ 拒签）, ref: TDCA-STD-SEC-001 SEC-C3 ＋ TDCA-TECH-SEC-001 ⑥（所在册 standards/）}
+  - {no: 4, name_zh: 正空间准入, judge_zh: 落 PS-Scope 内；验牌后执行；双人签发, ref: TDCA-STD-OBJ-001 §三 ＋ 纪律九（所在册 standards/）}
+  - {no: 5, name_zh: 运行留痕, judge_zh: 账页留痕不断链；缺页 ⟹ 熔断, ref: 纪律五／纪律八 ＋ TDCA-STD-SEC-001 SEC-D3（所在册 standards/）}
+
+runtime_three:
+  - {name_zh: 牌, content_zh: '牌面三元组：动作 ＋ 资源标识符 ＋ 数据范围；一次性·⛔ 续期'}
+  - {name_zh: 约束, content_zh: 'NS-Constraints（禁限）／PS-Scope（边界）'}
+  - {name_zh: 账, content_zh: '事件留痕序列（append-only）'}
+
+dual_labeling:
+  dim_1_three_state: [负空间态（禁／限）, 沙盒态（算）, 正空间态（行）]
+  dim_2_levels: [禁行, 限行, 放行, 未登记（默认禁行）]
+
+exit_paths:
+  - {name_zh: 注销, ref: 条例第 18 条（所在册 documents/）＋ TDCA-STD-OBJ-001（所在册 standards/）}
+  - {name_zh: 熔断, ref: 纪律八 ＋ TDCA-STD-SEC-001 SEC-D5（所在册 standards/）}
+
+boundaries_zh:
+  - ⛔ 代定场景制度（场景系用户自定义）
+  - ⛔ 入仓／⛔ 推送／⛔ 合并／⛔ 部署／⛔ 对外（另须明示）
+  - ⛔ 新造机制（五步／三态／牌例皆引在册）
+  - 数值（时限／阈值）留白 ⛔ 自定

@@ -1,0 +1,72 @@
+doc_id: 正空间执行纪律与管理办法
+title_zh: 正空间执行纪律与管理办法
+version: V2.0-FROZEN
+status: EFFECTIVE
+effective_condition: 转正四步齐备 ＋ 签批（授权方 2026-12-18 逐字「签」）⟹ 已生效
+human_reading_version: 正空间执行纪律与管理办法（V2.0·已生效）.md
+signoff_ref: 签批落地件（在册·已签批）
+effective_date: 2026-12-18
+authority: human_reading_version_is_authoritative
+promotion_trace:
+  step_1_zhiku: 起草方审查修订出件（V2.0 四件·追加更正六处·在册）
+  step_2_govkit: 转正步②治理包（在册）
+  step_3_assert: 转正步③断言集（在册）
+  step_4_sandbox: 转正步④沙盒验证（在册）
+  step_5_signoff: 安全线四件签批落地件（在册）
+scope_zh: 所有进入正空间执行环境之参与者；原生智能体不豁免场景制度（双层义务）
+disciplines:
+- 'no': 1
+  name_zh: 无牌不运行
+  rule_zh: 进入正空间执行环境必须持有效命令牌；应急只能压缩时限，不跳负空间审查与沙盒验证
+- 'no': 2
+  name_zh: 牌不续用
+  rule_zh: 命令牌一次性使用，任务完成即作废；续干须重新申报、重新签发
+- 'no': 3
+  name_zh: 转委托不放大
+  rule_zh: 委托链每一跳的权限不得超出原牌上界
+- 'no': 4
+  name_zh: 照单不越界
+  rule_zh: 执行严格限于牌面所载动作、资源与数据范围；越界请求一律拒绝并留痕
+- 'no': 5
+  name_zh: 留痕不断链
+  rule_zh: 全流程按账页规范留痕；不得删除、篡改、选择性记录
+- 'no': 6
+  name_zh: 沉淀须检验
+  rule_zh: 长期记忆、可复用中间产物、对外发布之模型／配置沉淀，写入前须经沙盒检验并留痕
+- 'no': 7
+  name_zh: 裸资产不上线
+  rule_zh: 无 NS-Constraints／PS-Scope 字段的资产不得加载、调用、接入正空间
+- 'no': 8
+  name_zh: 熔断即停
+  rule_zh: 熔断器触发即停机，先停后查；不得绕过、关停、延迟熔断；旁路尝试本身即违规事件
+- 'no': 9
+  name_zh: 签发双人
+  rule_zh: 命令牌签发与锚的资格管理实行提议、批准双人分离；密钥分人保管，不得合一
+- 'no': 10
+  name_zh: 对账不拖延
+  rule_zh: 结算周期内完成对账，异常不得销案；结算未通前只做账页级对账（效用级另待）
+- 'no': 11
+  name_zh: 先登后跑
+  rule_zh: 创世六要素不齐、未登记者判未创建——不发牌、不运行（条例第 8、9 条·在册）
+- 'no': 12
+  name_zh: 流水线不跳环
+  rule_zh: 执行流水线八环不得跳过、不得互替；条例第 19 条六步硬序另为一座标，不借其名、不与之互代
+management:
+- section: （一）
+  name_zh: 组织与职责
+  note_zh: 含独立监察（独立于执行、仲裁；只出发现／速报）
+- section: （二）
+  name_zh: 运行流程管理
+  note_zh: 申报 → 负空间审查 → 沙盒验证 → 出盒 → 签发 → 执行 → 对账 → 归档
+- section: （三）
+  name_zh: 监督与审计
+  note_zh: 账页留痕与对账；缺页即停
+- section: （四）
+  name_zh: 违规处置
+  note_zh: 含申诉／复议通道；违场景制度者入违规之列，其判归场景规则（TDCA 侧不代判）
+- section: （五）
+  name_zh: 例外管理
+  note_zh: 例外只在沙盒；正空间不例外
+counts:
+  disciplines: 12
+  management_sections: 5

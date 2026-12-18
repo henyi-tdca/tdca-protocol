@@ -13,7 +13,7 @@ import { PageShell } from '@/components/PageShell'
 /** 必带话术（照 006 两分口径：B-4 学员教学专用，⛔ 用 B-3 之「演示 · 不涉…」） */
 const TALK = '商学院教学演练 · 供学员练习'
 
-/** 四要素封闭枚举（令 §二之一：条号一律取此四码，⛔ 自由文本） */
+/** 四要素（授权件四要件）封闭枚举（令 §二之一：条号一律取此四码，⛔ 自由文本） */
 const ELEMENTS = [
   { code: 'E1', name: '主体明确', desc: '谁与谁，列得出姓名与联系方式' },
   { code: 'E2', name: '行为可执行', desc: '做什么、做多久，照着能办' },
@@ -40,7 +40,7 @@ interface Attempt {
 
 const SCENE_META = {
   1: { learned: '识别一份约定缺哪个要素：主体、行为、对价齐了，违约没约定就是 E4 责任不可追。' },
-  2: { learned: '照示范填四要素：每一栏都要落到看得见的具体值，「双方另议」等于没填对价。' },
+  2: { learned: '照示范填四要素（授权件四要件）：每一栏都要落到看得见的具体值，「双方另议」等于没填对价。' },
   3: { learned: '驳回是结构化的：不合哪条条号／改成什么样算合；改稿要把条号落成具体条款。' },
 } as const
 
@@ -165,7 +165,7 @@ export function AcademyDrillPage() {
             场景 2 · 要素填写　<span className="text-xs font-normal text-gray-500">对应第 31 章</span>
           </h3>
           <p className="mb-3 text-sm text-gray-700">
-            照示范件的样子，把下面这份约定的四要素逐栏填齐（对价栏已预置一个常见错法，先看它错在哪）：
+            照示范件的样子，把下面这份约定的四要素（授权件四要件）逐栏填齐（对价栏已预置一个常见错法，先看它错在哪）：
           </p>
           <p className="mb-3 rounded bg-muted px-3 py-2 text-sm text-gray-700">甲将一件素材交付乙使用三个月，使用费每月 100 元。</p>
           <div className="mb-3 grid gap-2">
@@ -213,7 +213,7 @@ export function AcademyDrillPage() {
           )}
           {s2Pass && (
             <p data-testid="drill-s2-pass" className="mt-2 text-sm text-green-700">
-              四要素齐了：这份约定现在可以照着执行、照着核了。
+              四要素（授权件四要件）齐了：这份约定现在可以照着执行、照着核了。
             </p>
           )}
         </section>

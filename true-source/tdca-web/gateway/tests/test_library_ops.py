@@ -186,9 +186,9 @@ def test_regulation_slug_sitetrio_s3(_docs_table):
     # 可复算式（SITE3-001 事1-c·随 NOTICEFAM-001 改口径）：族端点条目数＝源层分类
     # REGULATION_DOCS 条数−明列非制度件数，差额须恰为剔出件
     assert len(library_ops._REGULATION_DOCS_SRC) - len(library_ops._REG_LIST_EXCLUDED) == n_reg
-    # NOTICEFAM-001：另编恒等式 len(REG_DOCS)＝len(REGULATION_DOCS)＋len(NOTICE_DOCS)＝92（CCHKV10-DEPLOY-001 后）
+    # NOTICEFAM-001：另编恒等式 len(REG_DOCS)＝len(REGULATION_DOCS)＋len(NOTICE_DOCS)＝94（ADDV11LAND/LANDGO-001 后）
     assert (len(library_ops._REG_DOCS_SRC)
-            == len(library_ops._REGULATION_DOCS_SRC) + len(library_ops._NOTICE_DOCS_SRC) == 92)
+            == len(library_ops._REGULATION_DOCS_SRC) + len(library_ops._NOTICE_DOCS_SRC) == 104)
     assert set(library_ops._REG_LIST_EXCLUDED) <= set(library_ops._REG_WHITELIST)
     # AMEND-2 事3 机检差额（结构断言·⛔ 靠人记·随 NOTICEFAM-001 改口径）：
     # len(REGULATION_DOCS) − len(族视图 items) ＝ len(排除表)
@@ -259,9 +259,9 @@ def test_notice_family_noticeFam_001(_docs_table):
                       follow_redirects=False).status_code == 404
     # 写方法只读 403
     assert client.post("/api/v1/library/notice/x").status_code == 403
-    # 制度族件目不含五件（87＝92−5·另编非撤除·CCHKV10-DEPLOY-001 后）
+    # 制度族件目不含五件（99＝104−5·另编非撤除·SECTECOBJLAND-001 后）
     rr = client.get("/api/v1/library/regulation")
-    assert rr.json()["data"]["count"] == 87
+    assert rr.json()["data"]["count"] == 99
     assert not (set(slugs) & {i["slug"] for i in rr.json()["data"]["items"]})
     # 五件逐件可读（须 docs 实目录在场；缺席则跳过——同 test_reg_corpus_manifest_files_exist_on_station 口径）
     reg_dir = os.environ.get("TDCA_REG_DIR", "/docs/regulations")
@@ -307,6 +307,47 @@ def test_tailclean001_family_badge_equals_items_all_ten(_docs_table):
             fam, "badge", badges[fam], "items", len(data["items"]))
     # basis: ADAPTLIST-001——adapt badge ≡ 逐件面白名单件数（同一事实源·18）
     assert badges["adapt"] == 18 == len(library_ops._PUBLIC_DOCS_SRC["adapt"])
+
+
+def test_adaptlist001_segmentb_detail_readout(_docs_table, monkeypatch):
+    """ADAPTLIST-001 段B（2026-12-19，补段A之漏——段A 只并件目端点、单件直读缺如，
+    实测站机 18/18 404「正文加载失败」根因）：adapt 单件直读分支——
+    ① 新 slug（.md 去扩展名；.json 原样不动·TAILCLEAN-001 项1）直读 200、
+       fname 映射正确（打桩 _pub_doc_read 证 fname+family，本地无 /docs/adapt 实体，
+       站机实读 200 由部署复测项守）；② 旧带扩展名 slug 301→新 slug
+       （regulation/notice/ext-rules 先例）；③ 白名单外 slug fail-closed 404
+       （同 public_docs_ops 语义）。"""
+    import urllib.parse as _up
+    rl = client.get("/api/v1/library/adapt")
+    assert rl.status_code == 200, rl.text[:200]
+    items = rl.json()["data"]["items"]
+    md_slugs = [s["slug"] for s in items if not s["slug"].endswith(".json")]
+    assert md_slugs and all(not s.endswith(".md") for s in md_slugs), (
+        [s["slug"] for s in items])
+    # basis: TAILCLEAN-001 项1——.json 件 slug 不动（带扩展名原样入 slug）
+    json_slugs = [s["slug"] for s in items if s["slug"].endswith(".json")]
+    assert json_slugs, [s["slug"] for s in items]
+    seen = {}
+
+    def _fake_read(fname, family=None):
+        seen.setdefault("args", (fname, family))
+        # 打桩保留 fail-closed 语义：白名单外/跨族一律 None（与 _read_doc 真身同判）
+        if family != "adapt" or fname not in library_ops._PUBLIC_DOCS_SRC["adapt"]:
+            return None
+        return (b"BODY", "0" * 64)
+
+    monkeypatch.setattr(library_ops, "_pub_doc_read", _fake_read)
+    slug = md_slugs[0]
+    r_new = client.get(f"/api/v1/library/adapt/{_up.quote(slug)}")
+    assert r_new.status_code == 200, r_new.text[:200]
+    assert seen.get("args") == (slug + ".md", "adapt"), seen  # 新 slug→.md 文件名映射
+    r_old = client.get(f"/api/v1/library/adapt/{_up.quote(slug + '.md')}",
+                       follow_redirects=False)
+    assert r_old.status_code == 301, (r_old.status_code, r_old.text[:200])
+    assert _up.quote(slug) in r_old.headers["location"], r_old.headers.get("location")
+    # basis: ADAPTLIST-001 段B——白名单外 fail-closed 404（⛔ 路径穿越/越清单读）
+    r_bad = client.get(f"/api/v1/library/adapt/{_up.quote('no-such-doc-xyz')}")
+    assert r_bad.status_code == 404, (r_bad.status_code, r_bad.text[:200])
 
 
 def test_idxurl001_notice_slug_extensionless_readout(_docs_table, monkeypatch):
