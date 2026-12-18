@@ -309,6 +309,47 @@ def test_tailclean001_family_badge_equals_items_all_ten(_docs_table):
     assert badges["adapt"] == 18 == len(library_ops._PUBLIC_DOCS_SRC["adapt"])
 
 
+def test_adaptlist001_segmentb_detail_readout(_docs_table, monkeypatch):
+    """ADAPTLIST-001 段B（2026-12-19，补段A之漏——段A 只并件目端点、单件直读缺如，
+    实测站机 18/18 404「正文加载失败」根因）：adapt 单件直读分支——
+    ① 新 slug（.md 去扩展名；.json 原样不动·TAILCLEAN-001 项1）直读 200、
+       fname 映射正确（打桩 _pub_doc_read 证 fname+family，本地无 /docs/adapt 实体，
+       站机实读 200 由部署复测项守）；② 旧带扩展名 slug 301→新 slug
+       （regulation/notice/ext-rules 先例）；③ 白名单外 slug fail-closed 404
+       （同 public_docs_ops 语义）。"""
+    import urllib.parse as _up
+    rl = client.get("/api/v1/library/adapt")
+    assert rl.status_code == 200, rl.text[:200]
+    items = rl.json()["data"]["items"]
+    md_slugs = [s["slug"] for s in items if not s["slug"].endswith(".json")]
+    assert md_slugs and all(not s.endswith(".md") for s in md_slugs), (
+        [s["slug"] for s in items])
+    # basis: TAILCLEAN-001 项1——.json 件 slug 不动（带扩展名原样入 slug）
+    json_slugs = [s["slug"] for s in items if s["slug"].endswith(".json")]
+    assert json_slugs, [s["slug"] for s in items]
+    seen = {}
+
+    def _fake_read(fname, family=None):
+        seen.setdefault("args", (fname, family))
+        # 打桩保留 fail-closed 语义：白名单外/跨族一律 None（与 _read_doc 真身同判）
+        if family != "adapt" or fname not in library_ops._PUBLIC_DOCS_SRC["adapt"]:
+            return None
+        return (b"BODY", "0" * 64)
+
+    monkeypatch.setattr(library_ops, "_pub_doc_read", _fake_read)
+    slug = md_slugs[0]
+    r_new = client.get(f"/api/v1/library/adapt/{_up.quote(slug)}")
+    assert r_new.status_code == 200, r_new.text[:200]
+    assert seen.get("args") == (slug + ".md", "adapt"), seen  # 新 slug→.md 文件名映射
+    r_old = client.get(f"/api/v1/library/adapt/{_up.quote(slug + '.md')}",
+                       follow_redirects=False)
+    assert r_old.status_code == 301, (r_old.status_code, r_old.text[:200])
+    assert _up.quote(slug) in r_old.headers["location"], r_old.headers.get("location")
+    # basis: ADAPTLIST-001 段B——白名单外 fail-closed 404（⛔ 路径穿越/越清单读）
+    r_bad = client.get(f"/api/v1/library/adapt/{_up.quote('no-such-doc-xyz')}")
+    assert r_bad.status_code == 404, (r_bad.status_code, r_bad.text[:200])
+
+
 def test_idxurl001_notice_slug_extensionless_readout(_docs_table, monkeypatch):
     """IDXURL-001（L1SI243）：库面 notice slug 去扩展名口径收敛（读出面派生，⛔ 改存储值）——
     ① 列表 slug 无一以 .md/.yaml 结尾（.yaml 那件「regulation-相遇公开说明」呈现无后缀）；
