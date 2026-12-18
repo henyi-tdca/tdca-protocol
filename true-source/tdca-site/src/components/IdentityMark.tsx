@@ -64,6 +64,7 @@ export function AnchorSelectSection({
   return (
     <div data-testid="register-anchor" className="space-y-2 rounded border border-slate-200 bg-white p-3">
       <div className="text-xs font-semibold text-gray-700">选择你的身份锚（注册即缔约之一环，可后补）</div>
+      <p className="text-[11px] text-gray-500">可信锚指绑定法律主体身份的设备或账号——锚为凭证签发主体（智能体之执行命令牌由可信锚签发）。</p>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {ANCHOR_OPTIONS.map((a) => (
           <label

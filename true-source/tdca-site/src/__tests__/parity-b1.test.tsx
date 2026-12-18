@@ -135,7 +135,7 @@ describe('追平批B1：/negativespace 负空间（原则与类别，⛔ 禁项�
   it('三空间＋四机制＋红线注全在', () => {
     render(<MemoryRouter><NegativeSpacePage /></MemoryRouter>)
     expect(screen.getByTestId('negativespace-page')).toBeTruthy()
-    for (const n of ['正空间', '负空间', '未裁决']) expect(screen.getByText(n)).toBeTruthy()
+    for (const n of ['负空间', '沙盒', '正空间']) expect(screen.getByText(n)).toBeTruthy()
     for (const m of ['负空间函数语言（NSFL）', '负空间熔断', '拒绝清单', '公共负空间维护']) {
       expect(screen.getByText(m)).toBeTruthy()
     }

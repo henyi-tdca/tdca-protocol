@@ -4,7 +4,7 @@
 // 约束矩阵: TDCA-HANDOFF-EXEC-L1SI167-AGENT-REG-UI-001（E-4）＋ AMEND-001（E-5 分流首问）
 // 制度锚点: 《智能体定义条例》V1.0-FROZEN 第8条（六要素＋锚定项）／第9条（登记两路）／
 //           第10条（派生登记）／第19条（六步硬序）；三项裁定 GSEQ-5742（登记号＋通道类型）
-// 口径要点: 登记即创建；六要素缺项逐项点名（fail-closed）；GUEST 校验通过才发号；
+// 口径要点: 创建即锚定（登记即创建）；六要素缺项逐项点名（fail-closed）；GUEST 校验通过才发号；
 //           成功显著展示登记号（可复制）；查询框 fail-closed 口径不改
 // 并轨注记: MIGRATE 批2（L1SI206）自旧树 pages/agent-channel-register.tsx 同栈直拷适配——
 //           ① 引路二换（PageShell→@/components、api→@/lib/client）；② 路由改挂 /channel/register
@@ -132,7 +132,7 @@ export function AgentChannelRegisterPage() {
       title="智能体自助登记（通道登记）"
       dataSource="POST /api/v1/agent-channel/register（块 E）"
       permission="公开（ANCHOR 路提交须登录；GUEST 路免会话）"
-      description="登记即创建：六要素逐项 fail-closed、缺项逐项点名；成功当场回登记号；每条落 NCA 存证。"
+      description="创建即锚定（本条「创建」即「锚定」＝六要素申报＋登记，与锚定项／身份锚定分辨使用）：六要素逐项 fail-closed、缺项逐项点名；成功当场回登记号；每条落 NCA 存证。"
     >
       {/* 移动修复批（批2两面挂账 441/455 同修）：min-w-0+break-words 兜长 token；文本 input 默认宽约 170px 撑破小屏容器，统改 w-full（radio 豁免） */}
       <div className="min-w-0 break-words space-y-4 [&_input:not([type=radio])]:w-full">
@@ -251,7 +251,7 @@ export function AgentChannelRegisterPage() {
         {ok && (
           <section data-testid="reg-success" className="rounded-lg border border-green-300 bg-green-50 p-4">
             <h3 className="text-sm font-semibold text-green-900">
-              {ok.reused ? '已登记（幂等复用原登记号）' : '登记成功（登记即创建）'}
+              {ok.reused ? '已登记（幂等复用原登记号）' : '登记成功（创建即锚定）'}
             </h3>
             <p className="mt-2 text-2xl font-bold tracking-wide text-green-800" data-testid="reg-no">{ok.reg_no}</p>
             <p className="mt-1 text-xs text-gray-600">
