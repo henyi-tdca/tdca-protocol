@@ -400,10 +400,10 @@ def library_list(family: str, request: Request):
         return _nca_watermark(
             {"family": "regulation", "name": _FAMILIES["regulation"], "count": len(items),
              "items": items,
-             "note": "制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 源层分类 "
-                     "（class:regulation·86·NOTICEFAM-001 五件另编 notice 族）−源层共享表 "
-                     "REG_LIST_EXCLUDED 明列非制度件（现 0 件）＝86；"
-                     "正文经 /regulation/{slug} 读取"},
+             "note": f"制度族匿名只读面（ANON-READ-001）：件目派生自 REG_DOCS 源层分类 "
+                     f"（class:regulation·{len(items)}·NOTICEFAM-001 五件另编 notice 族）−源层共享表 "
+                     f"REG_LIST_EXCLUDED 明列非制度件（现 {len(_REG_LIST_EXCLUDED)} 件）＝{len(items)}；"
+                     f"正文经 /regulation/{{slug}} 读取"},
             nature="real")
     if family == "notice":
         # NOTICEFAM-001（GSEQ-9943）：notice 族匿名只读面——五件非制度件（签批记录／
