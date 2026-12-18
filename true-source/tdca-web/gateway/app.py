@@ -95,6 +95,11 @@ except Exception:  # pragma: no cover — bridge 不可用时网关其余路由�
 from auth import TDCAGatewayAuthMiddleware  # noqa: E402
 app.add_middleware(TDCAGatewayAuthMiddleware)
 
+# CACHECOND-001（L1SI260）：匿名只读公开面缓存口径＋条件请求（ETag/304）。
+# 后注册者在 Starlette 栈外层——只读头逻辑，先于鉴权无碍（公开 GET 本就豁免）。
+from public_cache_middleware import PublicCacheMiddleware  # noqa: E402
+app.add_middleware(PublicCacheMiddleware)
+
 # B-5: WebSocket 实时端点（前端实时观测通道：handshake/tax_mou/notifier/audit）
 from ws_events import router as ws_router  # noqa: E402
 app.include_router(ws_router)
