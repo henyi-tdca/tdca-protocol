@@ -39,16 +39,29 @@ jobs:
           if not rng:
               print('PASS 无新增提交（或推送基准不可得，观察档）')
               sys.exit(0)
-          msgs = subprocess.run(
+          out = subprocess.run(
               # FIX-P0P1（2026-12-09）：rng 为「A 换行 ^A」双行（rev-parse 区间输出），
               # 必须拆成两参；单参含字面换行致 git exit 128（首跑实证红的根因）。
               # FIX-P0P1-FU（2026-12-09）：上一版注释内嵌了字面换行使 YAML 块内缩进断裂、
               # 工作流启动失败（0 job）；注释一律单行书写，行内用「换行」二字描述。
-              ['git', 'log', '--format=%h %s'] + rng.split(),
+              # GATES-001 块A（L1SI259，2026-12-18）：断言扩至全长消息（%B＝标题+正文），
+              # 只挡新增、历史不回改不变；%x1e 记录分隔，命中逐行打印并归因提交号
+              # （⛔ 因多行漏印；⛔ 单行硬拼致日志错行）。
+              ['git', 'log', '--format=%h%x09%B%x1e'] + rng.split(),
               capture_output=True, text=True, check=True).stdout
-          bad = [l for l in msgs.splitlines() if '\ufffd' in l]
-          for l in bad:
-              print('BAD', l)
-          assert not bad, f'提交消息含替换字符（GBK/UTF-8 失真）{len(bad)} 条'
-          print(f'PASS {len(msgs.splitlines())} 条新增提交消息编码合规')
+          bad = []
+          n = 0
+          for rec in out.split('\x1e'):
+              rec = rec.strip('\n')
+              if not rec.strip():
+                  continue
+              n += 1
+              sha = rec.split('\t', 1)[0]
+              for l in rec.splitlines():
+                  if '\ufffd' in l:
+                      bad.append((sha, l))
+          for sha, l in bad:
+              print(f'BAD {sha} {l}')
+          assert not bad, f'提交消息（标题+正文）含替换字符（GBK/UTF-8 失真）{len(bad)} 行'
+          print(f'PASS {n} 条新增提交消息全长（标题+正文）编码合规')
           PY
