@@ -1,6 +1,6 @@
 # CCHK-MOU-009 · AI 生成内容责任归属与举证能力
 
-id: CCHK-MOU-009
+id: CCHK-CON-010
 title: AI 生成内容责任分配条款与训练数据来源记录须俱在
 revision: 1
 
@@ -37,8 +37,8 @@ element_class: none
 law_layer: interp                  # 责任分配与举证安排属构成/披露面
 
 fixtures:
-  pass: fixtures/CCHK-MOU-009-pass.yaml
-  fail: fixtures/CCHK-MOU-009-fail.yaml
+  pass: fixtures/CCHK-CON-010-pass.yaml
+  fail: fixtures/CCHK-CON-010-fail.yaml
 
 adjudication:
   order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
