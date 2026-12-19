@@ -5,7 +5,9 @@
 TDCA-[A-Z0-9]+(-[A-Z0-9]+)*-\\d{3} 的件号引用；
 该件号出现在仓内任一文件名（相对路径含此串）→ 在位；
 否则 → 「未在位引用」。命中豁免名单（docs/ops/citation-external-allowlist.txt，
-一行一件号，⛔不通配）者计豁免。
+一行一件号，⛔不通配）者计豁免。按制不入仓治理件名单
+（docs/ops/citation-governance-list.txt，一行一件号）内件号判在位（治理册），
+不计未在位（CITE103-002，其余口径照旧）。
 
 用法：python tools/check_citation_exists.py [--root <仓根>]
 输出：未在位引用 N 条／豁免 M 条 ＋ 命中清单（件号 + 出处文件 + 行号）。
@@ -23,6 +25,7 @@ CIT_RE = re.compile(
 SCAN_EXT = {".md", ".py", ".yaml", ".tsx"}
 SKIP_DIRS = {".git", "node_modules", "dist", "build", "__pycache__", ".venv"}
 ALLOWLIST = os.path.join("docs", "ops", "citation-external-allowlist.txt")
+GOV_LIST = os.path.join("docs", "ops", "citation-governance-list.txt")
 
 
 def walk_files(root):
@@ -62,6 +65,13 @@ def main():
                 invalid_entries.append(ref)
                 i += 1
 
+    # 按制不入仓治理件名单：一行一件号，名单内判在位（治理册）
+    gov_list = set()
+    gl_path = os.path.join(root, GOV_LIST)
+    if os.path.exists(gl_path):
+        with open(gl_path, encoding="utf-8") as f:
+            gov_list = {l.strip() for l in f if l.strip() and not l.strip().startswith("#")}
+
     # 扫描文本文件中的引用
     hits = {}  # ref -> list of (file, lineno)
     for p in walk_files(root):
@@ -81,7 +91,7 @@ def main():
     exempt = []
     for ref in sorted(hits):
         in_place = any(ref in rp for rp in rel_paths)
-        if in_place:
+        if in_place or ref in gov_list:
             continue
         if ref in allowed:
             exempt.append(ref)
