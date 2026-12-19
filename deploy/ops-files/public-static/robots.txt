@@ -17,6 +17,7 @@ Allow: /api/v1/clue-pool/count
 Allow: /api/v1/health
 Allow: /api/v1/knowledge/terms
 Allow: /api/v1/library/
+Allow: /api/v1/governance/baseline
 Allow: /api/v1/notifier/mrcr-status
 Allow: /api/v1/sandbox/sea-status
 Allow: /api/v1/three-state/negative-space

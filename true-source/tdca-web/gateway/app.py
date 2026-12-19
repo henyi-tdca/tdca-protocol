@@ -176,6 +176,10 @@ app.include_router(nca_public_router)
 from chain_public_ops import router as chain_public_router  # noqa: E402
 app.include_router(chain_public_router)
 
+# 制度基线运行态观测：只读投影端点（匿名只读白名单字段；状态由数据实时算得）
+from governance_baseline_ops import router as governance_baseline_router  # noqa: E402
+app.include_router(governance_baseline_router)
+
 # A-18: P7 站点运维端（/api/v1/ops/*——红线八项分类器；触碰升 DCD；上线 NCA 存证＋对账可回滚）
 from ops_ops import router as ops_ops_router  # noqa: E402
 app.include_router(ops_ops_router)
