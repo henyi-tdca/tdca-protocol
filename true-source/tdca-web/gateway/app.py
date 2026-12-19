@@ -100,6 +100,12 @@ app.add_middleware(TDCAGatewayAuthMiddleware)
 from public_cache_middleware import PublicCacheMiddleware  # noqa: E402
 app.add_middleware(PublicCacheMiddleware)
 
+# GATEOPEN2-001（L1SI261）：空段同根型（execute/acceptance/delivery）全局中间件——
+# 固定段空段变体（尾斜杠/双斜杠）明示 400，⛔ 静默 307 改写落公开查；动态登记号
+# 尾斜杠（/SAR-…/ → 公开查）在册语义保留。范围仅 agent-channel 前缀（S-4 他端点另报）。
+from empty_segment_middleware import AgentChannelEmptySegmentMiddleware  # noqa: E402
+app.add_middleware(AgentChannelEmptySegmentMiddleware)
+
 # B-5: WebSocket 实时端点（前端实时观测通道：handshake/tax_mou/notifier/audit）
 from ws_events import router as ws_router  # noqa: E402
 app.include_router(ws_router)
