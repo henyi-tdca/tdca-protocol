@@ -19,7 +19,7 @@ PACK = REPO_ROOT / "protocols" / "cchk" / "compliance-core"
 
 def _report():
     meta, rules = load_pack(PACK / "pack.yaml")
-    case = yaml.safe_load((PACK / "fixtures" / "CCHK-MOU-001-e4-fail.yaml").read_text(encoding="utf-8"))
+    case = yaml.safe_load((PACK / "fixtures" / "CCHK-CON-006-e4-fail.yaml").read_text(encoding="utf-8"))
     inputs = dict(case["inputs"])
     levels = inputs.get("规则包", None)
     return build_report(meta, meta.get("digest"), evaluate_case(rules, inputs, levels))

@@ -1,6 +1,6 @@
 # CCHK-MOU-010 · 退出与数据处置条款
 
-id: CCHK-MOU-010
+id: CCHK-CON-009
 title: 退出数据处置＋撤销程序两条款须俱在
 revision: 1
 
@@ -38,8 +38,8 @@ element_class: none
 law_layer: interp                  # 查 MOU 条款之构成齐备；不作归属判定，故不挂 meta
 
 fixtures:
-  pass: fixtures/CCHK-MOU-010-pass.yaml
-  fail: fixtures/CCHK-MOU-010-fail.yaml
+  pass: fixtures/CCHK-CON-009-pass.yaml
+  fail: fixtures/CCHK-CON-009-fail.yaml
 
 adjudication:
   order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001

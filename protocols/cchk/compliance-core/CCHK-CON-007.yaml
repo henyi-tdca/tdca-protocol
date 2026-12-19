@@ -1,6 +1,6 @@
 # CCHK-MOU-007 · 准据法与争议解决地须明确
 
-id: CCHK-MOU-007
+id: CCHK-CON-007
 title: 准据法与争议解决地须明列（形式明确性）
 revision: 1
 
@@ -36,8 +36,8 @@ element_class: none
 law_layer: interp                  # 合同解释项
 
 fixtures:
-  pass: fixtures/CCHK-MOU-007-pass.yaml
-  fail: fixtures/CCHK-MOU-007-fail.yaml
+  pass: fixtures/CCHK-CON-007-pass.yaml
+  fail: fixtures/CCHK-CON-007-fail.yaml
 
 adjudication:
   order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
