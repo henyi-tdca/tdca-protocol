@@ -41,7 +41,8 @@ _PBKDF2_ITERATIONS = 120000
 # 仍须人类会话（_require_session_user，fail-closed 401 未登录），此处豁免不产生旁路。
 _AUTH_EXEMPT = ("/api/v1/auth/login", "/api/v1/auth/logout", "/api/v1/auth/register",
                 "/api/v1/agent-channel/register", "/api/site/error-reports",
-                "/api/v1/clue-pool")  # B-7: 线索池公开提交（no-PII 载荷；UXWRITE-B7KICK-001 件2 限流在端点内）
+                "/api/v1/clue-pool",  # B-7: 线索池公开提交（no-PII 载荷；UXWRITE-B7KICK-001 件2 限流在端点内）
+                "/api/v1/governance/baseline")  # 制度基线运行态观测：匿名只读投影（只读 GET，白名单字段）
 _SENSITIVE_PREFIXES = ("/governance", "/api/v1/governance")
 _SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 

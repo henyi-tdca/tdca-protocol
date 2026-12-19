@@ -8,6 +8,7 @@
 import { Link } from 'react-router'
 import { useApiGet } from '@/lib/useApi'
 import { PageShell } from '@/components/PageShell'
+import { GovernanceBaselineSection } from '@/components/GovernanceBaselineSection'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
 import { TopologyEngine, hashAgentId, type TopoData } from '@/lib/TopologyEngine'
 
@@ -95,6 +96,7 @@ export function OverviewPage() {
           </section>
         </div>
       )}
+      <GovernanceBaselineSection />
     </PageShell>
   )
 }
