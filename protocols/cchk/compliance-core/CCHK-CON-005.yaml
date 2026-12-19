@@ -1,6 +1,6 @@
 # CCHK-MOU-004 · 格式条款须履行提示说明义务（形式面）
 
-id: CCHK-MOU-004
+id: CCHK-CON-005
 title: 格式条款须显著提示＋单独同意（形式面；实质效力归 human）
 revision: 1
 
@@ -35,8 +35,8 @@ element_class: none
 law_layer: interp                  # 提示说明义务属构成/披露面
 
 fixtures:
-  pass: fixtures/CCHK-MOU-004-pass.yaml
-  fail: fixtures/CCHK-MOU-004-fail.yaml
+  pass: fixtures/CCHK-CON-005-pass.yaml
+  fail: fixtures/CCHK-CON-005-fail.yaml
 
 adjudication:
   order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001

@@ -1,6 +1,6 @@
 # CCHK-MOU-005 · MOU 付款账期不得超过 60 日
 
-id: CCHK-MOU-005
+id: CCHK-CON-003
 title: B2B 付款账期不得超过 60 日
 revision: 1
 
@@ -35,8 +35,8 @@ element_class: none
 law_layer: interp                  # 期限系履约解释项
 
 fixtures:
-  pass: fixtures/CCHK-MOU-005-pass.yaml
-  fail: fixtures/CCHK-MOU-005-fail.yaml
+  pass: fixtures/CCHK-CON-003-pass.yaml
+  fail: fixtures/CCHK-CON-003-fail.yaml
 
 adjudication:
   order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001

@@ -1,17 +1,17 @@
 # compliance-core · CCHK 一期规则包（候选）
 
 pack: compliance-core
-version: 0.1.0
+version: 0.2.0
 status: candidate            # G-1 编译不即生效：候选包，冻版（pack_vX.Y.Z＋digest）前不出正式报告
 adjudication: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
 rule_count: 14
 rules:
+  - CCHK-CON-001
+  - CCHK-CON-002
+  - CCHK-CON-003
+  - CCHK-CON-004
+  - CCHK-CON-005
   - CCHK-MOU-001
-  - CCHK-MOU-002
-  - CCHK-MOU-003
-  - CCHK-MOU-004
-  - CCHK-MOU-005
-  - CCHK-MOU-006
   - CCHK-MOU-007
   - CCHK-MOU-008
   - CCHK-MOU-009
