@@ -71,7 +71,7 @@ OFF_RING_TIMINGS = ("制度发布前", "装载时")
 # 检查器触发点两处皆挂（静态两处·⛔以「按需编译」为由跳过发起前检查）；L2 动态按需。
 TRIGGER_POINTS = ("制度件/工程件发布前", "协作发起前")
 
-RULE_ID_RE = r"^CCHK-(MOU|SELF|NS)-\d{3}$"
+RULE_ID_RE = r"^CCHK-(MOU|SELF|NS|CON|DID)-\d{3}$"
 
 
 @dataclass

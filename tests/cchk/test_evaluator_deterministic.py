@@ -24,7 +24,7 @@ def _run(case_path: Path) -> str:
 
 
 def test_determinism_same_case_twice():
-    case = PACK / "fixtures" / "CCHK-MOU-005-pass.yaml"
+    case = PACK / "fixtures" / "CCHK-CON-003-pass.yaml"
     r1 = _run(case)
     r2 = _run(case)
     assert r1 == r2 and len(r1) == 64
@@ -37,7 +37,7 @@ def test_all_sample_fixtures_match_expected_state():
         inputs = dict(data["inputs"])
         levels = inputs.get("规则包", None)  # 包级检查：输入保留（trigger 引用「规则包」字段），levels 另传
         import re
-        rid = re.match(r"(CCHK-(?:MOU|SELF|NS)-\d{3})", fx.name).group(1)
+        rid = re.match(r"(CCHK-(?:MOU|SELF|NS|CON)-\d{3})", fx.name).group(1)
         evs = {ev.rule.id: ev for ev in evaluate_case(rules, inputs, levels)}
         state = evs[rid].state.value
         assert state == data["expected"], f"{fx.name}: 期望 {data['expected']} 实得 {state}"
@@ -46,7 +46,7 @@ def test_all_sample_fixtures_match_expected_state():
 def test_report_coverage_honesty():
     """未覆盖 6 环强制单列（发现/相遇/握手/验收/履约准备/争议裁决），⛔ 以未覆盖充通过。"""
     meta, rules = load_pack(PACK / "pack.yaml")
-    inputs = yaml.safe_load((PACK / "fixtures" / "CCHK-MOU-005-pass.yaml").read_text(encoding="utf-8"))["inputs"]
+    inputs = yaml.safe_load((PACK / "fixtures" / "CCHK-CON-003-pass.yaml").read_text(encoding="utf-8"))["inputs"]
     report = build_report(meta, None, evaluate_case(rules, inputs))
     assert report["coverage"] == "2/14"
     assert report["uncovered_rings"] == ["授权配置", "注册缔约", "发现", "相遇", "握手", "交付",
