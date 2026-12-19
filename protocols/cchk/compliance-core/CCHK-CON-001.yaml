@@ -1,6 +1,6 @@
 # CCHK-MOU-002 · 电子签名须符合可靠电子签名要件
 
-id: CCHK-MOU-002
+id: CCHK-CON-001
 title: 电子签名须符合可靠电子签名要件（sig.type／证书链／时间戳三要件）
 revision: 1
 
@@ -37,8 +37,8 @@ element_class: none
 law_layer: interp                  # 效力要件属解释项层·构成与品质
 
 fixtures:
-  pass: fixtures/CCHK-MOU-002-pass.yaml
-  fail: fixtures/CCHK-MOU-002-fail.yaml
+  pass: fixtures/CCHK-CON-001-pass.yaml
+  fail: fixtures/CCHK-CON-001-fail.yaml
 
 adjudication:
   order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001
