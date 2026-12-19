@@ -1097,6 +1097,14 @@
       "一句话用途": "A-12: 自然语言治理数学计算（须登录会话）。平台真实推理 + 本地确定性数学 → real 级"
     },
     {
+      "path": "/api/v1/governance/baseline",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "制度基线运行态观测（匿名只读投影，状态由数据算得，缺数据 fail-closed）"
+    },
+    {
       "path": "/api/v1/governance/emergency-fuse",
       "methods": [
         "POST"
