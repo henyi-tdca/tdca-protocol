@@ -17,7 +17,8 @@
       "https://tdca.com.cn/api/v1/sandbox/sea-status",
       "https://tdca.com.cn/api/v1/assets/five-orders",
       "https://tdca.com.cn/api/v1/notifier/mrcr-status",
-      "https://tdca.com.cn/api/v1/library/families"
+      "https://tdca.com.cn/api/v1/library/families",
+      "https://tdca.com.cn/api/v1/governance/baseline"
     ],
     "registration": "https://tdca.com.cn/register"
   },

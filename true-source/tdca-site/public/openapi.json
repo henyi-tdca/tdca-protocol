@@ -369,6 +369,17 @@
           }
         }
       }
+    },
+    "/api/v1/governance/baseline": {
+      "get": {
+        "summary": "制度基线运行态观测（匿名只读投影·状态由数据算得）",
+        "description": "返回基线与柱版本、成员清单（件名/版本/生效日/状态）、复审到期日与上次对表、三触发代理核算、现行性台账在登计数（未建立项为空值）、运行读数与可核/不可核边界；附 as_of、generated_at、data_nature。缺数据 fail-closed 显示未建立，状态实时计算。",
+        "responses": {
+          "200": {
+            "description": "匿名只读（Cache-Control: no-store，带 NCA 水印）"
+          }
+        }
+      }
     }
   }
 }
