@@ -54,7 +54,7 @@ def test_pack_loads_five_sample_rules():
     assert meta["pack"] == "compliance-core"
     assert len(rules) == 14
     ids = {r.id for r in rules}
-    assert ids == {f"CCHK-CON-{i:03d}" for i in range(1, 6)} | {f"CCHK-MOU-{i:03d}" for i in (1, 7, 8, 9, 10)} | {
+    assert ids == {f"CCHK-CON-{i:03d}" for i in range(1, 11)} | {
         "CCHK-SELF-001", "CCHK-SELF-002", "CCHK-SELF-003", "CCHK-SELF-004"}
 
 
@@ -133,9 +133,9 @@ def test_five_state_fixture_expectations():
     """正反 fixture 期望态与规则失败级一致（样例包自检）。"""
     _, rules = load_pack(PACK / "pack.yaml")
     by_id = {r.id: r for r in rules}
-    assert by_id["CCHK-MOU-001"].on_fail.value == "red"
+    assert by_id["CCHK-CON-006"].on_fail.value == "red"
     assert by_id["CCHK-SELF-004"].on_fail.value == "red"
-    assert by_id["CCHK-MOU-001"].e4["on_missing"] == "yellow"
-    assert {s.value for s in by_id["CCHK-MOU-001"].five_state_output()} == {
+    assert by_id["CCHK-CON-006"].e4["on_missing"] == "yellow"
+    assert {s.value for s in by_id["CCHK-CON-006"].five_state_output()} == {
         "green", "yellow", "red", "not_applicable",
     }
