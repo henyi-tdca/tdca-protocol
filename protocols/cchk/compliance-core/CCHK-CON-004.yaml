@@ -1,6 +1,6 @@
 # CCHK-MOU-006 · 计费口径须双计量明示
 
-id: CCHK-MOU-006
+id: CCHK-CON-004
 title: 计费口径须卡时/核时双计量＋Token 明示＋单价非空
 revision: 1
 
@@ -37,8 +37,8 @@ element_class: none
 law_layer: interp                  # 计量系品质解释项
 
 fixtures:
-  pass: fixtures/CCHK-MOU-006-pass.yaml
-  fail: fixtures/CCHK-MOU-006-fail.yaml
+  pass: fixtures/CCHK-CON-004-pass.yaml
+  fail: fixtures/CCHK-CON-004-fail.yaml
 
 adjudication:
   order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001

@@ -1,6 +1,6 @@
 # CCHK-MOU-003 · 仲裁条款须符合新《仲裁法》第 27—28 条要件
 
-id: CCHK-MOU-003
+id: CCHK-CON-002
 title: 仲裁条款须符合新仲裁法第 27—28 条要件（意思表示／仲裁事项／仲裁机构）
 revision: 1
 
@@ -39,8 +39,8 @@ element_class: none
 law_layer: interp                  # 合同解释项
 
 fixtures:
-  pass: fixtures/CCHK-MOU-003-pass.yaml
-  fail: fixtures/CCHK-MOU-003-fail.yaml
+  pass: fixtures/CCHK-CON-002-pass.yaml
+  fail: fixtures/CCHK-CON-002-fail.yaml
 
 adjudication:
   order_no: TDCA-SIGNOFF-L1SI246-CCHKPACK-001

@@ -54,7 +54,7 @@ def test_pack_loads_five_sample_rules():
     assert meta["pack"] == "compliance-core"
     assert len(rules) == 14
     ids = {r.id for r in rules}
-    assert ids == {f"CCHK-MOU-{i:03d}" for i in range(1, 11)} | {
+    assert ids == {f"CCHK-CON-{i:03d}" for i in range(1, 6)} | {f"CCHK-MOU-{i:03d}" for i in (1, 7, 8, 9, 10)} | {
         "CCHK-SELF-001", "CCHK-SELF-002", "CCHK-SELF-003", "CCHK-SELF-004"}
 
 
