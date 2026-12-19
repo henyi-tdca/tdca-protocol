@@ -51,7 +51,7 @@ def test_report_coverage_honesty():
     assert report["coverage"] == "2/14"
     assert report["uncovered_rings"] == ["授权配置", "注册缔约", "发现", "相遇", "握手", "交付",
                                           "验收", "履约准备", "履约", "结算分配", "信用及遗产管理", "争议裁决"]
-    assert report["pack_status"] == "candidate"
+    assert report["pack_status"] == "frozen-effective"
     payload = json.dumps({k: v for k, v in report.items() if k != "report_sha256"},
                          ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     import hashlib
