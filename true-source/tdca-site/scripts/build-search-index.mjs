@@ -214,6 +214,8 @@ const COLUMN_TITLES = {
   '/verify': '怎么验证 · 5 分钟三件自查',
   // L1SI218-SITEDEP-RETRY 裁令甲步二：/acceptance 题名照页头入栏目索引
   '/acceptance': '验收记录（C-3）',
+  // CCHKAPP-OUT-001：合规检查公开查询面入栏目索引（题名照公开页 h1 实读）
+  '/cchk': '合规检查公开查询',
 }
 // MIGRATE 批5（L1SI206）：运维手册三界面（README/OPS/CHANGELOG）⛔入栏目索引（私域隔离红线——
 // 令面 §三.2「内容⛔入检索索引」；照旧版动作页豁免口径，路由可达但不收录不题名）
@@ -681,8 +683,9 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
     process.exit(1)
   }
 }
-if (entries.length !== 1316) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1316（fail-closed）`)
+// CCHKAPP-OUT-001（2026-12-21）：栏目页 /cchk 合规检查公开查询入索引，栏目 70→71、total 1316→1317（+1），其余段不变。
+if (entries.length !== 1317) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1317（fail-closed）`)
   process.exit(1)
 }
 
