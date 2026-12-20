@@ -59,6 +59,8 @@ const SITEMAP_ROUTES = [
   '/node-net',
   // UXWRITE-B4KICK-005（L1SI253，2026-12-14）：B-4 教学演练独立路径入图 69→70（入口与教材目录并列·题述照页壳实读）
   '/academy/drill',
+  // CCHKAPP-OUT-001：合规检查公开查询面入图 70→71（匿名只读正式对外面，静态正文见文件末独立注入块）
+  '/cchk',
 ]
 
 // ── 二、PAGE_META 真源直读（src/pages/PagesIndex.tsx，单一事实源，⛔手抄）──
@@ -120,6 +122,8 @@ const SUPPLEMENT = {
   // PAGEGROUP3-001（2026-12-12）：/node-net 题述照本静态面内容实读（条例条款公开面；与 /nodes 页壳题名「节点网络」
   // 撞唯一性对账，头壳题名加限定语——页内 h1 仍「节点网络」，NodeNetPage PageShell 描述照录于下）
   '/node-net': { title: '节点网络 · 接入条例公开面', description: '业务端节点接入的公开面：呈现《业务端节点接入与同构契约条例》机读版条目标题与要点（三端界分、同构接口与接入规程）；节点可视图与状态以站内 /nodes 实时页为准。' },
+  // CCHKAPP-OUT-001：/cchk 合规检查公开查询（独立页不占用 PAGE_META，题名唯一）
+  '/cchk': { title: '合规检查公开查询', description: '合规检查规则与检查结果口径公开查询：14 条公开规则清单、检查五态、限流说明与检查报告回指方式。' },
 }
 for (const [p, v] of Object.entries(SUPPLEMENT)) meta.set(p, v)
 
@@ -128,7 +132,7 @@ const errors = []
 for (const r of SITEMAP_ROUTES) if (!meta.has(r)) errors.push(`缺 meta：${r}`)
 for (const p of meta.keys()) if (!SITEMAP_ROUTES.includes(p)) { /* PAGE_META 私域面（/me/* 等）不入 sitemap、不预渲染，登记即可 */ }
 if (!existsSync(shellPath)) errors.push('dist/index.html 不存在（须在 vite build 之后运行）')
-if (SITEMAP_ROUTES.length !== 70) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 70（69＋UXWRITE-B4KICK-005：/academy/drill；变动须人工复核）`)
+if (SITEMAP_ROUTES.length !== 71) errors.push(`sitemap 清单实数 ${SITEMAP_ROUTES.length} ≠ 71（70＋CCHKAPP-OUT-001：/cchk；变动须人工复核）`)
 if (errors.length) { console.error('预渲染对账失败：\n' + errors.join('\n')); process.exit(1) }
 
 // ── 五、生成：每条路由独立 title/description/og ──
@@ -875,3 +879,141 @@ const manifestJson = JSON.parse(readFileSync(manifestFile, 'utf-8'))
 manifestJson.pagestatic = { generated_at: pageSnapshotAt.toISOString(), api_base: API_BASE, pages: pageResults }
 writeFileSync(manifestFile, JSON.stringify(manifestJson, null, 2))
 console.log(`页级静态化完成：${pageResults.map((r) => `${r.route} ${r.bytes} B`).join('；')}（共 ${pageResults.length} 页，其余面不动）`)
+
+// =============================================================================
+// CCHKAPP-OUT-001：/cchk 合规检查公开页正文静态注入（独立块，不改 PAGESTATIC_PAGES 锁定表）
+// 数据源：仓内在册公开规则索引净面件（构建期网关新接口尚未上线时亦可离线同源构建），
+// 三重校验：公开清单 pin sha256_16、pack.yaml digest、元数据规则数与 14 行表行数一致；
+// 文案与 src/lib/cchkPublicCopy.mjs 共享常量同源；fail-closed：任一不符即非零退出，不写残缺页。
+// =============================================================================
+import { createHash as cchkCreateHash } from 'node:crypto'
+import {
+  CCHK_DISCLAIMER as CCHK_DISC,
+  CCHK_NOT_VERDICT as CCHK_NV,
+  CCHK_FORMAL_FACE_NOTE as CCHK_FFN,
+  CCHK_RATE_LIMIT_TEXT as CCHK_RLT,
+  CCHK_AUTH_NOTES as CCHK_AN,
+  CCHK_SEMANTICS as CCHK_SEM,
+  CCHK_STATES as CCHK_ST,
+  CCHK_ON_FAIL as CCHK_OF,
+  CCHK_VERIFY_NOTES as CCHK_VN,
+  CCHK_AS_OF_NOTE as CCHK_ASOF,
+  CCHK_TRACEABILITY_NOTE as CCHK_TR,
+  CCHK_HASH_STEPS as CCHK_HS,
+  CCHK_RINGS as CCHK_RINGS_V,
+} from '../src/lib/cchkPublicCopy.mjs'
+
+{
+  const cDocName = '合规规则包规则索引（compliance-core·v0.3.0）.md'
+  const repoRootDir = join(siteRoot, '..', '..')
+  const mdRaw = readFileSync(join(repoRootDir, 'docs', 'regulations', cDocName))
+  const sha256Hex = cchkCreateHash('sha256').update(mdRaw).digest('hex')
+  const sha16 = sha256Hex.slice(0, 16).toUpperCase()
+  const manSrc = readFileSync(join(repoRootDir, 'true-source', 'tdca-web', 'gateway', 'reg_docs_manifest.py'), 'utf-8')
+  const pinM = manSrc.match(/\('合规规则包规则索引（compliance-core·v0\.3\.0）\.md',\s*'([0-9A-F]{16})'\)/)
+  const packYaml = readFileSync(join(repoRootDir, 'protocols', 'cchk', 'compliance-core', 'pack.yaml'), 'utf-8')
+  const packDigM = packYaml.match(/^digest:\s*(sha256:[0-9a-f]{64})/m)
+  const text = mdRaw.toString('utf-8')
+  const metaM = text.match(/^-\s*包元数据：包名 `([^`]+)`｜版本 `([^`]+)`｜状态 `([^`]+)`｜规则数 `(\d+)`｜摘要值 `(sha256:[0-9a-f]{64})`/m)
+  const cErrors = []
+  if (!pinM || pinM[1] !== sha16) cErrors.push(`pin sha256_16 不符：实 ${sha16} 与清单 pin ${pinM && pinM[1]}`)
+  if (!metaM || !packDigM) cErrors.push('包元数据行或 pack.yaml digest 行解析失败')
+  if (metaM && packDigM && (metaM[5] !== packDigM[1] || Number(metaM[4]) !== 14)) {
+    cErrors.push(`元数据摘要值与 pack.yaml 不一致或规则数非 14：${metaM[4]} ${metaM[5]}`)
+  }
+  const expHead = ['规则号', '题名', '法源', '条文', '版本', '核验档', '失败级', '归属', '要素类', '法源层', '适用环']
+  const rKeys = ['rule_id', 'title', 'law_source', 'article', 'version', 'verification_level', 'on_fail', 'owner', 'element_class', 'law_layer', 'applies_to']
+  const lines = text.split(/\r?\n/)
+  const headIdx = lines.findIndex((l) => l.startsWith('|') && l.split('|').slice(1, -1).map((s) => s.trim()).join('|') === expHead.join('|'))
+  const cRules = []
+  if (headIdx < 0) cErrors.push('未找到预期 11 列表头')
+  else {
+    for (let i = headIdx + 2; i < lines.length && lines[i].startsWith('|') && lines[i].endsWith('|'); i++) {
+      const cells = lines[i].slice(1, -1).split('|').map((s) => s.trim())
+      if (cells.length !== 11 || cells.some((c) => !c)) cErrors.push(`第 ${i + 1} 行字段数或空值异常`)
+      else cRules.push(Object.fromEntries(rKeys.map((k, idx) => [k, cells[idx]])))
+    }
+  }
+  if (cRules.length !== 14 || new Set(cRules.map((r) => r.rule_id)).size !== 14) cErrors.push(`解析规则行数 ${cRules.length} ≠ 14 或规则号重复`)
+
+  const qslug = encodeURIComponent('合规规则包规则索引（compliance-core·v0.3.0）')
+  const docApiUrl = `/api/public/docs/regulation/${qslug}`
+  const docPageUrl = `/docs/regulation/${qslug}`
+  let cFrag = ''
+  if (metaM) {
+    const lis = (arr) => arr.map((x) => `<li>${esc(x)}</li>`).join('')
+    const rowsHtml = cRules.map((r) => {
+      const tds = rKeys.map((k, idx) => {
+        const val = esc(r[k])
+        if (idx === 0) return `<td><a href="/api/public/cchk/rules/${encodeURIComponent(r.rule_id)}" target="_blank" rel="noreferrer">${val}</a></td>`
+        return `<td>${val}</td>`
+      }).join('')
+      return `<tr data-testid="cchk-rule-row">${tds}</tr>`
+    }).join('\n')
+    const thead = expHead.map((h) => `<th>${esc(h)}</th>`).join('')
+    cFrag = [
+      '<section data-testid="cchk-page">',
+      '<header>',
+      '<h1>合规检查公开查询</h1>',
+      `<p data-testid="cchk-disclaimer">${esc(CCHK_DISC)}</p>`,
+      `<p data-testid="cchk-not-verdict">${esc(CCHK_NV)}</p>`,
+      `<p>${esc(CCHK_FFN)}</p>`,
+      `<p data-testid="cchk-rule-count">公开规则条数：${cRules.length} 条</p>`,
+      `<p>规则包：${esc(metaM[1])}　版本：${esc(metaM[2])}　状态：${esc(metaM[3])}</p>`,
+      `<p>规则包摘要值：<code>${esc(metaM[5])}</code></p>`,
+      '</header>',
+      '<section data-testid="cchk-section-rules">',
+      `<h2>一、公开规则清单（共 ${cRules.length} 条，照在册公开索引原文）</h2>`,
+      `<table data-testid="cchk-rules-table"><thead><tr>${thead}</tr></thead><tbody>${rowsHtml}</tbody></table>`,
+      `<p>原文出处：<a href="${docPageUrl}" target="_blank" rel="noreferrer">公开规则索引人读页</a> ｜ <a href="${docApiUrl}" target="_blank" rel="noreferrer">公开规则索引只读接口</a></p>`,
+      `<p>原文 sha256：<code>${esc(sha256Hex)}</code>（前 16 位大写：${esc(sha16)}）</p>`,
+      '</section>',
+      '<section data-testid="cchk-section-semantics"><h2>二、检查判定口径（八项）</h2>',
+      `<ol>${CCHK_SEM.map((s) => `<li data-testid="cchk-semantics-item"><p><strong>${esc(s.title)}</strong></p><p>${esc(s.detail)}</p><p>下一步建议：${esc(s.next_step)}</p></li>`).join('')}</ol></section>`,
+      '<section data-testid="cchk-section-states"><h2>三、检查五态、失败级与核验规则</h2>',
+      `<ul>${CCHK_ST.map((s) => `<li><strong>${esc(s.label)}（${esc(s.value)}）</strong>：${esc(s.meaning)}</li>`).join('')}</ul>`,
+      `<ul>${CCHK_OF.map((s) => `<li><strong>${esc(s.label)}</strong>：${esc(s.meaning)}</li>`).join('')}</ul>`,
+      `<ul>${lis(CCHK_VN)}</ul>`,
+      `<p>检查环节权威顺序（十四环）：${esc(CCHK_RINGS_V.join(' → '))}</p></section>`,
+      '<section data-testid="cchk-section-auth"><h2>四、鉴权分级与限流说明</h2>',
+      `<ul>${lis(CCHK_AN)}</ul><p>${esc(CCHK_RLT)}</p></section>`,
+      '<section data-testid="cchk-section-report"><h2>五、检查报告对外格式与依据回指</h2>',
+      `<p>${esc(CCHK_TR)}</p><p>${esc(CCHK_ASOF)}</p>`,
+      '<p>报告结构版本：<code>cchk-report/0.3</code>；报告头含规则包名、规则包版本、包状态、规则包摘要值（evidence_digest）、结构版本、数据性质与权限标注、存证水印及报告完整性摘要 report_sha256，单条结果含 rule、title、state、note、on_fail 等字段。</p>',
+      `<h3>报告哈希三步复算方法</h3><ol>${lis(CCHK_HS)}</ol>`,
+      `<p>${esc(CCHK_DISC)}。${esc(CCHK_NV)}</p></section>`,
+      '<footer><h2>机器可读匿名只读接口</h2>',
+      `<ul><li><a href="/api/public/cchk/rules" target="_blank" rel="noreferrer">/api/public/cchk/rules</a></li>`,
+      `<li><a href="/api/public/cchk/check-result-spec" target="_blank" rel="noreferrer">/api/public/cchk/check-result-spec</a></li>`,
+      `<li><a href="/api/public/cchk/rules/${encodeURIComponent(cRules[0] ? cRules[0].rule_id : '')}" target="_blank" rel="noreferrer">单条规则接口示例</a></li></ul>`,
+      '<p>本查询面不开放匿名在线提交个案检查，不生成个案检查结论。</p></footer>',
+      '</section>',
+    ].join('\n')
+
+    const cBan = [/simulated/i, /⛔/, /演习·业务模拟/, /institution_nature/, /business_nature/, /legal_effect/,
+      /external_subject/, /external_verification/, /ownership_truth/, /TDCA-/, /GSEQ/, /L1SI/, /MOU/, /CHK-\d/,
+      /[¥￥]/, /价格|定价|收费|资费|档位|分成|付费/, /password|passwd|secret/i, /\/root\//]
+    for (const re of cBan) {
+      if (re.test(cFrag)) cErrors.push(`片段命中禁则：${re}`)
+    }
+    const trCount = (cFrag.match(/data-testid="cchk-rule-row"/g) || []).length
+    if (trCount !== 14) cErrors.push(`片段规则行标记数 ${trCount} ≠ 14`)
+  }
+
+  if (cErrors.length) {
+    console.error('合规检查公开页静态注入对账失败（fail-closed，未写盘）：\n' + cErrors.join('\n'))
+    process.exit(1)
+  }
+  const cchPath = join(dist, 'cchk', 'index.html')
+  if (!existsSync(cchPath)) { console.error('dist/cchk/index.html 头壳不存在'); process.exit(1) }
+  let cPage = readFileSync(cchPath, 'utf-8')
+  if (!cPage.includes('<div id="root"></div>')) { console.error('dist/cchk/index.html 无空 #root 锚点'); process.exit(1) }
+  cPage = cPage.replace('<div id="root"></div>', `<div id="root">\n${cFrag}\n</div>`)
+  if (cPage.length > MAX_ITEM_BYTES) { console.error(`/cchk 单页 ${cPage.length} B 超 200 KB 上限`); process.exit(1) }
+  writeFileSync(cchPath, cPage)
+  const cManifestFile = join(dist, 'prerender-routes-manifest.json')
+  const cManifestJson = JSON.parse(readFileSync(cManifestFile, 'utf-8'))
+  cManifestJson.cchk_public = { route: '/cchk', rule_count: cRules.length, bytes: cPage.length, doc_sha256_16: sha16, digest: metaM[5] }
+  writeFileSync(cManifestFile, JSON.stringify(cManifestJson, null, 2))
+  console.log(`合规检查公开页静态注入完成：/cchk ${cPage.length} B，规则 ${cRules.length} 条，源件 sha16 ${sha16}`)
+}

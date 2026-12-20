@@ -307,6 +307,11 @@ app.include_router(public_docs_router)
 from public_docs_ops import alias_router as public_docs_alias_router  # noqa: E402
 app.include_router(public_docs_alias_router)
 
+# 合规检查对外公开只读查询面（CCHKAPP-OUT-001：规则清单／单条规则／检查结果与报告口径；
+# 匿名只读＋公开面在册限流；正式免责句与「检查不等于裁定」；不开在线检查提交）
+from public_cchk_ops import router as public_cchk_router  # noqa: E402
+app.include_router(public_cchk_router)
+
 # A-?: 知识图谱公开只读面（L1SI211-KG-SITE-001——/kg/v1/* 静态包四件直取＋
 # /api/v1/kg/* nodes/node/subgraph/edges 四条只读接口；匿名可读⛔登录墙；
 # 件即容器只读文件单一事实源；容器无 PyYAML 故依赖-free 解析；⛔改包内内容）
