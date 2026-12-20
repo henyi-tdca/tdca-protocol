@@ -22,7 +22,7 @@ rules:
   - CCHK-SELF-004
 law_registry_version: "2026-12-09"
 catalog_version: "2026-12-09"
-digest: sha256:65ee1f466ea23d1e49de437db72f3db9b56b0e6386e5e6d712cde34b9ea5fbf5                 # 冻版时计（PR-2 随报告写入）
+digest: sha256:57007c7d07a1ee5ffc98b08f723a1cbc4242514069a3e4a99b693a79dcf43427                 # 冻版时计（PR-2 随报告写入）
 说明段: |
   《智能体定义条例》第 8 条第 4 款：「技术永远在声明里，制度永远在声明外——设备／算力／模型参数皆作被
   声明之配置项，没有任何一项技术要素构成制度定义本身。」（要素皆解释项之在册铁证；承
