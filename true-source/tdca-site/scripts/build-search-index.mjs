@@ -681,8 +681,8 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
     process.exit(1)
   }
 }
-if (entries.length !== 1315) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1315（fail-closed）`)
+if (entries.length !== 1316) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1316（fail-closed）`)
   process.exit(1)
 }
 
