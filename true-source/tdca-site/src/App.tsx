@@ -94,6 +94,8 @@ const ProcessOverviewPage = lazy(() => import('./pages/ProcessOverview').then((m
 const RegistrationsPage = lazy(() => import('./pages/RegistrationsPage').then((m) => ({ default: m.RegistrationsPage })))
 // DUALCH-021：双通道等价对照页（匿名可读；数据同源 GET /api/v1/dual-channel）
 const DualChannelPage = lazy(() => import('./pages/DualChannelPage').then((m) => ({ default: m.DualChannelPage })))
+// CCHKAPP-OUT-001：合规检查公开查询面（匿名只读；与公开接口同一事实源，不含沙盒标识）
+const CchkPublicPage = lazy(() => import('./pages/CchkPublicPage').then((m) => ({ default: m.CchkPublicPage })))
 const SearchPage = lazy(() => import('./pages/SearchPage').then((m) => ({ default: m.SearchPage })))
 const ChannelMyPage = lazy(() => import('./pages/ChannelMy').then((m) => ({ default: m.ChannelMyPage })))
 const AgentChannelRegisterPage = lazy(() => import('./pages/AgentChannelRegister').then((m) => ({ default: m.AgentChannelRegisterPage })))
@@ -147,6 +149,7 @@ export default function App() {
         <Route path="/registrations" element={<RegistrationsPage />} />
         {/* DUALCH-021：双通道等价对照（纯新增路由；匿名可读；不动既有路由与权限模型） */}
         <Route path="/dual-channel" element={<DualChannelPage />} />
+        <Route path="/cchk" element={<CchkPublicPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/me" element={<RequireAuth><MePage /></RequireAuth>} />
