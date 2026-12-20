@@ -3,7 +3,7 @@
 
 - 规则包：`compliance-core` v0.3.0（frozen-effective）
 - 规则数：**14**（本表数据行数同源一致）
-- 包元数据：包名 `compliance-core`｜版本 `0.3.0`｜状态 `frozen-effective`｜规则数 `14`｜摘要值 `sha256:65ee1f466ea23d1e49de437db72f3db9b56b0e6386e5e6d712cde34b9ea5fbf5`
+- 包元数据：包名 `compliance-core`｜版本 `0.3.0`｜状态 `frozen-effective`｜规则数 `14`｜摘要值 `sha256:57007c7d07a1ee5ffc98b08f723a1cbc4242514069a3e4a99b693a79dcf43427`
 
 | 规则号 | 题名 | 法源 | 条文 | 版本 | 核验档 | 失败级 | 归属 | 要素类 | 法源层 | 适用环 |
 |---|---|---|---|---|---|---|---|---|---|---|
