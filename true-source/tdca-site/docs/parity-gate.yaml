@@ -168,3 +168,43 @@ shrink:
     catalog_page: "entry_count_compare"  # 清单型/目录型页：⛔字节比，比条目数（库内条数/下载面可达数）
   entity_location_enum: [代码内, 库内, 站上文件, 仓内件]
   note: "toolshelf 更正（MIGRATE-ASSESS-001-AMEND-1）：-79.5% 系硬编码→库驱动迁移，非缩水；真缺陷=清单接口匿名 401，批 5 修。"
+
+# ── G9WL-GATE-001（2026-12-21）：g9_whitelist 段照 TDCA-AMEND-PARITY-GATE-003 §3.1 机读段具名补录 ──
+# 依据件 TDCA-STD-L1SI212-CONSUMER-FACE-001 已签批生效 V1.0-FROZEN（TDCA-SIGNOFF-L1SI264-CONSUMERFACE-001）⟹ L-1 转 ACTIVE
+g9_whitelist:
+  version: "V1.1"
+  state: "ACTIVE"          # L-1（依据件签批生效自动转正，照 AMEND-006 §二）
+  state_because: "依据件 TDCA-STD-L1SI212-CONSUMER-FACE-001（所在册 standards/）已由创始人签批生效 V1.0-FROZEN（见 TDCA-SIGNOFF-L1SI264-CONSUMERFACE-001（所在册 decisions/）；⭐ 生效范围＝期一内部运行，对外上线另须明示 ⭐）"
+  basis_doc: "TDCA-STD-L1SI212-CONSUMER-FACE-001"   # 所在册 standards/
+  basis_doc_version: "V1.0-FROZEN"
+  basis_doc_effective: true
+  scope: "响应信封**顶层**附加键；⛔ 条目标内字段；⛔ 嵌套层级"
+  top_level_only: true
+  entries:
+    - endpoint: "*"               # 信封级自述键，全端点适用
+      endpoint_reason: "M-1 为响应信封自述键，与具体端点无关"
+      key: "data_source"
+      why: "M-1 三键之一：依据件号"
+      reviewed_at: "2026-12-21"   # 转正首次复核登记（闭合机制 5 三字段齐）
+      reviewed_by: "Reasonix（智库侧）"
+      review_due: "2027-02-28"
+    - endpoint: "*"
+      endpoint_reason: "同上"
+      key: "permission"
+      why: "M-1 三键之一：访问语义（匿名可读／须令牌／须特定角色）"
+      value_domain_note: "字面量以依据件签批版为准；本侧 ⛔ 自定英文枚举"
+      reviewed_at: "2026-12-21"
+      reviewed_by: "Reasonix（智库侧）"
+      review_due: "2027-02-28"
+    - endpoint: "*"
+      endpoint_reason: "同上"
+      key: "schema_version"
+      why: "M-1 三键之一：契约版本"
+      reviewed_at: "2026-12-21"
+      reviewed_by: "Reasonix（智库侧）"
+      review_due: "2027-02-28"
+  not_whitelisted:   # 明列「⛔ 因白名单而放行」者（四条硬禁令）
+    - "missing_required_fields"
+    - "type_mismatch"
+    - "nesting_level_mismatch"
+    - "entry_key_mismatch"
