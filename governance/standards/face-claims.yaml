@@ -1,0 +1,84 @@
+spec_id: TDCA-STD-L1SI212-CONSUMER-FACE-001
+version: V1.0-DRAFT
+date: '2026-11-13'
+data_nature: real
+discipline:
+  rule: 爬虫与智能体不得混为一谈
+  note: 三面服务对象、判据、修法各自独立；面与面不可互代
+faces:
+  human:
+    consumer: 浏览器（执行 JS）
+    auto_criteria: null
+    note: 人面之可用为体验判断，归走查侧按件核；本规范只守 X-2
+  index:
+    consumer: 搜索引擎爬虫（不执行 JS）
+    content_path: 静态 HTML 的 title/meta/正文
+    claims:
+    - id: I-1
+      rule: 需被索引之页，body 去标签后可见文字 > 0 字符
+      scope: index_required
+      severity: P0
+    - id: I-2
+      rule: canonical 恰 1 处且指向自身
+      scope: all
+      severity: P0
+    - id: I-3
+      rule: title 恰 1 处且全站不重复
+      scope: all
+      severity: P0
+    - id: I-4
+      rule: og:title/og:url/og:description 各恰 1 处
+      scope: shareable
+      severity: P2
+    - id: I-5
+      rule: 不需被索引之页须明示 noindex 并说明内容在何处
+      scope: index_forbidden
+      severity: P2
+  machine:
+    consumer: 智能体（会发请求）
+    content_path: 接口清单 + 鉴权方式 + 数据结构
+    claims:
+    - id: M-1
+      rule: 响应信封含 permission / data_source / schema_version 三键
+      severity: P0
+    - id: M-2
+      rule: 接口清单由路由表+三键自动生成，禁止手工维护
+      severity: P1
+    - id: M-3
+      rule: 发现入口唯一（openapi.json 或 .well-known/agent.json 择一）
+      severity: P1
+    - id: M-4
+      rule: '未达标端点须在响应内标 conformance: pending-migration'
+      severity: P1
+forbidden_substitution:
+- id: X-1
+  rule: 禁止以索引面达标充机面就绪
+- id: X-2
+  rule: 禁止以机面就绪充人面可用
+- id: X-3
+  rule: 禁止以人面可见充索引面可达
+explicit_opposition:
+- id: O-1
+  rule: 禁止手写 openapi.json
+  reason: 又一处副本；必与实现漂移；真缺的是 M-1 自述
+- id: O-2
+  rule: 禁止以 SEO 手段补机面
+  reason: 补的是索引面，机面一分不涨
+- id: O-3
+  rule: 禁止以「智能体只要接口」废索引面
+  reason: 索引面服务人通过搜索找到入口
+amend_crosswalk:
+  amend_id: TDCA-AMEND-L1SI212-AGENT-CODE-001
+  mapping:
+  - amend_clause: '4.2'
+    to_claims:
+    - I-1
+    - I-2
+    - I-3
+  - amend_clause: '4.1'
+    to_claims:
+    - M-1
+  - amend_clause: 附则4
+    to_claims:
+    - I-1
+    - I-2

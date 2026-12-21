@@ -37,7 +37,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import text
 
-from api_v1 import _nca_watermark, _require_session_user  # noqa: E402
+from api_v1 import _consumer_face_m1, _nca_watermark, _require_session_user  # noqa: E402
 from db import get_session  # noqa: E402
 # P0P1-001 B块（L1SI246，2026-12-09）：adapt 族角标与逐件面同一事实源——
 # _PUBLIC_DOCS["adapt"]（/api/public/docs/adapt 白名单，18 件），⛔ 端点层自写第二套清单（S-7 先例）
@@ -358,12 +358,12 @@ def library_families(request: Request):
                                      "EXTRULESFAM-001 段A）。"
                                      "分母口径：各族 count＝族全集（含未入站件）；"
                                      "已入站公开件口径另见 GET /api/site/docs/help（TEXTFIX-001）"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     items = [{"family": k, "name": v, "count": counts.get(k, 0)} for k, v in _FAMILIES.items()]
     # API-SHAPE F-3 兼容期：新增 data.items/data.total 统一形态，旧键 families 保留 ≥1 版
     return _nca_watermark({"families": items, "items": items, "total": len(items),
                            "note": "内容区只读面；以在册仓库为唯一权威源"},
-                          nature="real")
+                          nature="real") | _consumer_face_m1()
 
 
 # EXTFIX-001 二之四（2026-12-01）：weekly 定态＝随 site 面一并退役（410 带说明）。

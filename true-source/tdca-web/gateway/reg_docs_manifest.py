@@ -165,6 +165,11 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     # 公开净面版入册（源＝仓内规则索引现算内容去内部件号＋补包元数据行；14 行表格仅去 1 处内部件号前缀，
     # 其余单元格逐字节照录；sha256_16 净面版 LF 实算；104→105·制度族 99→100）。
     ('合规规则包规则索引（compliance-core·v0.3.0）.md', '3131A0E9071FDF2F'),
+    # AUTHTMPL-PUB-001（L1SI264，2026-12-22，依 TDCA-HANDOFF-EXEC-L1SI264-AUTHTMPL-PUB-001
+    # 「授权件模板中文人读版上公开族令」＋TDCA-WITNESS-EXEC-L1SI264-BATCH6-001 面3 四缺一）：
+    # 授权件模板中文人读版入册（件在 docs/regulations/ 逐字节未动·sha256_16 实算；
+    # 105→106·制度族 100→101）。
+    ('TDCA-TEMPLATE-AUTH-001-授权件模板（中文人读版V1.0-FROZEN·四要件与固定格式八字段）.md', 'D1744BF81009599D'),
 )
 
 # ── NOTICEFAM-001（L1SI242，依 TDCA-RULING-L1SI242-NOTICEFAM-001·GSEQ-9943
