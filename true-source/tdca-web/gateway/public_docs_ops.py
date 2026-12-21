@@ -34,6 +34,7 @@ from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # SINGSRC-001 唯一源
 # notice 族取 class:notice（5），唯一源内派生（⛔ 端点层各自再算）。
 from reg_docs_manifest import REGULATION_DOCS as _REGULATION_DOCS_SRC
 from reg_docs_manifest import NOTICE_DOCS as _NOTICE_DOCS_SRC
+from api_v1 import _consumer_face_m1  # noqa: E402
 
 router = APIRouter(prefix="/api/public", tags=["public-docs"])
 # 别名路由：与主路由同一实现（同一处理函数），仅为前端不改（施工令 §二）
@@ -1387,7 +1388,7 @@ def _list_docs(family: str = _FAMILY) -> JSONResponse:
                      "（fail-closed）。分母口径：本面 count＝已入站公开件；族全集计数（含未入站件）"
                      "另见 GET /api/v1/library/families（TEXTFIX-001）",
         "documents": entries,
-    })
+    } | _consumer_face_m1())
 
 
 # ROLEMASK-001 段A（2026-11-26，依 TDCA-HANDOFF-EXEC-L1SI231-ROLEMASK-001）：

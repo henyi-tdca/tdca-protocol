@@ -16,7 +16,7 @@ import re
 import sqlite3
 from fastapi import APIRouter, HTTPException, Request
 
-from api_v1 import _require_session_user  # noqa: E402  EVIDGATE-015 加门（会话鉴权复用既有权限模型）
+from api_v1 import _consumer_face_m1, _require_session_user  # noqa: E402  EVIDGATE-015 加门（会话鉴权复用既有权限模型）
 
 router = APIRouter(prefix="/api/public/registrations", tags=["public-registrations"])
 
@@ -130,6 +130,7 @@ def registrations_list():
         })
     out = {"face": "内部权属登记（建设期）", "count": len(items), "items": items}
     out.update(_face())
+    out.update(_consumer_face_m1())  # M1FIX-001：M-1 三键顶层附加
     return out
 
 
