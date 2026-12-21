@@ -178,7 +178,7 @@ def kg_nodes(layer: str = "", type: str = "", q: str = "", limit: int = 200,
     total = len(items)
     items = items[: max(1, min(limit, 1000))]
     return JSONResponse(_nca_watermark(
-        {"count": total, "returned": len(items), "nodes": items}, nature="real"))
+        {"count": total, "returned": len(items), "nodes": items}, nature="real") | _consumer_face_m1())  # M1FIX-001：M-1 三键顶层附加
 
 
 # ---------------------------------------------------------------------
