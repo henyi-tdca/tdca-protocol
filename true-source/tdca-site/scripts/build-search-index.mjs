@@ -676,6 +676,8 @@ for (const f of FAMILY_ORDER) counts[f] = entries.filter((e) => e.family === f).
 // TERMSYNC-002（L1SI260，2026-12-19）：术语机读快照随库表重导出（156→160，新增
 // 最小场景（原子场景）／复合场景／配置单位／场景六元 4 条·照权威表 V3.3 号位 T-172~T-175）后
 // 随行校准：total 1311→1315（+4），四新段不变。
+// AUTHTMPL-PUB-001（L1SI264，2026-12-22）：中文人读版入册（105→106·制度族 100→101）后随行校准：
+// total 1317→1318（+1），四新段不变。
 const EXPECTED_NEW_SEG_COUNTS = { 法律原文: 3, 适用说明: 5, 接入适配: 18, 外部规则: 12 }
 for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
   if (counts[label] !== n) {
@@ -684,8 +686,9 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
   }
 }
 // CCHKAPP-OUT-001（2026-12-21）：栏目页 /cchk 合规检查公开查询入索引，栏目 70→71、total 1316→1317（+1），其余段不变。
-if (entries.length !== 1317) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1317（fail-closed）`)
+// AUTHTMPL-PUB-001（L1SI264，2026-12-22）：授权件模板中文人读版入制度族（100→101）后随行校准：total 1317→1318（+1），其余段不变。
+if (entries.length !== 1318) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1318（fail-closed）`)
   process.exit(1)
 }
 
