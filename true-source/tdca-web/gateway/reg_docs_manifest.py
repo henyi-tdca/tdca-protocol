@@ -214,6 +214,120 @@ REG_LIST_EXCLUDED: tuple[tuple[str, str], ...] = (
     # 上一版唯一明列件：README.md（之由见 READMETOP-001 裁定照录，本表不再载）。
 )
 
+
+# ── STATUSFIELDS-001（L1SI265，依 TDCA-HANDOFF-EXEC-L1SI265-STATUSFIELDS-001）────
+# ⭐ 机读生效态唯一源表（公开 docs 族每件 effective_status/effective_source 由本表派生，
+#   ⛔ 端点层自写 S-7）：取值顺序＝三档按名短路（流程环节卡→GUIDANCE；README/公告/生效注记→
+#   NON-INSTITUTION；SIGNOFF→SIGNOFF-BASIS）优先，余者按 doc-map-rules.yaml 之 state 映射
+#   （生效→V1.0-FROZEN／指引性→GUIDANCE／对外候选→EXTERNAL-CANDIDATE／草案→DRAFT／
+#   非制度件→NON-INSTITUTION）；对位键＝sha256_16 或净名全等（客观双键，摸底 2026-12-22）；
+#   双键均未命中＝UNMARKED（真无据，只报缺、⛔ 补登）。映射为旧树口径（atomgit/main a961efbe），
+#   GENESIS 改名/换版后漂移件如实 UNMARKED，候智库补登映射。
+# 行形：(件名, 生效态, 依据)；生效态限七档枚举。import 即验 fail-closed（见文末断言）。
+REG_DOC_STATUS: tuple[tuple[str, str, str], ...] = (
+    ('配置权市场规范（单一权威稿·中文人读版V1.0（现行））.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('配置权市场规范（英文人读版V1.0（现行））.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('配置权市场规范（机读版V1.0（现行））.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA注册登记制度（中文人读版V1.0（现行））.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA注册登记制度（英文人读版V1.0（现行））.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA注册登记制度（机读版V1.0（现行））.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('场景线相遇专章对外版单独件（V1.0已生效·十七条）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('可信协作宪法（对外可读版·V0.1·十条与序言四支柱）.md', 'DRAFT', 'doc-map-rules.yaml（state=草案；映射件 TDCA-PUB-CORPUS-017-可信协作宪法（对外可读版·V0.1草案候选·十条与序言四支柱）.md；sha256_16对位）'),
+    ('可信协作宪法英文人读版（V0.1·十条与四支柱·逐条对应中文）.md', 'DRAFT', 'doc-map-rules.yaml（state=草案；映射件 TDCA-PUB-CORPUS-043-Constitution-EN-可信协作宪法英文人读版（V0.1·十条与四支柱·逐条对应中文）.md；sha256_16对位）'),
+    ('可信协作宪法机读版（V0.1·十条与四支柱·与中文英文互见）.yaml', 'DRAFT', 'doc-map-rules.yaml（state=草案；映射件 TDCA-PUB-CORPUS-044-Constitution-MACHINE-可信协作宪法机读版（V0.1·十条与四支柱·与中文英文互见）.yaml；sha256_16对位）'),
+    ('身份可信等级认定条例对外版.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('身份可信等级认定条例英文人读版（十六条·V1.0·逐条对应中文）.md', 'V1.0-FROZEN', 'doc-map-rules.yaml（state=生效；映射件 TDCA-PUB-CORPUS-045-IdentityTier-EN-身份可信等级认定条例英文人读版（十六条·V1.0·逐条对应中文）.md；sha256_16对位）'),
+    ('身份可信等级认定条例机读版（四档与判定次序与三态·V1.0·互见）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('智能体定义条例对外版（二十一条·V1.0已生效）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('智能体定义条例英文人读版（二十一条·V1.0·逐条对应中文）.md', 'V1.0-FROZEN', 'doc-map-rules.yaml（state=生效；映射件 TDCA-PUB-CORPUS-047-AgentDefinition-EN-智能体定义条例英文人读版（二十一条·V1.0·逐条对应中文）.md；sha256_16对位）'),
+    ('智能体定义条例机读版（本体与创世与主体与效用与生命周期·V1.0互见）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('流程环节卡发现（五问·六类失败·第4张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡相遇（五问·六类失败·第5张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡握手（五问·七类失败·第6张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡签约（五问·七类失败·第7张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡交付（五问·七类失败·第8张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡验收（五问·七类失败·第9张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('卷四治理卷对外版（谁定规则与怎么改与怎么监督与争议边界·首件）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('卷五同构卷对外版（制度与技术同构与本体同构与场景嵌套·移植四步·边界四条）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('卷六助手与入口对外版（三类入口与助手四步接入与代签红线）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('惩罚三态与守门器对外纯版（二十五条与AB九条·V1.0已生效2026-10-16）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('租户与环境作用域凭证绑定条例对外纯版（三规则一通路一分层·V1.0已生效2026-09-25）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('IP版权资产评估管理办法对外纯版（三十一条齐·V1.0已生效2026-09-30）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('制度治理规范对外纯版（六判据链）.md', 'EXTERNAL-CANDIDATE', 'doc-map-rules.yaml（state=对外候选；映射件 TDCA-PUB-CORPUS-074-制度治理规范对外纯版（六判据链·英文待补）.md；sha256_16对位）'),
+    ('流程环节卡注册缔约（五问·七类失败·三句固定·第三张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡授权配置（五问·七类失败·第1张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡结算计税（五问·七类失败·第2张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡谈判（五问·七类失败·第10张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡试错（五问·七类失败·第11张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡验证（五问·七类失败·第12张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡履约准备（五问·七类失败·第13张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡履约（五问·七类失败·第14张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡结算分配（五问·七类失败·第15张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡信用及遗产管理（五问·七类失败·第16张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('流程环节卡争议裁决（五问·七类失败·第17张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('授权件模板对外版（中文人读·V1.0（现行）·八字段与四要件）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('存证（NCA）制度·对外节选版（V1.1）.md', 'V1.0-FROZEN', 'doc-map-rules.yaml（state=生效；映射件 TDCA-PUB-NCA-STD-001-EXT-V1.1-存证（NCA）制度对外节选版（已生效·与内部V1.1同版·差异清单）-R2.md；sha256_16对位）'),
+    ('官方可信认知资产登记·创世认知资产区块（V1.0·已登记）.md', 'V1.0-FROZEN', 'doc-map-rules.yaml（state=生效；映射件 TDCA-PUB-NCA-GENESIS-REG-001-TDCA官方可信认知资产登记·创世认知资产区块（人读·已登记·对外节选版）.md；sha256_16对位）'),
+    ('TDCA-PUB-NCA-GENESIS-EVID-001-官方可信认知资产·创世区块完整证据（三块·算法·签批·自验）-对外版.md', 'V1.0-FROZEN', 'doc-map-rules.yaml（state=生效；映射件 TDCA-PUB-NCA-GENESIS-EVID-001-官方可信认知资产·创世区块完整证据（三块·算法·签批·自验）-对外版.md；sha256_16对位）'),
+    ('配置权市场授权追认附记.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-TEMPLATE-AUTH-001-生效注记.md', 'NON-INSTITUTION', '件名按名判定（件名含 README/公告/生效注记（按名短路②））'),
+    ('业务端节点接入与同构契约条例（对外公开版·V1.0）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('人机协作工作条例.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-PUB-CORPUS-043-Constitution-EN-可信协作宪法英文人读版（V0.1·十条与四支柱·逐条对应中文）.md', 'DRAFT', 'doc-map-rules.yaml（state=草案；映射件 TDCA-PUB-CORPUS-043-Constitution-EN-可信协作宪法英文人读版（V0.1·十条与四支柱·逐条对应中文）.md；sha256_16对位）'),
+    ('TDCA-PUB-CORPUS-044-Constitution-MACHINE-可信协作宪法机读版（V0.1·十条与四支柱·与中文英文互见）.yaml', 'DRAFT', 'doc-map-rules.yaml（state=草案；映射件 TDCA-PUB-CORPUS-044-Constitution-MACHINE-可信协作宪法机读版（V0.1·十条与四支柱·与中文英文互见）.yaml；sha256_16对位）'),
+    ('TDCA-STD-SCENE-ENCOUNTER-001-场景线·相遇专章（机读版·V1.0已生效）.yaml', 'V1.0-FROZEN', 'doc-map-rules.yaml（state=生效；映射件 TDCA-STD-SCENE-ENCOUNTER-001-场景线·相遇专章（机读版·V1.0已生效）.yaml；sha256_16对位）'),
+    ('TDCA-TEMPLATE-AUTH-001-授权件模板（机读版V1.0-FROZEN）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-TEMPLATE-AUTH-001-授权件模板（英文人读版V1.0-FROZEN）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-PUB-CORPUS-046-IdentityTier-MACHINE-身份可信等级认定条例机读版（四档与判定次序与三态·V1.0·互见）.yaml', 'V1.0-FROZEN', 'doc-map-rules.yaml（state=生效；映射件 TDCA-PUB-CORPUS-046-IdentityTier-MACHINE-身份可信等级认定条例机读版（四档与判定次序与三态·V1.0·互见）.yaml；sha256_16对位）'),
+    ('TDCA-PUB-CORPUS-058-流程环节卡注册缔约（五问·七类失败·三句固定·第三张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-059-场景线相遇专章对外版单独件（V1.0已生效·十七条·供站上替换旧草案版）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-PUB-CORPUS-083-流程环节卡发现（五问·六类失败·第4张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-084-流程环节卡相遇（五问·六类失败·第5张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-085-流程环节卡握手（五问·七类失败·第6张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-086-流程环节卡签约（五问·七类失败·第7张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-087-流程环节卡交付（五问·七类失败·第8张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-088-流程环节卡验收（五问·七类失败·第9张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-090-卷四治理卷对外版（谁定规则与怎么改与怎么监督与争议边界·首件）.md', 'EXTERNAL-CANDIDATE', 'doc-map-rules.yaml（state=对外候选；映射件 TDCA-PUB-CORPUS-090-卷四治理卷对外版（谁定规则与怎么改与怎么监督与争议边界·首件）.md；净名全等对位）'),
+    ('TDCA-PUB-CORPUS-091-卷五同构卷对外版（制度与技术同构与本体同构与场景嵌套·移植四步·边界四条）.md', 'EXTERNAL-CANDIDATE', 'doc-map-rules.yaml（state=对外候选；映射件 TDCA-PUB-CORPUS-091-卷五同构卷对外版（制度与技术同构与本体同构与场景嵌套·移植四步·边界四条）.md；净名全等对位）'),
+    ('TDCA-PUB-CORPUS-092-卷六助手与入口对外版（三类入口与助手四步接入与代签红线）.md', 'EXTERNAL-CANDIDATE', 'doc-map-rules.yaml（state=对外候选；映射件 TDCA-PUB-CORPUS-092-卷六助手与入口对外版（三类入口与助手四步接入与代签红线）.md；净名全等对位）'),
+    ('TDCA-PUB-CORPUS-093-流程环节卡履约（五问·七类失败·第14张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-094-流程环节卡结算分配（五问·七类失败·第15张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-095-流程环节卡信用及遗产管理（五问·七类失败·第16张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-096-流程环节卡争议裁决（五问·七类失败·第17张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-097-流程环节卡谈判（五问·七类失败·第10张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-098-流程环节卡试错（五问·七类失败·第11张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-099-流程环节卡验证（五问·七类失败·第12张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-100-流程环节卡履约准备（五问·七类失败·第13张卡）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-101-流程环节卡授权配置（五问·七类失败·第1张卡补五问版）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-102-流程环节卡结算计税（五问·七类失败·第2张卡补五问版）.md', 'GUIDANCE', '件名按名判定（件名含「流程环节卡」（按名短路①））'),
+    ('TDCA-PUB-CORPUS-103-授权件模板对外版（中文人读·V1.0-FROZEN按签批更正版本面貌·八字段与四要件）.md', 'V1.0-FROZEN', 'doc-map-rules.yaml（state=生效；映射件 TDCA-PUB-CORPUS-103-授权件模板对外版（中文人读·V1.0-FROZEN按签批更正版本面貌·八字段与四要件）.md；sha256_16对位）'),
+    ('TDCA-PUB-CORPUS-104-人机协作工作条例（V1.0已生效）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-REG-NODE-ACCESS-001-COMPILED（对外公开版·V1.0）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-REG-NODE-ACCESS-001（对外公开版·V1.0）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('闭环结算条例.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('闭环结算管理办法.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('闭环结算操作规范.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('闭环结算流程.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('闭环结算模板集.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('闭环结算材料清单.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-STD-CCHK-001-合规检查规范（对外净面版·V1.0-FROZEN）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('智能体定义条例对外版追加件（V1.1-ADD十三项·已生效）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('智能体定义条例英文追加人读版（V1.1-ADD十三项·逐条对应中文）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('安全问题清单规范（V2.0·已生效）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('安全问题清单规范（机读版·V2.0·已生效）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('安全技术实现方案（V2.0·已生效）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('安全技术实现方案（机读版·V2.0·已生效）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('正空间执行纪律与管理办法（V2.0·已生效）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('正空间执行纪律与管理办法（机读版·V2.0·已生效）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('执行对象组织定义与分类规范（V2.0·已生效）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('执行对象组织定义与分类规范（机读版·V2.0·已生效）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('正空间准入方案（V1.0·已生效）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('正空间准入方案（机读版·V1.0·已生效）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('合规规则包规则索引（compliance-core·v0.3.0）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    ('TDCA-TEMPLATE-AUTH-001-授权件模板（中文人读版V1.0-FROZEN·四要件与固定格式八字段）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+)
+
 # ---------------------------------------------------------------------
 # SINGSRC-001 import 即验（fail-closed，异即 import 败＝构建失败，⛔仅日志告警）：
 # ① 源内件名零重复 ② sha256_16 形态（16 位大写十六进制）
@@ -229,3 +343,19 @@ for _fname, _sha in REG_DOCS:
     if not _re.fullmatch(r"[0-9A-F]{16}", _sha):
         raise RuntimeError(f"SINGSRC-001: 固化 sha256_16 形态不合 {_fname!r}（fail-closed）")
 del _seen, _fname, _sha
+
+# STATUSFIELDS-001 import 即验（fail-closed）：
+# ① 表内件名集合＝REGULATION_DOCS 件名集合（不差件、不多件）
+# ② 生效态限七档枚举（V1.0-FROZEN／GUIDANCE／EXTERNAL-CANDIDATE／DRAFT／NON-INSTITUTION／
+#    SIGNOFF-BASIS／UNMARKED）
+_STATUS_ENUM = {"V1.0-FROZEN", "GUIDANCE", "EXTERNAL-CANDIDATE", "DRAFT",
+                "NON-INSTITUTION", "SIGNOFF-BASIS", "UNMARKED"}
+_st_names = [s[0] for s in REG_DOC_STATUS]
+if len(set(_st_names)) != len(_st_names):
+    raise RuntimeError("STATUSFIELDS-001: 状态表件名重复（fail-closed）")
+if set(_st_names) != {f for f, _ in REGULATION_DOCS}:
+    raise RuntimeError("STATUSFIELDS-001: 状态表件名集合与 REGULATION_DOCS 不一致（fail-closed）")
+for _f, _st, _src in REG_DOC_STATUS:
+    if _st not in _STATUS_ENUM:
+        raise RuntimeError(f"STATUSFIELDS-001: 生效态越枚举 {_f!r} -> {_st!r}（fail-closed）")
+del _st_names, _f, _st, _src, _STATUS_ENUM

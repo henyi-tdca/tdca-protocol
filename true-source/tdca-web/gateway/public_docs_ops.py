@@ -34,6 +34,7 @@ from reg_docs_manifest import REG_DOCS as _REG_DOCS_SRC  # SINGSRC-001 唯一源
 # notice 族取 class:notice（5），唯一源内派生（⛔ 端点层各自再算）。
 from reg_docs_manifest import REGULATION_DOCS as _REGULATION_DOCS_SRC
 from reg_docs_manifest import NOTICE_DOCS as _NOTICE_DOCS_SRC
+from reg_docs_manifest import REG_DOC_STATUS as _REG_DOC_STATUS_SRC  # STATUSFIELDS-001 生效态唯一源
 from api_v1 import _consumer_face_m1  # noqa: E402
 
 router = APIRouter(prefix="/api/public", tags=["public-docs"])
@@ -1352,7 +1353,7 @@ def _version_of(filename: str, text: str) -> str | None:
 
 def _entry(filename: str, raw: bytes, sha: str, family: str) -> dict:
     text = raw.decode("utf-8", "replace")
-    return {
+    entry = {
         "family": family,
         "slug": _display_slug(filename),  # TAILCLEAN-001 项1：对外 slug 去 .md/.yaml
         "filename": filename,
@@ -1362,6 +1363,17 @@ def _entry(filename: str, raw: bytes, sha: str, family: str) -> dict:
         "sha256": sha,
         "sha256_16": sha.upper()[:16],
     }
+    # STATUSFIELDS-001（L1SI265）：regulation 族每件追加生效态两键（只加不改——
+    # 既有键名/键序一字不动），取值出自唯一源 REG_DOC_STATUS（⛔ 端点层自写）。
+    if family == "regulation":
+        _st, _src = _REG_STATUS_BY_FNAME[filename]
+        entry["effective_status"] = _st
+        entry["effective_source"] = _src
+    return entry
+
+
+# STATUSFIELDS-001：regulation 族 件名→(生效态, 依据) 查表（源内派生，import 即验）
+_REG_STATUS_BY_FNAME = {f: (s, src) for f, s, src in _REG_DOC_STATUS_SRC}
 
 
 def _list_docs(family: str = _FAMILY) -> JSONResponse:
