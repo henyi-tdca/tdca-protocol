@@ -26,6 +26,9 @@ from toolshelf_ops import (  # noqa: E402
     _EFFECTIVE_NOTE, _TEMPLATE_DIR, _TEMPLATE_FILES,
     _effective_from_note, _version_from_machine,
 )
+# STATUSFIELDS-001（L1SI265）：index 覆盖面扩全量之生效态出自唯一源
+# REG_DOC_STATUS（⛔ 端点层自写）；无据件（UNMARKED）⛔ 补登、只报缺。
+from reg_docs_manifest import REG_DOC_STATUS as _REG_DOC_STATUS  # noqa: E402
 
 router = APIRouter(prefix="/api/v1/regulations", tags=["regulations"])
 
@@ -126,12 +129,27 @@ def regulations_index(request: Request):
             f"{len(_REGULATIONS) - n_present} 件；未入册件依赖端点一律 503 "
             f"fail-closed（不冒充在册），以创始人转交之权威件为准；"
             f"simulated 系名目索引面声明性标注（⛔ 模拟数据行聚合）")
+    # STATUSFIELDS-001（L1SI265）：生效态覆盖面 3 件→全量（regulation 族 101 件）。
+    # 只加不改：上方 regulations 名目三件与 note 一字不动；本节新键附于响应。
+    # 逐件须有在册依据：UNMARKED（真无据）⛔ 补登、只报缺（missing_basis 列名）。
+    _full = [{"filename": f, "effective_status": st, "effective_source": src}
+             for f, st, src in _REG_DOC_STATUS]
+    _documented = [e for e in _full if e["effective_status"] != "UNMARKED"]
+    _missing = [e["filename"] for e in _full if e["effective_status"] == "UNMARKED"]
     return _nca_watermark({
         "simulated": True,
         "index_dir": "docs/regulations/",
         "principle": "以在册规范为唯一权威源——只列名目与索引入口；"
                      "⛔ 不复制正文、⛔ 不另存副本、⛔ 不重写条文",
         "regulations": entries,
+        "effective_coverage": {
+            "total": len(_full),
+            "documented": len(_documented),
+            "missing": len(_missing),
+            "documents": _documented,
+            "missing_basis": _missing,
+            "source": "reg_docs_manifest.REG_DOC_STATUS（STATUSFIELDS-001 唯一源）",
+        },
         "note": note})
 
 
