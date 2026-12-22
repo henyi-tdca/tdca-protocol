@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import Markdown from 'react-markdown'
 import { siteGet, FAMILIES } from '../lib/siteApi'
+import { loadTermLinks, loadTiaowenEntries, tiaowenAnchorId, type TermLinkRow, type TiaowenEntry } from '../lib/search-index'
 
 function useLoaded<T>(fn: () => Promise<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null)
@@ -91,6 +92,7 @@ export default function DocsHome() {
 
 export function DocDetail() {
   const { family, slug } = useParams()
+  const location = useLocation()
   const fam = FAMILIES.find((f) => f.key === family)
   const { data, error } = useLoaded(
     () => siteGet<{
@@ -98,6 +100,25 @@ export function DocDetail() {
     }>(`/docs/${family}/${slug}`),
     [family, slug],
   )
+  const [twAll, setTwAll] = useState<TiaowenEntry[] | null>(null)
+  const [links, setLinks] = useState<TermLinkRow[] | null>(null)
+  useEffect(() => {
+    if (family !== 'regulation') return
+    let alive = true
+    loadTiaowenEntries().then((d) => { if (alive) setTwAll(d) })
+    loadTermLinks().then((d) => { if (alive) setLinks(d) })
+    return () => { alive = false }
+  }, [family])
+  const myTw = (twAll ?? []).filter((x) => x.slug === slug)
+  useEffect(() => {
+    if (!location.hash || !data) return
+    const id = decodeURIComponent(location.hash.slice(1))
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(id)
+      if (el) el.scrollIntoView()
+    }, 50)
+    return () => window.clearTimeout(timer)
+  }, [location.hash, data, twAll])
   if (error) return <div className="py-24 text-center text-destructive">加载失败：{error}</div>
   if (!data) return <div className="py-24 text-center text-muted-foreground">加载中…</div>
   return (
@@ -107,6 +128,41 @@ export function DocDetail() {
         <Link to={`/docs/${family}`} className="hover:underline">{fam?.label ?? family}</Link>
         {' '}› {data.display_name}
       </nav>
+      {family === 'regulation' && myTw.length > 0 && (
+        <section data-testid="tiaowen-anchors-panel" className="mt-6 rounded-lg border p-4">
+          <h2 className="text-base font-semibold">条文级定位与术语互链（共 {myTw.length} 条段）</h2>
+          <p className="mt-1 text-xs text-muted-foreground">命中仅为字面匹配·未判义；点条号跳页内锚点，点术语进术语页看该词引用清单。</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {myTw.map((x) => (
+              <a key={x.anchor} href={`#${tiaowenAnchorId(x)}`} className="rounded border px-1.5 py-px text-[11px] text-muted-foreground hover:bg-muted">
+                {x.article_no === '未切分' ? '整件' : `第 ${x.article_no} 条`}
+              </a>
+            ))}
+          </div>
+          <div className="mt-4 space-y-3">
+            {myTw.map((x) => {
+              const aid = tiaowenAnchorId(x)
+              const ts = (links ?? []).filter((r) => r.slug === x.slug && r.article === aid)
+              return (
+                <section key={x.anchor} id={aid} data-testid="tiaowen-anchor" className="rounded border bg-muted/30 p-3">
+                  <h3 className="text-sm font-semibold">
+                    {x.article_no === '未切分' ? `整件（未切分） · ${x.article_title}` : `第 ${x.article_no} 条 · ${x.article_title}`}
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">{x.bytes} B · 锚点 {aid}</span>
+                  </h3>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    本条命中术语：{ts.length > 0 ? ts.map((r, i) => (
+                      <span key={`${r.term}-${i}`}>
+                        <Link to={`/terms?q=${encodeURIComponent(r.term)}`} className="text-primary hover:underline">{r.term}（{r.hits} 次）</Link>{i < ts.length - 1 ? '、' : ''}
+                      </span>
+                    )) : '无字面命中术语'}
+                    <span className="ml-1">（字面命中·未判义）</span>
+                  </div>
+                </section>
+              )
+            })}
+          </div>
+        </section>
+      )}
       <article className="prose prose-neutral mt-4 max-w-none dark:prose-invert">
         <Markdown>{data.content}</Markdown>
       </article>

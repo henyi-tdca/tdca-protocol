@@ -19,7 +19,11 @@ import {
   splitForHighlight,
   NATURE_BADGE,
   NATURE_LABEL,
+  loadTiaowenEntries,
+  searchTiaowen,
+  tiaowenHref,
   type SearchIndexDoc,
+  type TiaowenEntry,
 } from '@/lib/search-index'
 
 const TAG = 'inline-block rounded border bg-muted px-1.5 py-px text-[11px] text-muted-foreground'
@@ -48,6 +52,7 @@ export function SearchPage() {
   const [input, setInput] = useState(q)
   const [doc, setDoc] = useState<SearchIndexDoc | null>(null)
   const [indexStatus, setIndexStatus] = useState<'loading' | 'ok' | 'fail'>('loading')
+  const [tw, setTw] = useState<TiaowenEntry[] | null>(null)
 
   useEffect(() => {
     setInput(q)
@@ -60,6 +65,10 @@ export function SearchPage() {
       setDoc(d)
       setIndexStatus(d ? 'ok' : 'fail')
     })
+    loadTiaowenEntries().then((d) => {
+      if (cancelled) return
+      setTw(d)
+    })
     return () => {
       cancelled = true
     }
@@ -69,12 +78,15 @@ export function SearchPage() {
 
   // G2-INGEST-001（L1SI213）：族筛选补两族（帮助／操作指引）。仅对 searchEntries 已排序结果
   // 做展示层过滤，⛔ 不触检索算法与排序逻辑（S-3）；选项与统计行同八族口径。
-  const FAMILY_OPTIONS = ['帮助', '操作指引', '制度', '白皮书', '论文', '素材', '术语', '栏目'] as const
+  const FAMILY_OPTIONS = ['帮助', '操作指引', '制度', '白皮书', '论文', '素材', '术语', '栏目', '条文'] as const
   const [familyFilter, setFamilyFilter] = useState<string>('全部')
   const filtered = useMemo(
-    () => (familyFilter === '全部' ? results : results.filter((r) => r.entry.family === familyFilter)),
+    () => (familyFilter === '全部' || familyFilter === '条文' ? (familyFilter === '条文' ? [] : results) : results.filter((r) => r.entry.family === familyFilter)),
     [results, familyFilter],
   )
+  const twResults = useMemo(() => (tw && q && (familyFilter === '全部' || familyFilter === '条文') ? searchTiaowen(tw, q) : []), [tw, q, familyFilter])
+  const legacySum = Object.entries(doc?.counts ?? {}).reduce((acc, [k, v]) => (k === '条文' ? acc : acc + v), 0)
+  const hasAnyResult = filtered.length > 0 || twResults.length > 0
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -122,11 +134,11 @@ export function SearchPage() {
             {doc?.counts['制度']} · 白皮书 {doc?.counts['白皮书']} · 论文 {doc?.counts['论文']} · 素材{' '}
             {doc?.counts['素材']} · 术语 {doc?.counts['术语']} · 栏目 {doc?.counts['栏目']}
             （分族和＝
-            {Object.values(doc?.counts ?? {}).reduce((a, b) => a + b, 0)}）。输入关键词开始检索。
+            {legacySum}）；另列：条文 {doc?.counts['条文'] ?? 0}（不并计）。输入关键词开始检索。
           </p>
         )}
 
-        {indexStatus === 'ok' && q && results.length > 0 && (
+        {indexStatus === 'ok' && q && hasAnyResult && (
           <section data-testid="search-results" aria-label="检索结果">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-xs text-muted-foreground">族筛选：</span>
@@ -175,7 +187,30 @@ export function SearchPage() {
           </section>
         )}
 
-        {indexStatus === 'ok' && q && results.length === 0 && (
+        {indexStatus === 'ok' && q && twResults.length > 0 && (
+          <section data-testid="tiaowen-results" aria-label="条文检索结果" className="mt-3">
+            <p className="mb-1 text-xs text-muted-foreground">
+              条文（第 14 段）：命中 {twResults.length} 条（条号级定位；单列不并入上方旧段计数）
+            </p>
+            {twResults.map((x) => (
+              <div key={x.anchor} data-testid="tiaowen-result" className="border-b border-dashed py-2.5 last:border-b-0">
+                <div className="text-sm font-semibold text-card-foreground">
+                  <Link to={tiaowenHref(x)} className="hover:underline">
+                    {x.article_no === '未切分' ? `${x.doc_title}（整件）` : `${x.doc_title} · 第 ${x.article_no} 条`}
+                  </Link>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span className={TAG}>条文</span>
+                  <span className={TAG}>{x.article_title}</span>
+                  <span className={TAG}>{x.bytes} B</span>
+                  <span className={TAG}>锚点 {x.anchor.split('#')[1]}</span>
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {indexStatus === 'ok' && q && !hasAnyResult && (
           <div data-testid="search-empty" className="py-6 text-center">
             <p className="text-sm text-muted-foreground">没找到「{q}」相关结果——换个说法，或按族浏览。</p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
