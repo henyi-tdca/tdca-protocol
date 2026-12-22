@@ -62,7 +62,8 @@ async function loadFromManifest(doc: SearchIndexDoc & { segments?: { family: str
   const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
   try {
     const parts = await Promise.all(
-      segs.map((s) =>
+      // TERMLINK-ONLINE-001：第 14 段「条文」单独加载单独渲染，⛔ 并入旧 entries
+      segs.filter((s) => s.family !== '条文').map((s) =>
         fetch(`${base}${s.file}`)
           .then((r) => (r.ok ? (r.json() as Promise<{ entries?: SearchIndexEntry[] }>) : null))
           .then((d) => (d && Array.isArray(d.entries) ? d.entries : null)),
@@ -98,6 +99,94 @@ export function loadSearchIndex(): Promise<SearchIndexDoc | null> {
 /** 测试用：清缓存 */
 export function __resetSearchIndexCacheForTest(): void {
   cache = null
+}
+
+// ---------------- TERMLINK-ONLINE-001：第 14 段「条文」与术语—条文互链（静态、不开端点） ----------------
+
+/** 第 14 段六字段（键集恰六项；⛔ 增 summary/keywords/body/url/title） */
+export interface TiaowenEntry {
+  slug: string
+  doc_title: string
+  article_no: number | string
+  article_title: string
+  bytes: number
+  anchor: string
+}
+
+/** 链接表行（恰五字段） */
+export interface TermLinkRow {
+  term: string
+  slug: string
+  article: string
+  hits: number
+  mark: string
+}
+
+export function tiaowenDocPath(slug: string): string {
+  return `/docs/regulation/${slug}`
+}
+
+export function tiaowenAnchorId(entry: Pick<TiaowenEntry, 'article_no'>): string {
+  return entry.article_no === '未切分' ? 'whole' : `art-${entry.article_no}`
+}
+
+export function tiaowenHref(entry: Pick<TiaowenEntry, 'slug' | 'article_no'>): string {
+  return `${tiaowenDocPath(entry.slug)}#${tiaowenAnchorId(entry)}`
+}
+
+let twCache: Promise<TiaowenEntry[] | null> | null = null
+
+/** 单独加载第 14 段（不走旧 entries 合并）；失败回 null，不影响旧检索 */
+export function loadTiaowenEntries(): Promise<TiaowenEntry[] | null> {
+  if (!twCache) {
+    const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
+    twCache = typeof fetch === 'function'
+      ? fetch(`${base}search-index.seg.articles.json`)
+          .then((r) => (r.ok ? (r.json() as Promise<{ entries?: TiaowenEntry[] }>) : null))
+          .then((d) => (d && Array.isArray(d.entries) ? d.entries : null))
+          .catch(() => null)
+      : Promise.resolve(null)
+  }
+  return twCache
+}
+
+/** 条文段检索（只对 doc_title / article_title 字面 AND 匹配；旧 13 段排序不动） */
+export function searchTiaowen(entries: TiaowenEntry[], query: string, limit = 50): TiaowenEntry[] {
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (terms.length === 0) return []
+  const out: TiaowenEntry[] = []
+  for (const e of entries) {
+    const hay = `${e.doc_title} ${e.article_title}`.toLowerCase()
+    if (terms.every((k) => hay.includes(k))) out.push(e)
+  }
+  out.sort((a, b) => {
+    const c = a.doc_title.localeCompare(b.doc_title, 'zh')
+    if (c !== 0) return c
+    const na = typeof a.article_no === 'number' ? a.article_no : Number.MAX_SAFE_INTEGER
+    const nb = typeof b.article_no === 'number' ? b.article_no : Number.MAX_SAFE_INTEGER
+    return na - nb
+  })
+  return out.slice(0, limit)
+}
+
+let tlCache: Promise<TermLinkRow[] | null> | null = null
+
+/** 静态链接表 termlink-links.json（一源两载体共同来源） */
+export function loadTermLinks(): Promise<TermLinkRow[] | null> {
+  if (!tlCache) {
+    const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
+    tlCache = typeof fetch === 'function'
+      ? fetch(`${base}termlink-links.json`)
+          .then((r) => (r.ok ? (r.json() as Promise<{ rows?: TermLinkRow[] } | TermLinkRow[]>) : null))
+          .then((d) => {
+            if (!d) return null
+            if (Array.isArray(d)) return d
+            return Array.isArray(d.rows) ? d.rows : null
+          })
+          .catch(() => null)
+      : Promise.resolve(null)
+  }
+  return tlCache
 }
 
 export interface RankedEntry {
