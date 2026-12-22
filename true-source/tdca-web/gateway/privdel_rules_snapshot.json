@@ -1,0 +1,233 @@
+{
+  "meta": {
+    "pack": "compliance-core",
+    "version": "0.3.0",
+    "status": "frozen-effective",
+    "digest": "sha256:65ee1f466ea23d1e49de437db72f3db9b56b0e6386e5e6d712cde34b9ea5fbf5",
+    "rule_count": 14
+  },
+  "rules": [
+    {
+      "id": "CCHK-CON-001",
+      "title": "电子签名须符合可靠电子签名要件（sig.type／证书链／时间戳三要件）",
+      "predicate": {
+        "all": [
+          {
+            "field": "sig_type",
+            "op": "==",
+            "value": "可靠"
+          },
+          {
+            "field": "cert_chain_valid",
+            "op": "==",
+            "value": true
+          },
+          {
+            "present": "timestamp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-002",
+      "title": "仲裁条款须符合新仲裁法第 27—28 条要件（意思表示／仲裁事项／仲裁机构）",
+      "predicate": {
+        "all": [
+          {
+            "field": "signed_at",
+            "op": ">=",
+            "value": "2026-03-01"
+          },
+          {
+            "field": "intent_express",
+            "op": "==",
+            "value": true
+          },
+          {
+            "present": "matters"
+          },
+          {
+            "present": "commission"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-003",
+      "title": "B2B 付款账期不得超过 60 日",
+      "predicate": {
+        "all": [
+          {
+            "field": "payment_terms_days",
+            "op": "<=",
+            "value": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-004",
+      "title": "计费口径须卡时/核时双计量＋Token 明示＋单价非空",
+      "predicate": {
+        "all": [
+          {
+            "field": "billing_units",
+            "op": "contains",
+            "value": "卡时"
+          },
+          {
+            "field": "billing_units",
+            "op": "contains",
+            "value": "核时"
+          },
+          {
+            "field": "token_disclosed",
+            "op": "==",
+            "value": true
+          },
+          {
+            "present": "unit_price"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-005",
+      "title": "格式条款须显著提示＋单独同意（形式面；实质效力归 human）",
+      "predicate": {
+        "all": [
+          {
+            "field": "highlighted",
+            "op": "==",
+            "value": true
+          },
+          {
+            "field": "separate_consent",
+            "op": "==",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-006",
+      "title": "智能体创世声明六要素齐备且要素闭合（含负空间款）",
+      "predicate": {
+        "all": [
+          {
+            "present": "设备"
+          },
+          {
+            "present": "算力"
+          },
+          {
+            "present": "协议"
+          },
+          {
+            "present": "角色"
+          },
+          {
+            "present": "知识"
+          },
+          {
+            "present": "权限时效"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-007",
+      "title": "准据法与争议解决地须明列（形式明确性）",
+      "predicate": {
+        "all": [
+          {
+            "present": "governing_law"
+          },
+          {
+            "present": "forum"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-008",
+      "title": "版权/数据资产须挂登记凭证（通过附免责句）",
+      "predicate": {
+        "all": [
+          {
+            "present": "registration_ref"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-009",
+      "title": "退出数据处置＋撤销程序两条款须俱在",
+      "predicate": {
+        "all": [
+          {
+            "present": "exit_data_disposal"
+          },
+          {
+            "present": "exit_revocation_procedure"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-CON-010",
+      "title": "AI 生成内容责任分配条款与训练数据来源记录须俱在",
+      "predicate": {
+        "all": [
+          {
+            "present": "responsibility_allocation"
+          },
+          {
+            "field": "training_data_available",
+            "op": "==",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "CCHK-SELF-001",
+      "title": "引用法条版本须与在册版本快照一致（cited.version==registry.current）",
+      "predicate": {
+        "same": [
+          "cited_version",
+          "registry_current"
+        ]
+      }
+    },
+    {
+      "id": "CCHK-SELF-002",
+      "title": "制度件不得将已废止法名援引为现行依据",
+      "predicate": {
+        "not_citing_as_current": [
+          "合同法",
+          "担保法",
+          "物权法",
+          "侵权责任法"
+        ]
+      }
+    },
+    {
+      "id": "CCHK-SELF-003",
+      "title": "跨文档同一事实多取值并存须报 yellow（逐键列示）",
+      "predicate": {
+        "cross_doc_consistent": [
+          "doc_a_text",
+          "doc_b_text"
+        ]
+      }
+    },
+    {
+      "id": "CCHK-SELF-004",
+      "title": "规则包内不得含 verification_level=unverified 之规则",
+      "predicate": {
+        "no_level": "unverified"
+      }
+    }
+  ]
+}
