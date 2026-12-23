@@ -130,6 +130,7 @@ const resolveDiskName = (famKey, entry) =>
 // ＋本树新增面实读。脚本断言：App.tsx 每条静态路由必须在本表有题名，否则 throw（防漏维护）。
 // 动作页（/auth /register）与检索页自身（/search）不入栏目索引（照旧版口径）。
 const COLUMN_TITLES = {
+  '/delegation': '智能体代办 · 条件判读入口',
   '/': '首页 · 三体可视化中心',
   // MERGEALL-001 D组（L1SI238）：闭环结算专栏面入栏目索引（题名净名照栏名）
   '/closed-loop-settlement': '闭环结算',
@@ -687,8 +688,8 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
 }
 // CCHKAPP-OUT-001（2026-12-21）：栏目页 /cchk 合规检查公开查询入索引，栏目 70→71、total 1316→1317（+1），其余段不变。
 // AUTHTMPL-PUB-001（L1SI264，2026-12-22）：授权件模板中文人读版入制度族（100→101）后随行校准：total 1317→1318（+1），其余段不变。
-if (entries.length !== 1318) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1318（fail-closed）`)
+if (entries.length !== 1319) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1319（fail-closed）`)
   process.exit(1)
 }
 
