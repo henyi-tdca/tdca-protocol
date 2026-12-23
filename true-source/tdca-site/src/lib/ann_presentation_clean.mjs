@@ -6,6 +6,7 @@
 // （fail-soft：存储若已异，呈现不得自创内容——停手语义由回报侧登记，不在渲染层臆造）。
 const ANN_PRESENTATION_CLEAN = Object.freeze({
   'AN-73badc5c05': ['存证编号形如 NCA-… 的序列', '存证编号之序列'],
+  'AN-8536570ad9': ['版本以件内 records_digest_sha256 指纹为准。', '版本以件内 records_digest_sha256 指纹为准。本页为导出时点之快照，时点见 meta.generated_at。'],
 })
 
 export function annPresentationCleanBody(announcementId, body) {
