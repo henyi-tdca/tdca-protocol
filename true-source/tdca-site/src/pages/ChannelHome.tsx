@@ -27,6 +27,7 @@ const CHANNELS: Record<
       { to: '/studio', label: 'Agent Studio' },
       { to: '/workbuddy', label: 'WorkBuddy' },
       { to: '/agent-shelf', label: '智能体区' },
+      { to: '/delegation', label: '智能体代办' },
     ],
     rings: ['握手', '履约准备', '履约', '信用及遗产管理'],
   },

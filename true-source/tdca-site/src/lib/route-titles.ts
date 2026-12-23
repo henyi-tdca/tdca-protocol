@@ -13,4 +13,5 @@ export const DOCS_ROUTE_TITLES: Record<string, string> = {
   // 沿 /authorization/panel 先例），直载态 title 停首页壳值；此处补客户端导航 title，值照 PageShell 实读。
   '/use/upload': '交素材（上传一件）',
   '/use/agent': '代办登记（机器人只跑腿）',
+  '/delegation': '智能体代办 · 条件判读入口',
 }
