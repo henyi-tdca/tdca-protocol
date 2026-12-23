@@ -176,7 +176,7 @@ export function SearchPage() {
                   <span className={TAG}>{r.entry.family}</span>
                   <span className={TAG}>{r.entry.version || '在册'}</span>
                   <span className={`inline-block rounded px-1.5 py-px text-[11px] ${NATURE_BADGE[r.entry.nature] ?? 'bg-gray-400 text-white'}`}>
-                    {NATURE_LABEL[r.entry.nature] ?? r.entry.nature}
+                    {NATURE_LABEL[r.entry.nature] ? `${NATURE_LABEL[r.entry.nature]}(${r.entry.nature})` : r.entry.nature}
                   </span>
                 </div>
                 <p className="mt-1 truncate text-xs text-muted-foreground">
