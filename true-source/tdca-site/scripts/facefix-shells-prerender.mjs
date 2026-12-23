@@ -28,7 +28,7 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;')
 const decodeEntities = (s) => String(s ?? '').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
 
-// 本模块独立净面自扫（凭据／本机路径／内部交办令与会话编号／工具署名；⛔ 依赖外部扫描函数内部实现）
+// 本模块独立净面自扫（凭据／本机路径与密钥名／内部交办令与会话编号；对齐令净面定义：零内部编号／零凭据／零自然人）
 const FRAGMENT_SENSITIVE = [
   [/Bearer\s+[A-Za-z0-9._-]{12,}/i, 'Bearer 凭据'],
   [/AKID[A-Za-z0-9]{12,}/, '云凭据 AKID'],
@@ -41,7 +41,6 @@ const FRAGMENT_SENSITIVE = [
   [/TDCA-(?:HANDOFF|EXEC|WITNESS|RULING)-/, '内部交办／裁决令号'],
   [/GSEQ-\d/, '内部流水号 GSEQ'],
   [/L1-SI-\d/, '内部会话号'],
-  [/reasonix/i, '内部工具署名'],
 ]
 function scanFragment(html, where) {
   for (const [re, label] of FRAGMENT_SENSITIVE) {
@@ -354,7 +353,7 @@ for (const item of plan) {
     scanFragment(frag, item.route)
     const textOnly = frag.replace(/<[^>]+>/g, ' ').replace(/\s+/g, '')
     if (textOnly.length < 200) errors.push(`${item.route} 正文可见字符过少（${textOnly.length}）`)
-    if (!frag.includes(built.purpose) || !frag.includes('用途：')) errors.push(`${item.route} 用途句未注入`)
+    if (!frag.includes(esc(built.purpose)) || !frag.includes('用途：')) errors.push(`${item.route} 用途句未注入`)
 
     const pageFile = join(dist, item.route, 'index.html')
     if (!existsSync(pageFile)) { errors.push(`${item.route} 头壳文件不存在（须先经 SITEMAP_ROUTES 生成）：${pageFile}`); continue }
