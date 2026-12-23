@@ -451,14 +451,14 @@ function renderNegspace(data, snapshot) {
 function renderFormal(data, snapshot) {
   const e = esc
   let h = `<div id="prerender-page" data-page="formal">\n<article>\n<h1>形式化与实验线结论入站（P3）</h1>\n<p>${e(purposeLineOf('formal'))}</p>\n`
-  h += `<p>数据性质三标（随文显式标注）：${Object.values(NATURE_LABEL).map((v) => e(v)).join('／')}。</p>\n`
+  h += `<p>数据性质三标（随文显式标注，中文标签并标接口原值）：${Object.entries(NATURE_LABEL).map(([k, v]) => e(`${v}(${k})`)).join('／')}。</p>\n`
   h += `<h2>入站结论清单（匿名面 · 共 ${data.count} 条）</h2>\n`
   if (data.conclusions.length === 0) h += `<p>现无入站结论（如实标注，⛔ 以外观充已建成）。</p>\n`
   else {
     h += `<ul>\n`
     for (const c of data.conclusions) {
-      const label = NATURE_LABEL[c.data_nature] ?? c.data_nature
-      h += `<li>[${e(label)}] ${e(c.claim_text)}${c.scope_summary ? `（适用范围：${e(c.scope_summary)}）` : ''}</li>\n`
+      const shownNature = NATURE_LABEL[c.data_nature] ? `${NATURE_LABEL[c.data_nature]}(${c.data_nature})` : c.data_nature
+      h += `<li>[${e(shownNature)}] ${e(c.claim_text)}${c.scope_summary ? `（适用范围：${e(c.scope_summary)}）` : ''}</li>\n`
     }
     h += `</ul>\n`
   }

@@ -22,6 +22,9 @@ const NATURE_LABEL: Record<string, string> = {
   assessed: '评估判断',
 }
 
+/** 数据性质并标原值：中文标签(接口原值)，未知原值照原值（不改接口枚举） */
+const natureTag = (n: string) => (NATURE_LABEL[n] ? `${NATURE_LABEL[n]}(${n})` : n)
+
 export function FormalPage() {
   const [claim, setClaim] = useState('')
   const [nature, setNature] = useState('formal-proved')
@@ -71,9 +74,9 @@ export function FormalPage() {
             placeholder="纯文字结论（禁公式符号、数值引用、内部编号）"
             value={claim} onChange={(e) => setClaim(e.target.value)} />
           <select value={nature} onChange={(e) => setNature(e.target.value)} aria-label="数据性质">
-            <option value="formal-proved">形式化已证</option>
-            <option value="simulated">有限模型模拟</option>
-            <option value="assessed">评估判断</option>
+            <option value="formal-proved">{natureTag('formal-proved')}</option>
+            <option value="simulated">{natureTag('simulated')}</option>
+            <option value="assessed">{natureTag('assessed')}</option>
           </select>
           <input placeholder="适用边界（条件形态必填）" value={scope}
             onChange={(e) => setScope(e.target.value)} />
@@ -86,7 +89,7 @@ export function FormalPage() {
         <ul>
           {rows.map((c) => (
             <li key={c.conclusion_id}>
-              [{NATURE_LABEL[c.data_nature] ?? c.data_nature}] {c.claim_text}
+              [{natureTag(c.data_nature)}] {c.claim_text}
               {c.scope_note ? `（边界：${c.scope_note}）` : ''}
             </li>
           ))}
