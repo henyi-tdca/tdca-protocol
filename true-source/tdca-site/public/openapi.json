@@ -380,6 +380,61 @@
           }
         }
       }
+    },
+    "/api/public/cchk/rules": {
+        "get": {
+            "summary": "公开合规规则清单（匿名只读）",
+            "description": "合规规则包公开规则列表与规则包元数据（含 rule_count、digest、rules 数组）；与合规检查公开查询页实时规则列表同源，单条规则地址见各条 rule_api。",
+            "responses": {
+                "200": {
+                    "description": "匿名只读"
+                }
+            }
+        }
+    },
+    "/api/v1/formal/conclusion/catalog": {
+        "get": {
+            "summary": "形式化公开结论目录（匿名只读）",
+            "description": "公开结论清单（count 与 conclusions 数组，单条含 claim_text、data_nature、scope_summary 公开字段）；与形式化公开预渲染页构建期数据源逐字同源，不含内部适用范围注记。",
+            "responses": {
+                "200": {
+                    "description": "匿名只读（带数据性质与水印信封）"
+                }
+            }
+        }
+    },
+    "/api/v1/acceptance/verdicts": {
+        "get": {
+            "summary": "验收结论公示清单（匿名只读）",
+            "description": "公开验收结论列表（count 与 verdicts 数组，单条含 subject_type、subject_ref、verdict、decided_at 等公开字段）；与验收公示预渲染页及实时公示列表同源。",
+            "responses": {
+                "200": {
+                    "description": "匿名只读（带数据性质与水印信封）"
+                }
+            }
+        }
+    },
+    "/api/v1/dual-channel": {
+        "get": {
+            "summary": "双通道等价对照清单（匿名只读）",
+            "description": "人与智能体双通道逐域对照裸 JSON 数组；与双通道等价对照页唯一数据源及预渲染构建源同源。",
+            "responses": {
+                "200": {
+                    "description": "匿名只读（JSON 数组）"
+                }
+            }
+        }
+    },
+    "/api/public/docs/regulation/%E4%B8%9A%E5%8A%A1%E7%AB%AF%E8%8A%82%E7%82%B9%E6%8E%A5%E5%85%A5%E4%B8%8E%E5%90%8C%E6%9E%84%E5%A5%91%E7%BA%A6%E6%9D%A1%E4%BE%8B%EF%BC%88%E6%9C%BA%E8%AF%BB%E7%89%88%C2%B7%E5%AF%B9%E5%A4%96%E5%85%AC%E5%BC%80%E7%89%88%C2%B7V1.0%EF%BC%89": {
+        "get": {
+            "summary": "节点接入条例机读正文（匿名只读）",
+            "description": "业务端节点接入与同构契约条例机读版公开版原文与元数据（含 content、version、sha256_16）；与节点网络公开预渲染页条例正文同源，页内所载机读源链接即本路径。",
+            "responses": {
+                "200": {
+                    "description": "匿名只读"
+                }
+            }
+        }
     }
   }
 }
