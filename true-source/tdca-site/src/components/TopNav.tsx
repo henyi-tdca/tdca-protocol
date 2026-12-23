@@ -58,6 +58,7 @@ const GROUPS: { name: string; items: { to: string; label: string }[] }[] = [
       { to: '/contribute', label: '我要贡献' },
       { to: '/use/upload', label: '交素材' },
       { to: '/start/three-questions', label: '三问向导' },
+      { to: '/delegation', label: '智能体代办' },
     ],
   },
   {
