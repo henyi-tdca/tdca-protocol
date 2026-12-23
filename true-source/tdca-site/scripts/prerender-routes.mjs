@@ -1018,3 +1018,9 @@ import {
   writeFileSync(cManifestFile, JSON.stringify(cManifestJson, null, 2))
   console.log(`合规检查公开页静态注入完成：/cchk ${cPage.length} B，规则 ${cRules.length} 条，源件 sha16 ${sha16}`)
 }
+
+// =============================================================================
+// FACEFIX-001 段①：人面壳预渲染独立块（不触碰 PAGESTATIC_PAGES 锁定表与 SITEMAP_ROUTES）
+// 11 页静态正文＋用途句；/workbuddy 因登录门与令牌数据触发 S-1 逐页列名停做（见回报）。
+// =============================================================================
+await import('./facefix-shells-prerender.mjs')
