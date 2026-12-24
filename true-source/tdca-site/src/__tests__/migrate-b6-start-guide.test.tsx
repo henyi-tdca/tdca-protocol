@@ -13,7 +13,8 @@ import { StartPageBody } from '@/pages/start/start'
 import { parseStartMap } from '@/pages/start/parse'
 import { NcaGuidePage } from '@/pages/NcaGuidePage'
 import { MAIN_CHAIN, MAIN_CHAIN_PAGES } from '@/pages/MainChainGuide'
-import { ROUTE_PATHS, PAGE_META } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
+import { ROUTE_PATHS } from '@/pages/PagesIndex'
 import startMapYaml from '@/pages/start/start-map.yaml?raw'
 
 /** WebCrypto 标准接口（零新依赖；与在册测试同式） */

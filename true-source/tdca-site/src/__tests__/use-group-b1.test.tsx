@@ -13,7 +13,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { UseUploadPage } from '@/pages/use/UseUploadPage'
 import { UseAgentPage } from '@/pages/use/UseAgentPage'
-import { PAGE_META, ROUTE_PATHS } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
+import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 function envelope(payload: unknown) {
   return { data: payload, nca_watermark: 'sha256:test', ts: '2026-11-10T00:00:00Z', data_nature: 'real' }

@@ -13,10 +13,12 @@ import { ChannelPortalPage } from '@/pages/ChannelPortal'
 import { ContributePage } from '@/pages/Contribute'
 import { PublicFacePage } from '@/pages/PublicFace'
 import { PrivateDomainPage } from '@/pages/PrivateDomain'
+import PAGE_META from '@/pages/page-meta.json'
 import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 describe('MIGRATE-B3 路由注册：其余四面入册', () => {
   it('/channel、/contribute、/public-face、/private 入 ROUTE_PATHS', () => {
+    expect(PAGE_META).toHaveLength(40)
     for (const p of ['/channel', '/contribute', '/public-face', '/private']) {
       expect(ROUTE_PATHS).toContain(p)
     }

@@ -14,7 +14,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
-import { PAGE_META, ROUTE_PATHS } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
+import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 // 路由级实测走整 App（AuthProvider＋SiteLayout 俱在）；fetch/api 不外呼
 beforeEach(() => { localStorage.clear(); sessionStorage.clear() })

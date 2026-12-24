@@ -63,12 +63,9 @@ const SITEMAP_ROUTES = [
   '/cchk',
 ]
 
-// ── 二、PAGE_META 真源直读（src/pages/PagesIndex.tsx，单一事实源，⛔手抄）──
-const pmSrc = readFileSync(join(siteRoot, 'src/pages/PagesIndex.tsx'), 'utf-8')
-const meta = new Map()
-for (const m of pmSrc.matchAll(/\{ path: '([^']+)', title: '([^']+)'[\s\S]*?description: '([^']*)' \}/g)) {
-  meta.set(m[1], { title: m[2], description: m[3] })
-}
+// ── 二、PAGE_META 真源直读（src/pages/page-meta.json，单一事实源，⛔手抄）──
+const pageMeta = JSON.parse(readFileSync(join(siteRoot, 'src/pages/page-meta.json'), 'utf-8'))
+const meta = new Map(pageMeta.map((m) => [m.path, { title: m.title, description: m.description }]))
 
 // ── 三、补充表：sitemap 有而 PAGE_META 未登记的 16 面（公开面，标题照各页 PageShell 实读）──
 const SUPPLEMENT = {

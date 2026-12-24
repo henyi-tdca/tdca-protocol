@@ -14,6 +14,7 @@ import App from '../App'
 import { MeAppealPage } from '@/pages/MeAppealPage'
 import { MePage } from '@/pages/MeConsole'
 import { AuthProvider } from '@/lib/auth-context'
+import PAGE_META from '@/pages/page-meta.json'
 
 // jsdom 无 canvas：拓扑引擎打桩（批5/批6 先例）
 vi.mock('@/lib/TopologyEngine', () => ({
@@ -134,6 +135,8 @@ describe('MIGRATE 批7：站点地图 ≡ 真源清单（prerender-routes.mjs SI
     // PAGEGROUP3-001（2026-12-12）：/node-net 入图（组三静态化对象），68→69
     // UXWRITE-B4KICK-005（L1SI253，2026-12-14）：/academy/drill 教学演练入图，69→70
     // CCHKAPP-OUT-001（2026-12-21）：/cchk 合规检查公开查询面入图，70→71
+    expect(PAGE_META).toHaveLength(40)
+    expect(prerenderSrc).toContain('src/pages/page-meta.json')
     expect(CANONICAL_SITEMAP).toHaveLength(71)
     expect(SITEMAP_ENTRIES).toHaveLength(CANONICAL_SITEMAP.length)
     expect(new Set(SITEMAP_ENTRIES)).toEqual(new Set(CANONICAL_SITEMAP))
