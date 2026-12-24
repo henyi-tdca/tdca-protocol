@@ -39,9 +39,10 @@ def test_public_docs_regulation_entries_carry_status(tmp_path, monkeypatch):
         assert len(docs) == len(REGULATION_DOCS)
         by_src = {f: (s, src) for f, s, src in REG_DOC_STATUS}
         for e in docs:
-            # ② 只加不改：既有八键键名/键序不变，新两键追加于尾
+            # ② 只加不改：既有八键键名/键序不变；生效态两键保持原位，
+            # VMEND-001 的 repo_commit 只追加在条目尾部。
             assert list(e.keys())[:8] == _LEGACY_KEYS
-            assert list(e.keys())[8:] == ["effective_status", "effective_source"]
+            assert list(e.keys())[8:] == ["effective_status", "effective_source", "repo_commit"]
             # ① 七档枚举＋依据非空
             assert e["effective_status"] in _ENUM
             assert e["effective_source"]
