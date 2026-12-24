@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { PAGESTATIC_PAGES } from '../../scripts/pagestatic-pages.mjs'
+import PAGE_META from '@/pages/page-meta.json'
 
 const repoRoot = process.cwd().replace(/\\/g, '/').replace(/\/true-source\/tdca-site\/?$/, '/')
 const prerenderSrc = readFileSync(repoRoot + 'true-source/tdca-site/scripts/prerender-routes.mjs', 'utf-8')
@@ -64,6 +65,8 @@ describe('PAGESTATIC-001/PAGESTATIC2-001/PAGEGROUP3-001/PAGEGROUP4-001 十页真
   })
 
   it('十页已入 sitemap 与头壳 SITEMAP_ROUTES（⛔ 新增公开面；组四四页系既有头壳真静态化）', () => {
+    expect(PAGE_META).toHaveLength(40)
+    expect(prerenderSrc).toContain('src/pages/page-meta.json')
     for (const p of PAGESTATIC_PAGES) {
       expect(sitemap).toContain(`<loc>https://tdca.com.cn${p.route}</loc>`)
       expect(prerenderSrc).toContain(`'${p.route}'`)

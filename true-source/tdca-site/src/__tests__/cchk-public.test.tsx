@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router'
 import { readFileSync } from 'node:fs'
 import App from '../App'
 import { CchkPublicPage } from '../pages/CchkPublicPage'
+import PAGE_META from '../pages/page-meta.json'
 import {
   CCHK_DISCLAIMER, CCHK_NOT_VERDICT, CCHK_FORMAL_FACE_NOTE, CCHK_RATE_LIMIT_TEXT,
   CCHK_AUTH_NOTES, CCHK_SEMANTICS, CCHK_STATES, CCHK_ON_FAIL, CCHK_VERIFY_NOTES,
@@ -159,6 +160,7 @@ describe('CCHKAPP-OUT-001 合规检查公开查询面', () => {
   })
 
   it('路由表、sitemap 与预渲染清单对账（各仅新增一次 /cchk）', () => {
+    expect(PAGE_META).toHaveLength(40)
     const appSrc = readFileSync(repoRoot + 'true-source/tdca-site/src/App.tsx', 'utf-8')
     expect(appSrc.split('<Route path="/cchk" element={<CchkPublicPage />} />')).toHaveLength(2)
     const sitemap = readFileSync(repoRoot + 'deploy/ops-files/public-static/sitemap.xml', 'utf-8')

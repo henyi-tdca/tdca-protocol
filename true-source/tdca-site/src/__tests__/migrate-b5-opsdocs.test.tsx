@@ -12,7 +12,8 @@ import { MemoryRouter } from 'react-router'
 import { OpsReadmePage } from '@/pages/OpsReadmePage'
 import { OpsOpsPage } from '@/pages/OpsOpsPage'
 import { OpsChangelogPage } from '@/pages/OpsChangelogPage'
-import { ROUTE_PATHS, PAGE_META } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
+import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 function envelope(payload: unknown) {
   return { data: payload, nca_watermark: 'sha256:test', ts: '2026-11-09T00:00:00Z', data_nature: 'real' }
