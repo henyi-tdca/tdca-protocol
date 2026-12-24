@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
-import { PAGE_META } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
 
 // /agents 渲染 TopologyEngine（Cytoscape）——jsdom 无布局环境，stub 布局计算
 vi.mock('cytoscape', () => {

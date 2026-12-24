@@ -11,7 +11,8 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { ClosedLoopSettlementPage } from '@/pages/ClosedLoopSettlement'
-import { PAGE_META, ROUTE_PATHS } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
+import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 describe('MERGEALL-001 D组：闭环结算专栏面', () => {
   it('三验①：六件列表逐件可点（链接指向公开只读白名单面·⛔死链空页）', () => {

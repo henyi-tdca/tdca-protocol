@@ -11,7 +11,8 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { LabPage } from '@/pages/Lab'
 import { DemoPage } from '@/pages/Demo'
-import { ROUTE_PATHS, PAGE_META } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
+import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 const SCENE8 = ['签到', '任务', '充值', '交付', '结算', '计税', '锚认证', '跨域引用'] as const
 

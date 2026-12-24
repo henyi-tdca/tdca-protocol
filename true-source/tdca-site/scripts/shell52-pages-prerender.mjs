@@ -87,11 +87,8 @@ if (EXPECTED_ROUTES.length !== 52 || new Set(EXPECTED_ROUTES).size !== 52) {
 }
 
 // 与既有预渲染同一真源：仅作 PageShell 缺项时的题名／用途回退，不新增内容义。
-const pmSrc = readFileSync(join(siteRoot, 'src/pages/PagesIndex.tsx'), 'utf-8')
-const pageMeta = new Map()
-for (const m of pmSrc.matchAll(/\{ path: '([^']+)', title: '([^']+)'[\s\S]*?description: '([^']*)' \}/g)) {
-  pageMeta.set(m[1], { title: m[2], description: m[3] })
-}
+const pageMetaRows = JSON.parse(readFileSync(join(siteRoot, 'src/pages/page-meta.json'), 'utf-8'))
+const pageMeta = new Map(pageMetaRows.map(({ path, title, description }) => [path, { title, description }]))
 
 const TEXT_PROPS = new Set(['title', 'desc', 'description', 'label', 'name', 'step', 'text', 'summary', 'tagline', 'heading', 'question', 'answer', 'detail', 'what', 'act', 'outcome', 'surface'])
 const DROP_TEXT = [

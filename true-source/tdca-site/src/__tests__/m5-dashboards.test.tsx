@@ -14,7 +14,7 @@ import { AgentDashboardPage } from '@/pages/AgentDashboard'
 // 注（TEST-FILES-UNIFY-001）：旧件自 @/pages/pages 导入 PAGE_META＋PAGE_COMPONENTS；新树注册表
 // （@/pages/PagesIndex）仅导出 PAGE_META（新壳路由直挂 App.tsx，无组件注册表）⟹ PAGE_COMPONENTS
 // 两断言用例随旧树挂账另案（照三项裁定③口径：非删用例，其主体未随面搬），本条只验 meta 路由表。
-import { PAGE_META } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
 
 function envelope(payload: unknown, nature = 'real') {
   return { data: payload, nca_watermark: 'sha256:test', ts: '2026-08-21T00:00:00Z', data_nature: nature }

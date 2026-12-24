@@ -34,12 +34,14 @@ vi.mock('@/lib/client', () => ({
 
 import { MeNodePage } from '@/pages/MeNode'
 import { NodeDisclosurePage, validateShape } from '@/pages/NodeDisclosure'
+import PAGE_META from '@/pages/page-meta.json'
 import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 const BANNED = [/GSEQ-/, /T-/, /COP-/, /A-/, /base_protocol/]
 
 describe('MIGRATE-B3 路由注册', () => {
   it('/me/node 与 /disclosure 入 ROUTE_PATHS（新树 PAGE_META 在册）', () => {
+    expect(PAGE_META).toHaveLength(40)
     expect(ROUTE_PATHS).toContain('/me/node')
     expect(ROUTE_PATHS).toContain('/disclosure')
   })
