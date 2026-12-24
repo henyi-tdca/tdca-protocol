@@ -1030,3 +1030,8 @@ await import('./facefix-shells-prerender.mjs')
 // 独立模块在构建期读取公开静态文案，私域运行时数据仍登录后动态获取。
 // =============================================================================
 await import('./wbpage-public-prerender.mjs')
+
+// SHELL52-001：余 52 条壳页预渲染独立块；闭集见模块内 EXPECTED_ROUTES。
+// 不改 SITEMAP_ROUTES／PAGESTATIC_PAGES／React 路由；全批校验通过才统一写盘。
+// =============================================================================
+await import('./shell52-pages-prerender.mjs')
