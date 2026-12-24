@@ -39,6 +39,8 @@ if (termsExports.length === 0) {
 }
 const TERMS_YAML = join(TERMS_DIR, termsExports[termsExports.length - 1])
 const APP_TSX = join(ROOT, 'true-source', 'tdca-site', 'src', 'App.tsx')
+const PAGE_META_JSON = join(ROOT, 'true-source', 'tdca-site', 'src', 'pages', 'page-meta.json')
+const PAGE_META_TITLES = new Map(JSON.parse(readFileSync(PAGE_META_JSON, 'utf8')).map((m) => [m.path, m.title]))
 const OUT_DIR = join(ROOT, 'true-source', 'tdca-site', 'public')
 const OUT = join(OUT_DIR, 'search-index.json')
 
@@ -470,7 +472,7 @@ function readColumns() {
   const missing = []
   for (const p of paths) {
     if (COLUMN_EXCLUDE.has(p)) continue
-    const title = COLUMN_TITLES[p]
+    const title = PAGE_META_TITLES.get(p) ?? COLUMN_TITLES[p]
     if (!title) {
       missing.push(p)
       continue

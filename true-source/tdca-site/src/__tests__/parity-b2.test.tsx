@@ -18,7 +18,8 @@ import { StatusPage } from '@/pages/StatusPage'
 import { TermsPage } from '@/pages/TermsPage'
 import { OpsLogsPage } from '@/pages/OpsLogsPage'
 import { OpsLogsListPage } from '@/pages/OpsLogsListPage'
-import { PAGE_META, ROUTE_PATHS } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
+import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 // 六面同走 @/lib/client：整模块打桩（api.get/post 按路径分发）
 const getMock = vi.fn()

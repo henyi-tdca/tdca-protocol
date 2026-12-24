@@ -16,7 +16,8 @@ import { HelpPage } from '@/pages/HelpPage'
 import { NegativeSpacePage } from '@/pages/NegativeSpacePage'
 import { AcademyOutlinePage } from '@/pages/academy/AcademyOutlinePage'
 import Home from '@/pages/Home'
-import { PAGE_META, ROUTE_PATHS } from '@/pages/PagesIndex'
+import PAGE_META from '@/pages/page-meta.json'
+import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 const okJson = (payload: unknown) => ({ ok: true, status: 200, json: async () => payload }) as Response
 

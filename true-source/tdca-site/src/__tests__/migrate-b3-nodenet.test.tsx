@@ -37,10 +37,12 @@ vi.mock('@/lib/client', () => ({
 import { MeNodeNetPage } from '@/pages/MeNodeNet'
 import { NodeNetPage } from '@/pages/NodeNet'
 import { NINE_APIS, NODES, NODE_REGULATION } from '@/pages/node-net-data'
+import PAGE_META from '@/pages/page-meta.json'
 import { ROUTE_PATHS } from '@/pages/PagesIndex'
 
 describe('MIGRATE-B3 路由注册', () => {
   it('/me/node/net 与 /nodes 入 ROUTE_PATHS（新树 PAGE_META 在册）', () => {
+    expect(PAGE_META).toHaveLength(40)
     expect(ROUTE_PATHS).toContain('/me/node/net')
     expect(ROUTE_PATHS).toContain('/nodes')
   })
