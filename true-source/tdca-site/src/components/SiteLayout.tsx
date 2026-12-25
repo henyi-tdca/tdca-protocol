@@ -23,6 +23,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const [railOpen, setRailOpen] = useState(true)
   return (
     <div className="flex min-h-screen flex-col">
+      <a href="#main-content" className="skip-link">跳至正文</a>
       {/* 全局细横条：原有二件原样保留（意图直达左、登录状态/登出右） */}
       <div className="flex items-center justify-between gap-2 border-b bg-background px-4 py-1.5">
         <IntentBar />
@@ -34,13 +35,15 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <button
           type="button"
           data-testid="process-nav-toggle"
+          aria-expanded={navOpen}
+          aria-controls="mobile-process-nav-panel"
           onClick={() => setNavOpen(!navOpen)}
-          className="w-full px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground"
+          className="min-h-11 w-full px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground"
         >
           协作流程 {navOpen ? '▾' : '▸'}
         </button>
         {navOpen && (
-          <div className="absolute left-0 top-full z-40 w-56 border-r border-b bg-background shadow-lg">
+          <div id="mobile-process-nav-panel" className="absolute left-0 top-full z-40 w-56 border-r border-b bg-background shadow-lg">
             <ProcessNav />
           </div>
         )}
@@ -48,26 +51,30 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <button
           type="button"
           data-testid="mobile-me-toggle"
+          aria-expanded={meOpen}
+          aria-controls="mobile-me-panel"
           onClick={() => { setMeOpen(!meOpen); setAssistantOpen(false) }}
-          className="w-full border-t px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground"
+          className="min-h-11 w-full border-t px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground"
         >
           我的 {meOpen ? '▾' : '▸'}
         </button>
         {meOpen && (
-          <div data-testid="mobile-me-panel" className="border-t bg-background px-2 py-2">
+          <div id="mobile-me-panel" data-testid="mobile-me-panel" className="border-t bg-background px-2 py-2">
             <MeCard />
           </div>
         )}
         <button
           type="button"
           data-testid="mobile-assistant-toggle"
+          aria-expanded={assistantOpen}
+          aria-controls="mobile-assistant-panel"
           onClick={() => { setAssistantOpen(!assistantOpen); setMeOpen(false) }}
-          className="w-full border-t px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground"
+          className="min-h-11 w-full border-t px-4 py-1.5 text-left text-xs font-semibold text-muted-foreground"
         >
           AI 助手 {assistantOpen ? '▾' : '▸'}
         </button>
         {assistantOpen && (
-          <div data-testid="mobile-assistant-panel" className="border-t bg-background px-2 py-2">
+          <div id="mobile-assistant-panel" data-testid="mobile-assistant-panel" className="border-t bg-background px-2 py-2">
             <AssistantPanel />
           </div>
         )}
@@ -77,18 +84,20 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <div className="hidden md:block" data-testid="process-nav-desktop">
           <ProcessNav />
         </div>
-        <main className="min-w-0 flex-1 p-4">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4">{children}</main>
         {/* 追平批B3：右栏可收展——收起时只余切换条；展开为 flex 流内常住院子（⛔ 遮挡正文） */}
         <div className="hidden md:block" data-testid="right-rail">
           <button
             type="button"
             data-testid="right-rail-toggle"
+            aria-expanded={railOpen}
+            aria-controls="right-rail-panel"
             onClick={() => setRailOpen(!railOpen)}
-            className="w-full border-b px-2 py-1 text-left text-[11px] text-muted-foreground"
+            className="min-h-11 w-full border-b px-2 py-1 text-left text-[11px] text-muted-foreground"
           >
             我的与助手 {railOpen ? '▾ 收起' : '▸ 展开'}
           </button>
-          {railOpen && <div className="w-72 p-2"><RightRail /></div>}
+          {railOpen && <div id="right-rail-panel" className="w-72 p-2"><RightRail /></div>}
         </div>
       </div>
     </div>
