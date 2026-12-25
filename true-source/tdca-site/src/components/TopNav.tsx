@@ -156,14 +156,16 @@ export function TopNav() {
           <button
             type="button"
             data-testid="topnav-mobile-toggle"
+            aria-expanded={open}
+            aria-controls="topnav-mobile-panel"
             onClick={() => setOpen(!open)}
-            className="rounded px-3 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted/60"
+            className="min-h-11 rounded px-3 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted/60"
           >
             频道 {open ? '▾' : '▸'}
           </button>
         </div>
         {open && (
-          <div data-testid="topnav-mobile-panel" className="border-t px-2 py-2">
+          <div id="topnav-mobile-panel" data-testid="topnav-mobile-panel" className="border-t px-2 py-2">
             {CHANNELS.map((c) => (
               <Link
                 key={c.to}

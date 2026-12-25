@@ -147,7 +147,7 @@ export function SearchPage() {
 
         {indexStatus === 'loading' && <p className="text-sm text-muted-foreground">索引装载中…</p>}
         {indexStatus === 'fail' && (
-          <p data-testid="search-fail-closed" className="rounded bg-red-50 p-3 text-sm text-red-600">
+          <p data-testid="search-fail-closed" role="alert" className="rounded bg-red-50 p-3 text-sm text-red-600">
             [fail-closed] 检索索引暂不可用，拒绝臆造结果，请稍后重试。
           </p>
         )}
@@ -171,8 +171,9 @@ export function SearchPage() {
                   key={f}
                   type="button"
                   data-testid={`search-family-${f}`}
+                  aria-pressed={familyFilter === f}
                   onClick={() => { setFamilyFilter(f); resetPage() }}
-                  className={`rounded border px-2 py-px text-[11px] ${
+                  className={`min-h-11 rounded border px-2 py-px text-[11px] sm:min-h-0 ${
                     familyFilter === f
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border text-muted-foreground hover:bg-muted'

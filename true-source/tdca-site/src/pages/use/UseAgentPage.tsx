@@ -209,13 +209,19 @@ export function UseAgentPage() {
               选一件文件传上来（与<Link className="underline" to="/use/upload">交素材页</Link>同一入口，只是不再跳页）；
               上传成功后本页直接继续登记，全程一页办完。
             </p>
+            <p className="rounded bg-amber-50 p-3 text-amber-800" role="alert">
+              还没有收件：请先选择一件素材文件并上传；也可从<Link className="underline" to="/use/upload">交素材（上传一件）</Link>进入。
+            </p>
             <div className="flex flex-wrap items-center gap-3">
-              <input
-                type="file"
-                data-testid="use-agent-inline-file"
-                className="block text-sm text-gray-600"
-                onChange={(e) => setInlineFile(e.target.files?.[0] ?? null)}
-              />
+              <label className="min-w-0 max-w-full text-sm text-gray-600">
+                <span className="sr-only">选择素材文件</span>
+                <input
+                  type="file"
+                  data-testid="use-agent-inline-file"
+                  className="block max-w-full text-sm text-gray-600"
+                  onChange={(e) => setInlineFile(e.target.files?.[0] ?? null)}
+                />
+              </label>
               <button
                 type="button"
                 data-testid="use-agent-inline-submit"
