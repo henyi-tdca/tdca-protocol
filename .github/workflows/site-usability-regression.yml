@@ -1,0 +1,41 @@
+# USAP3-001 / P1-5：无个人数据采集的每日只读回归。
+# 异常仅使工作流失败并上传非个人数据报告；⛔ 自动修复、⛔ 部署、⛔ 凭据、⛔ 写请求。
+name: site-usability-regression
+on:
+  schedule:
+    - cron: '23 22 * * *'   # UTC 22:23 = 北京时间次日 06:23
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: site-usability-regression
+  cancel-in-progress: false
+jobs:
+  anonymous-readonly-regression:
+    name: 公域匿名只读持续回归
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: true-source/tdca-site/package-lock.json
+      - name: 安装锁定依赖
+        working-directory: true-source/tdca-site
+        run: npm ci
+      - name: 构建本地直出产物
+        working-directory: true-source/tdca-site
+        run: npm run build
+      - name: 统一回归（匿名 GET；不采个人数据）
+        working-directory: true-source/tdca-site
+        run: node scripts/test-continuous-regression.mjs --live
+      - name: 上传仅含固定路由、状态、耗时与版本的报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-usability-regression-${{ github.run_number }}
+          path: true-source/tdca-site/dist/usability-regression-report.json
+          if-no-files-found: error
+          retention-days: 14
