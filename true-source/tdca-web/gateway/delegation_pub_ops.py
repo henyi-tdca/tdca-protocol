@@ -22,9 +22,10 @@ from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from api_v1 import _require_session_user  # noqa: E402
+from ops_auth_gate import require_write_privilege  # noqa: E402
 import privdel_core  # noqa: E402
 
 DECLARATIONS = [
@@ -196,7 +197,10 @@ def delegation_entry(request: Request) -> dict:
 
 
 @router.post("/owner-cards")
-async def create_owner_card(request: Request) -> dict:
+async def create_owner_card(
+    request: Request,
+    _write_user: dict = Depends(require_write_privilege("login")),
+) -> dict:
     """创建本人条件卡（append-only 第 1 版）。"""
     subj = _subject(request)
     body = await _json_body(request)
@@ -237,7 +241,11 @@ def get_owner_card(card_id: str, request: Request) -> dict:
 
 
 @router.post("/owner-cards/{card_id}/amend")
-async def amend_owner_card(card_id: str, request: Request) -> dict:
+async def amend_owner_card(
+    card_id: str,
+    request: Request,
+    _write_user: dict = Depends(require_write_privilege("login")),
+) -> dict:
     """追加条件卡新版本（旧版本保留不变）。"""
     subj = _subject(request)
     body = await _json_body(request)
@@ -251,7 +259,10 @@ async def amend_owner_card(card_id: str, request: Request) -> dict:
 
 
 @router.post("/grant")
-async def grant_delegation(request: Request) -> dict:
+async def grant_delegation(
+    request: Request,
+    _write_user: dict = Depends(require_write_privilege("login")),
+) -> dict:
     """建立本人代理关系（范围固定为明示清单，期限取请求起止时间）。"""
     subj = _subject(request)
     body = await _json_body(request)
@@ -276,7 +287,10 @@ async def grant_delegation(request: Request) -> dict:
 
 
 @router.post("/revoke")
-def revoke_delegation(request: Request) -> dict:
+def revoke_delegation(
+    request: Request,
+    _write_user: dict = Depends(require_write_privilege("login")),
+) -> dict:
     """一键撤销本人当前代理关系（即时生效，append-only 留痕）。"""
     subj = _subject(request)
     with _store() as st:
@@ -317,7 +331,10 @@ def delegation_state(request: Request) -> dict:
 
 
 @router.post("/verdict")
-async def delegation_verdict(request: Request) -> dict:
+async def delegation_verdict(
+    request: Request,
+    _write_user: dict = Depends(require_write_privilege("login")),
+) -> dict:
     """只读判读：代读本人条件卡、查在册条文并给出一句判读（固定只读不执行）。"""
     subj = _subject(request)
     body = await _json_body(request)

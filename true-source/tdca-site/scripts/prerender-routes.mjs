@@ -182,6 +182,37 @@ const uniq = new Set(manifest.map((m) => m.title))
 console.log(`预渲染完成：${manifest.length}/57 份；title 唯一 ${uniq.size}/57；manifest → dist/prerender-routes-manifest.json`)
 if (uniq.size !== manifest.length) { console.error('title 出现重复，判对账失败'); process.exit(1) }
 
+// DELEGFIX-001 乙块：仅修既有 /delegation 的公开头壳，不入 sitemap、不扩预渲染分类集。
+// 本页公开静态面只提供题述与 canonical；React 路由、登录门、私域数据与正文行为均不改。
+const delegationTitle = '智能体代办 · 条件判读入口'
+const delegationDescription = '智能体代办公开入口：登录后登记本人条件卡、建立或撤销代理关系，并按在册条文进行固定 dry_run 条件判读；匿名来访仅见公开说明与登录引导。'
+const delegationCanonical = 'https://tdca.com.cn/delegation/'
+if (uniq.has(delegationTitle)) errors.push(`/delegation title 与既有页面重复：${delegationTitle}`)
+let delegationHtml = shell
+  .replace(/<title>[^<]*<\/title>/, `<title>${esc(delegationTitle)}</title>`)
+  .replace(/\s*<link rel="canonical"[^>]*>/g, '')
+  .replace(/\s*<meta property="og:(title|description|url)"[^>]*>/g, '')
+const delegationInject = [
+  `<meta name="description" content="${esc(delegationDescription)}" />`,
+  `<link rel="canonical" href="${delegationCanonical}" />`,
+  `<meta property="og:title" content="${esc(delegationTitle)}" />`,
+  `<meta property="og:description" content="${esc(delegationDescription)}" />`,
+  `<meta property="og:url" content="${delegationCanonical}" />`,
+].join('\n    ')
+delegationHtml = /<meta name="description"[^>]*>/.test(delegationHtml)
+  ? delegationHtml.replace(/<meta name="description"[^>]*>/, delegationInject)
+  : delegationHtml.replace(/<\/head>/, `    ${delegationInject}\n  </head>`)
+const delegationCount = (re) => (delegationHtml.match(re) || []).length
+if (delegationCount(/<link rel="canonical"/g) !== 1) errors.push('/delegation canonical 数不等于 1')
+for (const k of ['og:title', 'og:description', 'og:url']) {
+  if (delegationCount(new RegExp(`<meta property="${k}"`, 'g')) !== 1) errors.push(`/delegation ${k} 数不等于 1`)
+}
+if (errors.length) { console.error('DELEGFIX-001 /delegation 头壳对账失败：\n' + errors.join('\n')); process.exit(1) }
+const delegationOut = join(dist, 'delegation', 'index.html')
+mkdirSync(dirname(delegationOut), { recursive: true })
+writeFileSync(delegationOut, delegationHtml)
+console.log(`DELEGFIX-001：/delegation 独立头壳完成（${Buffer.byteLength(delegationHtml, 'utf8')} B UTF-8）`)
+
 // =============================================================================
 // PUBFACE-002（L1SI246，2026-12-08）§一-A：构建期件级内容注入
 // 依 TDCA-HANDOFF-EXEC-L1SI246-PUBFACE-002：
