@@ -74,6 +74,34 @@ export function ChannelPortalPage() {
           </ol>
         </section>
 
+        {/* USAP2-001 P0-3：公开 Quickstart 挂既有 /channel，⛔ 新增公开路由 */}
+        <section data-testid="agent-quickstart" className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/40 p-4">
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800">智能体公开读取 Quickstart</h3>
+            <p className="mt-1 text-xs leading-5 text-gray-600">
+              面向具备基础 HTTP／JSON 能力的开发者：先发现、再读契约、后调用。服务端调用不依赖 CORS；本说明不扩大接口开放范围。
+            </p>
+          </div>
+          <ol className="list-decimal space-y-1 pl-5 text-xs leading-5 text-gray-700">
+            <li>读取 <a className="text-blue-700 underline" href="/.well-known/agent.json">agent.json</a>，确认用途、公开入口与认证边界。</li>
+            <li>读取 <a className="text-blue-700 underline" href="/openapi.json">openapi.json</a>，核对方法、参数、请求体、响应 Schema 与错误码。</li>
+            <li>先跑匿名 GET；检查 HTTP 状态，再解析 JSON，并查看 <code>data_nature</code>，不得把模拟数据改述为真实数据。</li>
+            <li>GET 超时可有限退避重试；401／403／422 不原样重试，429 先降频；POST 不做无条件自动重试。</li>
+          </ol>
+          <pre className="overflow-x-auto rounded bg-gray-950 p-3 text-xs leading-5 text-gray-100"><code>{`const response = await fetch("https://tdca.com.cn/api/v1/health", {
+  headers: { Accept: "application/json" },
+  signal: AbortSignal.timeout(15_000),
+})
+if (!response.ok) throw new Error(\`HTTP \${response.status}\`)
+const payload = await response.json()`}</code></pre>
+          <p className="text-xs leading-5 text-gray-600">
+            公开文档可按 <code>sha256(content 的 UTF-8 字节)</code> 复算。条件卡三栏见 OpenAPI 的 <code>OwnerCardInput</code>；证据索引与代办九端点须登录，匿名 401 不得当作公开调用失败重撞。
+          </p>
+          <a href="/agent-quickstart.md" className="inline-block text-sm font-medium text-blue-700 underline hover:text-blue-900">
+            打开完整 Quickstart：Python／TypeScript、哈希复算、错误处理与公共 POST 合成示例 →
+          </a>
+        </section>
+
         {/* 子页入口 */}
         <section data-testid="channel-subentries">
           <h3 className="mb-2 text-sm font-semibold text-gray-800">子页入口</h3>
