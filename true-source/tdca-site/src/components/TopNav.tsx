@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/lib/auth-context'
+import { PUBLIC_TASKS } from '@/lib/public-tasks'
 
 const CHANNELS: { to: string; label: string }[] = [
   { to: '/channel/portal', label: '门户' },
@@ -18,6 +19,10 @@ const CHANNELS: { to: string; label: string }[] = [
 
 /** 对外公开主要栏目五组（NAVFIX-002 步1 清单：30 条，照 PagesIndex.tsx 筛公开者） */
 const GROUPS: { name: string; items: { to: string; label: string }[] }[] = [
+  {
+    name: '公开任务',
+    items: [...PUBLIC_TASKS],
+  },
   {
     name: '入门',
     items: [
@@ -126,7 +131,7 @@ export function TopNav() {
       {/* 桌面第二行：主要栏目五组直出（NAVFIX-001 §二.2；分组首层全可见，⛔ 折叠藏尽） */}
       <div data-testid="topnav-groups" className="hidden flex-wrap items-start gap-x-4 gap-y-1 border-t px-4 py-1.5 md:flex">
         {GROUPS.map((g) => (
-          <div key={g.name} className="flex items-center gap-1">
+          <div key={g.name} className="flex items-center gap-1" data-testid={g.name === '公开任务' ? 'topnav-public-tasks' : undefined}>
             <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
               {g.name}
             </span>
