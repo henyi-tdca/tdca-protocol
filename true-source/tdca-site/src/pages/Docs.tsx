@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import Markdown from 'react-markdown'
 import { siteGet, FAMILIES } from '../lib/siteApi'
 import { loadTermLinks, loadTiaowenEntries, tiaowenAnchorId, type TermLinkRow, type TiaowenEntry } from '../lib/search-index'
+import { ListPagination } from '../components/ListPagination'
+import { paginateList } from '../lib/list-pagination'
 
 function useLoaded<T>(fn: () => Promise<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null)
@@ -22,12 +24,20 @@ function useLoaded<T>(fn: () => Promise<T>, deps: unknown[]) {
 export function DocsIndex() {
   const { family } = useParams()
   const fam = FAMILIES.find((f) => f.key === family)
+  const [params, setParams] = useSearchParams()
   const { data, error } = useLoaded(
     () => siteGet<{
       documents: { slug: string; filename: string; display_name: string; version: string; sha256_16: string }[]
     }>(`/docs/${family}`),
     [family],
   )
+  const pageSlice = paginateList(data?.documents ?? [], params.get('page'))
+  const setPage = (page: number) => {
+    const next = new URLSearchParams(params)
+    if (page <= 1) next.delete('page')
+    else next.set('page', String(page))
+    setParams(next)
+  }
   if (error) return <div className="py-24 text-center text-destructive">加载失败：{error}</div>
   if (!data) return <div className="py-24 text-center text-muted-foreground">加载中…</div>
   return (
@@ -37,16 +47,26 @@ export function DocsIndex() {
       {data.documents.length === 0 ? (
         <p className="mt-6 text-muted-foreground">该族暂无入库文档。</p>
       ) : (
-        <ul className="mt-6 divide-y rounded-lg border">
-          {data.documents.map((d) => (
-            <li key={d.slug}>
-              <Link to={`/docs/${family}/${d.slug}`} className="block px-4 py-3 hover:bg-muted">
-                <div className="font-medium">{d.display_name ?? d.slug}</div>
-                <div className="text-xs text-muted-foreground">{d.slug} · {d.version} · {d.sha256_16}</div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="mt-6 divide-y rounded-lg border">
+            {pageSlice.items.map((d) => (
+              <li key={d.slug}>
+                <Link to={`/docs/${family}/${d.slug}`} className="block px-4 py-3 hover:bg-muted">
+                  <div className="font-medium">{d.display_name ?? d.slug}</div>
+                  <div className="text-xs text-muted-foreground">{d.slug} · {d.version} · {d.sha256_16}</div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ListPagination
+            testidPrefix="docs"
+            page={pageSlice.page}
+            totalItems={pageSlice.totalItems}
+            totalPages={pageSlice.totalPages}
+            notice={pageSlice.notice}
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   )
