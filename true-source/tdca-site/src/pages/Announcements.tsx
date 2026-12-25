@@ -9,9 +9,12 @@
 //       对外纪律：零内部编号、零凭据值、零人名、零自然人敏感信息。
 // =============================================================================
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { api } from '@/lib/client'
 import { useApiGet } from '@/lib/useApi'
 import { PageShell } from '@/components/PageShell'
+import { ListPagination } from '@/components/ListPagination'
+import { paginateList } from '@/lib/list-pagination'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
 import { annPresentationCleanBody } from '@/lib/ann_presentation_clean.mjs'
 
@@ -32,6 +35,7 @@ interface BoardData {
 
 /** 公告栏：对外公告区（公开可读；初始空栏为常态）＋运营发布栏（operator/founder） */
 export function AnnouncementsPage() {
+  const [params, setParams] = useSearchParams()
   const [rows, setRows] = useState<AnnouncementView[]>([])
   const [count, setCount] = useState(0)
   const [note, setNote] = useState('')
@@ -41,6 +45,13 @@ export function AnnouncementsPage() {
   const [body, setBody] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const pageSlice = paginateList(rows, params.get('page'))
+  const setPage = (page: number) => {
+    const next = new URLSearchParams(params)
+    if (page <= 1) next.delete('page')
+    else next.set('page', String(page))
+    setParams(next)
+  }
 
   // 角色口径：与「我的」页同源（/me/dashboard 会话）；未登录/非 operator 不渲染发布栏
   const me = useApiGet<{ session: { role: string } }>('/api/v1/me/dashboard')
@@ -136,14 +147,24 @@ export function AnnouncementsPage() {
                 暂无公告。
               </p>
             ) : (
-              rows.map((a) => (
-                <article key={a.announcement_id}
-                         className="rounded-lg border border-gray-200 bg-white p-4">
-                  <h3 className="text-sm font-semibold text-gray-900">{a.title}</h3>
-                  <p className="mt-0.5 text-xs text-gray-400">{a.published_at}</p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700">{annPresentationCleanBody(a.announcement_id, a.body)}</p>
-                </article>
-              ))
+              <>
+                {pageSlice.items.map((a) => (
+                  <article key={a.announcement_id}
+                           className="rounded-lg border border-gray-200 bg-white p-4">
+                    <h3 className="text-sm font-semibold text-gray-900">{a.title}</h3>
+                    <p className="mt-0.5 text-xs text-gray-400">{a.published_at}</p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700">{annPresentationCleanBody(a.announcement_id, a.body)}</p>
+                  </article>
+                ))}
+                <ListPagination
+                  testidPrefix="ann"
+                  page={pageSlice.page}
+                  totalItems={pageSlice.totalItems}
+                  totalPages={pageSlice.totalPages}
+                  notice={pageSlice.notice}
+                  onPageChange={setPage}
+                />
+              </>
             )}
           </section>
         )}
