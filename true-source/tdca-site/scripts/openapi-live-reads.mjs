@@ -1,4 +1,6 @@
 // USAP2-001 P0-3：只读实网契约取样。仅公共 GET；⛔ POST／登录态／测试会话／写请求。
+// 公开 nca_ref 也可能是“已存证”等状态词；只有完整 NCA 编号可用于动态路径。
+export const isPublicNcaId = value => /^NCA-[A-Z0-9-]{6,}$/i.test(value)
 export async function readPublicGetSamples(spec, base = 'https://tdca.com.cn') {
   const samples = new Map()
   async function get(path) {
@@ -66,7 +68,7 @@ export async function readPublicGetSamples(spec, base = 'https://tdca.com.cn') {
     }
     if (concrete.includes('/api/v1/audit/nca/{nca_id}')) {
       const roots = [...samples.values()].map(x => x.body)
-      const id = findValue(roots, ['nca_id', 'ncaId', 'evidence_nca_id', 'nca_ref'])
+      const id = findValue(roots, ['nca_id', 'ncaId', 'evidence_nca_id', 'nca_ref'], isPublicNcaId)
       if (!id) throw new Error('公开响应未给出可复算 NCA 编号，停止动态路径取样')
       concrete = concrete.replace('{nca_id}', encodeURIComponent(id))
     }
