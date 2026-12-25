@@ -72,13 +72,16 @@ export function UseUploadPage() {
           <li>记下哈希——它就是这件的「收件凭据」。</li>
         </ol>
 
-        <div className="flex items-center gap-3">
-          <input
-            type="file"
-            data-testid="use-upload-file"
-            className="block text-sm text-gray-600"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="min-w-0 flex-1 text-sm text-gray-600">
+            <span className="sr-only">选择素材文件</span>
+            <input
+              type="file"
+              data-testid="use-upload-file"
+              className="block max-w-full text-sm text-gray-600"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
           <button
             type="button"
             data-testid="use-upload-submit"

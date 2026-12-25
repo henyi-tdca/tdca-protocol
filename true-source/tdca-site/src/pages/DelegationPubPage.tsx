@@ -278,7 +278,7 @@ export function DelegationPubPage() {
               查询在册条文并判读
             </button>
             {verdict && (
-              <div className="mt-4 rounded border bg-muted/30 p-4 text-sm" data-testid="delegation-verdict-result">
+              <div className="mt-4 rounded border bg-muted/30 p-4 text-sm" data-testid="delegation-verdict-result" role="status" aria-live="polite">
                 <p className="font-semibold">判读类别：{verdict.class}</p>
                 <p className="mt-1">{verdict.verdict}</p>
                 {verdict.gap && <p className="mt-1 text-xs text-muted-foreground">{verdict.gap}</p>}
@@ -304,7 +304,7 @@ export function DelegationPubPage() {
         </div>
       )}
 
-      {notice && <p className="rounded border bg-muted/40 px-4 py-2 text-sm" role="status">{notice}</p>}
+      {notice && <p className="rounded border bg-muted/40 px-4 py-2 text-sm" role="status" aria-live="polite">{notice}</p>}
       <p className="text-xs text-muted-foreground">{COPY.footer}</p>
     </div>
   )
