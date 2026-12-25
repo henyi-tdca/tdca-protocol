@@ -19,8 +19,8 @@ GATEEXPAND-002 增列（依 TDCA-RULING-L1SI222-GATECOUNT-001）：
   写端点（无 raise）⟹ 打红，须走常规挂依赖/白名单路径。
 - 三数分列：常规写端点 / 拒绕桩 / 合计面（⛔混计）。
 
-基数（GATECOUNT-001 裁定）：常规 85（*_ops.py 69 ＋ api_v1.py 16）；
-拒绕桩 2；合计面 87。挂依赖 48 ＋ 白名单 37（21＋新增 10）＋ 本次挂依赖 6 ＝ 85。
+基数不在头注硬编码：常规写端点、拒绕桩与合计面均由下方 AST 实扫自动计数，
+以当次运行输出为准；判据与覆盖范围不因基数变化而放宽。
 用法：python3 tools/ci_write_auth_gate.py（仓库根为 cwd；exit 0 绿／exit 1 红）
 SPDX-License-Identifier: TDCA-Internal
 """
