@@ -13,6 +13,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { PageShell } from '@/components/PageShell'
+import { ListPagination } from '@/components/ListPagination'
+import { paginateList } from '@/lib/list-pagination'
 import {
   loadSearchIndex,
   searchEntries,
@@ -74,19 +76,41 @@ export function SearchPage() {
     }
   }, [])
 
-  const results = useMemo(() => (doc && q ? searchEntries(doc.entries, q) : []), [doc, q])
+  const results = useMemo(() => (doc && q ? searchEntries(doc.entries, q, doc.entries.length) : []), [doc, q])
 
-  // G2-INGEST-001（L1SI213）：族筛选补两族（帮助／操作指引）。仅对 searchEntries 已排序结果
-  // 做展示层过滤，⛔ 不触检索算法与排序逻辑（S-3）；选项与统计行同八族口径。
+  // USAP3-001 P1-1：仅在既有排序结果上筛选与分页，⛔ 改索引字段、检索算法和数据面。
   const FAMILY_OPTIONS = ['帮助', '操作指引', '制度', '白皮书', '论文', '素材', '术语', '栏目', '条文'] as const
   const [familyFilter, setFamilyFilter] = useState<string>('全部')
-  const filtered = useMemo(
-    () => (familyFilter === '全部' || familyFilter === '条文' ? (familyFilter === '条文' ? [] : results) : results.filter((r) => r.entry.family === familyFilter)),
-    [results, familyFilter],
+  const [versionStatusFilter, setVersionStatusFilter] = useState<string>('全部')
+  const [versionFilter, setVersionFilter] = useState<string>('全部')
+  const [natureFilter, setNatureFilter] = useState<string>('全部')
+  const versionOptions = useMemo(
+    () => Array.from(new Set(results.map((r) => r.entry.version).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'zh')),
+    [results],
   )
+  const filtered = useMemo(
+    () => results.filter((r) => {
+      if (familyFilter === '条文') return false
+      if (familyFilter !== '全部' && r.entry.family !== familyFilter) return false
+      if (versionStatusFilter === '已标版本' && !r.entry.version) return false
+      if (versionStatusFilter === '未标版本' && r.entry.version) return false
+      if (versionFilter !== '全部' && r.entry.version !== versionFilter) return false
+      if (natureFilter !== '全部' && r.entry.nature !== natureFilter) return false
+      return true
+    }),
+    [results, familyFilter, versionStatusFilter, versionFilter, natureFilter],
+  )
+  const pageSlice = paginateList(filtered, params.get('page'))
+  const setPage = (page: number) => {
+    const next = new URLSearchParams(params)
+    if (page <= 1) next.delete('page')
+    else next.set('page', String(page))
+    setParams(next)
+  }
+  const resetPage = () => setPage(1)
   const twResults = useMemo(() => (tw && q && (familyFilter === '全部' || familyFilter === '条文') ? searchTiaowen(tw, q) : []), [tw, q, familyFilter])
   const legacySum = Object.entries(doc?.counts ?? {}).reduce((acc, [k, v]) => (k === '条文' ? acc : acc + v), 0)
-  const hasAnyResult = filtered.length > 0 || twResults.length > 0
+  const hasAnyResult = results.length > 0 || twResults.length > 0
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -138,7 +162,7 @@ export function SearchPage() {
           </p>
         )}
 
-        {indexStatus === 'ok' && q && hasAnyResult && (
+        {indexStatus === 'ok' && q && results.length > 0 && (
           <section data-testid="search-results" aria-label="检索结果">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-xs text-muted-foreground">族筛选：</span>
@@ -147,7 +171,7 @@ export function SearchPage() {
                   key={f}
                   type="button"
                   data-testid={`search-family-${f}`}
-                  onClick={() => setFamilyFilter(f)}
+                  onClick={() => { setFamilyFilter(f); resetPage() }}
                   className={`rounded border px-2 py-px text-[11px] ${
                     familyFilter === f
                       ? 'border-primary bg-primary text-primary-foreground'
@@ -158,32 +182,89 @@ export function SearchPage() {
                 </button>
               ))}
             </div>
-            <p className="mb-1 mt-1 text-xs text-muted-foreground">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <label>
+                版本状态（非生效状态）{' '}
+                <select
+                  data-testid="search-version-status-filter"
+                  value={versionStatusFilter}
+                  onChange={(e) => { setVersionStatusFilter(e.target.value); resetPage() }}
+                  className="rounded border bg-background px-2 py-1"
+                >
+                  <option>全部</option>
+                  <option>已标版本</option>
+                  <option>未标版本</option>
+                </select>
+              </label>
+              <label>
+                版本{' '}
+                <select
+                  data-testid="search-version-filter"
+                  value={versionFilter}
+                  onChange={(e) => { setVersionFilter(e.target.value); resetPage() }}
+                  className="rounded border bg-background px-2 py-1"
+                >
+                  <option>全部</option>
+                  {versionOptions.map((version) => <option key={version}>{version}</option>)}
+                </select>
+              </label>
+              <label>
+                数据性质{' '}
+                <select
+                  data-testid="search-nature-filter"
+                  value={natureFilter}
+                  onChange={(e) => { setNatureFilter(e.target.value); resetPage() }}
+                  className="rounded border bg-background px-2 py-1"
+                >
+                  <option>全部</option>
+                  <option value="real">真实(real)</option>
+                  <option value="simulated">模拟(simulated)</option>
+                  <option value="synthetic">合成(synthetic)</option>
+                </select>
+              </label>
+            </div>
+            <p className="mb-1 mt-2 text-xs text-muted-foreground">
               「{q}」命中 {filtered.length} 条（排序：标题＞摘要＞正文；同权重制度族优先）
             </p>
-            {filtered.map((r) => (
-              <div
-                key={`${r.entry.family}:${r.entry.url}:${r.entry.title}`}
-                data-testid="search-result"
-                className="border-b border-dashed py-2.5 last:border-b-0"
-              >
-                <div className="truncate text-sm font-semibold text-card-foreground">
-                  <Link to={r.entry.url} className="hover:underline">
-                    <Highlight text={r.entry.title} q={q} />
-                  </Link>
-                </div>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span className={TAG}>{r.entry.family}</span>
-                  <span className={TAG}>{r.entry.version || '在册'}</span>
-                  <span className={`inline-block rounded px-1.5 py-px text-[11px] ${NATURE_BADGE[r.entry.nature] ?? 'bg-gray-400 text-white'}`}>
-                    {NATURE_LABEL[r.entry.nature] ? `${NATURE_LABEL[r.entry.nature]}(${r.entry.nature})` : r.entry.nature}
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-xs text-muted-foreground">
-                  摘要：<Highlight text={r.entry.summary} q={q} />
-                </p>
-              </div>
-            ))}
+            {filtered.length === 0 ? (
+              <p data-testid="search-filter-empty" className="rounded border border-dashed p-3 text-sm text-muted-foreground">
+                当前筛选无结果，请调整族、版本状态、版本或数据性质。
+              </p>
+            ) : (
+              <>
+                {pageSlice.items.map((r) => (
+                  <div
+                    key={`${r.entry.family}:${r.entry.url}:${r.entry.title}`}
+                    data-testid="search-result"
+                    className="border-b border-dashed py-2.5 last:border-b-0"
+                  >
+                    <div className="truncate text-sm font-semibold text-card-foreground">
+                      <Link to={r.entry.url} className="hover:underline">
+                        <Highlight text={r.entry.title} q={q} />
+                      </Link>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className={TAG}>{r.entry.family}</span>
+                      <span className={TAG}>{r.entry.version || '在册'}</span>
+                      <span className={`inline-block rounded px-1.5 py-px text-[11px] ${NATURE_BADGE[r.entry.nature] ?? 'bg-gray-400 text-white'}`}>
+                        {NATURE_LABEL[r.entry.nature] ? `${NATURE_LABEL[r.entry.nature]}(${r.entry.nature})` : r.entry.nature}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
+                      摘要：<Highlight text={r.entry.summary} q={q} />
+                    </p>
+                  </div>
+                ))}
+                <ListPagination
+                  testidPrefix="search"
+                  page={pageSlice.page}
+                  totalItems={pageSlice.totalItems}
+                  totalPages={pageSlice.totalPages}
+                  notice={pageSlice.notice}
+                  onPageChange={setPage}
+                />
+              </>
+            )}
           </section>
         )}
 
