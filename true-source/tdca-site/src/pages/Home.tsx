@@ -21,7 +21,6 @@
 import { Link } from 'react-router'
 import {
   ArrowRight,
-  Bot,
   FileText,
   Globe2,
   Landmark,
@@ -36,6 +35,7 @@ import {
 import { TopologyEngine, hashAgentId, type TopoData } from '@/lib/TopologyEngine'
 import { SimulatedBadge } from '@/lib/SimulatedBadge'
 import { useApiGet } from '@/lib/useApi'
+import { PUBLIC_TASKS } from '@/lib/public-tasks'
 
 // 追平批B1·10a（L1SI206-PARITY-B1·AMEND-1 必办）：五元拓扑 Ω 图——
 // 形状与旧版一致（H/M/L 顶点＋五关系边，官网＝Ω 前端坐标卡），常量照旧版 home.tsx 逐字
@@ -102,6 +102,14 @@ const LAYERS = [
   { icon: Gauge, code: 'L3', name: '效用计量', desc: '协作调用计量、税收锚定与 fail-closed 留痕' },
 ]
 
+const TASK_DISTINCTIONS = [
+  { name: '登记', desc: '把素材与权属信息提交登记，本人确认后才出登记号。', to: '/use/agent', next: '去代办登记' },
+  { name: '确权', desc: '查看权属确认的制度与流程，不等于上传本身。', to: '/attestation', next: '看确权中心' },
+  { name: '存证', desc: '保存可核验的证据格式与回链，不替代权属判断。', to: '/nca-guide', next: '读存证说明' },
+  { name: '授权', desc: '约定谁可在何范围、何期限使用，不等于转让所有权。', to: '/authorization-registry', next: '看授权登记' },
+  { name: '验证', desc: '匿名核对公开账本、徽章与清单，不读取私域材料。', to: '/verify', next: '去公开验证' },
+] as const
+
 interface OverviewData {
   total_deliveries: number
   total_tax_settled: string
@@ -116,13 +124,12 @@ interface OverviewData {
 
 // 在役增量入库⑥（yTwgX7H4）：端点表增「状态」列
 const ENDPOINTS: [string, string, string][] = [
-  ['POST /api/site/join', '缔约申请（双通道）', '在建'],
-  ['GET /api/site/join/status', '缔约进度查询', '在建'],
-  ['POST /api/site/agent-card/handshake', '智能体首呼握手', '在建'],
-  ['GET /api/site/agent-card/{id}', '对接卡公开查询', '在建'],
-  ['GET /api/site/directory', '名册摘要（脱敏；名录为空＝尚无节点接入，仅创世节点）', '在建'],
-  ['GET /api/site/docs/{family}', '文档目录', '在线（help 族未入站）'],
-  ['POST /api/site/meter', '调用计量（仅智能体通道）', '在建'],
+  ['GET /api/v1/system/overview', '制度总览与公开运行摘要', '在线 · 匿名只读'],
+  ['GET /api/public/docs/{family}', '公开文档族清单与单件正文', '在线 · 匿名只读'],
+  ['GET /api/v1/announcements/list', '公开公告列表', '在线 · 匿名只读'],
+  ['GET /api/v1/audit/ledger-public', '公开账本与锚点摘要', '在线 · 匿名只读'],
+  ['GET /api/v1/ci/badge', '公开机验徽章', '在线 · 匿名只读'],
+  ['GET /api/v1/formal/conclusion/catalog', '形式化结论公开清单', '在线 · 匿名只读'],
 ]
 
 export default function Home() {
@@ -135,7 +142,7 @@ export default function Home() {
       <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
         <div className="px-6 py-16 text-center sm:py-20">
           <p className="mb-4 text-sm uppercase tracking-widest text-muted-foreground">
-            Web 2.5 · 所有权层中心化平台 · 期 1 内部真跑（模拟态标注）
+            Web 2.5 · 所有权层中心化平台 · 公开说明与登录服务并行（模拟内容逐处标注）
           </p>
           <h1 className="text-3xl font-bold leading-tight text-card-foreground sm:text-5xl">
             TDCA 三体可视化中心
@@ -145,62 +152,49 @@ export default function Home() {
             TDCA 是基础协议：不做 App，配置权与使用权归分布式节点网络，
             本站负责所有权层的登记、计量与机器可读打通。
           </p>
-          {/* 移动修复批：小屏按钮列排全宽，sm 起横排（治 390 视口横滚溢出） */}
-          {/* NAVFIX-001 §二.1：入口目标数 2→6——补回 /docs／/overview／/auth／/me 四目标，保留 /register／/agents */}
-          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
-            <Link
-              to="/register"
-              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 sm:w-auto"
-            >
-              我要缔约（注册即缔约） <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/agents"
-              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
-            >
-              <Bot className="h-4 w-4" /> 智能体通道
-            </Link>
-            <Link
-              to="/docs"
-              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
-            >
-              <FileText className="h-4 w-4" /> 文档库
-            </Link>
-            <Link
-              to="/overview"
-              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
-            >
-              <Scale className="h-4 w-4" /> 制度总览
-            </Link>
-            <Link
-              to="/auth"
-              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
-            >
+          {/* P0-1：四类公众任务先办事；注册、登录与新手引导作为辅助入口。 */}
+          <div data-testid="home-public-tasks" className="mx-auto mt-8 grid max-w-4xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-4">
+            {PUBLIC_TASKS.map((task) => (
+              <Link
+                key={task.to}
+                to={task.to}
+                className="rounded-lg border bg-background p-4 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="block text-base font-semibold text-card-foreground">{task.label}</span>
+                <span className="mt-2 block text-sm leading-6 text-muted-foreground">{task.description}</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                  进入办理 <ArrowRight className="h-4 w-4" />
+                </span>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
+            <span>第一次来？</span>
+            <Link to="/start" className="font-medium text-primary underline underline-offset-4">看新手指引</Link>
+            <Link to="/register" className="font-medium text-primary underline underline-offset-4">注册账号</Link>
+            <Link to="/auth" className="inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4">
               <KeyRound className="h-4 w-4" /> 登录
             </Link>
-            <Link
-              to="/me"
-              className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-sm font-medium hover:bg-accent sm:w-auto"
-            >
-              <Users className="h-4 w-4" /> 我的
-            </Link>
-          </div>
-
-          {/* 四层架构阶梯（HOMEPAGE-001 新面孔签名区；层名照在册口径） */}
-          <div className="mx-auto mt-14 grid max-w-4xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-4">
-            {LAYERS.map(({ icon: Icon, code, name, desc }) => (
-              <div key={code} className="rounded-lg border bg-background p-4">
-                <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-primary" />
-                  <span className="font-mono text-xs font-semibold text-primary">{code}</span>
-                  <span className="text-sm font-semibold text-card-foreground">{name}</span>
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">{desc}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
+
+      {/* 原理层折叠呈现，不与首屏办事动作争夺注意力。 */}
+      <details id="architecture" className="rounded-xl border bg-card p-6 shadow-sm">
+        <summary className="cursor-pointer text-lg font-semibold text-card-foreground">了解原理：四层架构（L0 → L3）</summary>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {LAYERS.map(({ icon: Icon, code, name, desc }) => (
+            <div key={code} className="rounded-lg border bg-background p-4">
+              <div className="flex items-center gap-2">
+                <Icon className="h-4 w-4 text-primary" />
+                <span className="font-mono text-xs font-semibold text-primary">{code}</span>
+                <span className="text-sm font-semibold text-card-foreground">{name}</span>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </details>
 
       {/* 制度总览·四层架构（在役增量⑦入库：A-1 live KPI＋fail-closed 人话兜底） */}
       <section id="overview" className="rounded-xl border bg-card p-6 shadow-sm">
@@ -304,11 +298,27 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 名称相近动作的分工与下一步，避免把登记、确权、存证、授权、验证混为一事。 */}
+      <section data-testid="home-task-boundaries" className="rounded-xl border bg-card p-6 shadow-sm">
+        <h2 className="text-2xl font-semibold text-card-foreground">登记、确权、存证、授权、验证有何区别？</h2>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {TASK_DISTINCTIONS.map((item) => (
+            <div key={item.name} className="rounded-lg border bg-background p-4">
+              <h3 className="font-semibold text-card-foreground">{item.name}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.desc}</p>
+              <Link to={item.to} className="mt-3 inline-block text-sm font-medium text-primary underline underline-offset-4">
+                {item.next} →
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* 机器可读（在役增量⑥：状态列＋home-machine-status-* testid） */}
       <section id="machine" className="rounded-xl border bg-card p-6 shadow-sm">
         <h2 className="text-2xl font-semibold text-card-foreground">机器可读通道</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Hello Agent 首呼请附 agent_card。以下为公开端点（草案）：
+          匿名访问可先读取以下公开只读端点；登记、授权与执行须按对应页面完成鉴权，不冒充公开写入。
         </p>
         {/* 移动修复批：overflow-x-auto——小屏表格横滚不裁切（原 overflow-hidden 会切掉右列） */}
         <div className="mt-6 overflow-x-auto rounded-lg border">
