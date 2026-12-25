@@ -3,6 +3,7 @@
 import json
 import os
 import sqlite3
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -213,3 +214,100 @@ def test_04_error_detail_no_reflection_and_field_boundary():
                      headers={**h, "Content-Type": "application/json"}, content=b"not-json")
     assert r2.status_code == 400
     assert marker not in r2.text
+
+
+def _iso_after(**kwargs) -> str:
+    return (datetime.now(timezone.utc) + timedelta(**kwargs)).isoformat()
+
+
+def test_05_term_valid_and_empty_means_unlimited():
+    h = _auth("pterm")
+    g = _assert_clean_200(client.post("/api/v1/delegation/grant", headers=h, json={
+        "term_start": _iso_after(hours=-1), "term_end": _iso_after(hours=1)}))
+    assert g["term_text"] == "按起止时间"
+    st = _assert_clean_200(client.get("/api/v1/delegation/state", headers=h))
+    assert st["has_active_delegation"] is True and st["delegation"]["term_text"] == "按起止时间"
+
+    unlimited = _auth("ptermopen")
+    g2 = _assert_clean_200(client.post("/api/v1/delegation/grant", headers=unlimited, json={}))
+    assert g2["term_start"] is None and g2["term_end"] is None and g2["term_text"] == "不限期"
+    st2 = _assert_clean_200(client.get("/api/v1/delegation/state", headers=unlimited))
+    assert st2["has_active_delegation"] is True and st2["delegation"]["term_text"] == "不限期"
+
+
+def test_06_term_not_started_is_not_active():
+    h = _auth("ptermfuture")
+    _assert_clean_200(client.post("/api/v1/delegation/grant", headers=h, json={
+        "term_start": _iso_after(hours=1), "term_end": _iso_after(hours=2)}))
+    st = _assert_clean_200(client.get("/api/v1/delegation/state", headers=h))
+    assert st["has_active_delegation"] is False and st["delegation"] is None
+    v = client.post("/api/v1/delegation/verdict", headers=h, json={
+        "card_id": "OWNERCARD-000001", "intent_text": "场景登记 电子签名"})
+    assert v.status_code == 422
+
+
+def test_07_term_expired_fail_closed_regrant_append_only_and_revoke_allowed():
+    h = _auth("ptermexpired")
+    old_start, old_end = _iso_after(hours=-2), _iso_after(hours=-1)
+    _assert_clean_200(client.post("/api/v1/delegation/grant", headers=h, json={
+        "term_start": old_start, "term_end": old_end}))
+    st = _assert_clean_200(client.get("/api/v1/delegation/state", headers=h))
+    assert st["has_active_delegation"] is False
+    v = _assert_clean_200(client.post("/api/v1/delegation/verdict", headers=h, json={
+        "card_id": "OWNERCARD-000001", "intent_text": "场景登记 电子签名"}))
+    assert v["class"] == "EXPIRED" and v["no_longer_delegate"] is True and "不再代办" in v["verdict"]
+
+    _assert_clean_200(client.post("/api/v1/delegation/grant", headers=h, json={
+        "term_start": _iso_after(hours=-1), "term_end": _iso_after(hours=1)}))
+    st2 = _assert_clean_200(client.get("/api/v1/delegation/state", headers=h))
+    assert st2["has_active_delegation"] is True
+    assert [x["event"] for x in st2["history"]] == ["grant", "grant"]
+    priv = sqlite3.connect(os.environ["TDCA_PRIV_DEL_DB"])
+    rows = priv.execute("SELECT event_type, term_start, term_end FROM delegation_events ORDER BY seq").fetchall()
+    priv.close()
+    assert len(rows) == 2 and rows[0] == ("grant", old_start, old_end)
+
+    expired_revoke = _auth("ptermexpiredrv")
+    _assert_clean_200(client.post("/api/v1/delegation/grant", headers=expired_revoke, json={
+        "term_start": old_start, "term_end": old_end}))
+    rv = _assert_clean_200(client.post("/api/v1/delegation/revoke", headers=expired_revoke, json={}))
+    assert rv["event"] == "revoke" and rv["no_longer_delegate"] is True
+
+
+def test_08_term_invalid_naive_and_reversed_all_rejected():
+    h = _auth("pterminvalid")
+    cases = [
+        {"term_start": "2026-12-25T00:00:00", "term_end": _iso_after(hours=1)},
+        {"term_start": "not-a-time", "term_end": _iso_after(hours=1)},
+        {"term_start": _iso_after(hours=1), "term_end": _iso_after(hours=-1)},
+    ]
+    for body in cases:
+        r = client.post("/api/v1/delegation/grant", headers=h, json=body)
+        assert r.status_code == 422 and "带时区" in r.json()["detail"]
+    st = _assert_clean_200(client.get("/api/v1/delegation/state", headers=h))
+    assert st["has_active_delegation"] is False and st["history"] == []
+
+
+def test_09_term_revoked_result_and_new_grant_appends():
+    h = _auth("ptermrevoked")
+    _assert_clean_200(client.post("/api/v1/delegation/grant", headers=h, json={}))
+    _assert_clean_200(client.post("/api/v1/delegation/revoke", headers=h, json={}))
+    v = _assert_clean_200(client.post("/api/v1/delegation/verdict", headers=h, json={
+        "card_id": "OWNERCARD-000001", "intent_text": "场景登记 电子签名"}))
+    assert v["class"] == "REVOKED" and v["no_longer_delegate"] is True
+    _assert_clean_200(client.post("/api/v1/delegation/grant", headers=h, json={}))
+    st = _assert_clean_200(client.get("/api/v1/delegation/state", headers=h))
+    assert [x["event"] for x in st["history"]] == ["grant", "revoke", "grant"]
+
+
+def test_10_term_cross_subject_never_shares_active_grant():
+    ha = _auth("pterma")
+    hb = _auth("ptermb")
+    _assert_clean_200(client.post("/api/v1/delegation/grant", headers=ha, json={}))
+    st_b = _assert_clean_200(client.get("/api/v1/delegation/state", headers=hb))
+    assert st_b["has_active_delegation"] is False and st_b["history"] == []
+    v_b = client.post("/api/v1/delegation/verdict", headers=hb, json={
+        "card_id": "OWNERCARD-000001", "intent_text": "场景登记 电子签名"})
+    assert v_b.status_code == 422
+    st_a = _assert_clean_200(client.get("/api/v1/delegation/state", headers=ha))
+    assert st_a["has_active_delegation"] is True
