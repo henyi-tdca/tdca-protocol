@@ -60,6 +60,7 @@ _ERR_TEXT = {
     "DELEGATION_ALREADY_ACTIVE": "已有在生效之代理关系（可撤销后重新授权）",
     "DELEGATION_NOT_ACTIVE": "无在生效之代理关系可撤销",
     "DELEGATION_REQUIRED": "尚无在生效之代理关系，请先建立代理授权",
+    "DELEGATION_TERM_INVALID": "代理期限须为带时区的 ISO 时间，且截止不得早于起始",
 }
 
 router = APIRouter(prefix="/api/v1/delegation", tags=["delegation-pub"])
@@ -282,6 +283,7 @@ async def grant_delegation(
         "scope_text": COPY_SCOPE_TEXT,
         "term_start": d["term_start"],
         "term_end": d["term_end"],
+        "term_text": d["term_text"],
         "at": d["at"],
     }
 
@@ -323,6 +325,7 @@ def delegation_state(request: Request) -> dict:
         "delegation": ({
             "term_start": act["term_start"],
             "term_end": act["term_end"],
+            "term_text": privdel_core._term_text(act["term_start"], act["term_end"]),
             "scope_text": COPY_SCOPE_TEXT,
         } if act is not None else None),
         "cards": cards,

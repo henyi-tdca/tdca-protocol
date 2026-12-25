@@ -72,6 +72,45 @@ def _now_iso() -> str:
     return datetime.now(tz).strftime("%Y-%m-%dT%H:%M:%S+08:00")
 
 
+def _term_datetime(value: str | None) -> datetime | None:
+    """期限只收带时区 ISO；空值不设边界，⛔ 猜测或补写日期。"""
+    if value is None or value == "":
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("timezone required")
+    except (TypeError, ValueError):
+        raise PrivdelError("DELEGATION_TERM_INVALID", "代理期限须为带时区的 ISO 时间", "请核对起止时间格式")
+    return parsed
+
+
+def _term_bounds(term_start: str | None, term_end: str | None) -> tuple[datetime | None, datetime | None]:
+    start = _term_datetime(term_start)
+    end = _term_datetime(term_end)
+    if start is not None and end is not None and end < start:
+        raise PrivdelError("DELEGATION_TERM_INVALID", "代理截止时间不得早于起始时间", "请重新填写起止时间")
+    return start, end
+
+
+def _term_state(grant, now: datetime | None = None) -> str:
+    """历史脏期限同样 fail-closed；生效判定只由本状态供 active_delegation 使用。"""
+    try:
+        start, end = _term_bounds(grant["term_start"], grant["term_end"])
+    except PrivdelError:
+        return "INVALID"
+    current = now or datetime.now(timezone.utc)
+    if start is not None and current < start:
+        return "NOT_STARTED"
+    if end is not None and current >= end:
+        return "EXPIRED"
+    return "ACTIVE"
+
+
+def _term_text(term_start: str | None, term_end: str | None) -> str:
+    return "不限期" if not term_start and not term_end else "按起止时间"
+
+
 def _clean_card_fields(body: dict) -> dict:
     """校验并规范化条件卡三域；每字段可空，空＝未声明（⛔当无限）。"""
     if not isinstance(body, dict):
@@ -220,6 +259,7 @@ class PrivDelStore:
 
     # ---------- 代理关系（grant/revoke 皆 append-only 留痕） ----------
     def grant(self, subject_id: str, scopes: list, term_start: str | None, term_end: str | None, actor_id: str) -> dict:
+        _term_bounds(term_start, term_end)
         if self.active_delegation(subject_id):
             raise PrivdelError("DELEGATION_ALREADY_ACTIVE", "已有在生效之代理关系（可撤销后重新授权）",
                                "如需变更请先撤销，再立新授权")
@@ -234,10 +274,28 @@ class PrivDelStore:
             (did, subject_id, "grant", json.dumps(scopes, ensure_ascii=False), term_start, term_end, actor_id, _now_iso()))
         self.conn.commit()
         return {"delegation_id": did, "event": "grant", "scopes": scopes,
-                "term_start": term_start, "term_end": term_end, "at": _now_iso()}
+                "term_start": term_start, "term_end": term_end,
+                "term_text": _term_text(term_start, term_end), "at": _now_iso()}
+
+    def _grant_state(self, subject_id: str):
+        rows = self.conn.execute(
+            "SELECT * FROM delegation_events WHERE subject_id=? ORDER BY seq ASC", (subject_id,)).fetchall()
+        last_grant = None
+        revoked: set = set()
+        for r in rows:
+            if r["event_type"] == "grant":
+                last_grant = r
+            elif r["event_type"] == "revoke":
+                revoked.add(r["delegation_id"])
+        return last_grant, revoked
 
     def revoke(self, subject_id: str, actor_id: str) -> dict:
         act = self.active_delegation(subject_id)
+        if not act:
+            last_grant, revoked = self._grant_state(subject_id)
+            if (last_grant is not None and last_grant["delegation_id"] not in revoked
+                    and _term_state(last_grant) == "EXPIRED"):
+                act = last_grant
         if not act:
             raise PrivdelError("DELEGATION_NOT_ACTIVE", "无在生效之代理关系可撤销", "无需撤销")
         self.conn.execute(
@@ -249,16 +307,9 @@ class PrivDelStore:
                 "immediate": True}
 
     def active_delegation(self, subject_id: str):
-        rows = self.conn.execute(
-            "SELECT * FROM delegation_events WHERE subject_id=? ORDER BY seq ASC", (subject_id,)).fetchall()
-        last_grant = None
-        revoked: set = set()
-        for r in rows:
-            if r["event_type"] == "grant":
-                last_grant = r
-            elif r["event_type"] == "revoke":
-                revoked.add(r["delegation_id"])
-        if last_grant is None or last_grant["delegation_id"] in revoked:
+        last_grant, revoked = self._grant_state(subject_id)
+        if (last_grant is None or last_grant["delegation_id"] in revoked
+                or _term_state(last_grant) != "ACTIVE"):
             return None
         return last_grant
 
@@ -284,11 +335,24 @@ class PrivDelStore:
         act = self.active_delegation(subject_id)
         base = {"module_version": MODULE_VERSION, "labels": labels_dict(), "footer": FOOTER}
         if act is None:
+            last_grant, revoked = self._grant_state(subject_id)
             hist = self.delegation_history(subject_id)
-            if any(h["event"] == "revoke" for h in hist):
+            if last_grant is not None and last_grant["delegation_id"] not in revoked:
+                state = _term_state(last_grant)
+                if state == "EXPIRED":
+                    pointer = next(h for h in reversed(hist)
+                                   if h["event"] == "grant" and h["delegation_id"] == last_grant["delegation_id"])
+                    return {**base, "class": "EXPIRED",
+                            "verdict": "已过期：代理授权已超过截止时间，智能体不再代办；可重新建立新授权。",
+                            "trace_pointer": pointer, "no_longer_delegate": True}
+                if state == "NOT_STARTED":
+                    raise PrivdelError("DELEGATION_REQUIRED", "代理授权尚未开始", "请在授权起始时间后办理")
+            if last_grant is not None and last_grant["delegation_id"] in revoked:
+                pointer = next(h for h in reversed(hist)
+                               if h["event"] == "revoke" and h["delegation_id"] == last_grant["delegation_id"])
                 return {**base, "class": "REVOKED",
                         "verdict": "已撤销：本代理关系已被用户一键撤销，智能体不再代办。",
-                        "trace_pointer": hist[-1], "no_longer_delegate": True}
+                        "trace_pointer": pointer, "no_longer_delegate": True}
             raise PrivdelError("DELEGATION_REQUIRED", "尚无在生效之代理关系", "请先在私域入口建立代理授权")
         if not any(s in act["scope_json"] for s in DELEGATION_SCOPES):
             return {**base, "class": "REFUSED",
