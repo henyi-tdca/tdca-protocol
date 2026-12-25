@@ -1,0 +1,5207 @@
+{
+  "meta": {
+    "purpose": "USAP2-001 P0-3：45 操作静态契约事实源；构建期离线合并，不扩匿名或已认证开放范围。",
+    "verifiedAt": "2026-12-25",
+    "publicGetBasis": "现网只读样本；证据索引 401 与空在挂清单单件 404 依源码补成功契约。",
+    "delegationBasis": "delegation_pub_ops.py 与 privdel_core.py 出参白名单及 CARD_FIELD_SPEC。"
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "detail": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "detail"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "detail": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            },
+            "required": [
+              "detail"
+            ]
+          }
+        ]
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "loc": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "msg": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ]
+      },
+      "DeclarationList": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "RulePackSummary": {
+        "type": "object",
+        "properties": {
+          "pack": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "rule_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pack",
+          "version",
+          "rule_count"
+        ]
+      },
+      "OwnerCardSummary": {
+        "type": "object",
+        "properties": {
+          "card_id": {
+            "type": "string"
+          },
+          "latest_version": {
+            "type": "integer"
+          },
+          "version_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "card_id",
+          "latest_version",
+          "version_count"
+        ]
+      },
+      "TimeWindow": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PublicFlags": {
+        "type": "object",
+        "properties": {
+          "have": {
+            "type": "boolean"
+          },
+          "bounds": {
+            "type": "boolean"
+          },
+          "wish": {
+            "type": "boolean"
+          }
+        }
+      },
+      "HaveDomain": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "BoundsDomain": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "time_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeWindow"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "amount_cap": {
+            "type": "number",
+            "nullable": true
+          },
+          "non_transferables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WishDomain": {
+        "type": "object",
+        "properties": {
+          "consideration": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "accepts_mediation": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "public_flags": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicFlags"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "OwnerCardInput": {
+        "type": "object",
+        "properties": {
+          "have": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HaveDomain"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "bounds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoundsDomain"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "wish": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WishDomain"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "OwnerCardVersion": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "have": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HaveDomain"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "bounds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoundsDomain"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "wish": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WishDomain"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "public_flags": {
+            "$ref": "#/components/schemas/PublicFlags"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "have",
+          "bounds",
+          "wish",
+          "public_flags",
+          "created_at"
+        ]
+      },
+      "CardReceipt": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "declarations": {
+            "$ref": "#/components/schemas/DeclarationList"
+          },
+          "card_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "append_only": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome",
+          "declarations",
+          "card_id",
+          "version",
+          "created_at",
+          "append_only"
+        ]
+      },
+      "DelegationTerm": {
+        "type": "object",
+        "properties": {
+          "term_start": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "term_end": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "term_text": {
+            "type": "string"
+          },
+          "scope_text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "term_start",
+          "term_end",
+          "term_text",
+          "scope_text"
+        ]
+      },
+      "DelegationEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "grant",
+              "revoke"
+            ]
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "at"
+        ]
+      },
+      "VerdictBasis": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "rule_pack_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "title",
+          "quote",
+          "source",
+          "rule_pack_version"
+        ]
+      },
+      "GrantInput": {
+        "type": "object",
+        "properties": {
+          "term_start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "带时区 ISO；空为不设起始边界",
+            "nullable": true
+          },
+          "term_end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "带时区 ISO；空为不设截止边界",
+            "nullable": true
+          }
+        }
+      },
+      "VerdictInput": {
+        "type": "object",
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intent_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intent": {
+            "type": "string",
+            "minLength": 1,
+            "description": "兼容别名；新调用优先 intent_text"
+          }
+        },
+        "required": [
+          "card_id"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "intent_text"
+            ]
+          },
+          {
+            "required": [
+              "intent"
+            ]
+          }
+        ]
+      },
+      "PublicTextPostInput": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "page": {
+            "type": "string",
+            "maxLength": 300,
+            "nullable": true
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "CluePoolInput": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
+          },
+          "page": {
+            "type": "string",
+            "maxLength": 300,
+            "nullable": true
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "EmptyObject": {
+        "type": "object",
+        "properties": {},
+        "maxProperties": 0
+      },
+      "get_api_public_cchk_rules_Response": {
+        "type": "object",
+        "properties": {
+          "pack": {
+            "type": "string"
+          },
+          "rule_pack_version": {
+            "type": "string"
+          },
+          "pack_status": {
+            "type": "string"
+          },
+          "rule_count": {
+            "type": "integer"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "type": "string"
+              },
+              "doc_filename": {
+                "type": "string"
+              },
+              "doc_slug": {
+                "type": "string"
+              },
+              "doc_sha256": {
+                "type": "string"
+              },
+              "doc_sha256_16": {
+                "type": "string"
+              },
+              "doc_api_url": {
+                "type": "string"
+              },
+              "doc_page_url": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "check_not_verdict": {
+            "type": "string"
+          },
+          "formal_face_note": {
+            "type": "string"
+          },
+          "rate_limit": {
+            "type": "object",
+            "properties": {
+              "limit_per_minute": {
+                "type": "integer"
+              },
+              "window_seconds": {
+                "type": "integer"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "over_limit_status": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "online_check": {
+            "type": "boolean"
+          },
+          "auth": {
+            "type": "string"
+          },
+          "endpoint_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "law_source": {
+                  "type": "string"
+                },
+                "article": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "verification_level": {
+                  "type": "string"
+                },
+                "on_fail": {
+                  "type": "string"
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "element_class": {
+                  "type": "string"
+                },
+                "law_layer": {
+                  "type": "string"
+                },
+                "applies_to": {
+                  "type": "string"
+                },
+                "rule_api": {
+                  "type": "string"
+                },
+                "source_doc_url": {
+                  "type": "string"
+                },
+                "source_doc_page": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_public_docs_family_Response": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "source": {
+            "type": "string"
+          },
+          "principle": {
+            "type": "string"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "family": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "filename": {
+                  "type": "string"
+                },
+                "display_name": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "bytes": {
+                  "type": "integer"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "sha256_16": {
+                  "type": "string"
+                },
+                "effective_status": {
+                  "type": "string"
+                },
+                "effective_source": {
+                  "type": "string"
+                },
+                "repo_commit": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_public_docs_family_slug_Response": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sha256_16": {
+            "type": "string"
+          },
+          "effective_status": {
+            "type": "string"
+          },
+          "effective_source": {
+            "type": "string"
+          },
+          "repo_commit": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_public_docs_regulation_E4_B8_9A_E5_8A_A1_E7_AB_AF_E8_8A_82_E7_82_B9_E6_8E_A5_E5_85_A5_E4_B8_8E_E5_90_8C_E6_9E_84_E5_A5_91_E7_BA_A6_E6_9D_A1_E4_BE_8B_EF_BC_88_E6_9C_BA_E8_AF_BB_E7_89_88_C2_B7_E5_AF_B9_E5_A4_96_E5_85_AC_E5_BC_80_E7_89_88_C2_B7V1_0_EF_BC_89_Response": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sha256_16": {
+            "type": "string"
+          },
+          "effective_status": {
+            "type": "string"
+          },
+          "effective_source": {
+            "type": "string"
+          },
+          "repo_commit": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_public_registrations_Response": {
+        "type": "object",
+        "properties": {
+          "face": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "record_id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "family": {
+                  "type": "string"
+                },
+                "content_sha256_16": {
+                  "type": "string"
+                },
+                "registered_at": {
+                  "type": "string"
+                },
+                "nca_ref": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proof_boundary": {
+            "type": "object",
+            "properties": {
+              "provable": {
+                "type": "string"
+              },
+              "not_provable": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_public_registrations_record_id_Response": {
+        "type": "object",
+        "properties": {
+          "face": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "ownership_info": {
+                "type": "object",
+                "properties": {
+                  "登记题名": {
+                    "type": "string"
+                  },
+                  "登记记录号": {
+                    "type": "string"
+                  },
+                  "内容哈希短值": {
+                    "type": "string"
+                  },
+                  "字节数": {
+                    "type": "integer"
+                  },
+                  "登记时间戳": {
+                    "type": "string"
+                  },
+                  "链上序号": {
+                    "type": "string"
+                  },
+                  "来源路径": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "authorization_info": {
+                "type": "string"
+              },
+              "authorization_status": {
+                "type": "string"
+              },
+              "access_method": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "note_section": {
+            "type": "string"
+          },
+          "record_meta": {
+            "type": "object",
+            "properties": {
+              "提交主体标识": {
+                "type": "string"
+              },
+              "表达形式": {
+                "type": "string"
+              },
+              "法域归口": {
+                "type": "string"
+              },
+              "登记状态": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proof_boundary": {
+            "type": "object",
+            "properties": {
+              "provable": {
+                "type": "string"
+              },
+              "not_provable": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_site_error_reports_count_Response": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_acceptance_verdicts_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "verdicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "subject_type": {
+                      "type": "string"
+                    },
+                    "subject_ref": {
+                      "type": "string"
+                    },
+                    "verdict": {
+                      "type": "string"
+                    },
+                    "decided_at": {
+                      "type": "string"
+                    },
+                    "evidence_nca_id": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_announcements_list_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "announcements": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "announcement_id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "published_at": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "announcement_id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "published_at": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_assets_five_orders_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "assets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "desc": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "desc": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_attestation_history_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "time": {
+                      "type": "string"
+                    },
+                    "event_type": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_attestation_queue_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "queue": {
+                "type": "array",
+                "items": {}
+              },
+              "total": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_audit_chain_public_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "meta": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "type": "string"
+                  },
+                  "authority": {
+                    "type": "string"
+                  },
+                  "generated_at": {
+                    "type": "string"
+                  },
+                  "read_mode": {
+                    "type": "string"
+                  },
+                  "records": {
+                    "type": "integer"
+                  },
+                  "coverage": {
+                    "type": "object",
+                    "properties": {
+                      "from_gseq": {
+                        "type": "string"
+                      },
+                      "segment": {
+                        "type": "string"
+                      },
+                      "segment_head_prev_nca": {
+                        "type": "string"
+                      },
+                      "excluded_records": {
+                        "type": "integer"
+                      },
+                      "excluded_reason": {
+                        "type": "string"
+                      },
+                      "in_scope_prefix_rule": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "records_digest_sha256": {
+                    "type": "string"
+                  },
+                  "canonical_rule": {
+                    "type": "string"
+                  },
+                  "chain_algorithm": {
+                    "type": "string"
+                  },
+                  "self_sha256_full_scope": {
+                    "type": "object",
+                    "properties": {
+                      "statement": {
+                        "type": "string"
+                      },
+                      "full_available_from_gseq": {
+                        "type": "string"
+                      },
+                      "records_with_full": {
+                        "type": "integer"
+                      },
+                      "records_without_full": {
+                        "type": "integer"
+                      },
+                      "prior_segment_evidence_limit": {
+                        "type": "string"
+                      },
+                      "basis": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "fields_disclosed": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "fields_withheld": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "can_prove": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "cannot_prove": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "pagination_note": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "nca_id": {
+                      "type": "string"
+                    },
+                    "gseq": {
+                      "type": "string"
+                    },
+                    "chain_id": {
+                      "type": "string"
+                    },
+                    "prev_nca": {
+                      "type": "string"
+                    },
+                    "self_sha256_16": {
+                      "type": "string"
+                    },
+                    "self_sha256_full": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "artifacts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "i": {
+                            "type": "integer"
+                          },
+                          "sha256_16": {
+                            "type": "string"
+                          },
+                          "sha256_full": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_audit_ledger_public_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "rec_hash": {
+                      "type": "string"
+                    },
+                    "prev_hash": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "event_id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "rec_hash": {
+                      "type": "string"
+                    },
+                    "prev_hash": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "next_cursor": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_audit_nca_nca_id_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "nca_id": {
+                "type": "string"
+              },
+              "prev_nca": {
+                "type": "string"
+              },
+              "rec_hash": {
+                "type": "string"
+              },
+              "prev_hash": {
+                "type": "string"
+              },
+              "anchor_ok": {
+                "type": "integer"
+              },
+              "detached": {
+                "type": "integer"
+              },
+              "detach_reason": {
+                "type": "string"
+              },
+              "sha256_8": {
+                "type": "string"
+              },
+              "artifact_sha256": {},
+              "artifact_sha256_16": {},
+              "recalc_method": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_audit_nca_nca_id_recalc_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "nca_id": {
+                "type": "string"
+              },
+              "sha256": {},
+              "prev_nca": {
+                "type": "string"
+              },
+              "self_sha256_16": {
+                "type": "string"
+              },
+              "recalc_method": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_clue_pool_count_Response": {
+        "type": "object",
+        "properties": {
+          "by_status": {
+            "type": "object",
+            "properties": {
+              "未认定": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          },
+          "total": {
+            "type": "integer"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_dual_channel_Response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string"
+            },
+            "human_path": {
+              "type": "string"
+            },
+            "machine_path": {
+              "type": "string"
+            },
+            "machine_note": {
+              "type": "string"
+            },
+            "shared_backend": {
+              "type": "boolean"
+            },
+            "equivalence_type": {
+              "type": "string"
+            },
+            "single_side_reason": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            },
+            "institution_ref": {
+              "type": "string"
+            },
+            "institution_equivalent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "get_api_v1_formal_conclusion_catalog_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "conclusions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "claim_text": {
+                      "type": "string"
+                    },
+                    "data_nature": {
+                      "type": "string"
+                    },
+                    "scope_summary": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "claim_text": {
+                      "type": "string"
+                    },
+                    "data_nature": {
+                      "type": "string"
+                    },
+                    "scope_summary": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_governance_baseline_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "as_of": {
+                "type": "string"
+              },
+              "generated_at": {
+                "type": "string"
+              },
+              "projection_built_at": {
+                "type": "string"
+              },
+              "nca_registry_as_of": {
+                "type": "string"
+              },
+              "data_nature": {
+                "type": "string"
+              },
+              "data_nature_note": {
+                "type": "string"
+              },
+              "baseline": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "effective_at": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "status_label": {
+                    "type": "string"
+                  },
+                  "fail_closed": {
+                    "type": "boolean"
+                  },
+                  "status_reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "next_review": {
+                    "type": "string"
+                  },
+                  "signed": {
+                    "type": "boolean"
+                  },
+                  "digest": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "pillar": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "effective_at": {
+                    "type": "string"
+                  },
+                  "current": {
+                    "type": "boolean"
+                  },
+                  "baseline_pillar_version": {
+                    "type": "string"
+                  },
+                  "signed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "members": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "file_version": {
+                      "type": "string"
+                    },
+                    "effective": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "public": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "current": {
+                    "type": "integer"
+                  },
+                  "retired": {},
+                  "pending": {
+                    "type": "integer"
+                  },
+                  "name_conflicts": {}
+                },
+                "additionalProperties": true
+              },
+              "counts_meta": {
+                "type": "object",
+                "properties": {
+                  "ledger_version": {
+                    "type": "string"
+                  },
+                  "ledger_as_of": {
+                    "type": "string"
+                  },
+                  "ledger_rows": {
+                    "type": "integer"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "retired_note": {
+                    "type": "string"
+                  },
+                  "name_conflicts_note": {
+                    "type": "string"
+                  },
+                  "pending_note": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "last_check": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "type": "string"
+                  },
+                  "overdue_days": {
+                    "type": "integer"
+                  },
+                  "days_since_last_check": {
+                    "type": "integer"
+                  },
+                  "ledger_as_of": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "triggers_hit": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "triggers": {
+                "type": "object",
+                "properties": {
+                  "TR-1": {
+                    "type": "object",
+                    "properties": {
+                      "hit": {},
+                      "basis": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "TR-2": {
+                    "type": "object",
+                    "properties": {
+                      "hit": {
+                        "type": "boolean"
+                      },
+                      "basis": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "TR-3": {
+                    "type": "object",
+                    "properties": {
+                      "hit": {
+                        "type": "boolean"
+                      },
+                      "basis": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "additionalProperties": true
+              },
+              "triggers_note": {
+                "type": "string"
+              },
+              "cycle_rule": {
+                "type": "object",
+                "properties": {
+                  "as_of": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string"
+                  },
+                  "trigger_defs": {
+                    "type": "object",
+                    "properties": {
+                      "TR-1": {
+                        "type": "string"
+                      },
+                      "TR-2": {
+                        "type": "string"
+                      },
+                      "TR-3": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "workday_limit": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "readings": {
+                "type": "object",
+                "properties": {
+                  "inflation": {},
+                  "ossification": {
+                    "type": "integer"
+                  },
+                  "failure": {}
+                },
+                "additionalProperties": true
+              },
+              "readings_note": {
+                "type": "object",
+                "properties": {
+                  "inflation": {
+                    "type": "string"
+                  },
+                  "ossification": {
+                    "type": "string"
+                  },
+                  "failure": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "runtime": {
+                "type": "object",
+                "properties": {
+                  "deliveries": {
+                    "type": "integer"
+                  },
+                  "tax_settled": {
+                    "type": "string"
+                  },
+                  "fused": {
+                    "type": "integer"
+                  },
+                  "fail_closed": {
+                    "type": "integer"
+                  },
+                  "theta": {
+                    "type": "number"
+                  },
+                  "data_nature": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "runtime_complete": {
+                "type": "boolean"
+              },
+              "provenance": {
+                "type": "object",
+                "properties": {
+                  "baseline": {
+                    "type": "object",
+                    "properties": {
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "pillar": {
+                    "type": "object",
+                    "properties": {
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "members": {
+                    "type": "object",
+                    "properties": {
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "counts": {
+                    "type": "object",
+                    "properties": {
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "last_check": {
+                    "type": "object",
+                    "properties": {
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "readings": {
+                    "type": "object",
+                    "properties": {
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "triggers": {
+                    "type": "object",
+                    "properties": {
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  },
+                  "runtime": {
+                    "type": "object",
+                    "properties": {
+                      "as_of": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "endpoint": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "additionalProperties": true
+              },
+              "can_prove": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cannot_prove": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "sha256_16": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string"
+                    },
+                    "nca_registered": {
+                      "type": "boolean",
+                      "nullable": true
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_health_Response": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "deps": {
+            "type": "object",
+            "properties": {
+              "db": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_knowledge_terms_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "term": {
+                      "type": "string"
+                    },
+                    "def": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "term": {
+                      "type": "string"
+                    },
+                    "def": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_library_family_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "synced_at": {
+                      "type": "string"
+                    },
+                    "has_content": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_library_family_slug_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "family": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body_md": {
+                "type": "string"
+              },
+              "source_path": {
+                "type": "string"
+              },
+              "synced_at": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_library_families_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "family": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_market_admin_public_listings_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "listings": {
+                "type": "array",
+                "items": {}
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_market_sim_chains_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "simulated": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "runs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "run_id": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string"
+                    },
+                    "offer": {
+                      "type": "object",
+                      "properties": {
+                        "seller_ref": {
+                          "type": "string"
+                        },
+                        "asset_summary": {
+                          "type": "string"
+                        },
+                        "scene": {
+                          "type": "string"
+                        },
+                        "price_points": {
+                          "type": "integer"
+                        }
+                      },
+                      "additionalProperties": true
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "step": {
+                            "type": "string"
+                          },
+                          "ok": {
+                            "type": "boolean"
+                          },
+                          "detail": {
+                            "type": "string"
+                          },
+                          "nca_ref": {
+                            "type": "string"
+                          },
+                          "simulated": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "created_at": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_notifier_mrcr_status_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "tdid": {
+                      "type": "string"
+                    },
+                    "permissions": {
+                      "type": "array",
+                      "items": {}
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "scene": {
+                      "type": "string"
+                    },
+                    "audit_count": {
+                      "type": "integer"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "engine_tests": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_regulations_index_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "simulated": {
+                "type": "boolean"
+              },
+              "index_dir": {
+                "type": "string"
+              },
+              "principle": {
+                "type": "string"
+              },
+              "regulations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "doc_id": {
+                      "type": "string"
+                    },
+                    "present": {
+                      "type": "boolean"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "filename": {
+                            "type": "string"
+                          },
+                          "sha256_8": {
+                            "type": "string"
+                          },
+                          "bytes": {
+                            "type": "integer"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
+                    "index_dir": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "version_source": {
+                      "type": "string"
+                    },
+                    "effective_status": {
+                      "type": "string"
+                    },
+                    "effective_source": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "effective_coverage": {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer"
+                  },
+                  "documented": {
+                    "type": "integer"
+                  },
+                  "missing": {
+                    "type": "integer"
+                  },
+                  "documents": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "filename": {
+                          "type": "string"
+                        },
+                        "effective_status": {
+                          "type": "string"
+                        },
+                        "effective_source": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": true
+                    }
+                  },
+                  "missing_basis": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "source": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_sandbox_sea_status_Response": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "sea": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "requirement": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "all_green": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_three_state_negative_space_Response": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "wording_note": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "operators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "symbol": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "desc": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "clauses": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "basis_doc": {
+                        "type": "string"
+                      },
+                      "basis_ref": {
+                        "type": "string"
+                      },
+                      "basis_volume": {
+                        "type": "string"
+                      },
+                      "basis_sha256_16": {
+                        "type": "string"
+                      },
+                      "basis_commit": {
+                        "type": "string"
+                      },
+                      "anchor": {
+                        "type": "string"
+                      },
+                      "strength": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "note": {
+                  "type": "string"
+                },
+                "note_basis_doc": {
+                  "type": "string"
+                },
+                "note_basis_ref": {
+                  "type": "string"
+                },
+                "note_basis_volume": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "human_judged": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "situation": {
+                      "type": "string"
+                    },
+                    "trigger": {
+                      "type": "string"
+                    },
+                    "basis_ref": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_v1_three_state_sandbox_Response": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "feasible_domain": {
+            "type": "object",
+            "properties": {
+              "source_one": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "source_two": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "gate": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "additionalProperties": true
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "reads": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "sha256_16": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "ref": {
+                        "type": "string"
+                      },
+                      "volume": {
+                        "type": "string"
+                      },
+                      "commit": {
+                        "type": "string"
+                      },
+                      "note": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true
+                  }
+                },
+                "unsolved": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "get_api_public_registrations_record_id_evidence_Response": {
+        "type": "object",
+        "properties": {
+          "用途声明": {
+            "type": "string"
+          },
+          "栏一_件名与路径": {
+            "type": "object",
+            "properties": {
+              "件名（净名）": {
+                "type": "string"
+              },
+              "路径": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "件名（净名）",
+              "路径"
+            ]
+          },
+          "栏二_内容哈希与字节": {
+            "type": "object",
+            "properties": {
+              "sha256 全值": {
+                "type": "string",
+                "nullable": true
+              },
+              "sha256 短值": {
+                "type": "string",
+                "nullable": true
+              },
+              "字节数": {
+                "type": "integer",
+                "nullable": true
+              }
+            }
+          },
+          "栏三_登记时间戳与记录号": {
+            "type": "object",
+            "properties": {
+              "登记时间戳": {
+                "type": "string"
+              },
+              "登记记录号": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "登记时间戳",
+              "登记记录号"
+            ]
+          },
+          "栏四_链段": {
+            "type": "object",
+            "properties": {
+              "当条链号": {
+                "type": "string",
+                "nullable": true
+              },
+              "前序衔接": {
+                "type": "string",
+                "nullable": true
+              },
+              "链记录时间": {
+                "type": "string",
+                "nullable": true
+              },
+              "当条自哈希": {
+                "type": "string",
+                "nullable": true
+              },
+              "前序哈希": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        },
+        "required": [
+          "用途声明",
+          "栏一_件名与路径",
+          "栏二_内容哈希与字节",
+          "栏三_登记时间戳与记录号",
+          "栏四_链段"
+        ]
+      },
+      "MarketPublicListing": {
+        "type": "object",
+        "properties": {
+          "listing_id": {
+            "type": "string"
+          },
+          "权属信息": {
+            "type": "object",
+            "properties": {
+              "ownership_record_id": {
+                "type": "string"
+              },
+              "owner_alias": {
+                "type": "string"
+              }
+            }
+          },
+          "资产类型": {
+            "type": "object",
+            "properties": {
+              "expression_form": {
+                "type": "string"
+              }
+            }
+          },
+          "授权信息": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "type": "string"
+              },
+              "scope_note": {
+                "type": "string"
+              },
+              "term_note": {
+                "type": "string"
+              },
+              "sandbox": {
+                "type": "boolean"
+              }
+            }
+          },
+          "授权状态": {
+            "type": "object",
+            "properties": {
+              "listing_status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "paused"
+                ]
+              },
+              "data_provenance": {
+                "type": "string"
+              }
+            }
+          },
+          "合约条件": {
+            "type": "object",
+            "properties": {
+              "provided": {
+                "type": "boolean"
+              },
+              "chars": {
+                "type": "integer"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            }
+          },
+          "获取方式": {
+            "type": "object",
+            "properties": {
+              "initial_conditions": {
+                "type": "string"
+              }
+            }
+          },
+          "published_at": {
+            "type": "string"
+          }
+        }
+      },
+      "get_api_v1_market_admin_public_listings_listing_id_Response": {
+        "type": "object",
+        "properties": {
+          "listing": {
+            "$ref": "#/components/schemas/MarketPublicListing"
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing"
+        ]
+      },
+      "post_api_site_error_reports_Response": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "received",
+          "count"
+        ]
+      },
+      "post_api_v1_clue_pool_Response": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean"
+          },
+          "clue_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "未认定"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "nca_watermark": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "data_nature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "received",
+          "clue_id",
+          "status",
+          "note"
+        ]
+      },
+      "get_api_v1_delegation_entry_Response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "declarations": {
+            "$ref": "#/components/schemas/DeclarationList"
+          },
+          "scope_text": {
+            "type": "string"
+          },
+          "has_active_delegation": {
+            "type": "boolean"
+          },
+          "rule_pack": {
+            "$ref": "#/components/schemas/RulePackSummary"
+          }
+        },
+        "required": [
+          "outcome",
+          "declarations",
+          "scope_text",
+          "has_active_delegation",
+          "rule_pack"
+        ]
+      },
+      "post_api_v1_delegation_owner_cards_Response": {
+        "$ref": "#/components/schemas/CardReceipt"
+      },
+      "get_api_v1_delegation_owner_cards_Response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "declarations": {
+            "$ref": "#/components/schemas/DeclarationList"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerCardSummary"
+            }
+          }
+        },
+        "required": [
+          "outcome",
+          "declarations",
+          "cards"
+        ]
+      },
+      "get_api_v1_delegation_owner_cards_card_id_Response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "declarations": {
+            "$ref": "#/components/schemas/DeclarationList"
+          },
+          "card_id": {
+            "type": "string"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerCardVersion"
+            }
+          }
+        },
+        "required": [
+          "outcome",
+          "declarations",
+          "card_id",
+          "versions"
+        ]
+      },
+      "post_api_v1_delegation_owner_cards_card_id_amend_Response": {
+        "$ref": "#/components/schemas/CardReceipt"
+      },
+      "post_api_v1_delegation_grant_Response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "declarations": {
+            "$ref": "#/components/schemas/DeclarationList"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "grant"
+            ]
+          },
+          "scope_text": {
+            "type": "string"
+          },
+          "term_start": {
+            "type": "string",
+            "nullable": true
+          },
+          "term_end": {
+            "type": "string",
+            "nullable": true
+          },
+          "term_text": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "declarations",
+          "event",
+          "scope_text",
+          "term_start",
+          "term_end",
+          "term_text",
+          "at"
+        ]
+      },
+      "post_api_v1_delegation_revoke_Response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "declarations": {
+            "$ref": "#/components/schemas/DeclarationList"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "revoke"
+            ]
+          },
+          "revoked_at": {
+            "type": "string"
+          },
+          "immediate": {
+            "type": "boolean"
+          },
+          "no_longer_delegate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome",
+          "declarations",
+          "event",
+          "revoked_at",
+          "immediate",
+          "no_longer_delegate"
+        ]
+      },
+      "get_api_v1_delegation_state_Response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "declarations": {
+            "$ref": "#/components/schemas/DeclarationList"
+          },
+          "has_active_delegation": {
+            "type": "boolean"
+          },
+          "delegation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DelegationTerm"
+              },
+              {
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnerCardSummary"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DelegationEvent"
+            }
+          }
+        },
+        "required": [
+          "outcome",
+          "declarations",
+          "has_active_delegation",
+          "delegation",
+          "cards",
+          "history"
+        ]
+      },
+      "post_api_v1_delegation_verdict_Response": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "declarations": {
+            "$ref": "#/components/schemas/DeclarationList"
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "ALLOWED",
+              "REFUSED",
+              "NO_RULE",
+              "EXPIRED",
+              "REVOKED"
+            ]
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "gap": {
+            "type": "string"
+          },
+          "card_id": {
+            "type": "string"
+          },
+          "card_version": {
+            "type": "integer"
+          },
+          "rule_pack_version": {
+            "type": "string"
+          },
+          "no_longer_delegate": {
+            "type": "boolean"
+          },
+          "basis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VerdictBasis"
+            }
+          },
+          "last_event": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "outcome",
+          "declarations",
+          "class",
+          "verdict"
+        ]
+      }
+    }
+  },
+  "operations": {
+    "get /api/public/cchk/rules": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_public_cchk_rules_Response",
+      "example": {
+        "pack": "compliance-core",
+        "rule_pack_version": "0.3.0",
+        "pack_status": "frozen-effective",
+        "rule_count": 14,
+        "digest": "sha256:57007c7d07a1ee5ffc98b08f723a1cbc4242514069a3e4a99b693a79dcf43427",
+        "source": {
+          "family": "regulation",
+          "doc_filename": "合规规则包规则索引（compliance-core·v0.3.0）.md",
+          "doc_slug": "合规规则包规则索引（compliance-core·v0.3.0）",
+          "doc_sha256": "3131a0e9071fdf2f31f10ff2d2b8c6977aaaf5cca05a8eed7c1994d4c7ad3e70",
+          "doc_sha256_16": "3131A0E9071FDF2F",
+          "doc_api_url": "/api/public/docs/regulation/%E5%90%88%E8%A7%84%E8%A7%84%E5%88%99%E5%8C%85%E8%A7%84%E5%88%99%E7%B4%A2%E5%BC%95%EF%BC%88compliance-core%C2%B7v0.3.0%EF%BC%89",
+          "doc_page_url": "/docs/regulation/%E5%90%88%E8%A7%84%E8%A7%84%E5%88%99%E5%8C%85%E8%A7%84%E5%88%99%E7%B4%A2%E5%BC%95%EF%BC%88compliance-core%C2%B7v0.3.0%EF%BC%89"
+        },
+        "disclaimer": "本检查不构成法律意见，绿不排除个案违法",
+        "check_not_verdict": "检查不等于裁定：检查器只出报告与风险等级，不替代裁定，检查器无任何裁定权。",
+        "formal_face_note": "本面为正式对外查询面，不适用沙盒六标与沙盒演习声明；公开页与只读接口读取同一份在册公开规则索引文件。",
+        "rate_limit": {
+          "limit_per_minute": 60,
+          "window_seconds": 60,
+          "scope": "按客户端网络地址分别计数的进程内滑动窗口",
+          "over_limit_status": 429,
+          "text": "匿名只读访问按客户端网络地址限流：每分钟 60 次（60 秒滑动窗口），超出限额的请求返回 429 状态并附机器可读错误码。"
+        },
+        "online_check": false,
+        "auth": "匿名只读（无需凭据，仅开放 GET/HEAD）",
+        "endpoint_paths": [
+          "/api/public/cchk/rules",
+          "/api/public/cchk/rules/{rule_id}",
+          "/api/public/cchk/check-result-spec"
+        ],
+        "rules": [
+          {
+            "rule_id": "CCHK-CON-001",
+            "title": "电子签名须符合可靠电子签名要件（sig.type／证书链／时间戳三要件）",
+            "law_source": "中华人民共和国电子签名法",
+            "article": "第十三、十四条",
+            "version": "2019-04-23",
+            "verification_level": "mirror",
+            "on_fail": "yellow",
+            "owner": "machine",
+            "element_class": "none",
+            "law_layer": "interp",
+            "applies_to": "签约",
+            "rule_api": "/api/public/cchk/rules/CCHK-CON-001",
+            "source_doc_url": "/api/public/docs/regulation/%E5%90%88%E8%A7%84%E8%A7%84%E5%88%99%E5%8C%85%E8%A7%84%E5%88%99%E7%B4%A2%E5%BC%95%EF%BC%88compliance-core%C2%B7v0.3.0%EF%BC%89",
+            "source_doc_page": "/docs/regulation/%E5%90%88%E8%A7%84%E8%A7%84%E5%88%99%E5%8C%85%E8%A7%84%E5%88%99%E7%B4%A2%E5%BC%95%EF%BC%88compliance-core%C2%B7v0.3.0%EF%BC%89"
+          }
+        ]
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/public/docs/{family}": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_public_docs_family_Response",
+      "example": {
+        "family": "regulation",
+        "count": 101,
+        "source": "docs/regulations（只读容器件·单一事实源）",
+        "principle": "只列已入站公开件（已入站公开件 101 件）；未入站与存证件不出现（fail-closed）。分母口径：本面 count＝已入站公开件；族全集计数（含未入站件）另见 GET /api/v1/library/families（TEXTFIX-001）",
+        "documents": [
+          {
+            "family": "regulation",
+            "slug": "配置权市场规范（单一权威稿·中文人读版V1.0（现行））",
+            "filename": "配置权市场规范（单一权威稿·中文人读版V1.0（现行））.md",
+            "display_name": "配置权市场规范（单一权威稿·中文人读版·V1.0（现行））.md",
+            "version": "V1.0-FROZEN",
+            "bytes": 10914,
+            "sha256": "f514ed7dbb7b90fa4d3a931b5572d6517c95a4907b78829aa01845b0a11b981a",
+            "sha256_16": "F514ED7DBB7B90FA",
+            "effective_status": "UNMARKED",
+            "effective_source": "无在册依据（映射无该件/对位不上、按名短路未命中）",
+            "repo_commit": "c643de15d3c134a9b748b21d23a01a9c26283c44"
+          }
+        ],
+        "permission": "公开（匿名可用）",
+        "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+        "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
+      },
+      "errors": [
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "family",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "regulation"
+        }
+      ]
+    },
+    "get /api/public/docs/{family}/{slug}": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_public_docs_family_slug_Response",
+      "example": {
+        "family": "regulation",
+        "slug": "业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）",
+        "filename": "业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）.yaml",
+        "display_name": "业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）.yaml",
+        "version": "V1.0",
+        "bytes": 5641,
+        "sha256": "bf2bc5c35b986e05977c05e9e003ae21d8c7514030b714314bac7a3fbd3c8fae",
+        "sha256_16": "BF2BC5C35B986E05",
+        "effective_status": "UNMARKED",
+        "effective_source": "无在册依据（映射无该件/对位不上、按名短路未命中）",
+        "repo_commit": "c643de15d3c134a9b748b21d23a01a9c26283c44",
+        "content": "instrument: '业务端节点接入与同构契约条例'\ntitle: '业务端节点接入与同构契约条例'\nversion: 'V1.0'\nstatus: 'SIGNED'\neffective: true\neffective_date: '2026-10-17'\ntimezone: '+08'\nvisibility: 'public'\narticles_changed: false\nbinding_policy: 'all_hard'\narticle_count: 23\n…"
+      },
+      "errors": [
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "family",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "regulation"
+        },
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "01"
+        }
+      ]
+    },
+    "get /api/public/docs/regulation/%E4%B8%9A%E5%8A%A1%E7%AB%AF%E8%8A%82%E7%82%B9%E6%8E%A5%E5%85%A5%E4%B8%8E%E5%90%8C%E6%9E%84%E5%A5%91%E7%BA%A6%E6%9D%A1%E4%BE%8B%EF%BC%88%E6%9C%BA%E8%AF%BB%E7%89%88%C2%B7%E5%AF%B9%E5%A4%96%E5%85%AC%E5%BC%80%E7%89%88%C2%B7V1.0%EF%BC%89": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_public_docs_regulation_E4_B8_9A_E5_8A_A1_E7_AB_AF_E8_8A_82_E7_82_B9_E6_8E_A5_E5_85_A5_E4_B8_8E_E5_90_8C_E6_9E_84_E5_A5_91_E7_BA_A6_E6_9D_A1_E4_BE_8B_EF_BC_88_E6_9C_BA_E8_AF_BB_E7_89_88_C2_B7_E5_AF_B9_E5_A4_96_E5_85_AC_E5_BC_80_E7_89_88_C2_B7V1_0_EF_BC_89_Response",
+      "example": {
+        "family": "regulation",
+        "slug": "业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）",
+        "filename": "业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）.yaml",
+        "display_name": "业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）.yaml",
+        "version": "V1.0",
+        "bytes": 5641,
+        "sha256": "bf2bc5c35b986e05977c05e9e003ae21d8c7514030b714314bac7a3fbd3c8fae",
+        "sha256_16": "BF2BC5C35B986E05",
+        "effective_status": "UNMARKED",
+        "effective_source": "无在册依据（映射无该件/对位不上、按名短路未命中）",
+        "repo_commit": "c643de15d3c134a9b748b21d23a01a9c26283c44",
+        "content": "instrument: '业务端节点接入与同构契约条例'\ntitle: '业务端节点接入与同构契约条例'\nversion: 'V1.0'\nstatus: 'SIGNED'\neffective: true\neffective_date: '2026-10-17'\ntimezone: '+08'\nvisibility: 'public'\narticles_changed: false\nbinding_policy: 'all_hard'\narticle_count: 23\n…"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/public/registrations": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_public_registrations_Response",
+      "example": {
+        "face": "内部权属登记（建设期）",
+        "count": 645,
+        "items": [
+          {
+            "record_id": "OR-G7-0041828B",
+            "title": "论语·第11篇《先进》",
+            "family": "cop-library",
+            "content_sha256_16": "0041828BD3B59CF5",
+            "registered_at": "2026-11-08T17:10:26+08:00",
+            "nca_ref": "已存证",
+            "status": "registered"
+          }
+        ],
+        "labels": [
+          "建设期内部登记"
+        ],
+        "proof_boundary": {
+          "provable": "本登记可证：内容于登记时点之字节与哈希、时间戳、提交主体标识、链上序号与前序衔接（第三方可复算）。",
+          "not_provable": "本登记不可证：权利是否成立、作品是否独创、是否不侵害第三人权利、能否对抗第三人。"
+        },
+        "permission": "公开（匿名可用）",
+        "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+        "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/public/registrations/{record_id}": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_public_registrations_record_id_Response",
+      "example": {
+        "face": "内部权属登记（建设期）",
+        "family": "cop-library",
+        "fields": {
+          "ownership_info": {
+            "登记题名": "论语·第11篇《先进》",
+            "登记记录号": "OR-G7-0041828B",
+            "内容哈希短值": "0041828BD3B59CF5",
+            "字节数": 1077,
+            "登记时间戳": "2026-11-08T17:10:26+08:00",
+            "链上序号": "已存证",
+            "来源路径": "tdca-protocol/docs/cop-library/hundred_schools/lunyu/第11篇-先进.md"
+          },
+          "authorization_info": "本登记不含对外授权信息；授权凭据只记存在（备注位丙栏）。",
+          "authorization_status": "无对外授权记录（未登记者视为不存在）。",
+          "access_method": "站内公开阅读（制度栏／文库对应族面）；获取方式 ≠ 已获授权"
+        },
+        "note_section": "【甲·权利束与保留束】\n所保留之使用权：修改、演绎、汇编权；商业再许可与收费授权决定权；撤回特定件公示之权；未以明示方式使用之权。\n所让与之权能：站内公开阅读（公示）。\n禁用场景：未获授权之商业使用、假冒署名、超出站内阅读之复制与传播。\n再许可条件：非经另行书面授权，不得再许可。\n【乙·内容承诺值】内容哈希（sha256）：0041828BD3B59CF51092AE37230CF47B7D5764DA1F36FD2D9E043AFF00A426E4（短值 004182…",
+        "record_meta": {
+          "提交主体标识": "tdca-official-genesis（TDCA 官方·建设期内部登记）",
+          "表达形式": "文字作品（markdown／yaml）",
+          "法域归口": "copyright",
+          "登记状态": "registered",
+          "updated_at": "2026-12-12T19:47:54Z"
+        },
+        "labels": [
+          "建设期内部登记"
+        ],
+        "proof_boundary": {
+          "provable": "本登记可证：内容于登记时点之字节与哈希、时间戳、提交主体标识、链上序号与前序衔接（第三方可复算）。",
+          "not_provable": "本登记不可证：权利是否成立、作品是否独创、是否不侵害第三人权利、能否对抗第三人。"
+        }
+      },
+      "errors": [
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "record_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "OR-G7-00000000"
+        }
+      ]
+    },
+    "get /api/site/error-reports/count": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_site_error_reports_count_Response",
+      "example": {
+        "count": 1,
+        "data_nature": "real"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/acceptance/verdicts": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_acceptance_verdicts_Response",
+      "example": {
+        "data": {
+          "count": 2,
+          "verdicts": [
+            {
+              "subject_type": "batch_construction",
+              "subject_ref": "WMHIT-L1SI218-001",
+              "verdict": "conditional",
+              "decided_at": "2026-11-17T16:43:26.108337+00:00",
+              "evidence_nca_id": "NCA-WEB-b6766ba93421"
+            }
+          ],
+          "note": "验收结论公示面（五字段·含存证号可回溯核证件）；作业/处置/留痕在私域面 /ops/acceptance-records（登录或O-1）"
+        },
+        "nca_watermark": "sha256:df1482b1ee175e20b749a768302761e5",
+        "ts": "2026-12-25T15:46:43Z",
+        "data_nature": "simulated"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/announcements/list": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_announcements_list_Response",
+      "example": {
+        "data": {
+          "count": 95,
+          "announcements": [
+            {
+              "announcement_id": "AN-8f91ceec4a",
+              "title": "文档三族公开条目新增公开仓库提交号",
+              "body": "白皮书、论文、制度三族的公开条目，现已逐条附带其在公开仓库中的提交号，便于逐件核对来源；条目数量、题名与正文均未变。",
+              "published_at": "2026-12-24T18:05:05Z"
+            }
+          ],
+          "items": [
+            {
+              "announcement_id": "AN-8f91ceec4a",
+              "title": "文档三族公开条目新增公开仓库提交号",
+              "body": "白皮书、论文、制度三族的公开条目，现已逐条附带其在公开仓库中的提交号，便于逐件核对来源；条目数量、题名与正文均未变。",
+              "published_at": "2026-12-24T18:05:05Z"
+            }
+          ],
+          "total": 95,
+          "note": "公告栏（对外公告区）——公告内容须经创始人明示后由运营发布；空栏为常态，不预置内容"
+        },
+        "nca_watermark": "sha256:73a6b58e0423d5a5c26462d28aeb426c",
+        "ts": "2026-12-25T15:46:43Z",
+        "data_nature": "real",
+        "permission": "公开（匿名可用）",
+        "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+        "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/assets/five-orders": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_assets_five_orders_Response",
+      "example": {
+        "data": {
+          "assets": [
+            {
+              "order": 1,
+              "name": "效用权",
+              "desc": "场景效用函数调用权",
+              "count": 0
+            }
+          ],
+          "items": [
+            {
+              "order": 1,
+              "name": "效用权",
+              "desc": "场景效用函数调用权",
+              "count": 0
+            }
+          ],
+          "total": 5,
+          "note": "五阶资产池（DB 实读；真实资产待生态接入）"
+        },
+        "nca_watermark": "sha256:ede64bf84c79e61342bedb02b62f9c96",
+        "ts": "2026-12-25T15:46:44Z",
+        "data_nature": "simulated"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/attestation/history": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_attestation_history_Response",
+      "example": {
+        "data": {
+          "events": [
+            {
+              "time": "2026-08-20T15:50:20.486926+00:00",
+              "event_type": "场景延展确权",
+              "status": "APPROVED",
+              "summary": "已通过"
+            }
+          ],
+          "total": 12,
+          "note": "确权历史公开视图（时间／事件类型／公开状态／公开摘要）"
+        },
+        "nca_watermark": "sha256:b6e60583a1201a8ba0e572d90d0b7d3e",
+        "ts": "2026-12-25T15:46:44Z",
+        "data_nature": "simulated"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/attestation/queue": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_attestation_queue_Response",
+      "example": {
+        "data": {
+          "queue": [],
+          "total": 0,
+          "note": "动态确权待审队列·匿名公开视图（公开类型名＋紧急度；内部标识与理由文本不出；登录可见全字段）"
+        },
+        "nca_watermark": "sha256:e7a8a715b5f1ab4026013616af36b031",
+        "ts": "2026-12-25T15:46:44Z",
+        "data_nature": "simulated"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/audit/chain-public": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_audit_chain_public_Response",
+      "example": {
+        "data": {
+          "meta": {
+            "what": "TDCA 智库侧治理链公开面（⭐ 仅「带链段」⭐：自 GSEQ-2936 起）",
+            "authority": "NCA-REGISTRY.yaml（唯一权威源；本文件为其公开面投影，非第二权威源）",
+            "generated_at": "2026-12-22T00:36:56+0800",
+            "read_mode": "json",
+            "records": 8273,
+            "coverage": {
+              "from_gseq": "GSEQ-2936",
+              "segment": "带链段（chain_id／prev_nca／self_sha256_* 齐）",
+              "segment_head_prev_nca": "GENESIS",
+              "excluded_records": 2934,
+              "excluded_reason": "未链历史段（其前段·祖父条款不回改）：无可核链字段（self_sha256 为空），且含他源编号与孤儿占位 ⟹ ⛔ 公开（在册负空间：内部编号不公开）",
+              "in_scope_prefix_rule": "本段件号应统一为本侧治理链前缀（导出时须核；见导出器自检输出）"
+            },
+            "records_digest_sha256": "8B67E6BA5FEF1FE6735B25C9A51EAEE90773BDA13B2E3F10C8ABE02DBDAAD73B",
+            "canonical_rule": "records_digest_sha256 = SHA256( UTF-8( JSON(records, keys 全排序, 无多余空格 (separators=(',',':')), ensure_ascii=false ) ) ) 之大写十六进制全长值；⛔ 含 meta（meta 不入 digest，故 generated_at 变动不改 digest）",
+            "chain_algorithm": "sha256；self_sha256_* 为存证件（NCA yaml）字节之哈希；artifacts[].sha256_* 为产出件字节之哈希",
+            "self_sha256_full_scope": {
+              "statement": "⭐ self_sha256_full（全长哈希）自 GSEQ-10604 起之新件带值 ⭐；此前记录该字段为 null —— ⭐ 为在建册口径（历史件 ⛔ 回改）⭐，非计算缺失 ⭐。",
+              "full_available_from_gseq": "GSEQ-10604",
+              "records_with_full": 605,
+              "records_without_full": 7668,
+              "prior_segment_evidence_limit": "此前段只能以 self_sha256_16（16 位短索引）作抗篡改比对；⛔ 以「字段在披露清单内」推「每条均有全长值」",
+              "basis": "TDCA-AMEND-NCA-STD-001-AMEND-3（新增 sha256_full·新件带全长·历史件不回改）及其签批落地件"
+            },
+            "fields_disclosed": [
+              "nca_id"
+            ],
+            "fields_withheld": [
+              "artifacts[].path"
+            ],
+            "can_prove": [
+              "本段件号与哈希序列自发布时点起未被改动（事后任何改动都会与已公开副本不符）"
+            ],
+            "cannot_prove": [
+              "内容与哈希之相符（需原件；原件不在公开面）"
+            ],
+            "pagination_note": "外部可按 gseq 区间自取（since／until 语义）；全量为单文件快照，⛔ 静默截断"
+          },
+          "records": [
+            {
+              "nca_id": "TDCA-REASONIX-20260927-032",
+              "gseq": "GSEQ-2936",
+              "chain_id": "GSEQ-2936",
+              "prev_nca": "GENESIS",
+              "self_sha256_16": "DF96B7E00E1D1E90",
+              "self_sha256_full": null,
+              "artifacts": [
+                {
+                  "i": 1,
+                  "sha256_16": "0856B002093BD7B3"
+                }
+              ]
+            }
+          ]
+        },
+        "nca_watermark": "sha256:2c5ec93b75eeae7f16a7b1f77fa8f2f8",
+        "ts": "2026-12-25T15:46:44Z",
+        "data_nature": "real"
+      },
+      "errors": [
+        "400",
+        "404"
+      ],
+      "parameters": []
+    },
+    "get /api/v1/audit/ledger-public": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_audit_ledger_public_Response",
+      "example": {
+        "data": {
+          "events": [
+            {
+              "event_id": "EVT-DEL-001",
+              "type": "dispatch_tax",
+              "rec_hash": "77DB6F6F1014DB9F",
+              "prev_hash": "F8775F3EB906E389"
+            }
+          ],
+          "items": [
+            {
+              "event_id": "EVT-DEL-001",
+              "type": "dispatch_tax",
+              "rec_hash": "77DB6F6F1014DB9F",
+              "prev_hash": "F8775F3EB906E389"
+            }
+          ],
+          "total": 4,
+          "next_cursor": "",
+          "note": "公开面只列件号、链字段与逐件哈希；金额不公开，依件号另查"
+        },
+        "nca_watermark": "sha256:043c17b2b51c6917ceb29d1ffc5566dd",
+        "ts": "2026-12-25T15:46:44Z",
+        "data_nature": "mixed"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/audit/nca/{nca_id}": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_audit_nca_nca_id_Response",
+      "example": {
+        "data": {
+          "nca_id": "NCA-WEB-b6766ba93421",
+          "prev_nca": "NCA-WEB-e51ed9e6619e",
+          "rec_hash": "0441F975BC0911BD",
+          "prev_hash": "E54A755667295463",
+          "anchor_ok": 0,
+          "detached": 1,
+          "detach_reason": "missing_predecessor",
+          "sha256_8": "5f416d6c",
+          "artifact_sha256": null,
+          "artifact_sha256_16": null,
+          "recalc_method": "sha256('nca_id|prev_nca|action|actor|artifact_path|sha256_8|handshake_id|data_provenance|ts')→大写前16位；空值按空串；应等于 rec_hash（rec_hash_of 公开口径）"
+        },
+        "nca_watermark": "sha256:55fc8350815e3c367951190649c04140"
+      },
+      "errors": [
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "nca_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "NCA-WEB-example"
+        }
+      ]
+    },
+    "get /api/v1/audit/nca/{nca_id}/recalc": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_audit_nca_nca_id_recalc_Response",
+      "example": {
+        "data": {
+          "nca_id": "NCA-WEB-b6766ba93421",
+          "sha256": null,
+          "prev_nca": "NCA-WEB-e51ed9e6619e",
+          "self_sha256_16": "B45E9682E8A27032",
+          "recalc_method": "self_sha256_16＝SHA256('nca_id|prev_nca|sha256|ts|data_nature')（UTF-8 字节、单竖线相连、空值按空串）取十六进制大写前 16 位；按此式对返回五字段独立重算与 self_sha256_16 一致，即五字段未被改写；件体完整性另以 sha256 对件体字节独立核验"
+        },
+        "nca_watermark": "sha256:9e747db4ed5a1d49b5162f5f548f626a",
+        "ts": "2026-12-25T15:46:53Z",
+        "data_nature": "real"
+      },
+      "errors": [
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "nca_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "NCA-WEB-example"
+        }
+      ]
+    },
+    "get /api/v1/clue-pool/count": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_clue_pool_count_Response",
+      "example": {
+        "by_status": {
+          "未认定": 3
+        },
+        "total": 3,
+        "note": "可提交线索；认定须另行动作（本条数不含线索正文，仅状态分布）"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/dual-channel": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_dual_channel_Response",
+      "example": [
+        {
+          "domain": "验收结论查询",
+          "human_path": "/acceptance",
+          "machine_path": "/api/v1/acceptance/verdicts",
+          "machine_note": "n/a",
+          "shared_backend": true,
+          "equivalence_type": "乙",
+          "single_side_reason": "n/a",
+          "updated_at": "2026-12-12T14:45:00+08:00",
+          "institution_ref": "TDCA-STD-L1SI218-DUALCH-001（standards/）＋TDCA-HANDOFF-EXEC-L1SI218-SITEDEP-001§二（handoffs/）",
+          "institution_equivalent": true
+        }
+      ],
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/formal/conclusion/catalog": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_formal_conclusion_catalog_Response",
+      "example": {
+        "data": {
+          "count": 24,
+          "conclusions": [
+            {
+              "claim_text": "负空间不可逾越 · 熔断可判定",
+              "data_nature": "simulated",
+              "scope_summary": ""
+            }
+          ],
+          "items": [
+            {
+              "claim_text": "负空间不可逾越 · 熔断可判定",
+              "data_nature": "simulated",
+              "scope_summary": ""
+            }
+          ],
+          "total": 24,
+          "note": "形式化清单（匿名面；只列结论文字、数据性质与对外版适用范围，不含内部编号、内部适用范围与存证指针；不构成对外发布）"
+        },
+        "nca_watermark": "sha256:890b270dcb61ddd969a761b1ba6c2433",
+        "ts": "2026-12-25T15:46:44Z",
+        "data_nature": "simulated"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/governance/baseline": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_governance_baseline_Response",
+      "example": {
+        "data": {
+          "as_of": "2026-12-19",
+          "generated_at": "2026-12-25T23:46:44+08:00",
+          "projection_built_at": "2026-12-19T22:18:53+08:00",
+          "nca_registry_as_of": "2026-12-19T21:58:35+08:00",
+          "data_nature": "real",
+          "data_nature_note": "data_nature=real 指基线台账事实与接口实时计算为真实读取投影；运行读数口径另见 runtime.data_nature（运行快照自载口径）。",
+          "baseline": {
+            "id": "TDCA-BASELINE",
+            "name": "制度新基线",
+            "version": "V2.1",
+            "effective_at": "2026-12-19",
+            "status": "ACTIVE",
+            "status_label": "现行有效",
+            "fail_closed": false,
+            "status_reasons": [
+              "今日 2026-12-25 未逾复审到期日 2027-01-05"
+            ],
+            "next_review": "2027-01-05",
+            "signed": true,
+            "digest": "sha256:F6928C55615DA649",
+            "as_of": "2026-12-19"
+          },
+          "pillar": {
+            "id": "TDCA-STD-INSTITUTION-GOVERNANCE-001",
+            "version": "V2.1",
+            "effective_at": "2026-12-05",
+            "current": true,
+            "baseline_pillar_version": "V2.1",
+            "signed": true
+          },
+          "members": [
+            {
+              "id": "TDCA-STD-INSTITUTION-GOVERNANCE-001",
+              "name": "制度治理规范",
+              "role": "柱",
+              "version": "V2.1",
+              "file_version": "V2.1",
+              "effective": "2026-12-05",
+              "status": "现行",
+              "public": false
+            }
+          ],
+          "counts": {
+            "current": 35,
+            "retired": null,
+            "pending": 1,
+            "name_conflicts": null
+          },
+          "counts_meta": {
+            "ledger_version": "V1.0",
+            "ledger_as_of": "2026-11-22",
+            "ledger_rows": 36,
+            "scope": "现行性登记台账在登行（非制度本体全量分母）",
+            "retired_note": "现行性台账未设退役状态栏，退役计数未建立（不以 0 冒充）",
+            "name_conflicts_note": "现行性台账未设同名冲突栏，计数未建立（不以 0 冒充）",
+            "pending_note": "待定计数含台账内自标 DRAFT／非现行行；台账另载三族待登未给件数"
+          },
+          "last_check": {
+            "at": "2026-12-19",
+            "result": "上次对表日 2026-12-19（有基线落地件支撑）；现行性登记台账时点为 2026-11-22，与本次对表日不同，计数仍按该台账时点口径",
+            "overdue_days": 0,
+            "days_since_last_check": 6,
+            "ledger_as_of": "2026-11-22"
+          },
+          "triggers_hit": [
+            "TR-3"
+          ],
+          "triggers": {
+            "TR-1": {
+              "hit": null,
+              "basis": "制度本体全量分母与基线外增删逐项比对口径未建立，TR-1 命中与否给空值（未建立），不以未命中冒充。"
+            },
+            "TR-2": {
+              "hit": false,
+              "basis": "代理口径：成员生效日晚于上次对表日 2026-12-19 的成员 0 件（按生效日代理换版生效，未逐族重放版本链）。"
+            },
+            "TR-3": {
+              "hit": true,
+              "basis": "代理口径：上次对表日 2026-12-19 之后新发布站内公告 14 条（以公告发布代理对外可见面变更，非公告面改动未全量入算）。"
+            }
+          },
+          "triggers_note": "hit=true 为按所示口径命中；hit=空值为未建立或数据不足（不等于未命中）；triggers_hit 仅收 hit=true 项。",
+          "cycle_rule": {
+            "as_of": "2026-12-03",
+            "mode": "月度＋三触发",
+            "trigger_defs": {
+              "TR-1": "制度本体清单新增或移除合计达阈值",
+              "TR-2": "任一制度族换版且已生效",
+              "TR-3": "对外可见面增／删／改"
+            },
+            "workday_limit": 3
+          },
+          "readings": {
+            "inflation": null,
+            "ossification": 6,
+            "failure": null
+          },
+          "readings_note": {
+            "inflation": "膨胀读数未建立：本体全量分母与增量比对口径未定，不以件数或计数差替代，给空值（未建立）。",
+            "ossification": "僵化读数＝距上次对表自然日数（由今日减 last_check.at 实时算得）；缺上次对表日给空值，非质量评分。",
+            "failure": "失效读数未建立：失效判据与退役状态栏未在台账建立，不以 0 或件数冒充，给空值（未建立）。"
+          },
+          "runtime": {
+            "deliveries": 128,
+            "tax_settled": "205.00",
+            "fused": 3,
+            "fail_closed": 7,
+            "theta": 0.65,
+            "data_nature": "simulated"
+          },
+          "runtime_complete": true,
+          "provenance": {
+            "baseline": {
+              "as_of": "2026-12-19",
+              "source": "制度新基线换柱追加件及其签批落地件投影",
+              "endpoint": "/api/v1/governance/baseline"
+            },
+            "pillar": {
+              "as_of": "2026-12-05",
+              "source": "制度治理规范现行版文档与签批落地件投影",
+              "endpoint": "/api/v1/governance/baseline"
+            },
+            "members": {
+              "as_of": "2026-12-19",
+              "source": "基线构成表与各成员在册原件投影",
+              "endpoint": "/api/v1/governance/baseline"
+            },
+            "counts": {
+              "as_of": "2026-11-22",
+              "source": "现行性登记台账在登行（非制度本体全量分母）",
+              "endpoint": "/api/v1/governance/baseline"
+            },
+            "last_check": {
+              "as_of": "2026-12-19",
+              "source": "基线对表落地件与现行性登记台账时点",
+              "endpoint": "/api/v1/governance/baseline"
+            },
+            "readings": {
+              "as_of": "2026-12-19",
+              "source": "由 last_check 与今日日期实时计算（未建立项给空值）",
+              "endpoint": "/api/v1/governance/baseline"
+            },
+            "triggers": {
+              "as_of": "2026-12-19",
+              "source": "周期与触发线追加件＋成员生效日＋公告发布记录实时核算",
+              "endpoint": "/api/v1/governance/baseline"
+            },
+            "runtime": {
+              "as_of": "2026-12-25T23:46:44+08:00",
+              "source": "运行指标快照（同源接口 /api/v1/system/overview，口径见其 data_nature）",
+              "endpoint": "/api/v1/system/overview"
+            }
+          },
+          "can_prove": [
+            "可核基线身份与版本：当前基线所载柱版本、基线生效日、复审到期日与基线件摘要 sha256_16（前 16 位大写）可由投影及对应在册原件复核。"
+          ],
+          "cannot_prove": [
+            "本接口为在册登记索引与现行性台账的只读投影，不是第二权威源，也不构成对基线原件的修改或重签。"
+          ],
+          "sources": [
+            {
+              "label": "制度治理规范现行版签批落地件",
+              "sha256_16": "FC98241AA3B011CC",
+              "as_of": "2026-12-05",
+              "nca_registered": true
+            }
+          ]
+        },
+        "nca_watermark": "sha256:cae42b8558329f41879eb96a4aeb649d",
+        "ts": "2026-12-25T15:46:44Z",
+        "data_nature": "real"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/health": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_health_Response",
+      "example": {
+        "status": "ok",
+        "time": "2026-12-25T15:46:44Z",
+        "version": "TDCA-Unified-API-V1.0",
+        "deps": {
+          "db": "ok"
+        }
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/knowledge/terms": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_knowledge_terms_Response",
+      "example": {
+        "data": {
+          "terms": [
+            {
+              "term": "五维状态向量符号体系（硬分叉·四符号强制更名）",
+              "def": "硬分叉决策 1（2026-08-06）: 同一符号 S=(A,D,L,C,SC) 历史上至少五种分量定义（系统漂移）；强制四符号更名——新文档中单独出现「S=(A,D,L,C,SC)」不带下标 = 术语违规（见本术语库相关条目）"
+            }
+          ],
+          "items": [
+            {
+              "term": "五维状态向量符号体系（硬分叉·四符号强制更名）",
+              "def": "硬分叉决策 1（2026-08-06）: 同一符号 S=(A,D,L,C,SC) 历史上至少五种分量定义（系统漂移）；强制四符号更名——新文档中单独出现「S=(A,D,L,C,SC)」不带下标 = 术语违规（见本术语库相关条目）"
+            }
+          ],
+          "total": 160,
+          "note": "术语注册表 DB 实读（匿名面：词名与释义已脱敏内部编号；登录可见全量）"
+        },
+        "nca_watermark": "sha256:a3ee8adf5e29b3d96a574010de1dbc15",
+        "ts": "2026-12-25T15:46:45Z",
+        "data_nature": "mixed"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/library/{family}": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_library_family_Response",
+      "example": {
+        "data": {
+          "family": "cop-library",
+          "name": "思维协议产物（cop-library）",
+          "items": [
+            {
+              "slug": "01",
+              "title": "试验思维协议（Experimental Design Thinking Protocol）",
+              "synced_at": "2026-10-20 21:43:14",
+              "has_content": true
+            }
+          ],
+          "note": "status 过滤（OPS-003 A-2）：默认仅 active；?include_retired=1 方含退役行"
+        },
+        "nca_watermark": "sha256:5c46009cf5c33614b5b4804a71862d38",
+        "ts": "2026-12-25T15:46:53Z",
+        "data_nature": "real"
+      },
+      "errors": [
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "family",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "cop-library"
+        }
+      ]
+    },
+    "get /api/v1/library/{family}/{slug}": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_library_family_slug_Response",
+      "example": {
+        "data": {
+          "family": "cop-library",
+          "slug": "01",
+          "title": "试验思维协议（Experimental Design Thinking Protocol）",
+          "body_md": "# 试验思维协议（Experimental Design Thinking Protocol）\n\n> TDCA 官方核心推荐 · 智能体协作思维协议系列 · 工程三部曲之一\n> 来源：源自创始人本人著作\n> 编译状态：源协议已定稿，细分思维待编译（见 编译清单-工程三协议系列-2026-08-30.md）\n\n## 一、核心三原则（不可违背）\n\n1. **惟一差异原则**\n   任何观察到的效应，必须仅能归因于处理间的差异。除被研究因子外，其他所有条件必须保持完全一致。\n…",
+          "source_path": "tdca-protocol/docs/cop-library/engineering-three/01-试验思维协议.md",
+          "synced_at": "2026-10-20 21:43:14",
+          "note": "本站为内部阅读面；⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"
+        },
+        "nca_watermark": "sha256:f655bbc3ef537c71bf1bf30006cdf7bc",
+        "ts": "2026-12-25T15:46:54Z",
+        "data_nature": "real"
+      },
+      "errors": [
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "family",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "cop-library"
+        },
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "01"
+        }
+      ]
+    },
+    "get /api/v1/library/families": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_library_families_Response",
+      "example": {
+        "data": {
+          "items": [
+            {
+              "family": "cop-library",
+              "name": "思维协议产物（cop-library）",
+              "count": 891
+            }
+          ],
+          "total": 12,
+          "note": "匿名只读面：cop-library＋terms＋laws＋law-notes＋whitepaper＋paper ＋help＋ops-guides＋regulation＋notice＋adapt＋ext-rules 十二族开放（COP-LIB-OPEN-001／TERMS-OPEN-001／LAWINGEST-001／CONTENT-LIVE-ALL-001 案甲／TITLE-FAMILY-FIX-001／NOTICEFAM-001／P0P1-001 B块／EXTRULE…"
+        },
+        "nca_watermark": "sha256:0de4957dd85c02b778152ca90c2fdb5b",
+        "ts": "2026-12-25T15:46:45Z",
+        "data_nature": "real",
+        "permission": "公开（匿名可用）",
+        "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+        "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/market-admin/public/listings": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_market_admin_public_listings_Response",
+      "example": {
+        "data": {
+          "count": 0,
+          "listings": [],
+          "note": "公开面六字段（权属信息／资产类型／授权信息／授权状态／合约条件（摘要＋哈希）／获取方式）；合约只出摘要＋sha256、不出全文；不公开四条照守"
+        },
+        "nca_watermark": "sha256:9a659228ed6dba67f513ac6eadf7c65a",
+        "ts": "2026-12-25T15:46:45Z",
+        "data_nature": "real"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/market-sim/chains": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_market_sim_chains_Response",
+      "example": {
+        "data": {
+          "simulated": true,
+          "count": 3,
+          "runs": [
+            {
+              "run_id": "MS-f6756622ca",
+              "result": "denied",
+              "offer": {
+                "seller_ref": "AGENT-NONE",
+                "asset_summary": "冒烟标的",
+                "scene": "notification",
+                "price_points": 1
+              },
+              "steps": [
+                {
+                  "step": "发布",
+                  "ok": true,
+                  "detail": "要约已发布（沙盒最小链·SIMULATED）",
+                  "nca_ref": "NCA-WEB-7c3683408068",
+                  "simulated": true
+                }
+              ],
+              "created_at": "2026-10-03T16:44:09Z"
+            }
+          ],
+          "note": "沙盒最小链清单·匿名公开视图（SIMULATED；存证指针登录可见）"
+        },
+        "nca_watermark": "sha256:b16249275410aaeb2aa2bcf3b37c4fcb",
+        "ts": "2026-12-25T15:46:45Z",
+        "data_nature": "simulated"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/notifier/mrcr-status": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_notifier_mrcr_status_Response",
+      "example": {
+        "data": {
+          "roles": [
+            {
+              "role": "NM-Operator",
+              "tdid": "TDID-NM-Operator",
+              "permissions": [],
+              "status": "ACTIVE",
+              "scene": "notification",
+              "audit_count": 0
+            }
+          ],
+          "engine_tests": "23 + SIL 6 = 29 passed",
+          "note": "通知机 MRCR 角色（DB 实读；真实心跳待设备接入）"
+        },
+        "nca_watermark": "sha256:29f6096786bc711ccd6ff82d4d44c3e1",
+        "ts": "2026-12-25T15:46:45Z",
+        "data_nature": "simulated"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/regulations/index": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_regulations_index_Response",
+      "example": {
+        "data": {
+          "simulated": true,
+          "index_dir": "docs/regulations/",
+          "principle": "以在册规范为唯一权威源——只列名目与索引入口；⛔ 不复制正文、⛔ 不另存副本、⛔ 不重写条文",
+          "regulations": [
+            {
+              "key": "template_auth",
+              "name": "《授权件模板》",
+              "doc_id": "TDCA-TEMPLATE-AUTH-001",
+              "present": true,
+              "files": [
+                {
+                  "filename": "TDCA-TEMPLATE-AUTH-001-授权件模板（中文人读版V1.0-FROZEN·四要件与固定格式八字段）.md",
+                  "sha256_8": "d1744bf8",
+                  "bytes": 10567
+                }
+              ],
+              "index_dir": "docs/regulations/",
+              "note": "已入册（引用在仓、逐字一致）",
+              "version": "V1.0-FROZEN",
+              "version_source": "机读版件内 version 字段（逐字读取，非硬编码）",
+              "effective_status": "V1.0-FROZEN",
+              "effective_source": "docs/regulations/TDCA-TEMPLATE-AUTH-001-生效注记.md（GSEQ-3626 创始人签批）"
+            }
+          ],
+          "effective_coverage": {
+            "total": 101,
+            "documented": 52,
+            "missing": 49,
+            "documents": [
+              {
+                "filename": "可信协作宪法（对外可读版·V0.1·十条与序言四支柱）.md",
+                "effective_status": "DRAFT",
+                "effective_source": "doc-map-rules.yaml（state=草案；映射件 TDCA-PUB-CORPUS-017-可信协作宪法（对外可读版·V0.1草案候选·十条与序言四支柱）.md；sha256_16对位）"
+              }
+            ],
+            "missing_basis": [
+              "配置权市场规范（单一权威稿·中文人读版V1.0（现行））.md"
+            ],
+            "source": "reg_docs_manifest.REG_DOC_STATUS（STATUSFIELDS-001 唯一源）"
+          },
+          "note": "规范索引区 3 件名目：在册 3 件／未入册 0 件；未入册件依赖端点一律 503 fail-closed（不冒充在册），以创始人转交之权威件为准；simulated 系名目索引面声明性标注（⛔ 模拟数据行聚合）"
+        },
+        "nca_watermark": "sha256:53aec39ad1b872ba5a1d822f94663799",
+        "ts": "2026-12-25T15:46:45Z",
+        "data_nature": "simulated"
+      },
+      "errors": [
+        "503"
+      ],
+      "parameters": []
+    },
+    "get /api/v1/sandbox/sea-status": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_sandbox_sea_status_Response",
+      "example": {
+        "data": {
+          "sea": [
+            {
+              "requirement": "SEA-1 准入声明",
+              "status": "GREEN",
+              "note": "五要件演示态"
+            }
+          ],
+          "all_green": true,
+          "note": "SEA 五要件（DB 实读）；AMBER 项不阻塞预研但阻塞入盒"
+        },
+        "nca_watermark": "sha256:a2c930d43ec269d1f7abadf693707409",
+        "ts": "2026-12-25T15:46:45Z",
+        "data_nature": "simulated"
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/three-state/negative-space": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_three_state_negative_space_Response",
+      "example": {
+        "version": "B1-1-V1.0-20261124",
+        "purpose": "负空间清单式呈现：五类 × 三操作符（禁止 ⊗／限制 ⊘／观察 ⊙）逐格到款。本清单列制度条款级判据，不列具体禁项词面。",
+        "wording_note": "具体禁项的词面属不公开面，公开页不列、不转载；判定以制度内机器可读负空间为准（承站上 /negativespace 页红线口径）。",
+        "categories": [
+          "法律"
+        ],
+        "operators": [
+          {
+            "symbol": "⊗",
+            "name": "禁止",
+            "desc": "命中即拒（fail-closed），无任何绕过通道。"
+          }
+        ],
+        "cells": [
+          {
+            "category": "法律",
+            "operator": "⊗",
+            "status": "has_clauses",
+            "clauses": [
+              {
+                "text": "公民个人信息与重要数据不得外泄、出售或非法提供；机验口径：出域动作且目标不在白名单即拦。",
+                "basis_doc": "负空间判据与法源映射规范件",
+                "basis_ref": "TDCA-SPEC-L1SI169-LAWMAP-001",
+                "basis_volume": "checks",
+                "basis_sha256_16": "53D41C1AFA24837D",
+                "basis_commit": "fefd7722",
+                "anchor": "NSL-LEGAL-001/002",
+                "strength": "法源方向：刑法·数据安全法（条款号在册待法律侧核，未核前只称方向）"
+              }
+            ]
+          }
+        ],
+        "human_judged": {
+          "title": "不可机判、须归人判之情形（明列，⛔ 一句视情况）",
+          "items": [
+            {
+              "situation": "资金链路是否构成掩饰、隐瞒来源（洗钱方向）",
+              "trigger": "多层过桥三跳及以上或来源不可溯",
+              "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第003条"
+            }
+          ]
+        }
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/v1/three-state/sandbox": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_three_state_sandbox_Response",
+      "example": {
+        "version": "B1-2-V1.0-20261124",
+        "purpose": "沙盒可行域与四维分项（功能／安全／性能／合规）——探索怎么做的边界与读数。",
+        "feasible_domain": {
+          "source_one": {
+            "name": "负空间清单引用",
+            "detail": "可行域上界＝本接口负空间清单十五格（/api/v1/three-state/negative-space）；触格即拒或限制，无绕过。"
+          },
+          "source_two": {
+            "name": "场景允许域",
+            "detail": "SEA 五要件（/api/v1/sandbox/sea-status 匿名实测）＋场景线（嵌套二层三层、资产沉淀四基准）＋入盒申请（/api/v1/sandbox/apply，须证书）。"
+          },
+          "gate": {
+            "name": "出盒门槛",
+            "detail": "激活系数大于 1.2（制度占位，采值待实例——如实标注，⛔ 写死场景映射）。"
+          }
+        },
+        "dimensions": [
+          {
+            "key": "functional",
+            "name": "功能",
+            "reads": [
+              "入盒申请：场景标识、预算、负空间边界三参（fail-closed 管道，未过即拒）"
+            ],
+            "evidence": [
+              {
+                "type": "件哈希",
+                "label": "嵌套场景模型沙盒记录",
+                "sha256_16": "D2E737109CB19DDF",
+                "ref": "TDCA-SANDBOX-L1SI214-NESTED-001",
+                "volume": "sandbox",
+                "commit": "fefd7722",
+                "note": "14 断言通过"
+              }
+            ],
+            "unsolved": ""
+          }
+        ]
+      },
+      "errors": [],
+      "parameters": []
+    },
+    "get /api/public/registrations/{record_id}/evidence": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_public_registrations_record_id_evidence_Response",
+      "example": {
+        "用途声明": "本导出仅供向法定机构提交与内部留档，⛔ 公开发布；不含签名值与姓名。",
+        "栏一_件名与路径": {
+          "件名（净名）": "合成登记件",
+          "路径": "docs/example.md"
+        },
+        "栏二_内容哈希与字节": {
+          "sha256 全值": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "sha256 短值": "AAAAAAAAAAAAAAAA",
+          "字节数": 128
+        },
+        "栏三_登记时间戳与记录号": {
+          "登记时间戳": "2026-01-01T00:00:00+08:00",
+          "登记记录号": "OR-G7-00000000"
+        },
+        "栏四_链段": {
+          "当条链号": "NCA-WEB-example",
+          "前序衔接": "NCA-WEB-previous",
+          "链记录时间": "2026-01-01T00:00:00",
+          "当条自哈希": "AAAAAAAAAAAAAAAA",
+          "前序哈希": "BBBBBBBBBBBBBBBB"
+        }
+      },
+      "auth": "session",
+      "errors": [
+        "401",
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "record_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "OR-G7-00000000"
+        }
+      ],
+      "description": "证据包索引导出（须有效登录会话）：匿名 401 fail-closed；授权后返回复算所需四栏字段。本声明不扩大匿名开放范围。"
+    },
+    "get /api/v1/market-admin/public/listings/{listing_id}": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_market_admin_public_listings_listing_id_Response",
+      "example": {
+        "listing": {
+          "listing_id": "ML-SYNTHETIC",
+          "权属信息": {
+            "ownership_record_id": "OR-SYNTHETIC",
+            "owner_alias": "synthetic-owner"
+          },
+          "资产类型": {
+            "expression_form": "文档"
+          },
+          "授权信息": {
+            "scene": "合成演示",
+            "scope_note": "仅演示",
+            "term_note": "",
+            "sandbox": true
+          },
+          "授权状态": {
+            "listing_status": "paused",
+            "data_provenance": "simulated"
+          },
+          "合约条件": {
+            "provided": false,
+            "chars": 0,
+            "sha256": ""
+          },
+          "获取方式": {
+            "initial_conditions": "仅说明，不构成真实要约"
+          },
+          "published_at": "2026-01-01T00:00:00Z"
+        },
+        "nca_watermark": "sha256:synthetic",
+        "ts": "2026-01-01T00:00:00Z",
+        "data_nature": "simulated"
+      },
+      "errors": [
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "listing_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "ML-SYNTHETIC"
+        }
+      ]
+    },
+    "post /api/site/error-reports": {
+      "success": "201",
+      "responseRef": "#/components/schemas/post_api_site_error_reports_Response",
+      "example": {
+        "received": true,
+        "count": 1
+      },
+      "requestRef": "#/components/schemas/PublicTextPostInput",
+      "requestExample": {
+        "body": "合成示例：页面示例按钮无响应。",
+        "page": "/example"
+      },
+      "errors": [
+        "422"
+      ],
+      "parameters": []
+    },
+    "post /api/v1/clue-pool": {
+      "success": "201",
+      "responseRef": "#/components/schemas/post_api_v1_clue_pool_Response",
+      "example": {
+        "received": true,
+        "clue_id": "CLU-synthetic",
+        "status": "未认定",
+        "note": "可提交线索；认定须另行动作。"
+      },
+      "requestRef": "#/components/schemas/CluePoolInput",
+      "requestExample": {
+        "body": "合成示例：这里是一条不含个人信息且长度足够的线索。",
+        "page": "/example"
+      },
+      "errors": [
+        "422",
+        "429"
+      ],
+      "parameters": []
+    },
+    "get /api/v1/delegation/entry": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_delegation_entry_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "scope_text": "代理范围：限场景登记类事项的条件判读；范围之外的事项不作代办。",
+        "has_active_delegation": false,
+        "rule_pack": {
+          "pack": "compliance-core",
+          "version": "0.3.0",
+          "rule_count": 14
+        }
+      },
+      "auth": "session",
+      "errors": [
+        "401"
+      ],
+      "parameters": []
+    },
+    "post /api/v1/delegation/owner-cards": {
+      "success": "200",
+      "responseRef": "#/components/schemas/post_api_v1_delegation_owner_cards_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "card_id": "CARD-SYNTHETIC",
+        "version": 1,
+        "created_at": "2026-01-01T00:00:00+08:00",
+        "append_only": true
+      },
+      "auth": "session",
+      "requestRef": "#/components/schemas/OwnerCardInput",
+      "requestExample": {
+        "have": {
+          "items": [
+            "电子签名"
+          ],
+          "domain": "场景登记"
+        },
+        "bounds": {
+          "region": "沙盒",
+          "time_window": null,
+          "amount_cap": 1,
+          "non_transferables": []
+        },
+        "wish": {
+          "consideration": [],
+          "accepts_mediation": true,
+          "public_flags": {
+            "have": true,
+            "bounds": true,
+            "wish": false
+          }
+        }
+      },
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "422"
+      ],
+      "parameters": []
+    },
+    "get /api/v1/delegation/owner-cards": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_delegation_owner_cards_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "cards": [
+          {
+            "card_id": "CARD-SYNTHETIC",
+            "latest_version": 1,
+            "version_count": 1
+          }
+        ]
+      },
+      "auth": "session",
+      "errors": [
+        "401"
+      ],
+      "parameters": []
+    },
+    "get /api/v1/delegation/owner-cards/{card_id}": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_delegation_owner_cards_card_id_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "card_id": "CARD-SYNTHETIC",
+        "versions": [
+          {
+            "version": 1,
+            "have": {
+              "items": [
+                "电子签名"
+              ],
+              "domain": "场景登记"
+            },
+            "bounds": {
+              "region": "沙盒",
+              "time_window": null,
+              "amount_cap": 1,
+              "non_transferables": []
+            },
+            "wish": {
+              "consideration": [],
+              "accepts_mediation": true,
+              "public_flags": {
+                "have": true,
+                "bounds": true,
+                "wish": false
+              }
+            },
+            "public_flags": {
+              "have": true,
+              "bounds": true,
+              "wish": false
+            },
+            "created_at": "2026-01-01T00:00:00+08:00"
+          }
+        ]
+      },
+      "auth": "session",
+      "errors": [
+        "401",
+        "404"
+      ],
+      "parameters": [
+        {
+          "name": "card_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "CARD-SYNTHETIC"
+        }
+      ]
+    },
+    "post /api/v1/delegation/owner-cards/{card_id}/amend": {
+      "success": "200",
+      "responseRef": "#/components/schemas/post_api_v1_delegation_owner_cards_card_id_amend_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "card_id": "CARD-SYNTHETIC",
+        "version": 2,
+        "created_at": "2026-01-02T00:00:00+08:00",
+        "append_only": true
+      },
+      "auth": "session",
+      "requestRef": "#/components/schemas/OwnerCardInput",
+      "requestExample": {
+        "have": {
+          "items": [
+            "电子签名"
+          ],
+          "domain": "场景登记"
+        },
+        "bounds": {
+          "region": "沙盒",
+          "time_window": null,
+          "amount_cap": 1,
+          "non_transferables": []
+        },
+        "wish": {
+          "consideration": [],
+          "accepts_mediation": true,
+          "public_flags": {
+            "have": true,
+            "bounds": true,
+            "wish": false
+          }
+        }
+      },
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "422"
+      ],
+      "parameters": [
+        {
+          "name": "card_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "CARD-SYNTHETIC"
+        }
+      ]
+    },
+    "post /api/v1/delegation/grant": {
+      "success": "200",
+      "responseRef": "#/components/schemas/post_api_v1_delegation_grant_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "event": "grant",
+        "scope_text": "代理范围：限场景登记类事项的条件判读；范围之外的事项不作代办。",
+        "term_start": null,
+        "term_end": null,
+        "term_text": "不限期",
+        "at": "2026-01-01T00:00:00+08:00"
+      },
+      "auth": "session",
+      "requestRef": "#/components/schemas/GrantInput",
+      "requestExample": {
+        "term_start": null,
+        "term_end": null
+      },
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "409",
+        "422"
+      ],
+      "parameters": []
+    },
+    "post /api/v1/delegation/revoke": {
+      "success": "200",
+      "responseRef": "#/components/schemas/post_api_v1_delegation_revoke_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "event": "revoke",
+        "revoked_at": "2026-01-01T00:00:00+08:00",
+        "immediate": true,
+        "no_longer_delegate": true
+      },
+      "auth": "session",
+      "requestRef": "#/components/schemas/EmptyObject",
+      "requestRequired": false,
+      "requestDescription": "无业务请求字段；可省略请求体，若发送 JSON 则为空对象。",
+      "requestExample": {},
+      "errors": [
+        "401",
+        "403",
+        "409"
+      ],
+      "parameters": []
+    },
+    "get /api/v1/delegation/state": {
+      "success": "200",
+      "responseRef": "#/components/schemas/get_api_v1_delegation_state_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "has_active_delegation": false,
+        "delegation": null,
+        "cards": [],
+        "history": []
+      },
+      "auth": "session",
+      "errors": [
+        "401"
+      ],
+      "parameters": []
+    },
+    "post /api/v1/delegation/verdict": {
+      "success": "200",
+      "responseRef": "#/components/schemas/post_api_v1_delegation_verdict_Response",
+      "example": {
+        "outcome": "ok",
+        "declarations": [
+          "智能体默认只代读你的条件卡并查在册条文、给出一句判读；责任主体是你（代理 ≠ 担责）",
+          "未经授权、无执行令牌⛔代办；授权与执行令牌齐备时方可代办",
+          "判读只引在册条文原文；无对应条文者答「在册无对应条文」；可随时一键撤销"
+        ],
+        "class": "NO_RULE",
+        "verdict": "在册无对应条文：所述事项在 compliance-core 0.3.0 在册规则中未检索到对应条文。",
+        "gap": "所缺：与所述事项对应之在册条文",
+        "rule_pack_version": "0.3.0"
+      },
+      "auth": "session",
+      "requestRef": "#/components/schemas/VerdictInput",
+      "requestExample": {
+        "card_id": "CARD-SYNTHETIC",
+        "intent_text": "合成示例：场景登记是否包含电子签名要件"
+      },
+      "errors": [
+        "400",
+        "401",
+        "403",
+        "404",
+        "422"
+      ],
+      "parameters": []
+    }
+  }
+}
