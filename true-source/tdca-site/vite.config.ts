@@ -1,9 +1,13 @@
 import path from "path"
+import { realpathSync } from "node:fs"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
 // https://vite.dev/config/
 export default defineConfig({
+  // USAP2FX-001：真实路径根，避免 Windows subst／symlink 下 root 与模块 id 异盘，
+  // 致 Vite build-html 将 path.relative 的绝对结果交给 Rollup fileName。
+  root: realpathSync(__dirname),
   // FRONTEND-MERGE 批3：BrowserRouter 深链直开须绝对基路径（原 './' 致 /agents/:id 两级深链取不到产物白屏；
   // 站点挂域名根，绝对根基安全；旧版为 hash 路由故从未触发）
   base: '/',
