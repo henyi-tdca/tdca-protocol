@@ -283,24 +283,24 @@ export function StartPageBody({ data }: { data: StartMapData | null }) {
           <div data-testid="route-r1" className="rounded-lg border border-gray-200 bg-white p-4">
             <h4 className="text-sm font-semibold text-gray-900">我想把作品登记成资产</h4>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-gray-600">
-              <li>先看什么能登记 → <Link className="text-emerald-700 underline" to="/ownership">所有权</Link></li>
-              <li>填登记单 → <Link className="text-emerald-700 underline" to="/ownership-registry">权属登记</Link></li>
+              <li>先交素材原件 → <Link className="text-emerald-700 underline" to="/use/upload">交素材</Link></li>
+              <li>核对草稿并本人确认 → <Link className="text-emerald-700 underline" to="/use/agent">代办登记</Link></li>
               <li>查我的登记 → <Link className="text-emerald-700 underline" to="/me">个人后台</Link></li>
             </ol>
-            <Link data-testid="route-r1-btn" to="/ownership-registry"
+            <Link data-testid="route-r1-btn" to="/use/agent"
               className="mt-3 inline-block rounded bg-indigo-600 px-3 py-1 text-xs text-white hover:bg-indigo-700">去登记资产</Link>
           </div>
           <div data-testid="route-r2" className="rounded-lg border border-gray-200 bg-white p-4">
             <h4 className="text-sm font-semibold text-gray-900">我想让自己的智能体进这个网</h4>
             <p className="mt-2 rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-800">
-              通道当前为内部开通期，外部自助登记暂未开放；内部账号可经登录后登记。
+              自助登记已开放：ANCHOR 路须登录，GUEST 路可匿名登记；后续审查、沙盒与转正照通道页分步办理。
             </p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-gray-600">
-              <li>看清两条路（原生／非原生）→ <Link className="text-emerald-700 underline" to="/agents">智能体集群</Link></li>
-              <li>提交登记 → <Link className="text-emerald-700 underline" to="/channel/registry">自助登记</Link></li>
+              <li>看清接入前置与六步 → <Link className="text-emerald-700 underline" to="/channel">智能体通道</Link></li>
+              <li>提交登记 → <Link className="text-emerald-700 underline" to="/channel/register">自助登记</Link></li>
               <li>查我的登记 → <Link className="text-emerald-700 underline" to="/me">个人后台</Link></li>
             </ol>
-            <Link data-testid="route-r2-btn" to="/channel/registry"
+            <Link data-testid="route-r2-btn" to="/channel/register"
               className="mt-3 inline-block rounded bg-indigo-600 px-3 py-1 text-xs text-white hover:bg-indigo-700">去登记智能体</Link>
           </div>
           <div data-testid="route-r3" className="rounded-lg border border-gray-200 bg-white p-4">

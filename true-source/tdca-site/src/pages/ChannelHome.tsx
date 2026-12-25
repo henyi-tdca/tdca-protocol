@@ -15,7 +15,7 @@ const CHANNELS: Record<
       { to: '/about', label: '关于' },
       { to: '/announcements', label: '公告栏' },
       { to: '/library', label: '知识库' },
-      { to: '/academy', label: '商学院（在建中）' },
+      { to: '/academy', label: '商学院（教材与演练）' },
     ],
     rings: ['发现', '相遇'],
   },
@@ -51,8 +51,8 @@ const CHANNELS: Record<
     title: '市场与经济',
     tagline: '配置权市场与结算：谈判、计量与分配的规则面。',
     entries: [
-      { to: '/market', label: '配置权市场（在建中）' },
-      { to: '/market-sim', label: '规范与沙盒链（在建中）' },
+      { to: '/market', label: '配置权市场（公开说明）' },
+      { to: '/market-sim', label: '规范与沙盒链（模拟演示）' },
       { to: '/tax', label: '税收仪表盘' },
     ],
     rings: ['谈判', '结算分配'],
@@ -62,7 +62,7 @@ const CHANNELS: Record<
     tagline: '工具、通知与沙盒：试错与验证的公共操作面。',
     entries: [
       { to: '/toolshelf', label: '工具货架' },
-      { to: '/notifier', label: '通知机（在建中）' },
+      { to: '/notifier', label: '通知机（公开说明）' },
       { to: '/sandbox', label: '沙盒' },
     ],
     rings: ['试错', '验证'],

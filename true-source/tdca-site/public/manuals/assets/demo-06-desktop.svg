@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+<title id="title">DEMO-06 智能体登记幂等与哈希复算（桌面合成步骤图）</title>
+<desc id="desc">合成演练界面示意，不是生产截图；不含真实账号、真实业务编号或凭据。</desc>
+<rect width="1440" height="900" fill="#f4f7fb"/>
+<style>text{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}</style>
+<rect x="48" y="42" width="1344" height="88" rx="18" fill="#172554"/>
+<text x="82" y="96" font-size="30" fill="#ffffff" font-weight="700" text-anchor="start">DEMO-06  智能体登记幂等与哈希复算</text>
+<rect x="48" y="150" width="1344" height="54" rx="10" fill="#fff4ce"/>
+<text x="76" y="184" font-size="17" fill="#854d0e" font-weight="700" text-anchor="start">合成演练｜界面示意，非生产截图｜不含真实账号、业务编号或凭据</text>
+<text x="76" y="242" font-size="18" fill="#526078" font-weight="400" text-anchor="start">非生产沙盒合成演练（不发生产 POST）</text>
+<rect x="48" y="282" width="318" height="238" rx="18" fill="#ffffff" stroke="#d7dfeb" stroke-width="2"/>
+<text x="76" y="330" font-size="23" fill="#172554" font-weight="700" text-anchor="start">1 本地哈希</text>
+<text x="76" y="382" font-size="18" fill="#46536a" font-weight="400" text-anchor="start">先算合成文件 SHA-256</text><text x="76" y="416" font-size="18" fill="#46536a" font-weight="400" text-anchor="start"></text>
+<rect x="76" y="448" width="170" height="42" rx="8" fill="#e8efff"/>
+<text x="96" y="476" font-size="16" fill="#1e40af" font-weight="700" text-anchor="start">核对后继续 →</text>
+<rect x="390" y="282" width="318" height="238" rx="18" fill="#ffffff" stroke="#d7dfeb" stroke-width="2"/>
+<text x="418" y="330" font-size="23" fill="#172554" font-weight="700" text-anchor="start">2 沙盒登记</text>
+<text x="418" y="382" font-size="18" fill="#46536a" font-weight="400" text-anchor="start">仅使用测试身份与测试对象</text><text x="418" y="416" font-size="18" fill="#46536a" font-weight="400" text-anchor="start"></text>
+<rect x="418" y="448" width="170" height="42" rx="8" fill="#e8efff"/>
+<text x="438" y="476" font-size="16" fill="#1e40af" font-weight="700" text-anchor="start">核对后继续 →</text>
+<rect x="732" y="282" width="318" height="238" rx="18" fill="#ffffff" stroke="#d7dfeb" stroke-width="2"/>
+<text x="760" y="330" font-size="23" fill="#172554" font-weight="700" text-anchor="start">3 重复请求</text>
+<text x="760" y="382" font-size="18" fill="#46536a" font-weight="400" text-anchor="start">复用原回执；不盲目重发</text><text x="760" y="416" font-size="18" fill="#46536a" font-weight="400" text-anchor="start"></text>
+<rect x="760" y="448" width="170" height="42" rx="8" fill="#e8efff"/>
+<text x="780" y="476" font-size="16" fill="#1e40af" font-weight="700" text-anchor="start">核对后继续 →</text>
+<rect x="1074" y="282" width="318" height="238" rx="18" fill="#ffffff" stroke="#d7dfeb" stroke-width="2"/>
+<text x="1102" y="330" font-size="23" fill="#172554" font-weight="700" text-anchor="start">4 独立复算</text>
+<text x="1102" y="382" font-size="18" fill="#46536a" font-weight="400" text-anchor="start">本地摘要与服务回执一致</text><text x="1102" y="416" font-size="18" fill="#46536a" font-weight="400" text-anchor="start"></text>
+<rect x="1102" y="448" width="170" height="42" rx="8" fill="#e8efff"/>
+<text x="1122" y="476" font-size="16" fill="#1e40af" font-weight="700" text-anchor="start">核对后继续 →</text>
+<rect x="48" y="560" width="1344" height="76" rx="12" fill="#eaf1ff"/>
+<text x="76" y="590" font-size="17" fill="#1e40af" font-weight="700" text-anchor="start">可复制非敏感示例</text><text x="76" y="619" font-size="17" fill="#1e40af" font-weight="700" text-anchor="start">record_id = OR-SYNTHETIC-IDEMPOTENT</text>
+<rect x="48" y="664" width="1344" height="110" rx="12" fill="#e9f8ef"/>
+<text x="76" y="704" font-size="19" fill="#166534" font-weight="700" text-anchor="start">预期输出与证明边界</text><text x="76" y="742" font-size="19" fill="#166534" font-weight="700" text-anchor="start">未获沙盒会话：本例只演练算法，不宣称办结。</text>
+<text x="76" y="830" font-size="15" fill="#6b7280" font-weight="400" text-anchor="start">手册 V1.0 · USAP2-001 P0-5 · 编制 2026-12-26</text>
+</svg>

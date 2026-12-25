@@ -1063,3 +1063,7 @@ await import('./wbpage-public-prerender.mjs')
 // 不改 SITEMAP_ROUTES／PAGESTATIC_PAGES／React 路由；全批校验通过才统一写盘。
 // =============================================================================
 await import('./shell52-pages-prerender.mjs')
+
+// USAP0-001 / P0-4：在 SHELL52 与 /delegation 独立头壳之后，只处理令准十路由。
+// 七条补四问 H2 指引，三条注入完整公开正文；不改 sitemap 与 React 路由。
+await import('./usap0-p04-prerender.mjs')

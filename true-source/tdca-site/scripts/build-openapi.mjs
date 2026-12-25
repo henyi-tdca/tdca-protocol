@@ -3,6 +3,7 @@
 // FC-ID: TDCA-FC-SITE-001 | 目标函数: DELEGFIX-001 丙块——OpenAPI 构建期自动生成
 // 输入一：docs/site/openapi-route-table.json（既有 36 操作机械迁移表）
 // 输入二：gateway/delegation_pub_ops.py（APIRouter 前缀、装饰器与函数 docstring）
+// 输入三：docs/site/openapi-contracts.json（45 操作成功响应、7 POST 请求体与适用错误契约）
 // 产物：public/openapi.json；36 既有操作＋自动发现 9 代办操作＝45 操作／44 路径键。
 // ⛔ 在手写清单补录代办九条；⛔ 改匿名开放范围；--check 只验产物一致，不写文件。
 // SPDX-License-Identifier: TDCA-Internal
@@ -14,6 +15,7 @@ import { fileURLToPath } from 'node:url'
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = join(SITE, '..', '..')
 const TABLE = join(SITE, 'docs', 'site', 'openapi-route-table.json')
+const CONTRACTS = join(SITE, 'docs', 'site', 'openapi-contracts.json')
 const GATEWAY = join(ROOT, 'true-source', 'tdca-web', 'gateway', 'delegation_pub_ops.py')
 const OUT = join(SITE, 'public', 'openapi.json')
 const CHECK = process.argv.slice(2).includes('--check')
@@ -84,15 +86,74 @@ const operationKeys = all.map((item) => `${item.method} ${item.path}`)
 if (new Set(operationKeys).size !== all.length) fail('合并后出现方法—路径键冲突')
 if (all.length !== 45) fail(`总操作数应为 45，实得 ${all.length}`)
 
+const contracts = JSON.parse(readFileSync(CONTRACTS, 'utf8'))
+if (!contracts.operations || !contracts.components?.schemas) fail('契约事实源缺 operations 或 components.schemas')
+const contractKeys = Object.keys(contracts.operations)
+if (contractKeys.length !== 45) fail(`契约应恰覆盖 45 操作，实得 ${contractKeys.length}`)
+const missingContracts = operationKeys.filter(key => !contracts.operations[key])
+const extraContracts = contractKeys.filter(key => !operationKeys.includes(key))
+if (missingContracts.length || extraContracts.length) {
+  fail(`契约与操作不对位：缺 ${missingContracts.join('、') || '无'}；多 ${extraContracts.join('、') || '无'}`)
+}
+const postKeys = operationKeys.filter(key => key.startsWith('post '))
+if (postKeys.length !== 7 || postKeys.some(key => !contracts.operations[key].requestRef)) {
+  fail('7 个 POST 必须逐一具有 requestBody 契约（revoke 可为可省略空对象）')
+}
+
 all.sort((a, b) => a.path.localeCompare(b.path) || METHOD_ORDER.indexOf(a.method) - METHOD_ORDER.indexOf(b.method))
 const paths = {}
 for (const item of all) {
   if (!paths[item.path]) paths[item.path] = {}
-  paths[item.path][item.method] = item.operation
+  const key = `${item.method} ${item.path}`
+  const contract = contracts.operations[key]
+  const operation = structuredClone(item.operation)
+  operation.operationId = `${item.method}${item.path.replace(/[^A-Za-z0-9]+/g, '_')}`
+  if (contract.description) operation.description = contract.description
+  const success = operation.responses[contract.success] || { description: '请求成功' }
+  success.content = {
+    'application/json': {
+      schema: { $ref: contract.responseRef },
+      example: contract.example,
+    },
+  }
+  operation.responses[contract.success] = success
+  for (const code of contract.errors || []) {
+    const current = operation.responses[code] || { description: '请求未通过该端点适用校验' }
+    current.content = {
+      'application/json': {
+        schema: { $ref: '#/components/schemas/ErrorResponse' },
+        example: { detail: current.description },
+      },
+    }
+    operation.responses[code] = current
+  }
+  if (contract.requestRef) {
+    operation.requestBody = {
+      required: contract.requestRequired !== false,
+      ...(contract.requestDescription ? { description: contract.requestDescription } : {}),
+      content: {
+        'application/json': {
+          schema: { $ref: contract.requestRef },
+          example: contract.requestExample,
+        },
+      },
+    }
+  }
+  const parameters = new Map()
+  for (const parameter of [...(operation.parameters || []), ...(contract.parameters || [])]) {
+    parameters.set(`${parameter.in}:${parameter.name}`, parameter)
+  }
+  if (parameters.size) operation.parameters = [...parameters.values()]
+  paths[item.path][item.method] = operation
 }
 const pathCount = Object.keys(paths).length
 if (pathCount !== 44) fail(`路径键应为 44（/owner-cards 合并 GET/POST），实得 ${pathCount}`)
-const generated = `${JSON.stringify({ ...table.meta, paths }, null, 2)}\n`
+const generated = `${JSON.stringify({
+  ...table.meta,
+  info: { ...table.meta.info, version: '1.1.0' },
+  paths,
+  components: contracts.components,
+}, null, 2)}\n`
 
 if (CHECK) {
   let current
@@ -101,7 +162,7 @@ if (CHECK) {
   } catch (error) {
     fail(`--check 读取产物失败：${error.message}`)
   }
-  if (current !== generated) fail('--check 产物与两输入源不一致；请运行 node scripts/build-openapi.mjs')
+  if (current !== generated) fail('--check 产物与路由表、代办源、契约事实源不一致；请运行 node scripts/build-openapi.mjs')
   console.log('✓ OpenAPI --check 逐字节一致：36 既有＋9 代办＝45 操作／44 路径键／键冲突 0')
 } else {
   mkdirSync(dirname(OUT), { recursive: true })
