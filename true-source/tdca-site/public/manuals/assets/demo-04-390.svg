@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="title desc">
+<title id="title">DEMO-04 条件卡→授权→判读→撤销（390px合成步骤图）</title>
+<desc id="desc">合成演练界面示意，不是生产截图；不含真实账号、真实业务编号或凭据。</desc>
+<rect width="390" height="844" fill="#f4f7fb"/>
+<style>text{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}</style>
+<rect x="12" y="12" width="366" height="64" rx="14" fill="#172554"/>
+<text x="28" y="38" font-size="14" fill="#ffffff" font-weight="700" text-anchor="start">DEMO-04</text><text x="28" y="61" font-size="14" fill="#ffffff" font-weight="700" text-anchor="start">条件卡→授权→判读→撤销</text>
+<rect x="12" y="86" width="366" height="44" rx="9" fill="#fff4ce"/>
+<text x="28" y="114" font-size="12" fill="#854d0e" font-weight="700" text-anchor="start">合成演练｜界面示意，非生产截图</text>
+<text x="20" y="154" font-size="11" fill="#526078" font-weight="400" text-anchor="start">/delegation（须登录）</text>
+<rect x="12" y="178" width="366" height="102" rx="12" fill="#ffffff" stroke="#d7dfeb"/>
+<text x="30" y="209" font-size="14" fill="#172033" font-weight="700" text-anchor="start">1 三栏卡</text><text x="30" y="238" font-size="14" fill="#172033" font-weight="700" text-anchor="start">我有／我界／我愿 JSON</text>
+<rect x="12" y="292" width="366" height="102" rx="12" fill="#ffffff" stroke="#d7dfeb"/>
+<text x="30" y="323" font-size="14" fill="#172033" font-weight="700" text-anchor="start">2 授权</text><text x="30" y="352" font-size="14" fill="#172033" font-weight="700" text-anchor="start">核对期限与代理范围</text>
+<rect x="12" y="406" width="366" height="102" rx="12" fill="#ffffff" stroke="#d7dfeb"/>
+<text x="30" y="437" font-size="14" fill="#172033" font-weight="700" text-anchor="start">3 判读</text><text x="30" y="466" font-size="14" fill="#172033" font-weight="700" text-anchor="start">选择条件卡并输入事项</text>
+<rect x="12" y="520" width="366" height="102" rx="12" fill="#ffffff" stroke="#d7dfeb"/>
+<text x="30" y="551" font-size="14" fill="#172033" font-weight="700" text-anchor="start">4 撤销</text><text x="30" y="580" font-size="14" fill="#172033" font-weight="700" text-anchor="start">一键撤销并查看历史记录</text>
+<rect x="12" y="634" width="366" height="62" rx="10" fill="#eaf1ff"/>
+<text x="28" y="671" font-size="11" fill="#1e40af" font-weight="400" text-anchor="start">intent_text = 场景登记 电子签名</text>
+<rect x="12" y="710" width="366" height="88" rx="10" fill="#e9f8ef"/>
+<text x="28" y="735" font-size="11" fill="#166534" font-weight="700" text-anchor="start">预期／边界</text><text x="28" y="757" font-size="11" fill="#166534" font-weight="700" text-anchor="start">合成预期：代理≠担责；撤销后立即不再代办。</text><text x="28" y="779" font-size="11" fill="#166534" font-weight="700" text-anchor="start"></text>
+<text x="20" y="826" font-size="10" fill="#6b7280" font-weight="400" text-anchor="start">V1.0 · USAP2-001 P0-5</text>
+</svg>

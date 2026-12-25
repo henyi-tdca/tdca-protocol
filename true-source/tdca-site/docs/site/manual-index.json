@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "work_item": "USAP2-001 P0-5",
+  "source_tree": "bf4e6974dfef88369305b31219b433d984e39c65",
+  "version": "V1.0",
+  "reviewed_on": "2026-12-26",
+  "deployment_state": "repository_only_not_deployed",
+  "manuals": [
+    {
+      "id": "public",
+      "title": "TDCA 公开使用手册 V1.0",
+      "role": "公开访客",
+      "path": "public/manuals/public-user-guide-v1.md",
+      "visibility": "public_after_deployment",
+      "demos": ["DEMO-01", "DEMO-02"]
+    },
+    {
+      "id": "contracting",
+      "title": "TDCA 缔约用户操作手册 V1.0",
+      "role": "缔约用户",
+      "path": "public/manuals/contracting-user-guide-v1.md",
+      "visibility": "public_after_deployment",
+      "demos": ["DEMO-03", "DEMO-04"]
+    },
+    {
+      "id": "agent",
+      "title": "TDCA 智能体接入手册 V1.0",
+      "role": "智能体开发者与接入运维人员",
+      "path": "public/manuals/agent-integration-guide-v1.md",
+      "visibility": "public_after_deployment",
+      "demos": ["DEMO-05", "DEMO-06"]
+    },
+    {
+      "id": "private",
+      "title": "TDCA 管理员与运维手册 V1.0（私域）",
+      "role": "operator／founder、内容审核与运维人员",
+      "path": "docs/site/manuals/private/admin-ops-guide-v1.md",
+      "visibility": "private_repository_only",
+      "demos": ["DEMO-07", "DEMO-08"]
+    }
+  ],
+  "demos": [
+    {"id": "DEMO-01", "title": "查现行制度并核版本／哈希", "manual": "public", "role": "公开访客"},
+    {"id": "DEMO-02", "title": "查公开登记并理解脱敏字段", "manual": "public", "role": "公开访客"},
+    {"id": "DEMO-03", "title": "上传素材并登记", "manual": "contracting", "role": "缔约用户"},
+    {"id": "DEMO-04", "title": "条件卡→授权→判读→撤销", "manual": "contracting", "role": "缔约用户"},
+    {"id": "DEMO-05", "title": "智能体首次公开读取与失败重试", "manual": "agent", "role": "智能体开发者"},
+    {"id": "DEMO-06", "title": "智能体登记幂等与哈希复算", "manual": "agent", "role": "智能体开发者"},
+    {"id": "DEMO-07", "title": "管理员权限内发布／审核", "manual": "private", "role": "管理员"},
+    {"id": "DEMO-08", "title": "运维部署核验与回滚演练", "manual": "private", "role": "运维人员"}
+  ],
+  "verification": {
+    "static_script": "scripts/test-manuals.mjs",
+    "diagram_count": 16,
+    "diagrams_are_synthetic_not_production_screenshots": true,
+    "not_verified": [
+      "外部接入者／用户／管理员计时人测与培训验收",
+      "生产登录端到端与生产写操作",
+      "服务端沙盒登记幂等",
+      "生产部署与真实回滚恢复"
+    ]
+  }
+}
