@@ -1,0 +1,513 @@
+{
+  "meta": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "TDCA 站点接口声明",
+      "version": "1.0.0",
+      "description": "站点公开接口与智能体代办接口声明。公开端点按各操作说明访问；智能体代办九端点须持有效登录会话，匿名请求返回 401，本声明不扩大匿名开放范围。"
+    },
+    "servers": [
+      {
+        "url": "https://tdca.com.cn"
+      }
+    ]
+  },
+  "operations": [
+    {
+      "method": "get",
+      "path": "/api/public/cchk/rules",
+      "operation": {
+        "summary": "公开合规规则清单（匿名只读）",
+        "description": "合规规则包公开规则列表与规则包元数据（含 rule_count、digest、rules 数组）；与合规检查公开查询页实时规则列表同源，单条规则地址见各条 rule_api。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/public/docs/regulation/%E4%B8%9A%E5%8A%A1%E7%AB%AF%E8%8A%82%E7%82%B9%E6%8E%A5%E5%85%A5%E4%B8%8E%E5%90%8C%E6%9E%84%E5%A5%91%E7%BA%A6%E6%9D%A1%E4%BE%8B%EF%BC%88%E6%9C%BA%E8%AF%BB%E7%89%88%C2%B7%E5%AF%B9%E5%A4%96%E5%85%AC%E5%BC%80%E7%89%88%C2%B7V1.0%EF%BC%89",
+      "operation": {
+        "summary": "节点接入条例机读正文（匿名只读）",
+        "description": "业务端节点接入与同构契约条例机读版公开版原文与元数据（含 content、version、sha256_16）；与节点网络公开预渲染页条例正文同源，页内所载机读源链接即本路径。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/public/docs/{family}",
+      "operation": {
+        "summary": "文档族面（公开·按族适用）",
+        "description": "仅 regulation／whitepapers／papers 三族有本面（laws／law-notes 无此面——法律原文（节录）请走 /api/v1/library/{family} 面）。",
+        "responses": {
+          "200": {
+            "description": "族文档清单（适用族）"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/public/docs/{family}/{slug}",
+      "operation": {
+        "summary": "文档族单件（公开·按族适用）",
+        "description": "content＋sha256 形态；仅 regulation／whitepapers／papers 三族有本面（laws／law-notes 无此面，走 library 面取正文）。",
+        "responses": {
+          "200": {
+            "description": "单件内容（适用族）"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/public/registrations",
+      "operation": {
+        "summary": "内部权属登记公开列表（建设期）",
+        "description": "首批三族内部权属登记·匿名只读面；OR-G7-% 脱敏视图。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/public/registrations/{record_id}",
+      "operation": {
+        "summary": "内部权属登记单条详情（脱敏）",
+        "description": "匿名只读；逐字段脱敏（content_sha256_16／nca_ref 掩码）。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/public/registrations/{record_id}/evidence",
+      "operation": {
+        "summary": "内部权属登记证据包索引",
+        "description": "匿名只读；证据索引与指纹，不含原始材料。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    {
+      "method": "post",
+      "path": "/api/site/error-reports",
+      "operation": {
+        "summary": "错误报告通道（只收不回·SITE2-001）：公开投递，不收个人身份信息；词面反扫命中即拒（422）",
+        "responses": {
+          "201": {
+            "description": "received=true＋公开累计条数；无回复承诺"
+          },
+          "422": {
+            "description": "报告正文词面反扫命中负空间清单，拒收"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/site/error-reports/count",
+      "operation": {
+        "summary": "错误报告公开累计条数（只出条数不出正文）",
+        "responses": {
+          "200": {
+            "description": "count＝实收条数（data_nature=real）"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/acceptance/verdicts",
+      "operation": {
+        "summary": "验收结论公示清单（匿名只读）",
+        "description": "公开验收结论列表（count 与 verdicts 数组，单条含 subject_type、subject_ref、verdict、decided_at 等公开字段）；与验收公示预渲染页及实时公示列表同源。",
+        "responses": {
+          "200": {
+            "description": "匿名只读（带数据性质与水印信封）"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/announcements/list",
+      "operation": {
+        "summary": "公告列表（公开）",
+        "responses": {
+          "200": {
+            "description": "公告清单"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/assets/five-orders",
+      "operation": {
+        "summary": "五单资产面（公开）",
+        "responses": {
+          "200": {
+            "description": "五单内容"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/attestation/history",
+      "operation": {
+        "summary": "确权历史（公开面）",
+        "responses": {
+          "200": {
+            "description": "确权历史记录"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/attestation/queue",
+      "operation": {
+        "summary": "动态确权待审队列（匿名公开视图）",
+        "responses": {
+          "200": {
+            "description": "公开类型名与紧急度；登录可见全字段"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/audit/chain-public",
+      "operation": {
+        "summary": "智库治理链公开面（只含件号、链字段与逐件哈希；匿名只读；since/until 按 gseq 过滤）",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "GSEQ-数字 形，含界"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "GSEQ-数字 形，含界"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "meta（含 records_digest_sha256 版本指纹）＋records；无参直返全件"
+          },
+          "400": {
+            "description": "since/until 形不合"
+          },
+          "404": {
+            "description": "公开面件不在位"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/audit/ledger-public",
+      "operation": {
+        "summary": "公开审计账本",
+        "responses": {
+          "200": {
+            "description": "可复算公开账本面"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/audit/nca/{nca_id}",
+      "operation": {
+        "summary": "按存证编号取回单条：件体哈希、前序链、时间与数据性质（匿名只读）",
+        "responses": {
+          "200": {
+            "description": "该条全字段＋件体 sha256＋公开复算方法一句"
+          },
+          "404": {
+            "description": "该序号不在链上"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/audit/nca/{nca_id}/recalc",
+      "operation": {
+        "summary": "按公开方法对单条自行重算并比对在链值（匿名只读）",
+        "responses": {
+          "200": {
+            "description": "独立复算值与在链 rec_hash 一致即该条未被改写"
+          },
+          "404": {
+            "description": "该序号不在链上"
+          }
+        }
+      }
+    },
+    {
+      "method": "post",
+      "path": "/api/v1/clue-pool",
+      "operation": {
+        "summary": "线索池提交（B-7/UXWRITE-B7KICK-001/POOL-001）：低门槛公开投递（匿名可提交），每条默认「未认定」；限流每来源每分钟 10 条、单日 200 条，超额 429（TDCA-E-RES-RES-001），⛔ 静默丢弃；不收个人身份信息（词面反扫 422）。可提交线索；认定须另行动作。",
+        "responses": {
+          "201": {
+            "description": "clue_id＋status=未认定＋口径句（可提交线索；认定须另行动作）"
+          },
+          "429": {
+            "description": "限流：每来源每分钟 ≤10 条、单日 ≤200 条（TDCA-E-RES-RES-001）"
+          },
+          "422": {
+            "description": "正文过短/过长或词面反扫命中负空间清单，拒收"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/clue-pool/count",
+      "operation": {
+        "summary": "线索池公开条数面（B-7）：只出状态分布条数（未认定/已认定/作废），⛔ 不出正文",
+        "responses": {
+          "200": {
+            "description": "by_status 状态分布条数"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/dual-channel",
+      "operation": {
+        "summary": "双通道等价对照清单（匿名只读）",
+        "description": "人与智能体双通道逐域对照裸 JSON 数组；与双通道等价对照页唯一数据源及预渲染构建源同源。",
+        "responses": {
+          "200": {
+            "description": "匿名只读（JSON 数组）"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/formal/conclusion/catalog",
+      "operation": {
+        "summary": "形式化公开结论目录（匿名只读）",
+        "description": "公开结论清单（count 与 conclusions 数组，单条含 claim_text、data_nature、scope_summary 公开字段）；与形式化公开预渲染页构建期数据源逐字同源，不含内部适用范围注记。",
+        "responses": {
+          "200": {
+            "description": "匿名只读（带数据性质与水印信封）"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/governance/baseline",
+      "operation": {
+        "summary": "制度基线运行态观测（匿名只读投影·状态由数据算得）",
+        "description": "返回基线与柱版本、成员清单（件名/版本/生效日/状态）、复审到期日与上次对表、三触发代理核算、现行性台账在登计数（未建立项为空值）、运行读数与可核/不可核边界；附 as_of、generated_at、data_nature。缺数据 fail-closed 显示未建立，状态实时计算。",
+        "responses": {
+          "200": {
+            "description": "匿名只读（Cache-Control: no-store，带 NCA 水印）"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/health",
+      "operation": {
+        "summary": "健康检查（最小可观察面）",
+        "responses": {
+          "200": {
+            "description": "status/time/version/deps"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/knowledge/terms",
+      "operation": {
+        "summary": "术语（公开检索）",
+        "description": "页面同义别名：/knowledge/regulations 301 至 /knowledge/terms（对应页）；主路径与既有调用不变。",
+        "responses": {
+          "200": {
+            "description": "术语条目"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/library/families",
+      "operation": {
+        "summary": "资料库族清单（公开）",
+        "responses": {
+          "200": {
+            "description": "族列表"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/library/{family}",
+      "operation": {
+        "summary": "族内件清单（公开）",
+        "description": "件列表（清单内无正文字段）。逐件正文另取 GET /api/v1/library/{family}/{slug}。",
+        "responses": {
+          "200": {
+            "description": "件列表"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/library/{family}/{slug}",
+      "operation": {
+        "summary": "族内单件正文（公开）",
+        "description": "实返七字段：family／slug／title／body_md／source_path／synced_at／note。",
+        "responses": {
+          "200": {
+            "description": "单件正文（七字段）"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/market-admin/public/listings",
+      "operation": {
+        "summary": "配置权市场在挂要约公开清单（匿名只读·六字段）",
+        "description": "公开面六字段：权属信息／资产类型／授权信息／授权状态／合约条件（只出摘要＋sha256，不出全文）／获取方式；仅 active／paused，下架即撤出。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/market-admin/public/listings/{listing_id}",
+      "operation": {
+        "summary": "配置权市场公开单件（匿名只读·六字段）",
+        "description": "同清单口径之单件；已下架 404。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          },
+          "404": {
+            "description": "不存在或已下架"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/market-sim/chains",
+      "operation": {
+        "summary": "沙盒最小链运行清单（匿名视图）",
+        "description": "匿名脱敏视图（SIMULATED；存证指针登录可见）；result 过滤 settled/denied。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/notifier/mrcr-status",
+      "operation": {
+        "summary": "通告收发状态（公开）",
+        "responses": {
+          "200": {
+            "description": "状态读数"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/regulations/index",
+      "operation": {
+        "summary": "规范索引区总目",
+        "description": "匿名只读；只列名目与在册状态，⛔ 不复制正文；未入册件依赖端点 503 fail-closed。",
+        "responses": {
+          "200": {
+            "description": "匿名只读"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/sandbox/sea-status",
+      "operation": {
+        "summary": "沙盒海状态（公开观察）",
+        "responses": {
+          "200": {
+            "description": "沙盒状态"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/three-state/negative-space",
+      "operation": {
+        "summary": "负空间清单（公开）",
+        "description": "五类×三操作符十五格，逐格条款或理由＋依据；条款级清单不载词面，匿名只读。",
+        "responses": {
+          "200": {
+            "description": "负空间清单"
+          }
+        }
+      }
+    },
+    {
+      "method": "get",
+      "path": "/api/v1/three-state/sandbox",
+      "operation": {
+        "summary": "沙盒可行域（公开观察）",
+        "description": "可行域两源＋功能／安全／性能／合规四维分项，匿名只读。",
+        "responses": {
+          "200": {
+            "description": "沙盒可行域与四维分项"
+          }
+        }
+      }
+    }
+  ]
+}
