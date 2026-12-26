@@ -14,9 +14,9 @@ for (const [path, methods] of Object.entries(spec.paths)) {
   for (const [method, operation] of Object.entries(methods)) operations.push({ path, method, operation })
 }
 const assert = (condition, message) => { if (!condition) throw new Error(`契约测试失败：${message}`) }
-assert(operations.length === 45, `操作数 ${operations.length} ≠ 45`)
-assert(Object.keys(spec.paths).length === 44, `路径数 ${Object.keys(spec.paths).length} ≠ 44`)
-assert(new Set(operations.map(x => x.operation.operationId)).size === 45, 'operationId 不唯一')
+assert(operations.length === 55, `操作数 ${operations.length} ≠ 55`)
+assert(Object.keys(spec.paths).length === 53, `路径数 ${Object.keys(spec.paths).length} ≠ 53`)
+assert(new Set(operations.map(x => x.operation.operationId)).size === 55, 'operationId 不唯一')
 
 const ajv = new Ajv({ allErrors: true, strict: false, allowUnionTypes: true })
 ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/)
@@ -62,11 +62,20 @@ for (const { path, method, operation } of operations) {
   const label = `${method.toUpperCase()} ${path}`
   const successCode = Object.keys(operation.responses).find(code => /^2\d\d$/.test(code))
   assert(successCode, `${label} 缺成功响应`)
-  const success = jsonContent(operation.responses[successCode], `${label} ${successCode}`)
+  const successResponse = operation.responses[successCode]
+  if (successResponse?.content?.['application/json']) {
+    const success = jsonContent(successResponse, `${label} ${successCode}`)
+    assert(Object.hasOwn(success, 'example'), `${label} 成功响应缺示例`)
+    check(success.schema, success.example, `${label} 成功示例`)
+    exampleCount++
+  } else {
+    // 非 JSON 二进制下载（human-sign 附件流）：仍强制二进制字符串 Schema 与 octet-stream 媒体类型
+    const media = successResponse?.content || {}
+    const mediaTypes = Object.keys(media)
+    assert(mediaTypes.length > 0 && mediaTypes.every(mt => media[mt]?.schema?.type === 'string'), `${label} 非 JSON 响应须为字符串/二进制 Schema`)
+    assert(media['application/octet-stream'], `${label} 二进制下载缺 application/octet-stream`)
+  }
   successCount++
-  assert(Object.hasOwn(success, 'example'), `${label} 成功响应缺示例`)
-  check(success.schema, success.example, `${label} 成功示例`)
-  exampleCount++
   for (const [code, response] of Object.entries(operation.responses)) {
     if (Number(code) < 400) continue
     const error = jsonContent(response, `${label} ${code}`)
@@ -89,9 +98,9 @@ for (const { path, method, operation } of operations) {
     assert(parameter?.required === true && parameter.schema?.type === 'string', `${label} 路径参数 ${match[1]} 契约不全`)
   }
 }
-assert(successCount === 45, `成功响应 Schema 覆盖 ${successCount}/45`)
-assert(postBodyCount === 7, `POST 请求体覆盖 ${postBodyCount}/7`)
-console.log(`✓ 静态契约：45 操作／44 路径；成功 Schema 45/45；POST 请求体 7/7；Schema ${Object.keys(spec.components.schemas).length}；$ref ${seenRefs.size} 全解析；${exampleCount} 示例 Ajv 全过；错误面 ${errorCount}`)
+assert(successCount === 55, `成功响应覆盖 ${successCount}/55`)
+assert(postBodyCount === 12, `POST 请求体覆盖 ${postBodyCount}/12`)
+console.log(`✓ 静态契约：55 操作／53 路径；成功响应覆盖 ${successCount}/55（JSON 54＋二进制 1）；POST 请求体 ${postBodyCount}/12；Schema ${Object.keys(spec.components.schemas).length}；$ref ${seenRefs.size} 全解析；${exampleCount} 示例 Ajv 全过；错误面 ${errorCount}`)
 
 if (LIVE) {
   const samples = await readPublicGetSamples(spec)
