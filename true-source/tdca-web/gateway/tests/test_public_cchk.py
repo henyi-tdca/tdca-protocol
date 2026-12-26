@@ -42,6 +42,11 @@ BANNED_SUBSTRINGS = [
     "password", "passwd", "secret",
 ]
 FORBIDDEN_JSON_KEYS = SIX_MARK_KEYS | {"data_nature", "permission", "nca_watermark", "schema_version"}
+CONSUMER_FACE_M1 = {
+    "permission": "公开（匿名可用）",
+    "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+    "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0",
+}
 RULE_FIELDS = [
     "rule_id", "title", "law_source", "article", "version",
     "verification_level", "on_fail", "owner", "element_class", "law_layer", "applies_to",
@@ -89,6 +94,8 @@ def test_three_endpoints_anonymous_get_200_and_consistency():
     r2 = client.get("/api/public/cchk/check-result-spec")
     assert r1.status_code == 200 and r2.status_code == 200
     d1, d2 = r1.json(), r2.json()
+    assert {k: d1[k] for k in CONSUMER_FACE_M1} == CONSUMER_FACE_M1
+    assert not any(k in d2 for k in CONSUMER_FACE_M1)
     for d in (d1, d2):
         assert d["rule_count"] == 14
         assert d["pack"] == "compliance-core"
@@ -101,8 +108,10 @@ def test_three_endpoints_anonymous_get_200_and_consistency():
         assert d["rate_limit"]["window_seconds"] == 60
         assert d["rate_limit"]["over_limit_status"] == 429
         assert "60" in d["rate_limit"]["text"]
-        assert set(_all_keys(d)).isdisjoint(FORBIDDEN_JSON_KEYS)
-        serialized = json.dumps(d, ensure_ascii=False)
+        # CONTRACTFIX-003 仅给规则清单顶层追加标准三键；其余公开面禁则原样核。
+        clean = {k: v for k, v in d.items() if d is not d1 or k not in CONSUMER_FACE_M1}
+        assert set(_all_keys(clean)).isdisjoint(FORBIDDEN_JSON_KEYS)
+        serialized = json.dumps(clean, ensure_ascii=False)
         for tok in BANNED_SUBSTRINGS:
             assert tok not in serialized, tok
         assert re.search("simulated", serialized, re.I) is None

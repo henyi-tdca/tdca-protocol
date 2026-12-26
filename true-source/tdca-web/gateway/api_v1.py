@@ -590,7 +590,7 @@ def assets_five_orders():
             "items": assets,
             "total": len(assets),
             "note": "五阶资产池（DB 实读；真实资产待生态接入）",
-        }, nature=_nature_of([r.data_provenance for r in rows]))
+        }, nature=_nature_of([r.data_provenance for r in rows])) | _consumer_face_m1()
     assets = [
             {"order": 1, "name": "效用权", "desc": "场景效用函数调用权", "count": 0},
             {"order": 2, "name": "配置权", "desc": "L2 配置权市场层", "count": 0},
@@ -603,7 +603,7 @@ def assets_five_orders():
         "items": assets,
         "total": len(assets),
         "note": "五阶资产池为演示框架（模拟态），真实资产待生态接入" + _sim_note(),
-    })
+    }) | _consumer_face_m1()
 
 
 _TERMS = [
@@ -695,7 +695,7 @@ def knowledge_terms(q: Optional[str] = None, request: Request = None):
         items = [t for t in items if q.lower() in t["term"].lower() or q.lower() in t["def"].lower()]
     # API-SHAPE F-3 兼容期：新增 data.items 统一形态，旧键 terms 保留 ≥1 版
     return _nca_watermark({"terms": items, "items": items, "total": len(items), "note": note},
-                          nature=nature)
+                          nature=nature) | _consumer_face_m1()
 
 
 def _encode_cursor(row) -> str:
@@ -774,7 +774,7 @@ def audit_ledger_public(limit: int = 100, cursor: str = "", since: str = "", unt
                                "next_cursor": next_cursor,
                                "note": "公开面只列件号、链字段与逐件哈希；"
                                        "金额不公开，依件号另查"},
-                              nature=_nature_of([r.data_provenance for r in rows]))
+                              nature=_nature_of([r.data_provenance for r in rows])) | _consumer_face_m1()
     except HTTPException:
         raise
     except Exception as e:
@@ -821,7 +821,7 @@ def sandbox_sea_status():
             "sea": sea,
             "all_green": all(r["status"] == "GREEN" for r in sea),
             "note": "SEA 五要件（DB 实读）；AMBER 项不阻塞预研但阻塞入盒",
-        }, nature=_nature_of([r.data_provenance for r in rows]))
+        }, nature=_nature_of([r.data_provenance for r in rows])) | _consumer_face_m1()
     return _nca_watermark({
         "sea": [
             {"requirement": "任务书六要素", "status": "GREEN", "note": "TDCA-TASK-ECOCOG-001 FROZEN"},
@@ -832,7 +832,7 @@ def sandbox_sea_status():
         ],
         "all_green": False,
         "note": "SEA 五要件（沙盒准入前置）；AMBER 项不阻塞预研但阻塞入盒" + _sim_note(),
-    })
+    }) | _consumer_face_m1()
 
 
 class SandboxApplyRequest(BaseModel):
@@ -1024,7 +1024,7 @@ def notifier_mrcr_status():
             return _nca_watermark({
                 "roles": roles, "engine_tests": "23 + SIL 6 = 29 passed",
                 "note": "通知机 MRCR 角色（DB 实读；真实心跳待设备接入）",
-            }, nature=_nature_of([r.data_provenance for r in rows]))
+            }, nature=_nature_of([r.data_provenance for r in rows])) | _consumer_face_m1()
         from nm_mrcr import NmMrcrManager, NM_ROLE_PERMISSIONS
         m = NmMrcrManager()
         roles = []
@@ -1037,7 +1037,7 @@ def notifier_mrcr_status():
         return _nca_watermark({
             "roles": roles, "engine_tests": "23 + SIL 6 = 29 passed",
             "note": "通知机 MRCR 四角色并发（真实心跳待设备接入）" + _sim_note(),
-        })
+        }) | _consumer_face_m1()
     except Exception as e:
         # L1SI153 段三①：异常原文只进日志，⛔ 不返回用户；状态码不改
         _ERR_LOG.exception("A-9 notifier/mrcr-status 失败: %s", e)
@@ -1209,7 +1209,7 @@ def attestation_history(request: Request, agent_id: Optional[str] = None):
     return _nca_watermark({
         "events": events, "total": len(events),
         "note": "确权历史公开视图（时间／事件类型／公开状态／公开摘要）",
-    }, nature=_nature_of([r.data_provenance for r in rows]))
+    }, nature=_nature_of([r.data_provenance for r in rows])) | _consumer_face_m1()
 
 
 @router.get("/attestation/queue")
@@ -1236,7 +1236,7 @@ def attestation_queue(request: Request):
             "queue": queue, "total": len(queue),
             "note": "动态确权待审队列·匿名公开视图（公开类型名＋紧急度；"
                     "内部标识与理由文本不出；登录可见全字段）",
-        }, nature=_nature_of([r.data_provenance for r in rows]))
+        }, nature=_nature_of([r.data_provenance for r in rows])) | _consumer_face_m1()
     queue = [{"request_id": r.request_id, "agent_id": r.agent_id,
               "request_type": r.request_type, "urgency": r.urgency or "normal",
               "reason": r.reason or ""} for r in rows]
@@ -2254,7 +2254,7 @@ def api_v1_health():
         "time": _utc(),
         "version": "TDCA-Unified-API-V1.0",
         "deps": deps,
-    }
+    } | _consumer_face_m1()
 
 
 @router.get("/intent")

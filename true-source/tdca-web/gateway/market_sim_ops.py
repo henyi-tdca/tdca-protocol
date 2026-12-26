@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict
 
 from db import get_session, get_sessionmaker  # noqa: E402
 from db import models as M  # noqa: E402
-from api_v1 import _nca_append, _nca_watermark, _require_session_user, _utc  # noqa: E402
+from api_v1 import _consumer_face_m1, _nca_append, _nca_watermark, _require_session_user, _utc  # noqa: E402
 
 router = APIRouter(prefix="/api/v1/market-sim", tags=["market-sim"])
 from ops_auth_gate import require_write_privilege  # noqa: E402  AUTHFOUR-001/D-1
@@ -123,14 +123,14 @@ def market_sim_chains(request: Request, result: str = ""):
                       "offer": json.loads(r.offer_json),
                       "steps": json.loads(r.steps_json),
                       "created_at": r.created_at} for r in rows],
-            "note": "沙盒最小链清单·匿名公开视图（SIMULATED；存证指针登录可见）"})
+            "note": "沙盒最小链清单·匿名公开视图（SIMULATED；存证指针登录可见）"}) | _consumer_face_m1()
     return _nca_watermark({
         "simulated": True, "count": len(rows),
         "runs": [{"run_id": r.run_id, "result": r.result,
                   "offer": json.loads(r.offer_json),
                   "steps": json.loads(r.steps_json), "nca_ref": r.nca_ref,
                   "created_at": r.created_at} for r in rows],
-        "note": "沙盒最小链清单（发布→准入审查→撮合→结算；全程 SIMULATED）"})
+        "note": "沙盒最小链清单（发布→准入审查→撮合→结算；全程 SIMULATED）"}) | _consumer_face_m1()
 
 
 @router.get("/chain/{run_id}")

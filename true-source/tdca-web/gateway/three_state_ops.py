@@ -21,6 +21,8 @@ from __future__ import annotations
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
+from api_v1 import _consumer_face_m1  # noqa: E402
+
 try:
     from three_state_data import NEGATIVE_SPACE, POSITIVE_SPACE, SANDBOX
     _LOAD_ERROR = None
@@ -49,7 +51,7 @@ def three_state_negative_space():
     """负空间清单式呈现（B1-1）：五类×三操作符十五格，逐格条款或理由＋依据，匿名只读。"""
     if NEGATIVE_SPACE is None:
         return _unavailable("negative-space")
-    return NEGATIVE_SPACE
+    return NEGATIVE_SPACE | _consumer_face_m1()
 
 
 @router.get("/sandbox")
@@ -57,7 +59,7 @@ def three_state_sandbox():
     """沙盒可行域＋四维分项（B1-2）：可行域两源＋功能/安全/性能/合规分项读数与证据件。"""
     if SANDBOX is None:
         return _unavailable("sandbox")
-    return SANDBOX
+    return SANDBOX | _consumer_face_m1()
 
 
 @router.get("/positive-space")
