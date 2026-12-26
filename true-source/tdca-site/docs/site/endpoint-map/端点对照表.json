@@ -97,12 +97,28 @@
       "一句话用途": "公开读（免会话）：标准／结论／整改／状态；⛔ 验收人账号。无存证视未发生（404）"
     },
     {
+      "path": "/api/v1/agent-channel/claims",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/claims 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/claims/",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/claims/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/classifications",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/classifications 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/classifications",
@@ -145,12 +161,28 @@
       "一句话用途": "判级裁决（待裁闭环收口）：adopt 须回绑既有惩罚端点之存证（施加已发生之实证）"
     },
     {
+      "path": "/api/v1/agent-channel/credentials",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/credentials 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/credentials/",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/credentials/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/deposit-actions",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/deposit-actions 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/deposit-actions/",
@@ -161,12 +193,28 @@
       "一句话用途": "DFACE-001：/deposit-actions/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
+      "path": "/api/v1/agent-channel/deposits",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/deposits 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/deposits/",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/deposits/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/execute",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/execute 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/execute",
@@ -185,6 +233,14 @@
       "一句话用途": "DFACE-001：/execute/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
+      "path": "/api/v1/agent-channel/gate",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/gate 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/gate/",
       "methods": [
         "GET"
@@ -201,6 +257,14 @@
       "一句话用途": "工作台实况查询（面接真，只读）：六步总闸实况＋有效授权件数＋计量合计"
     },
     {
+      "path": "/api/v1/agent-channel/grants",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/grants 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/grants/",
       "methods": [
         "GET"
@@ -209,12 +273,28 @@
       "一句话用途": "DFACE-001：/grants/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
+      "path": "/api/v1/agent-channel/insurance-policies",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/insurance-policies 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/insurance-policies/",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/insurance-policies/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/ns-review",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/ns-review 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/ns-review",
@@ -231,6 +311,22 @@
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/ns-review/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/promotion",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/promotion 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/promotion-token",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/promotion-token 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/promotion-token/",
@@ -259,6 +355,14 @@
     {
       "path": "/api/v1/agent-channel/protocol-load",
       "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/protocol-load 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/protocol-load",
+      "methods": [
         "POST"
       ],
       "鉴权要求": "会话 TDCA-SES",
@@ -271,6 +375,14 @@
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/protocol-load/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/punishments",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/punishments 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/punishments/",
@@ -305,12 +417,28 @@
       "一句话用途": "DFACE-001：/register/ 空段钉 400（原 307→/register 405；空段语义⛔为注册口）"
     },
     {
+      "path": "/api/v1/agent-channel/remediate",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/remediate 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/remediate/",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/remediate/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/restore",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/restore 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/restore/",
@@ -321,12 +449,28 @@
       "一句话用途": "DFACE-001：/restore/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
     },
     {
+      "path": "/api/v1/agent-channel/reverify",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/reverify 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
+    },
+    {
       "path": "/api/v1/agent-channel/reverify/",
       "methods": [
         "GET"
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/reverify/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/sandbox",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/sandbox 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/sandbox",
@@ -343,6 +487,14 @@
       ],
       "鉴权要求": "匿名",
       "一句话用途": "DFACE-001：/sandbox/ 空段钉 400（原 307→/{reg_no} 匿名幽灵 200）"
+    },
+    {
+      "path": "/api/v1/agent-channel/token",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "GATE400-001：/token 裸词钉 400（原落入 /{reg_no} 匿名幽灵 200）"
     },
     {
       "path": "/api/v1/agent-channel/token",
@@ -969,6 +1121,78 @@
       "一句话用途": "A-3: 配置权调用 → 计税/预缴 → 正和认知 → 多主体配置 一键闭环（S-15），结果落库"
     },
     {
+      "path": "/api/v1/delegation/entry",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "入口说明（登录后返回；三条声明逐字随响应给出）"
+    },
+    {
+      "path": "/api/v1/delegation/grant",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "建立本人代理关系（范围固定为明示清单，期限取请求起止时间）"
+    },
+    {
+      "path": "/api/v1/delegation/owner-cards",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "列出本人条件卡最新版本清单"
+    },
+    {
+      "path": "/api/v1/delegation/owner-cards",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "创建本人条件卡（append-only 第 1 版）"
+    },
+    {
+      "path": "/api/v1/delegation/owner-cards/{card_id}",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "读取本人某张条件卡的全部历史版本（旧版不改）"
+    },
+    {
+      "path": "/api/v1/delegation/owner-cards/{card_id}/amend",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "追加条件卡新版本（旧版本保留不变）"
+    },
+    {
+      "path": "/api/v1/delegation/revoke",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "一键撤销本人当前代理关系（即时生效，append-only 留痕）"
+    },
+    {
+      "path": "/api/v1/delegation/state",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "匿名",
+      "一句话用途": "读取本人代理状态、条件卡清单与授权/撤销留痕（不含内部标识）"
+    },
+    {
+      "path": "/api/v1/delegation/verdict",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "只读判读：代读本人条件卡、查在册条文并给出一句判读（固定只读不执行）"
+    },
+    {
       "path": "/api/v1/delivery",
       "methods": [
         "GET"
@@ -1190,7 +1414,7 @@
         "GET"
       ],
       "鉴权要求": "会话 TDCA-SES",
-      "一句话用途": "文库族列表。匿名仅返 _OPEN_FAMILIES 十一族（⛔ 泄他族名）"
+      "一句话用途": "文库族列表。匿名仅返 _OPEN_FAMILIES 十二族（⛔ 泄他族名）"
     },
     {
       "path": "/api/v1/library/families/",
@@ -1324,7 +1548,7 @@
         "GET"
       ],
       "鉴权要求": "匿名",
-      "一句话用途": "公开面（免会话）：仅 active／paused；下架即撤出公开面；四字段投影"
+      "一句话用途": "公开面（免会话）：仅 active／paused；下架即撤出公开面；六字段投影（PUBFACE6-001）"
     },
     {
       "path": "/api/v1/market-admin/public/listings/",
@@ -1340,7 +1564,7 @@
         "GET"
       ],
       "鉴权要求": "匿名",
-      "一句话用途": "公开面单件（下架件 404——公开面随操作同步）"
+      "一句话用途": "公开面单件（下架件 404——公开面随操作同步；六字段投影 PUBFACE6-001）"
     },
     {
       "path": "/api/v1/market-admin/rules",
