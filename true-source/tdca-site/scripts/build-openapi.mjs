@@ -21,6 +21,8 @@ const OUT = join(SITE, 'public', 'openapi.json')
 const CHECK = process.argv.slice(2).includes('--check')
 const METHOD_ORDER = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace']
 const AUTH_NOTE = '须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。'
+const EVIDENCE_OPERATION = 'get /api/public/registrations/{record_id}/evidence'
+const LOGIN_SECURITY = [{ LoginSession: [] }]
 
 function fail(message) {
   throw new Error(`OpenAPI 生成失败：${message}`)
@@ -83,6 +85,13 @@ if (table.operations.length !== 36) fail(`既有操作表应恰 36 条，实得 
 const discovered = delegationOperations()
 const all = [...table.operations, ...discovered]
 const operationKeys = all.map((item) => `${item.method} ${item.path}`)
+const authenticatedKeys = new Set([...discovered.map((item) => `${item.method} ${item.path}`), EVIDENCE_OPERATION])
+if (authenticatedKeys.size !== 10 || authenticatedKeys.size - discovered.length !== 1) {
+  fail(`须登录操作应恰为代办 9＋证据索引 1，实得 ${authenticatedKeys.size}`)
+}
+for (const key of authenticatedKeys) {
+  if (!operationKeys.includes(key)) fail(`须登录操作未在路由总表：${key}`)
+}
 if (new Set(operationKeys).size !== all.length) fail('合并后出现方法—路径键冲突')
 if (all.length !== 45) fail(`总操作数应为 45，实得 ${all.length}`)
 
@@ -107,6 +116,7 @@ for (const item of all) {
   const key = `${item.method} ${item.path}`
   const contract = contracts.operations[key]
   const operation = structuredClone(item.operation)
+  if (authenticatedKeys.has(key)) operation.security = structuredClone(LOGIN_SECURITY)
   operation.operationId = `${item.method}${item.path.replace(/[^A-Za-z0-9]+/g, '_')}`
   if (contract.description) operation.description = contract.description
   const success = operation.responses[contract.success] || { description: '请求成功' }
