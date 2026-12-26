@@ -1353,6 +1353,86 @@
       "一句话用途": "匿名健康检查：依赖探活（SELECT 1），异常只回概括状态，不回细节"
     },
     {
+      "path": "/api/v1/human-sign/attachments",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/attachments/{attachment_id}",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/receipts",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/receipts",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/receipts/{receipt_id}",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/receipts/{receipt_id}/amend",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/receipts/{receipt_id}/confirm",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/receipts/{receipt_id}/withdraw",
+      "methods": [
+        "POST"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/templates",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
+      "path": "/api/v1/human-sign/todos",
+      "methods": [
+        "GET"
+      ],
+      "鉴权要求": "会话 TDCA-SES",
+      "一句话用途": "待补"
+    },
+    {
       "path": "/api/v1/intent",
       "methods": [
         "GET"
