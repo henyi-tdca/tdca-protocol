@@ -6,11 +6,15 @@
 //   照批3 私域口径由 API 层 fail-closed 把守；本页令面明载「重定向 /auth」，遂补最小守卫）
 // =============================================================================
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 import { useAuth } from '@/lib/auth-context'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth()
-  if (!isAuthenticated) return <Navigate to="/auth" replace />
+  const location = useLocation()
+  if (!isAuthenticated) {
+    const from = location.pathname + location.search
+    return <Navigate to="/auth" state={{ from }} replace />
+  }
   return <>{children}</>
 }
