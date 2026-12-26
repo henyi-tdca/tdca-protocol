@@ -1701,7 +1701,8 @@ def _owner_display(s, owner_username: Optional[str]) -> Optional[str]:
     if not owner_username:
         return None
     u = s.get(M.User, owner_username)
-    return _ROLE_LABEL.get(u.role if u else "", "用户")
+    # REDFIX-002 D-1（NOTICEFAM-001 对外不显创始人）：founder 角色对外统一泛化值「用户」
+    return "用户" if (u and u.role == "founder") else _ROLE_LABEL.get(u.role if u else "", "用户")
 
 
 _USAGE_TZ = timezone(timedelta(hours=8))     # +08（本项目明示日界口径）
