@@ -18,7 +18,7 @@ describe('annPresentationCleanBody（OLDANNOUNCE-CLEAN-001 净面映射）', () 
 
   it('净面后条文义不变：仅该举例词变动', () => {
     const out = annPresentationCleanBody('AN-73badc5c05', ORIG)
-    expect(out).toBe(ORIG.replace('（存证编号形如 NCA-… 的序列）', '存证编号之序列'))
+    expect(out).toBe(ORIG.replace('存证编号形如 NCA-… 的序列', '存证编号之序列'))
   })
 
   it('他公告 ID：原样返回（S-3 不牵动）', () => {

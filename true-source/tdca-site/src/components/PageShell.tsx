@@ -17,11 +17,14 @@ export interface PageShellProps {
   /** 访问权限（公开 / 登录 DID / HUF 强制鉴权） */
   permission: string
   description: string
+  /** 默认 h2；仅检索页按 USAP3A11Y 机核令显式提为唯一 h1。 */
+  titleTag?: 'h1' | 'h2'
   children?: ReactNode
 }
 
 /** 通用页面壳：标题 + 制度水印（数据源/权限）+ 模拟态标注 + 内容容器 */
-export function PageShell({ title, dataSource, permission, description, children }: PageShellProps) {
+export function PageShell({ title, dataSource, permission, description, titleTag = 'h2', children }: PageShellProps) {
+  const TitleTag = titleTag
   return (
     <section
       data-testid="page-shell"
@@ -29,7 +32,7 @@ export function PageShell({ title, dataSource, permission, description, children
       className="min-w-0 break-words rounded-xl border bg-card p-6 shadow-sm"
     >
       <div className="mb-1 flex items-center gap-2">
-        <h2 className="text-lg font-bold text-card-foreground">{title}</h2>
+        <TitleTag className="text-lg font-bold text-card-foreground">{title}</TitleTag>
         <SimulatedBadge nature="simulated" />
       </div>
       {/* 移动修复批：长拉丁串（如 Trainer/Executor/…）无断点致小屏撑破，break-words 兜全局面 */}

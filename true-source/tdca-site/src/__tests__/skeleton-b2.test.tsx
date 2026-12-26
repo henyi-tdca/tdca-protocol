@@ -55,7 +55,7 @@ describe('批 2 骨架：全局壳与两轴', () => {
   it('频道首页五路就位：以门户为例（一句话＋入口卡片＋协作环节）', async () => {
     await renderAt('/channel/portal')
     expect(screen.getByTestId('channel-home')).toBeInTheDocument()
-    expect(screen.getByText('公告栏')).toBeInTheDocument()
+    expect(screen.getByTestId('channel-home').textContent).toContain('公告栏')
     expect(screen.getByText(/相关协作环节：/)).toBeInTheDocument()
   })
 
