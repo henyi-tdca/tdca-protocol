@@ -121,6 +121,7 @@ export function SearchPage() {
   return (
     <PageShell
       title="全站检索"
+      titleTag="h1"
       dataSource="静态索引 search-index.json（构建时生成）＋浏览器本地检索"
       permission="公开（匿名可用）"
       description="帮助／操作指引／制度／白皮书／论文／素材／术语／栏目页的一框检索；排序 标题＞摘要＞正文，同权重制度族优先；结果带数据性质。"
@@ -293,7 +294,7 @@ export function SearchPage() {
         )}
 
         {indexStatus === 'ok' && q && !hasAnyResult && (
-          <div data-testid="search-empty" className="py-6 text-center">
+          <div data-testid="search-empty" role="alert" className="py-6 text-center">
             <p className="text-sm text-muted-foreground">没找到「{q}」相关结果——换个说法，或按族浏览。</p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               <Link to="/docs/regulation" className="rounded-md border border-primary px-4 py-1.5 text-sm text-primary hover:bg-muted">
