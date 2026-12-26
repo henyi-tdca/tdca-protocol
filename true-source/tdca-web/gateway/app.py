@@ -266,6 +266,10 @@ app.include_router(acceptance_ops_router)
 from delegation_pub_ops import router as delegation_pub_router  # noqa: E402
 app.include_router(delegation_pub_router)
 
+# HUMANWRITE A 档：人类签署／裁决与本人确认共用私域骨架（独立私有库；不动 P0-2 条件卡与授权实现）
+from human_sign_ops import router as human_sign_router  # noqa: E402
+app.include_router(human_sign_router)
+
 
 # A-25: 配置权市场「管理」面（/api/v1/market-admin/*——挂出／查询／状态变更／下架；
 # 先有成件＋四要件合取闸门（例外仅沙盒演练）；限权属登记人本人；下架不溯及授权件；
