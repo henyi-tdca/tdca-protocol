@@ -19,7 +19,7 @@ from typing import Any, Callable
 
 from fastapi import APIRouter, Response
 
-from api_v1 import _nca_watermark
+from api_v1 import _consumer_face_m1, _nca_watermark
 
 logger = logging.getLogger(__name__)
 
@@ -473,4 +473,4 @@ def governance_baseline(response: Response):
     response.headers["Cache-Control"] = "no-store"
     doc = _load_projection()
     payload = build_response(doc)
-    return _nca_watermark(payload, nature="real")
+    return _nca_watermark(payload, nature="real") | _consumer_face_m1()

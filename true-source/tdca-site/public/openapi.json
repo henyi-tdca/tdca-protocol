@@ -72,7 +72,10 @@
                       "source_doc_url": "/api/public/docs/regulation/%E5%90%88%E8%A7%84%E8%A7%84%E5%88%99%E5%8C%85%E8%A7%84%E5%88%99%E7%B4%A2%E5%BC%95%EF%BC%88compliance-core%C2%B7v0.3.0%EF%BC%89",
                       "source_doc_page": "/docs/regulation/%E5%90%88%E8%A7%84%E8%A7%84%E5%88%99%E5%8C%85%E8%A7%84%E5%88%99%E7%B4%A2%E5%BC%95%EF%BC%88compliance-core%C2%B7v0.3.0%EF%BC%89"
                     }
-                  ]
+                  ],
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -238,7 +241,10 @@
                   "effective_status": "UNMARKED",
                   "effective_source": "无在册依据（映射无该件/对位不上、按名短路未命中）",
                   "repo_commit": "c643de15d3c134a9b748b21d23a01a9c26283c44",
-                  "content": "instrument: '业务端节点接入与同构契约条例'\ntitle: '业务端节点接入与同构契约条例'\nversion: 'V1.0'\nstatus: 'SIGNED'\neffective: true\neffective_date: '2026-10-17'\ntimezone: '+08'\nvisibility: 'public'\narticles_changed: false\nbinding_policy: 'all_hard'\narticle_count: 23\n…"
+                  "content": "instrument: '业务端节点接入与同构契约条例'\ntitle: '业务端节点接入与同构契约条例'\nversion: 'V1.0'\nstatus: 'SIGNED'\neffective: true\neffective_date: '2026-10-17'\ntimezone: '+08'\nvisibility: 'public'\narticles_changed: false\nbinding_policy: 'all_hard'\narticle_count: 23\n…",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -373,7 +379,7 @@
         "description": "证据包索引导出（须有效登录会话）：匿名 401 fail-closed；授权后返回复算所需四栏字段。本声明不扩大匿名开放范围。",
         "responses": {
           "200": {
-            "description": "匿名只读",
+            "description": "已认证请求成功",
             "content": {
               "application/json": {
                 "schema": {
@@ -432,6 +438,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "get_api_public_registrations_record_id_evidence",
         "parameters": [
           {
@@ -508,7 +519,10 @@
                 },
                 "example": {
                   "count": 1,
-                  "data_nature": "real"
+                  "data_nature": "real",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -545,7 +559,10 @@
                   },
                   "nca_watermark": "sha256:df1482b1ee175e20b749a768302761e5",
                   "ts": "2026-12-25T15:46:43Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -635,7 +652,10 @@
                   },
                   "nca_watermark": "sha256:ede64bf84c79e61342bedb02b62f9c96",
                   "ts": "2026-12-25T15:46:44Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -670,7 +690,10 @@
                   },
                   "nca_watermark": "sha256:b6e60583a1201a8ba0e572d90d0b7d3e",
                   "ts": "2026-12-25T15:46:44Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -698,7 +721,10 @@
                   },
                   "nca_watermark": "sha256:e7a8a715b5f1ab4026013616af36b031",
                   "ts": "2026-12-25T15:46:44Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -798,7 +824,10 @@
                   },
                   "nca_watermark": "sha256:2c5ec93b75eeae7f16a7b1f77fa8f2f8",
                   "ts": "2026-12-25T15:46:44Z",
-                  "data_nature": "real"
+                  "data_nature": "real",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -868,7 +897,10 @@
                   },
                   "nca_watermark": "sha256:043c17b2b51c6917ceb29d1ffc5566dd",
                   "ts": "2026-12-25T15:46:44Z",
-                  "data_nature": "mixed"
+                  "data_nature": "mixed",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -1069,7 +1101,10 @@
                     "未认定": 3
                   },
                   "total": 3,
-                  "note": "可提交线索；认定须另行动作（本条数不含线索正文，仅状态分布）"
+                  "note": "可提交线索；认定须另行动作（本条数不含线索正文，仅状态分布）",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -1122,6 +1157,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "get_api_v1_delegation_entry"
       }
     },
@@ -1220,6 +1260,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "post_api_v1_delegation_grant",
         "requestBody": {
           "required": true,
@@ -1281,6 +1326,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "get_api_v1_delegation_owner_cards"
       },
       "post": {
@@ -1362,6 +1412,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "post_api_v1_delegation_owner_cards",
         "requestBody": {
           "required": true,
@@ -1481,6 +1536,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "get_api_v1_delegation_owner_cards_card_id_",
         "parameters": [
           {
@@ -1588,6 +1648,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "post_api_v1_delegation_owner_cards_card_id_amend",
         "requestBody": {
           "required": true,
@@ -1702,6 +1767,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "post_api_v1_delegation_revoke",
         "requestBody": {
           "required": false,
@@ -1758,6 +1828,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "get_api_v1_delegation_state"
       }
     },
@@ -1854,6 +1929,11 @@
             }
           }
         },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
         "operationId": "post_api_v1_delegation_verdict",
         "requestBody": {
           "required": true,
@@ -1938,7 +2018,10 @@
                   },
                   "nca_watermark": "sha256:890b270dcb61ddd969a761b1ba6c2433",
                   "ts": "2026-12-25T15:46:44Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2131,7 +2214,10 @@
                   },
                   "nca_watermark": "sha256:cae42b8558329f41879eb96a4aeb649d",
                   "ts": "2026-12-25T15:46:44Z",
-                  "data_nature": "real"
+                  "data_nature": "real",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2157,7 +2243,10 @@
                   "version": "TDCA-Unified-API-V1.0",
                   "deps": {
                     "db": "ok"
-                  }
+                  },
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2197,7 +2286,10 @@
                   },
                   "nca_watermark": "sha256:a3ee8adf5e29b3d96a574010de1dbc15",
                   "ts": "2026-12-25T15:46:45Z",
-                  "data_nature": "mixed"
+                  "data_nature": "mixed",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2234,7 +2326,10 @@
                   },
                   "nca_watermark": "sha256:5c46009cf5c33614b5b4804a71862d38",
                   "ts": "2026-12-25T15:46:53Z",
-                  "data_nature": "real"
+                  "data_nature": "real",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2291,7 +2386,10 @@
                   },
                   "nca_watermark": "sha256:f655bbc3ef537c71bf1bf30006cdf7bc",
                   "ts": "2026-12-25T15:46:54Z",
-                  "data_nature": "real"
+                  "data_nature": "real",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2390,7 +2488,10 @@
                   },
                   "nca_watermark": "sha256:9a659228ed6dba67f513ac6eadf7c65a",
                   "ts": "2026-12-25T15:46:45Z",
-                  "data_nature": "real"
+                  "data_nature": "real",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2518,7 +2619,10 @@
                   },
                   "nca_watermark": "sha256:b16249275410aaeb2aa2bcf3b37c4fcb",
                   "ts": "2026-12-25T15:46:45Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2555,7 +2659,10 @@
                   },
                   "nca_watermark": "sha256:29f6096786bc711ccd6ff82d4d44c3e1",
                   "ts": "2026-12-25T15:46:45Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2622,7 +2729,10 @@
                   },
                   "nca_watermark": "sha256:53aec39ad1b872ba5a1d822f94663799",
                   "ts": "2026-12-25T15:46:45Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2669,7 +2779,10 @@
                   },
                   "nca_watermark": "sha256:a2c930d43ec269d1f7abadf693707409",
                   "ts": "2026-12-25T15:46:45Z",
-                  "data_nature": "simulated"
+                  "data_nature": "simulated",
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2732,7 +2845,10 @@
                         "basis_ref": "TDCA-SPEC-L1SI169-NSMATRIX-001 第003条"
                       }
                     ]
-                  }
+                  },
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -2790,7 +2906,10 @@
                       ],
                       "unsolved": ""
                     }
-                  ]
+                  ],
+                  "permission": "公开（匿名可用）",
+                  "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+                  "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0"
                 }
               }
             }
@@ -3444,6 +3563,15 @@
               },
               "additionalProperties": true
             }
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -3597,6 +3725,15 @@
             "type": "string"
           },
           "content": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -3775,6 +3912,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -3825,6 +3971,15 @@
             "type": "string"
           },
           "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -3976,6 +4131,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -4024,6 +4188,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -4054,6 +4227,15 @@
             "type": "string"
           },
           "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -4227,6 +4409,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -4298,6 +4489,15 @@
             "type": "string"
           },
           "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -4397,6 +4597,15 @@
             "type": "integer"
           },
           "note": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -4502,6 +4711,15 @@
             "type": "string"
           },
           "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -4998,6 +5216,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -5022,6 +5249,15 @@
               }
             },
             "additionalProperties": true
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -5079,6 +5315,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -5130,6 +5375,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -5171,6 +5425,15 @@
             "type": "string"
           },
           "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -5256,6 +5519,15 @@
             "type": "string"
           },
           "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -5347,6 +5619,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -5401,6 +5682,15 @@
             "type": "string"
           },
           "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -5534,6 +5824,15 @@
           },
           "data_nature": {
             "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -5578,6 +5877,15 @@
             "type": "string"
           },
           "data_nature": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
             "type": "string"
           }
         },
@@ -5708,6 +6016,15 @@
               }
             },
             "additionalProperties": true
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -5817,6 +6134,15 @@
               },
               "additionalProperties": true
             }
+          },
+          "permission": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "schema_version": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -6349,6 +6675,14 @@
           "class",
           "verdict"
         ]
+      }
+    },
+    "securitySchemes": {
+      "LoginSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "登录后取得的 TDCA-SES- 会话值，原样置于 Authorization 请求头；不加 Bearer 前缀。匿名请求返回 401。"
       }
     }
   }

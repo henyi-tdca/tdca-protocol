@@ -1606,6 +1606,8 @@ def _get_doc(slug: str, family: str | None = None, request: Request | None = Non
     raw, sha = got
     entry = _entry(slug, raw, sha, doc_family)  # family 取传入族，⛔ 不再反查 _PUBLIC_FAMILY
     entry["content"] = raw.decode("utf-8", "replace")
+    if doc_family == "regulation" and entry.get("slug") == "业务端节点接入与同构契约条例（机读版·对外公开版·V1.0）":
+        entry.update(_consumer_face_m1())
     return JSONResponse(entry)
 
 

@@ -32,7 +32,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
-from api_v1 import _nca_watermark  # noqa: E402
+from api_v1 import _consumer_face_m1, _nca_watermark  # noqa: E402
 from db import models as M  # noqa: E402
 from db import get_session, get_sessionmaker  # noqa: E402
 
@@ -131,7 +131,7 @@ def clue_count():
         dist = {k: v for k, v in s.query(M.CluePoolEntry.status, func.count())
                 .group_by(M.CluePoolEntry.status).all()}
     return {"by_status": dist, "total": sum(dist.values()),
-            "note": _CLAIM_PHRASE + "（本条数不含线索正文，仅状态分布）"}
+            "note": _CLAIM_PHRASE + "（本条数不含线索正文，仅状态分布）"} | _consumer_face_m1()
 
 
 # ── 运维面 ───────────────────────────────────────────────────────────────────

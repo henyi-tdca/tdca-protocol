@@ -31,6 +31,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from idempotency_ops import guard_begin, guard_done, guard_failed  # noqa: E402
+from api_v1 import _consumer_face_m1  # noqa: E402
 
 from nsfl_config import NsflConfigError, forbidden_tokens, load_nsfl_config
 
@@ -600,4 +601,4 @@ def error_reports_count():
         total = conn.execute("SELECT COUNT(*) AS c FROM error_reports").fetchone()["c"]
     finally:
         conn.close()
-    return {"count": total, "data_nature": "real"}
+    return {"count": total, "data_nature": "real"} | _consumer_face_m1()
