@@ -217,4 +217,53 @@ describe('HUMANWRITE 人类签署页', () => {
     const nonReceiptCalls = api.calls.filter((c) => !c.url.startsWith('/api/v1/human-sign'))
     expect(nonReceiptCalls).toHaveLength(0)
   })
+
+  it('D-1（HUMANWRITE-010 A1+B1）：已撤件附件显「已作废留档」徽标，未撤不显且下载行为不变', async () => {
+    const api = fakeApi()
+    const baseFetch = api.mockFetch
+    URL.createObjectURL = vi.fn(() => 'blob:mock-download')
+    URL.revokeObjectURL = vi.fn()
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const wrappedFetch = vi.fn(async (input: any, init: any = {}) => {
+      const url = String(input)
+      if (url.includes('/attachments/') && (init.method || 'GET') === 'GET') {
+        api.calls.push({ url, method: 'GET', body: {}, auth: init.headers?.Authorization || null })
+        return { ok: true, status: 200, blob: async () => new Blob(['test']) }
+      }
+      return baseFetch(input, init)
+    })
+    vi.stubGlobal('fetch', wrappedFetch)
+    const user = userEvent.setup()
+    renderComponent()
+    await waitFor(() => expect(api.calls.length).toBeGreaterThanOrEqual(2))
+
+    // 建单（已收）并上传附件：未撤件 ⛔ 显徽标
+    await user.upload(screen.getByLabelText('附件'), new File(['test'], '留档凭证.txt', { type: 'text/plain' }))
+    await user.type(screen.getByLabelText('签署事项题名'), '附件徽标验收件')
+    await user.type(screen.getByLabelText('被签对象'), '留档方案 V1')
+    await user.click(screen.getByLabelText('同意'))
+    await user.click(screen.getByTestId('human-sign-save'))
+    await screen.findByTestId('human-sign-receipt-id')
+    expect(await screen.findByRole('button', { name: /取回 留档凭证.txt/ })).toBeInTheDocument()
+    expect(screen.getByTestId('human-sign-status')).toHaveTextContent('已收')
+    expect(screen.queryByTestId('human-sign-void-badge')).toBeNull()
+
+    // 确认至已生效（仍未撤）：仍不显徽标
+    for (const key of CHECK_KEYS) await user.click(screen.getByLabelText(`确认 ${key}`))
+    await user.click(screen.getByTestId('human-sign-confirm-submit'))
+    await waitFor(() => expect(screen.getByTestId('human-sign-status')).toHaveTextContent('已生效'))
+    expect(screen.queryByTestId('human-sign-void-badge')).toBeNull()
+
+    // 撕回至已撤：显徽标且下载按钮仍在、可点击走原下载接口（B1 下载行为不变）
+    await user.click(screen.getByTestId('human-sign-withdraw'))
+    await waitFor(() => expect(screen.getByTestId('human-sign-status')).toHaveTextContent('已撤'))
+    const badge = screen.getByTestId('human-sign-void-badge')
+    expect(badge).toHaveTextContent('已作废留档')
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /取回 留档凭证.txt/ }))
+    await waitFor(() => expect(wrappedFetch.mock.calls.some(([u]) => String(u).includes('/api/v1/human-sign/attachments/AT-UI-1'))).toBe(true))
+    expect(screen.getByTestId('human-sign-void-badge')).toHaveTextContent('已作废留档')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
 })
