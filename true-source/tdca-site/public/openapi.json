@@ -2255,6 +2255,2665 @@
         "operationId": "get_api_v1_health"
       }
     },
+    "/api/v1/human-sign/attachments": {
+      "post": {
+        "summary": "上传本人私域签署附件（base64 JSON，上限 2MB）",
+        "description": "上传本人私域签署附件（base64 JSON，上限 2MB）须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "201": {
+            "description": "已认证请求成功创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "outcome",
+                    "attachment_id",
+                    "filename",
+                    "size_bytes",
+                    "bytes",
+                    "sha256",
+                    "content_type",
+                    "created_at",
+                    "storage"
+                  ],
+                  "properties": {
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "attachment_id": {
+                      "type": "string"
+                    },
+                    "filename": {
+                      "type": "string"
+                    },
+                    "size_bytes": {
+                      "type": "integer"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "sha256": {
+                      "type": "string"
+                    },
+                    "content_type": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "storage": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "outcome": "ok",
+                  "attachment_id": "AT-0123456789ABCDEF",
+                  "filename": "note.txt",
+                  "size_bytes": 5,
+                  "bytes": 5,
+                  "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                  "content_type": "text/plain; charset=utf-8",
+                  "created_at": "2026-12-27T06:00:00+08:00",
+                  "storage": "private"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "post_api_v1_human_sign_attachments",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "filename",
+                  "content_base64"
+                ],
+                "properties": {
+                  "filename": {
+                    "type": "string"
+                  },
+                  "content_base64": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "filename": "note.txt",
+                "content_base64": "aGVsbG8="
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/human-sign/attachments/{attachment_id}": {
+      "get": {
+        "summary": "下载本人附件原始字节流（受护私域）",
+        "description": "下载本人附件原始字节流（受护私域）须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "200": {
+            "description": "已认证请求成功；返回附件原始字节流（Content-Type 依附件类型，Content-Disposition: attachment，Cache-Control: private, no-store）",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "get_api_v1_human_sign_attachments_attachment_id_",
+        "parameters": [
+          {
+            "name": "attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/human-sign/receipts": {
+      "get": {
+        "summary": "查询本人回执列表（可按状态筛选）",
+        "description": "查询本人回执列表（可按状态筛选）须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "200": {
+            "description": "已认证请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "outcome",
+                    "count",
+                    "receipts"
+                  ],
+                  "properties": {
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "receipts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "receipt_id",
+                          "version",
+                          "kind",
+                          "kind_label",
+                          "state",
+                          "status",
+                          "title",
+                          "object_text",
+                          "deadline",
+                          "action",
+                          "created_at",
+                          "content_sha256",
+                          "can_withdraw",
+                          "withdraw_deadline"
+                        ],
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "human_sign",
+                              "ruling_confirm"
+                            ]
+                          },
+                          "kind_label": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "received",
+                              "pending_sign",
+                              "effective",
+                              "revoked"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "object_text": {
+                            "type": "string"
+                          },
+                          "deadline": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "content_sha256": {
+                            "type": "string"
+                          },
+                          "can_withdraw": {
+                            "type": "boolean"
+                          },
+                          "withdraw_deadline": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "outcome": "ok",
+                  "receipts": [
+                    {
+                      "receipt_id": "HW-0123456789ABCDEF",
+                      "version": 1,
+                      "kind": "human_sign",
+                      "kind_label": "人类签署",
+                      "state": "received",
+                      "status": "已收",
+                      "title": "2027 年度场景接入确认",
+                      "object_text": "场景接入方案 V1.2",
+                      "deadline": "2027-01-31T17:00:00+08:00",
+                      "action": "receive",
+                      "created_at": "2026-12-27T06:00:00+08:00",
+                      "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                      "can_withdraw": false,
+                      "withdraw_deadline": null
+                    }
+                  ],
+                  "count": 1
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "get_api_v1_human_sign_receipts",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "提交新的人类签署／裁决确认回执（生成 v1 已收版）",
+        "description": "提交新的人类签署／裁决确认回执（生成 v1 已收版）须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "201": {
+            "description": "已认证请求成功创建",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "receipt_id",
+                    "version",
+                    "kind",
+                    "kind_label",
+                    "state",
+                    "status",
+                    "title",
+                    "object_text",
+                    "deadline",
+                    "action",
+                    "created_at",
+                    "content_sha256",
+                    "can_withdraw",
+                    "withdraw_deadline",
+                    "outcome",
+                    "fields",
+                    "opinion_label",
+                    "attachments",
+                    "confirmations",
+                    "nca_ref",
+                    "append_only",
+                    "status_options",
+                    "summary",
+                    "notice",
+                    "history"
+                  ],
+                  "properties": {
+                    "receipt_id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "human_sign",
+                        "ruling_confirm"
+                      ]
+                    },
+                    "kind_label": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "received",
+                        "pending_sign",
+                        "effective",
+                        "revoked"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "object_text": {
+                      "type": "string"
+                    },
+                    "deadline": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "content_sha256": {
+                      "type": "string"
+                    },
+                    "can_withdraw": {
+                      "type": "boolean"
+                    },
+                    "withdraw_deadline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": "object"
+                    },
+                    "opinion_label": {
+                      "type": "string"
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "confirmations": {
+                      "type": "object"
+                    },
+                    "nca_ref": {
+                      "type": "string"
+                    },
+                    "append_only": {
+                      "type": "boolean"
+                    },
+                    "status_options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "summary": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "key",
+                          "text"
+                        ],
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "notice": {
+                      "type": "string"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "receipt_id",
+                          "version",
+                          "kind",
+                          "kind_label",
+                          "state",
+                          "status",
+                          "title",
+                          "object_text",
+                          "deadline",
+                          "action",
+                          "created_at",
+                          "content_sha256",
+                          "can_withdraw",
+                          "withdraw_deadline"
+                        ],
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "human_sign",
+                              "ruling_confirm"
+                            ]
+                          },
+                          "kind_label": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "received",
+                              "pending_sign",
+                              "effective",
+                              "revoked"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "object_text": {
+                            "type": "string"
+                          },
+                          "deadline": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "content_sha256": {
+                            "type": "string"
+                          },
+                          "can_withdraw": {
+                            "type": "boolean"
+                          },
+                          "withdraw_deadline": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "receipt_id": "HW-0123456789ABCDEF",
+                  "version": 1,
+                  "kind": "human_sign",
+                  "kind_label": "人类签署",
+                  "state": "received",
+                  "status": "已收",
+                  "title": "2027 年度场景接入确认",
+                  "object_text": "场景接入方案 V1.2",
+                  "deadline": "2027-01-31T17:00:00+08:00",
+                  "action": "receive",
+                  "created_at": "2026-12-27T06:00:00+08:00",
+                  "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "can_withdraw": false,
+                  "withdraw_deadline": null,
+                  "outcome": "ok",
+                  "fields": {
+                    "title": "2027 年度场景接入确认",
+                    "object_text": "场景接入方案 V1.2",
+                    "opinion": "agree",
+                    "note": "",
+                    "deadline": "2027-01-31T17:00:00+08:00",
+                    "attachment_ids": []
+                  },
+                  "opinion_label": "同意",
+                  "attachments": [],
+                  "confirmations": {},
+                  "nca_ref": "NCA-HW-EXAMPLE01",
+                  "append_only": true,
+                  "status_options": [
+                    "已收",
+                    "待签",
+                    "已生效",
+                    "已撤"
+                  ],
+                  "summary": [
+                    {
+                      "key": "matter",
+                      "text": "什么事：人类签署「2027 年度场景接入确认」，被签对象为「场景接入方案 V1.2」；意见为同意。"
+                    }
+                  ],
+                  "notice": "撕回只撤回本提交件；授权 revoke 撤销的是授权卡、始终可办且不受 24 小时窗限制。",
+                  "history": [
+                    {
+                      "receipt_id": "HW-0123456789ABCDEF",
+                      "version": 1,
+                      "kind": "human_sign",
+                      "kind_label": "人类签署",
+                      "state": "received",
+                      "status": "已收",
+                      "title": "2027 年度场景接入确认",
+                      "object_text": "场景接入方案 V1.2",
+                      "deadline": "2027-01-31T17:00:00+08:00",
+                      "action": "receive",
+                      "created_at": "2026-12-27T06:00:00+08:00",
+                      "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                      "can_withdraw": false,
+                      "withdraw_deadline": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "post_api_v1_human_sign_receipts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "title",
+                  "object_text",
+                  "opinion"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "human_sign",
+                      "ruling_confirm"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "object_text": {
+                    "type": "string"
+                  },
+                  "opinion": {
+                    "type": "string",
+                    "enum": [
+                      "agree",
+                      "disagree",
+                      "conditional"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "deadline": {
+                    "type": "string"
+                  },
+                  "attachment_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "kind": "human_sign",
+                "title": "2027 年度场景接入确认",
+                "object_text": "场景接入方案 V1.2",
+                "opinion": "agree",
+                "note": "",
+                "deadline": "2027-01-31T17:00:00+08:00",
+                "attachment_ids": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/human-sign/receipts/{receipt_id}": {
+      "get": {
+        "summary": "读取本人单份回执详情与版本历史",
+        "description": "读取本人单份回执详情与版本历史须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "200": {
+            "description": "已认证请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "receipt_id",
+                    "version",
+                    "kind",
+                    "kind_label",
+                    "state",
+                    "status",
+                    "title",
+                    "object_text",
+                    "deadline",
+                    "action",
+                    "created_at",
+                    "content_sha256",
+                    "can_withdraw",
+                    "withdraw_deadline",
+                    "outcome",
+                    "fields",
+                    "opinion_label",
+                    "attachments",
+                    "confirmations",
+                    "nca_ref",
+                    "append_only",
+                    "status_options",
+                    "summary",
+                    "notice",
+                    "history"
+                  ],
+                  "properties": {
+                    "receipt_id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "human_sign",
+                        "ruling_confirm"
+                      ]
+                    },
+                    "kind_label": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "received",
+                        "pending_sign",
+                        "effective",
+                        "revoked"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "object_text": {
+                      "type": "string"
+                    },
+                    "deadline": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "content_sha256": {
+                      "type": "string"
+                    },
+                    "can_withdraw": {
+                      "type": "boolean"
+                    },
+                    "withdraw_deadline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": "object"
+                    },
+                    "opinion_label": {
+                      "type": "string"
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "confirmations": {
+                      "type": "object"
+                    },
+                    "nca_ref": {
+                      "type": "string"
+                    },
+                    "append_only": {
+                      "type": "boolean"
+                    },
+                    "status_options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "summary": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "key",
+                          "text"
+                        ],
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "notice": {
+                      "type": "string"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "receipt_id",
+                          "version",
+                          "kind",
+                          "kind_label",
+                          "state",
+                          "status",
+                          "title",
+                          "object_text",
+                          "deadline",
+                          "action",
+                          "created_at",
+                          "content_sha256",
+                          "can_withdraw",
+                          "withdraw_deadline"
+                        ],
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "human_sign",
+                              "ruling_confirm"
+                            ]
+                          },
+                          "kind_label": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "received",
+                              "pending_sign",
+                              "effective",
+                              "revoked"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "object_text": {
+                            "type": "string"
+                          },
+                          "deadline": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "content_sha256": {
+                            "type": "string"
+                          },
+                          "can_withdraw": {
+                            "type": "boolean"
+                          },
+                          "withdraw_deadline": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "receipt_id": "HW-0123456789ABCDEF",
+                  "version": 1,
+                  "kind": "human_sign",
+                  "kind_label": "人类签署",
+                  "state": "received",
+                  "status": "已收",
+                  "title": "2027 年度场景接入确认",
+                  "object_text": "场景接入方案 V1.2",
+                  "deadline": "2027-01-31T17:00:00+08:00",
+                  "action": "receive",
+                  "created_at": "2026-12-27T06:00:00+08:00",
+                  "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "can_withdraw": false,
+                  "withdraw_deadline": null,
+                  "outcome": "ok",
+                  "fields": {
+                    "title": "2027 年度场景接入确认",
+                    "object_text": "场景接入方案 V1.2",
+                    "opinion": "agree",
+                    "note": "",
+                    "deadline": "2027-01-31T17:00:00+08:00",
+                    "attachment_ids": []
+                  },
+                  "opinion_label": "同意",
+                  "attachments": [],
+                  "confirmations": {},
+                  "nca_ref": "NCA-HW-EXAMPLE01",
+                  "append_only": true,
+                  "status_options": [
+                    "已收",
+                    "待签",
+                    "已生效",
+                    "已撤"
+                  ],
+                  "summary": [
+                    {
+                      "key": "matter",
+                      "text": "什么事：人类签署「2027 年度场景接入确认」，被签对象为「场景接入方案 V1.2」；意见为同意。"
+                    }
+                  ],
+                  "notice": "撕回只撤回本提交件；授权 revoke 撤销的是授权卡、始终可办且不受 24 小时窗限制。",
+                  "history": [
+                    {
+                      "receipt_id": "HW-0123456789ABCDEF",
+                      "version": 1,
+                      "kind": "human_sign",
+                      "kind_label": "人类签署",
+                      "state": "received",
+                      "status": "已收",
+                      "title": "2027 年度场景接入确认",
+                      "object_text": "场景接入方案 V1.2",
+                      "deadline": "2027-01-31T17:00:00+08:00",
+                      "action": "receive",
+                      "created_at": "2026-12-27T06:00:00+08:00",
+                      "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                      "can_withdraw": false,
+                      "withdraw_deadline": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "get_api_v1_human_sign_receipts_receipt_id_",
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/human-sign/receipts/{receipt_id}/amend": {
+      "post": {
+        "summary": "对已签回执追加更正（生成新版待签，旧版留痕）",
+        "description": "对已签回执追加更正（生成新版待签，旧版留痕）须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "200": {
+            "description": "已认证请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "receipt_id",
+                    "version",
+                    "kind",
+                    "kind_label",
+                    "state",
+                    "status",
+                    "title",
+                    "object_text",
+                    "deadline",
+                    "action",
+                    "created_at",
+                    "content_sha256",
+                    "can_withdraw",
+                    "withdraw_deadline",
+                    "outcome",
+                    "fields",
+                    "opinion_label",
+                    "attachments",
+                    "confirmations",
+                    "nca_ref",
+                    "append_only",
+                    "status_options",
+                    "summary",
+                    "notice",
+                    "history"
+                  ],
+                  "properties": {
+                    "receipt_id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "human_sign",
+                        "ruling_confirm"
+                      ]
+                    },
+                    "kind_label": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "received",
+                        "pending_sign",
+                        "effective",
+                        "revoked"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "object_text": {
+                      "type": "string"
+                    },
+                    "deadline": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "content_sha256": {
+                      "type": "string"
+                    },
+                    "can_withdraw": {
+                      "type": "boolean"
+                    },
+                    "withdraw_deadline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": "object"
+                    },
+                    "opinion_label": {
+                      "type": "string"
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "confirmations": {
+                      "type": "object"
+                    },
+                    "nca_ref": {
+                      "type": "string"
+                    },
+                    "append_only": {
+                      "type": "boolean"
+                    },
+                    "status_options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "summary": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "key",
+                          "text"
+                        ],
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "notice": {
+                      "type": "string"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "receipt_id",
+                          "version",
+                          "kind",
+                          "kind_label",
+                          "state",
+                          "status",
+                          "title",
+                          "object_text",
+                          "deadline",
+                          "action",
+                          "created_at",
+                          "content_sha256",
+                          "can_withdraw",
+                          "withdraw_deadline"
+                        ],
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "human_sign",
+                              "ruling_confirm"
+                            ]
+                          },
+                          "kind_label": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "received",
+                              "pending_sign",
+                              "effective",
+                              "revoked"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "object_text": {
+                            "type": "string"
+                          },
+                          "deadline": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "content_sha256": {
+                            "type": "string"
+                          },
+                          "can_withdraw": {
+                            "type": "boolean"
+                          },
+                          "withdraw_deadline": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "receipt_id": "HW-0123456789ABCDEF",
+                  "version": 2,
+                  "kind": "human_sign",
+                  "kind_label": "人类签署",
+                  "state": "pending_sign",
+                  "status": "待签",
+                  "title": "2027 年度场景接入确认",
+                  "object_text": "场景接入方案 V1.2",
+                  "deadline": "2027-01-31T17:00:00+08:00",
+                  "action": "receive",
+                  "created_at": "2026-12-27T06:00:00+08:00",
+                  "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "can_withdraw": false,
+                  "withdraw_deadline": null,
+                  "outcome": "ok",
+                  "fields": {
+                    "title": "2027 年度场景接入确认",
+                    "object_text": "场景接入方案 V1.2",
+                    "opinion": "agree",
+                    "note": "",
+                    "deadline": "2027-01-31T17:00:00+08:00",
+                    "attachment_ids": []
+                  },
+                  "opinion_label": "同意",
+                  "attachments": [],
+                  "confirmations": {},
+                  "nca_ref": "NCA-HW-EXAMPLE01",
+                  "append_only": true,
+                  "status_options": [
+                    "已收",
+                    "待签",
+                    "已生效",
+                    "已撤"
+                  ],
+                  "summary": [
+                    {
+                      "key": "matter",
+                      "text": "什么事：人类签署「2027 年度场景接入确认」，被签对象为「场景接入方案 V1.2」；意见为同意。"
+                    }
+                  ],
+                  "notice": "撕回只撤回本提交件；授权 revoke 撤销的是授权卡、始终可办且不受 24 小时窗限制。",
+                  "history": [
+                    {
+                      "receipt_id": "HW-0123456789ABCDEF",
+                      "version": 1,
+                      "kind": "human_sign",
+                      "kind_label": "人类签署",
+                      "state": "received",
+                      "status": "已收",
+                      "title": "2027 年度场景接入确认",
+                      "object_text": "场景接入方案 V1.2",
+                      "deadline": "2027-01-31T17:00:00+08:00",
+                      "action": "receive",
+                      "created_at": "2026-12-27T06:00:00+08:00",
+                      "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                      "can_withdraw": false,
+                      "withdraw_deadline": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "post_api_v1_human_sign_receipts_receipt_id_amend",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "title",
+                  "object_text",
+                  "opinion"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "human_sign",
+                      "ruling_confirm"
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "object_text": {
+                    "type": "string"
+                  },
+                  "opinion": {
+                    "type": "string",
+                    "enum": [
+                      "agree",
+                      "disagree",
+                      "conditional"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "deadline": {
+                    "type": "string"
+                  },
+                  "attachment_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "kind": "human_sign",
+                "title": "2027 年度场景接入确认（更正）",
+                "object_text": "场景接入方案 V1.2",
+                "opinion": "agree",
+                "note": "",
+                "deadline": "2027-01-31T17:00:00+08:00",
+                "attachment_ids": []
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/human-sign/receipts/{receipt_id}/confirm": {
+      "post": {
+        "summary": "本人六项确认后签署生效（生成新版已生效）",
+        "description": "本人六项确认后签署生效（生成新版已生效）须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "200": {
+            "description": "已认证请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "receipt_id",
+                    "version",
+                    "kind",
+                    "kind_label",
+                    "state",
+                    "status",
+                    "title",
+                    "object_text",
+                    "deadline",
+                    "action",
+                    "created_at",
+                    "content_sha256",
+                    "can_withdraw",
+                    "withdraw_deadline",
+                    "outcome",
+                    "fields",
+                    "opinion_label",
+                    "attachments",
+                    "confirmations",
+                    "nca_ref",
+                    "append_only",
+                    "status_options",
+                    "summary",
+                    "notice",
+                    "history"
+                  ],
+                  "properties": {
+                    "receipt_id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "human_sign",
+                        "ruling_confirm"
+                      ]
+                    },
+                    "kind_label": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "received",
+                        "pending_sign",
+                        "effective",
+                        "revoked"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "object_text": {
+                      "type": "string"
+                    },
+                    "deadline": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "content_sha256": {
+                      "type": "string"
+                    },
+                    "can_withdraw": {
+                      "type": "boolean"
+                    },
+                    "withdraw_deadline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": "object"
+                    },
+                    "opinion_label": {
+                      "type": "string"
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "confirmations": {
+                      "type": "object"
+                    },
+                    "nca_ref": {
+                      "type": "string"
+                    },
+                    "append_only": {
+                      "type": "boolean"
+                    },
+                    "status_options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "summary": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "key",
+                          "text"
+                        ],
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "notice": {
+                      "type": "string"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "receipt_id",
+                          "version",
+                          "kind",
+                          "kind_label",
+                          "state",
+                          "status",
+                          "title",
+                          "object_text",
+                          "deadline",
+                          "action",
+                          "created_at",
+                          "content_sha256",
+                          "can_withdraw",
+                          "withdraw_deadline"
+                        ],
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "human_sign",
+                              "ruling_confirm"
+                            ]
+                          },
+                          "kind_label": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "received",
+                              "pending_sign",
+                              "effective",
+                              "revoked"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "object_text": {
+                            "type": "string"
+                          },
+                          "deadline": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "content_sha256": {
+                            "type": "string"
+                          },
+                          "can_withdraw": {
+                            "type": "boolean"
+                          },
+                          "withdraw_deadline": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "receipt_id": "HW-0123456789ABCDEF",
+                  "version": 1,
+                  "kind": "human_sign",
+                  "kind_label": "人类签署",
+                  "state": "effective",
+                  "status": "已生效",
+                  "title": "2027 年度场景接入确认",
+                  "object_text": "场景接入方案 V1.2",
+                  "deadline": "2027-01-31T17:00:00+08:00",
+                  "action": "receive",
+                  "created_at": "2026-12-27T06:00:00+08:00",
+                  "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "can_withdraw": false,
+                  "withdraw_deadline": null,
+                  "outcome": "ok",
+                  "fields": {
+                    "title": "2027 年度场景接入确认",
+                    "object_text": "场景接入方案 V1.2",
+                    "opinion": "agree",
+                    "note": "",
+                    "deadline": "2027-01-31T17:00:00+08:00",
+                    "attachment_ids": []
+                  },
+                  "opinion_label": "同意",
+                  "attachments": [],
+                  "confirmations": {},
+                  "nca_ref": "NCA-HW-EXAMPLE01",
+                  "append_only": true,
+                  "status_options": [
+                    "已收",
+                    "待签",
+                    "已生效",
+                    "已撤"
+                  ],
+                  "summary": [
+                    {
+                      "key": "matter",
+                      "text": "什么事：人类签署「2027 年度场景接入确认」，被签对象为「场景接入方案 V1.2」；意见为同意。"
+                    }
+                  ],
+                  "notice": "撕回只撤回本提交件；授权 revoke 撤销的是授权卡、始终可办且不受 24 小时窗限制。",
+                  "history": [
+                    {
+                      "receipt_id": "HW-0123456789ABCDEF",
+                      "version": 1,
+                      "kind": "human_sign",
+                      "kind_label": "人类签署",
+                      "state": "received",
+                      "status": "已收",
+                      "title": "2027 年度场景接入确认",
+                      "object_text": "场景接入方案 V1.2",
+                      "deadline": "2027-01-31T17:00:00+08:00",
+                      "action": "receive",
+                      "created_at": "2026-12-27T06:00:00+08:00",
+                      "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                      "can_withdraw": false,
+                      "withdraw_deadline": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "post_api_v1_human_sign_receipts_receipt_id_confirm",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "confirmations"
+                ],
+                "properties": {
+                  "confirmations": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "matter",
+                      "who",
+                      "when",
+                      "permission",
+                      "responsibility",
+                      "withdrawal"
+                    ],
+                    "properties": {
+                      "matter": {
+                        "type": "boolean"
+                      },
+                      "who": {
+                        "type": "boolean"
+                      },
+                      "when": {
+                        "type": "boolean"
+                      },
+                      "permission": {
+                        "type": "boolean"
+                      },
+                      "responsibility": {
+                        "type": "boolean"
+                      },
+                      "withdrawal": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "confirmations": {
+                  "matter": true,
+                  "who": true,
+                  "when": true,
+                  "permission": true,
+                  "responsibility": true,
+                  "withdrawal": true
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/human-sign/receipts/{receipt_id}/withdraw": {
+      "post": {
+        "summary": "在 24 小时窗内撕回已生效提交件（生成已撤新版）",
+        "description": "在 24 小时窗内撕回已生效提交件（生成已撤新版）须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "200": {
+            "description": "已认证请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "receipt_id",
+                    "version",
+                    "kind",
+                    "kind_label",
+                    "state",
+                    "status",
+                    "title",
+                    "object_text",
+                    "deadline",
+                    "action",
+                    "created_at",
+                    "content_sha256",
+                    "can_withdraw",
+                    "withdraw_deadline",
+                    "outcome",
+                    "fields",
+                    "opinion_label",
+                    "attachments",
+                    "confirmations",
+                    "nca_ref",
+                    "append_only",
+                    "status_options",
+                    "summary",
+                    "notice",
+                    "history"
+                  ],
+                  "properties": {
+                    "receipt_id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "human_sign",
+                        "ruling_confirm"
+                      ]
+                    },
+                    "kind_label": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "received",
+                        "pending_sign",
+                        "effective",
+                        "revoked"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "object_text": {
+                      "type": "string"
+                    },
+                    "deadline": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "content_sha256": {
+                      "type": "string"
+                    },
+                    "can_withdraw": {
+                      "type": "boolean"
+                    },
+                    "withdraw_deadline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "fields": {
+                      "type": "object"
+                    },
+                    "opinion_label": {
+                      "type": "string"
+                    },
+                    "attachments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "confirmations": {
+                      "type": "object"
+                    },
+                    "nca_ref": {
+                      "type": "string"
+                    },
+                    "append_only": {
+                      "type": "boolean"
+                    },
+                    "status_options": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "summary": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "key",
+                          "text"
+                        ],
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "notice": {
+                      "type": "string"
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "receipt_id",
+                          "version",
+                          "kind",
+                          "kind_label",
+                          "state",
+                          "status",
+                          "title",
+                          "object_text",
+                          "deadline",
+                          "action",
+                          "created_at",
+                          "content_sha256",
+                          "can_withdraw",
+                          "withdraw_deadline"
+                        ],
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "human_sign",
+                              "ruling_confirm"
+                            ]
+                          },
+                          "kind_label": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "received",
+                              "pending_sign",
+                              "effective",
+                              "revoked"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "object_text": {
+                            "type": "string"
+                          },
+                          "deadline": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "content_sha256": {
+                            "type": "string"
+                          },
+                          "can_withdraw": {
+                            "type": "boolean"
+                          },
+                          "withdraw_deadline": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "receipt_id": "HW-0123456789ABCDEF",
+                  "version": 1,
+                  "kind": "human_sign",
+                  "kind_label": "人类签署",
+                  "state": "revoked",
+                  "status": "已撤",
+                  "title": "2027 年度场景接入确认",
+                  "object_text": "场景接入方案 V1.2",
+                  "deadline": "2027-01-31T17:00:00+08:00",
+                  "action": "receive",
+                  "created_at": "2026-12-27T06:00:00+08:00",
+                  "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "can_withdraw": false,
+                  "withdraw_deadline": null,
+                  "outcome": "ok",
+                  "fields": {
+                    "title": "2027 年度场景接入确认",
+                    "object_text": "场景接入方案 V1.2",
+                    "opinion": "agree",
+                    "note": "",
+                    "deadline": "2027-01-31T17:00:00+08:00",
+                    "attachment_ids": []
+                  },
+                  "opinion_label": "同意",
+                  "attachments": [],
+                  "confirmations": {},
+                  "nca_ref": "NCA-HW-EXAMPLE01",
+                  "append_only": true,
+                  "status_options": [
+                    "已收",
+                    "待签",
+                    "已生效",
+                    "已撤"
+                  ],
+                  "summary": [
+                    {
+                      "key": "matter",
+                      "text": "什么事：人类签署「2027 年度场景接入确认」，被签对象为「场景接入方案 V1.2」；意见为同意。"
+                    }
+                  ],
+                  "notice": "撕回只撤回本提交件；授权 revoke 撤销的是授权卡、始终可办且不受 24 小时窗限制。",
+                  "history": [
+                    {
+                      "receipt_id": "HW-0123456789ABCDEF",
+                      "version": 1,
+                      "kind": "human_sign",
+                      "kind_label": "人类签署",
+                      "state": "received",
+                      "status": "已收",
+                      "title": "2027 年度场景接入确认",
+                      "object_text": "场景接入方案 V1.2",
+                      "deadline": "2027-01-31T17:00:00+08:00",
+                      "action": "receive",
+                      "created_at": "2026-12-27T06:00:00+08:00",
+                      "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                      "can_withdraw": false,
+                      "withdraw_deadline": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "post_api_v1_human_sign_receipts_receipt_id_withdraw",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "reason": "经本人复核撤回本提交件"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/human-sign/templates": {
+      "get": {
+        "summary": "获取人类签署 A 档表单模板与字段说明",
+        "description": "获取人类签署 A 档表单模板与字段说明须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "200": {
+            "description": "已认证请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "outcome",
+                    "templates"
+                  ],
+                  "properties": {
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "kind",
+                          "label",
+                          "tier",
+                          "fields"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "tier": {
+                            "type": "string"
+                          },
+                          "fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "key",
+                                "label",
+                                "required",
+                                "description",
+                                "example"
+                              ],
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "example": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "outcome": "ok",
+                  "templates": [
+                    {
+                      "kind": "human_sign",
+                      "label": "人类签署",
+                      "tier": "A",
+                      "fields": [
+                        {
+                          "key": "title",
+                          "label": "签署事项题名",
+                          "required": true,
+                          "description": "用一句话写明本次要确认的具体事项，不要只写编号。",
+                          "example": "2027 年度场景接入确认"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "get_api_v1_human_sign_templates"
+      }
+    },
+    "/api/v1/human-sign/todos": {
+      "get": {
+        "summary": "查询本人当前待签回执清单",
+        "description": "查询本人当前待签回执清单须持有效登录会话；匿名请求返回 401。写端点另过统一四档鉴权之 login 档；本声明不扩大匿名开放范围。",
+        "responses": {
+          "200": {
+            "description": "已认证请求成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "outcome",
+                    "count",
+                    "todos"
+                  ],
+                  "properties": {
+                    "outcome": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "todos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "receipt_id",
+                          "version",
+                          "kind",
+                          "kind_label",
+                          "state",
+                          "status",
+                          "title",
+                          "object_text",
+                          "deadline",
+                          "action",
+                          "created_at",
+                          "content_sha256",
+                          "can_withdraw",
+                          "withdraw_deadline"
+                        ],
+                        "properties": {
+                          "receipt_id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "human_sign",
+                              "ruling_confirm"
+                            ]
+                          },
+                          "kind_label": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "received",
+                              "pending_sign",
+                              "effective",
+                              "revoked"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "object_text": {
+                            "type": "string"
+                          },
+                          "deadline": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          },
+                          "content_sha256": {
+                            "type": "string"
+                          },
+                          "can_withdraw": {
+                            "type": "boolean"
+                          },
+                          "withdraw_deadline": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "outcome": "ok",
+                  "todos": [
+                    {
+                      "receipt_id": "HW-0123456789ABCDEF",
+                      "version": 1,
+                      "kind": "human_sign",
+                      "kind_label": "人类签署",
+                      "state": "received",
+                      "status": "已收",
+                      "title": "2027 年度场景接入确认",
+                      "object_text": "场景接入方案 V1.2",
+                      "deadline": "2027-01-31T17:00:00+08:00",
+                      "action": "receive",
+                      "created_at": "2026-12-27T06:00:00+08:00",
+                      "content_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                      "can_withdraw": false,
+                      "withdraw_deadline": null
+                    }
+                  ],
+                  "count": 1
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求未通过该端点适用校验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "detail": "请求未通过该端点适用校验"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "LoginSession": []
+          }
+        ],
+        "operationId": "get_api_v1_human_sign_todos"
+      }
+    },
     "/api/v1/knowledge/terms": {
       "get": {
         "summary": "术语（公开检索）",
