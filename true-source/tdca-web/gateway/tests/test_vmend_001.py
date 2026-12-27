@@ -14,7 +14,7 @@ _LEGACY_KEYS = ["family", "slug", "filename", "display_name", "version",
 
 
 def test_three_family_entries_carry_repo_commit(tmp_path, monkeypatch):
-    """只加一键：旧键序不动，三族 3＋35＋101＝139 件全部带号。"""
+    """只加一键：旧键序不动，三族 3＋35＋104＝142 件全部带号。"""
     d = tmp_path / "public-docs"
     d.mkdir()
     for family in ("whitepapers", "papers", "regulation"):
@@ -23,7 +23,7 @@ def test_three_family_entries_carry_repo_commit(tmp_path, monkeypatch):
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(f"版本: **V1.0-TEST**\n{family}/{name}\n".encode("utf-8"))
     monkeypatch.setenv("TDCA_PUBLIC_DOCS_DIR", str(d))
-    expected_counts = {"whitepapers": 3, "papers": 35, "regulation": 101}
+    expected_counts = {"whitepapers": 3, "papers": 35, "regulation": 104}
     v_numerator = 0
     v_denominator = 0
     try:
@@ -45,7 +45,7 @@ def test_three_family_entries_carry_repo_commit(tmp_path, monkeypatch):
                 v_denominator += 1
     finally:
         public_docs_ops._hits.clear()
-    assert (v_numerator, v_denominator) == (139, 139)
+    assert (v_numerator, v_denominator) == (142, 142)
 
 
 def test_vmend_does_not_add_public_mapping_route():
