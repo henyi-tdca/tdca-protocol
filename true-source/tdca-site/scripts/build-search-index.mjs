@@ -692,8 +692,9 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
 // CCHKAPP-OUT-001（2026-12-21）：栏目页 /cchk 合规检查公开查询入索引，栏目 70→71、total 1316→1317（+1），其余段不变。
 // AUTHTMPL-PUB-001（L1SI264，2026-12-22）：授权件模板中文人读版入制度族（100→101）后随行校准：total 1317→1318（+1），其余段不变。
 // HUMANWRITE：/human-sign 人类签署入栏目索引，total 1319→1320（+1），其余段不变。
-if (entries.length !== 1320) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1320（fail-closed）`)
+// PUBSHELF-001（2026-12-28）：三件规范净面版入制度族（101→104）后随行校准：total 1320→1323（+3），其余段不变。
+if (entries.length !== 1323) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1323（fail-closed）`)
   process.exit(1)
 }
 
