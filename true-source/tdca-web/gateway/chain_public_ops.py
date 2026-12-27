@@ -21,7 +21,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException  # noqa: E402
 
-from api_v1 import _nca_watermark  # noqa: E402
+from api_v1 import _consumer_face_m1, _nca_watermark  # noqa: E402
 
 router = APIRouter(prefix="/api/v1/audit", tags=["audit-chain-public"])
 
@@ -62,4 +62,4 @@ def chain_public(since: str | None = None, until: str | None = None):
         meta = dict(doc.get("meta", {}))
         meta["records"] = len(rows)
         body = {"meta": meta, "records": rows}
-    return _nca_watermark(body, nature="real")
+    return _nca_watermark(body, nature="real") | _consumer_face_m1()

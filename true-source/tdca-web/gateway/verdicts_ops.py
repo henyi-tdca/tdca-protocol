@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict
 
 from db import get_session  # noqa: E402
 from db import models as M  # noqa: E402
-from api_v1 import _nca_watermark  # noqa: E402  # WATERMARK-FIX-001：前端取件闸要求 NCA 水印信封
+from api_v1 import _consumer_face_m1, _nca_watermark  # noqa: E402
 
 _REG_KEY_ENV = "TDCA_VERDICT_REG_KEY"
 _REG_HEADER = "x-tdca-verdict-reg-key"
@@ -55,7 +55,7 @@ def verdicts_public():
     return _nca_watermark(
         {"count": len(rows),
          "verdicts": [dict(zip(_PUBLIC_COLS, r)) for r in rows],
-         "note": "验收结论公示面（五字段·含存证号可回溯核证件）；作业/处置/留痕在私域面 /ops/acceptance-records（登录或O-1）"})
+         "note": "验收结论公示面（五字段·含存证号可回溯核证件）；作业/处置/留痕在私域面 /ops/acceptance-records（登录或O-1）"}) | _consumer_face_m1()
 
 
 # ── 登记口（只给智库侧/受权智能体·fail-closed key guard） ──────────────────

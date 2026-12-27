@@ -165,6 +165,9 @@ export type get_api_public_cchk_rules_Response = {
   "source_doc_page"?: string;
   [key: string]: unknown;
 }>;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -222,6 +225,9 @@ export type get_api_public_docs_regulation_E4_B8_9A_E5_8A_A1_E7_AB_AF_E8_8A_82_E
   "effective_source"?: string;
   "repo_commit"?: string;
   "content"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -290,6 +296,9 @@ export type get_api_public_registrations_record_id_Response = {
 export type get_api_site_error_reports_count_Response = {
   "count"?: number;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -310,6 +319,9 @@ export type get_api_v1_acceptance_verdicts_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -366,6 +378,9 @@ export type get_api_v1_assets_five_orders_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -385,6 +400,9 @@ export type get_api_v1_attestation_history_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -398,6 +416,9 @@ export type get_api_v1_attestation_queue_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -457,6 +478,9 @@ export type get_api_v1_audit_chain_public_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -484,6 +508,9 @@ export type get_api_v1_audit_ledger_public_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -528,6 +555,9 @@ export type get_api_v1_clue_pool_count_Response = {
 };
   "total"?: number;
   "note"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -567,6 +597,9 @@ export type get_api_v1_formal_conclusion_catalog_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -757,6 +790,9 @@ export type get_api_v1_governance_baseline_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -768,6 +804,9 @@ export type get_api_v1_health_Response = {
   "db"?: string;
   [key: string]: unknown;
 };
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -790,6 +829,9 @@ export type get_api_v1_knowledge_terms_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -810,6 +852,9 @@ export type get_api_v1_library_family_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -827,6 +872,9 @@ export type get_api_v1_library_family_slug_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -861,6 +909,9 @@ export type get_api_v1_market_admin_public_listings_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -895,6 +946,9 @@ export type get_api_v1_market_sim_chains_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -916,6 +970,9 @@ export type get_api_v1_notifier_mrcr_status_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -963,6 +1020,9 @@ export type get_api_v1_regulations_index_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -981,6 +1041,9 @@ export type get_api_v1_sandbox_sea_status_Response = {
   "nca_watermark"?: string;
   "ts"?: string;
   "data_nature"?: string;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -1026,6 +1089,9 @@ export type get_api_v1_three_state_negative_space_Response = {
 }>;
   [key: string]: unknown;
 };
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 
@@ -1067,6 +1133,9 @@ export type get_api_v1_three_state_sandbox_Response = {
   "unsolved"?: string;
   [key: string]: unknown;
 }>;
+  "permission"?: string;
+  "data_source"?: string;
+  "schema_version"?: string;
   [key: string]: unknown;
 };
 

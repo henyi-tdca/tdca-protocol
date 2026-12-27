@@ -135,6 +135,9 @@ get_api_public_cchk_rules_Response = TypedDict("get_api_public_cchk_rules_Respon
     "auth": "NotRequired[str]",
     "endpoint_paths": "NotRequired[list[str]]",
     "rules": "NotRequired[list[dict[str, Any]]]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_public_docs_family_Response = TypedDict("get_api_public_docs_family_Response", {
@@ -176,6 +179,9 @@ get_api_public_docs_regulation_E4_B8_9A_E5_8A_A1_E7_AB_AF_E8_8A_82_E7_82_B9_E6_8
     "effective_source": "NotRequired[str]",
     "repo_commit": "NotRequired[str]",
     "content": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_public_registrations_Response = TypedDict("get_api_public_registrations_Response", {
@@ -202,6 +208,9 @@ get_api_public_registrations_record_id_Response = TypedDict("get_api_public_regi
 get_api_site_error_reports_count_Response = TypedDict("get_api_site_error_reports_count_Response", {
     "count": "NotRequired[int]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_acceptance_verdicts_Response = TypedDict("get_api_v1_acceptance_verdicts_Response", {
@@ -209,6 +218,9 @@ get_api_v1_acceptance_verdicts_Response = TypedDict("get_api_v1_acceptance_verdi
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_announcements_list_Response = TypedDict("get_api_v1_announcements_list_Response", {
@@ -226,6 +238,9 @@ get_api_v1_assets_five_orders_Response = TypedDict("get_api_v1_assets_five_order
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_attestation_history_Response = TypedDict("get_api_v1_attestation_history_Response", {
@@ -233,6 +248,9 @@ get_api_v1_attestation_history_Response = TypedDict("get_api_v1_attestation_hist
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_attestation_queue_Response = TypedDict("get_api_v1_attestation_queue_Response", {
@@ -240,6 +258,9 @@ get_api_v1_attestation_queue_Response = TypedDict("get_api_v1_attestation_queue_
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_audit_chain_public_Response = TypedDict("get_api_v1_audit_chain_public_Response", {
@@ -247,6 +268,9 @@ get_api_v1_audit_chain_public_Response = TypedDict("get_api_v1_audit_chain_publi
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_audit_ledger_public_Response = TypedDict("get_api_v1_audit_ledger_public_Response", {
@@ -254,6 +278,9 @@ get_api_v1_audit_ledger_public_Response = TypedDict("get_api_v1_audit_ledger_pub
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_audit_nca_nca_id_Response = TypedDict("get_api_v1_audit_nca_nca_id_Response", {
@@ -272,6 +299,9 @@ get_api_v1_clue_pool_count_Response = TypedDict("get_api_v1_clue_pool_count_Resp
     "by_status": "NotRequired[dict[str, Any]]",
     "total": "NotRequired[int]",
     "note": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_dual_channel_Response = list[dict[str, Any]]
@@ -281,6 +311,9 @@ get_api_v1_formal_conclusion_catalog_Response = TypedDict("get_api_v1_formal_con
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_governance_baseline_Response = TypedDict("get_api_v1_governance_baseline_Response", {
@@ -288,6 +321,9 @@ get_api_v1_governance_baseline_Response = TypedDict("get_api_v1_governance_basel
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_health_Response = TypedDict("get_api_v1_health_Response", {
@@ -295,6 +331,9 @@ get_api_v1_health_Response = TypedDict("get_api_v1_health_Response", {
     "time": "NotRequired[str]",
     "version": "NotRequired[str]",
     "deps": "NotRequired[dict[str, Any]]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_knowledge_terms_Response = TypedDict("get_api_v1_knowledge_terms_Response", {
@@ -302,6 +341,9 @@ get_api_v1_knowledge_terms_Response = TypedDict("get_api_v1_knowledge_terms_Resp
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_library_family_Response = TypedDict("get_api_v1_library_family_Response", {
@@ -309,6 +351,9 @@ get_api_v1_library_family_Response = TypedDict("get_api_v1_library_family_Respon
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_library_family_slug_Response = TypedDict("get_api_v1_library_family_slug_Response", {
@@ -316,6 +361,9 @@ get_api_v1_library_family_slug_Response = TypedDict("get_api_v1_library_family_s
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_library_families_Response = TypedDict("get_api_v1_library_families_Response", {
@@ -333,6 +381,9 @@ get_api_v1_market_admin_public_listings_Response = TypedDict("get_api_v1_market_
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_market_sim_chains_Response = TypedDict("get_api_v1_market_sim_chains_Response", {
@@ -340,6 +391,9 @@ get_api_v1_market_sim_chains_Response = TypedDict("get_api_v1_market_sim_chains_
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_notifier_mrcr_status_Response = TypedDict("get_api_v1_notifier_mrcr_status_Response", {
@@ -347,6 +401,9 @@ get_api_v1_notifier_mrcr_status_Response = TypedDict("get_api_v1_notifier_mrcr_s
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_regulations_index_Response = TypedDict("get_api_v1_regulations_index_Response", {
@@ -354,6 +411,9 @@ get_api_v1_regulations_index_Response = TypedDict("get_api_v1_regulations_index_
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_sandbox_sea_status_Response = TypedDict("get_api_v1_sandbox_sea_status_Response", {
@@ -361,6 +421,9 @@ get_api_v1_sandbox_sea_status_Response = TypedDict("get_api_v1_sandbox_sea_statu
     "nca_watermark": "NotRequired[str]",
     "ts": "NotRequired[str]",
     "data_nature": "NotRequired[str]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_three_state_negative_space_Response = TypedDict("get_api_v1_three_state_negative_space_Response", {
@@ -371,6 +434,9 @@ get_api_v1_three_state_negative_space_Response = TypedDict("get_api_v1_three_sta
     "operators": "NotRequired[list[dict[str, Any]]]",
     "cells": "NotRequired[list[dict[str, Any]]]",
     "human_judged": "NotRequired[dict[str, Any]]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_v1_three_state_sandbox_Response = TypedDict("get_api_v1_three_state_sandbox_Response", {
@@ -378,6 +444,9 @@ get_api_v1_three_state_sandbox_Response = TypedDict("get_api_v1_three_state_sand
     "purpose": "NotRequired[str]",
     "feasible_domain": "NotRequired[dict[str, Any]]",
     "dimensions": "NotRequired[list[dict[str, Any]]]",
+    "permission": "NotRequired[str]",
+    "data_source": "NotRequired[str]",
+    "schema_version": "NotRequired[str]",
 })
 
 get_api_public_registrations_record_id_evidence_Response = TypedDict("get_api_public_registrations_record_id_evidence_Response", {

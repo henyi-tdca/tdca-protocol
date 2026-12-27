@@ -70,22 +70,25 @@ WL_PATH = _REPO_ROOT / "true-source" / "tdca-site" / "docs" / "parity-gate.yaml"
 #    source_spec 追加 AMEND-006(B-①)；synced_at 更新 2026-12-21+08；_SNAPSHOT_SHA16 值不动
 _SOURCE_SPEC = ("TDCA-SPEC-API-CONTRACT-001＋TDCA-AMEND-PARITY-GATE-001(GSEQ-7851)"
                 "＋TDCA-AMEND-3(GSEQ-7898)＋批2A(TDCA-AMEND-L1SI208-API-CONTRACT-002 §五)"
-                "＋TDCA-AMEND-4(批2C)")
+                "＋TDCA-AMEND-4(批2C)＋REDFIX-002五行对齐(STATUSFIELDS-001/B1NARROW-001-AMEND-2/GATE400-001)")
 _SOURCE_SPEC_B4 = _SOURCE_SPEC + "＋TDCA-AMEND-L1SI264-API-CONTRACT-006(B-①,L1SI264)"
+_SOURCE_SPEC_D2 = _SOURCE_SPEC + "＋HUMANWRITE-006(D-2,L1SI269)"
 _SNAPSHOT_SHA16 = "129E0616F75CBEFD"
 _SYNCED_AT = "2026-11-11T02:45+08"       # 批1 八条
 _SYNCED_AT_B2 = "2026-11-11+08"          # 批2 新增 13 条（2026-11-11 实测日）
 _SYNCED_AT_B2C = "2026-11-11+08"         # 批2C AMEND-4 四条（2026-11-11 实测日）
 _SYNCED_AT_B4 = "2026-12-21+08"          # 批4 AMEND-006（B-①）登记日
 REGISTRY = [
-    dict(ep="/api/site/docs", top=("count", "documents", "family", "principle", "source"),
+    dict(ep="/api/site/docs", top=("count", "data_source", "documents", "family", "permission", "principle", "schema_version", "source"),
          container="documents", nested=False,
-         fields=("bytes", "display_name", "family", "filename", "sha256", "sha256_16", "slug", "version"),
-         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT),
-    dict(ep="/api/site/docs/regulation", top=("count", "documents", "family", "principle", "source"),
+         fields=("bytes", "display_name", "effective_source", "effective_status", "family", "filename", "repo_commit", "sha256", "sha256_16", "slug", "version"),
+         note="STATUSFIELDS-001 只加不改：documents[] 增 effective_source/effective_status/repo_commit 三键；顶层补 data_source/permission/schema_version（2026-12-27 线上实测键集全等）",
+         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/site/docs/regulation", top=("count", "data_source", "documents", "family", "permission", "principle", "schema_version", "source"),
          container="documents", nested=False,
-         fields=("bytes", "display_name", "family", "filename", "sha256", "sha256_16", "slug", "version"),
-         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT),
+         fields=("bytes", "display_name", "effective_source", "effective_status", "family", "filename", "repo_commit", "sha256", "sha256_16", "slug", "version"),
+         note="STATUSFIELDS-001 只加不改：documents[] 增 effective_source/effective_status/repo_commit 三键（regulations_ops 同步投影）；顶层补 data_source/permission/schema_version（2026-12-27 实测）",
+         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
     dict(ep="/api/v1/announcements/list?limit=1", top=("data", "data_nature", "nca_watermark", "ts"),
          container="announcements", nested=True,
          fields=("announcement_id", "body", "published_at", "title"),
@@ -132,12 +135,12 @@ REGISTRY = [
          container="assets", nested=True,
          fields=("count", "desc", "name", "order"), siblings=("note",),
          source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B2),
-    dict(ep="/api/v1/audit/ledger-public", top=("data", "data_nature", "nca_watermark", "ts"),
+    dict(ep="/api/v1/audit/ledger-public", top=("data", "data_nature", "data_source", "nca_watermark", "permission", "schema_version", "ts"),
          container="events", nested=True,
-         fields=("amount", "currency", "event_id", "ts", "type"),
+         fields=("event_id", "prev_hash", "rec_hash", "type"),
          siblings=("total", "next_cursor", "note"),
-         note="线上匿名 total=3、next_cursor 为空串，一次取全；游标语义由仓内 gateway 分页测试证",
-         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B2),
+         note="B1NARROW-001-AMEND-2 §三字段终表：留 event_id/type、补 rec_hash/prev_hash、移除 amount/currency/ts；顶层补 data_source/permission/schema_version（2026-12-27 实测）",
+         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
     dict(ep="/api/v1/formal/conclusion/catalog", top=("data", "data_nature", "nca_watermark", "ts"),
          container="conclusions", nested=True,
          fields=("claim_text", "data_nature", "scope_summary"), siblings=("count", "note"),
@@ -161,11 +164,11 @@ REGISTRY = [
          note="library/{family}/{slug} 实例：data 字典（非容器）",
          source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B2),
     dict(ep="/api/site/docs/regulation/配置权市场规范（单一权威稿·中文人读版V1.0（现行））.md",
-         top=("bytes", "content", "display_name", "family", "filename", "sha256", "sha256_16", "slug", "version"),
+         top=("bytes", "content", "display_name", "effective_source", "effective_status", "family", "filename", "repo_commit", "sha256", "sha256_16", "slug", "version"),
          container=None, nested=False,
-         fields=("bytes", "content", "display_name", "family", "filename", "sha256", "sha256_16", "slug", "version"),
-         note="site/docs/{family}/{slug} 实例：顶层单件九键（非容器；URL 含 CJK，fetch 须 quote）",
-         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B2),
+         fields=("bytes", "content", "display_name", "effective_source", "effective_status", "family", "filename", "repo_commit", "sha256", "sha256_16", "slug", "version"),
+         note="STATUSFIELDS-001：单件条目同步增 effective_source/effective_status/repo_commit（顶层/fields 同源十二键，非容器；URL 含 CJK 须 quote）",
+         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
     dict(ep="/api/v1/selfcheck/nca/NCA-SEED-001",
          top=("data", "data_nature", "nca_watermark", "ts"),
          container=None, nested=True,
@@ -179,11 +182,11 @@ REGISTRY = [
          note="匿名 401 实测确认（登录态私域面，只认匿名→私域→401）",
          source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B2),
     # ── AMEND-4 批2C 四端（2026-11-11 匿名实测；21→25）──
-    dict(ep="/api/v1/agent-channel/gate", top=("data", "data_nature", "nca_watermark", "ts"),
+    dict(ep="/api/v1/agent-channel/SAR-000000000000", top=("data", "data_nature", "nca_watermark", "ts"),
          container=None, nested=True,
          fields=("ghost", "note", "reg_no", "registered", "授权信息", "授权状态", "权属信息", "获取方式"),
-         note="data 为字典八键（非容器，键含中文四键）",
-         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B2C),
+         note="GATE400-001：裸 /gate 固定段歧义钉 400（由 test_agent_channel_gate400.py 保障）；八键幽灵态出自 GET /{reg_no} 公开查询（agent_channel_ops.py public_query），故以零号非在档实例 SAR-000000000000 探测（若未来入档须换实例）",
+         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
     dict(ep="/api/v1/cluster/lineage/agent-cl-001", expect_anon_401=True,
          note="参数化 /lineage/{agent_id} 以测试 fixture 实例值探测（agent-cl-001，"
               "test_cluster_ops.py）；匿名 401 实测确认；裸 /lineage 为 404 不登记",
@@ -194,6 +197,37 @@ REGISTRY = [
     dict(ep="/api/v1/authorization/query", expect_anon_401=True,
          note="匿名 401 实测确认（登录态私域面，只认匿名→私域→401）",
          source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B2C),
+    # ── HUMANWRITE-006 D-2：human-sign 十端点匿名 401 类登记（五 GET＋五 POST 真实方法，method 字段区分同路径）──
+    dict(ep="/api/v1/human-sign/templates", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：签署模板列表（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/todos", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：本人待签清单（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执列表（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts/HW-0000000000000000", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：单条回执查询实例（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/attachments/AT-0000000000000000", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：附件下载实例（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/attachments", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：附件上传（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执建单（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts/HW-0000000000000000/confirm", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执确认签署实例（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts/HW-0000000000000000/amend", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执修改实例（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts/HW-0000000000000000/withdraw", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执 24h 窗撕回实例（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
 ]
 
 # 未契约化清单候选宇宙：批 2A 十五端点登记（TDCA-AMEND-L1SI208-API-CONTRACT-002 §五，
@@ -345,9 +379,9 @@ def fetch(path):
         return json.loads(raw.decode("utf-8", "replace"))
 
 
-def probe_status(path):
-    """匿名 GET 只探状态码（取键名比对之外的清单探测用，⛔解析内容）。"""
-    req = urllib.request.Request(BASE + quote(path, safe="/?=&"), headers={"User-Agent": "tdca-g9/1"})
+def probe_status(path, method="GET"):
+    """匿名只探状态码（默认 GET，与旧行为一致；method 可选指定真实 HTTP 方法，⛔解析内容）。"""
+    req = urllib.request.Request(BASE + quote(path, safe="/?=&"), method=method, headers={"User-Agent": "tdca-g9/1"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status
@@ -479,11 +513,14 @@ def main():
     rows, diffs = [], 0
     for spec in REGISTRY:
         if spec.get("expect_anon_401"):
-            # 匿名 401 条目：只探状态码，401→预期（不计 DIFF），非 401→DIFF
-            code = probe_status(spec["ep"])
+            # 匿名 401 条目：只探状态码，401→预期（ANON401(预期)，不计 DIFF），非 401→DIFF
+            code = probe_status(spec["ep"], method=spec.get("method", "GET"))
             if code == 401:
-                rows.append(dict(ep=spec["ep"], state="ANON401(预期)",
-                                 note=spec.get("note", "匿名→私域面→401")))
+                row401 = dict(ep=spec["ep"], state="ANON401(预期)",
+                              note=spec.get("note", "匿名→私域面→401"))
+                if "method" in spec:
+                    row401["method"] = spec["method"]
+                rows.append(row401)
             else:
                 diffs += 1
                 rows.append(dict(ep=spec["ep"], state="DIFF",
@@ -532,6 +569,8 @@ def main():
             line = "  %-46s %s" % (r["ep"], r["state"])
             if r.get("extra_keys"):
                 line += "  多出键=%s" % ",".join(r["extra_keys"])
+            if r.get("method"):
+                line += "  method=%s" % r["method"]
             if r.get("note"):
                 line += "  (%s)" % r["note"]
             print(line)

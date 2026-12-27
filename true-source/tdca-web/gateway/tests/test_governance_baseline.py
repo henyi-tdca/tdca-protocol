@@ -200,7 +200,14 @@ def test_http_active_shape_cache_auth_and_clean_surface(tmp_path, monkeypatch):
         assert k in data["runtime"]
     assert isinstance(data["can_prove"], list) and isinstance(data["cannot_prove"], list)
     # 公开面禁则（含 test_public_discover 禁词与本表 E-5 正则）
-    hits = FORBIDDEN.findall(r.text)
+    # CONTRACTFIX-003 标准三键为例外明列；其余公开面禁则仍对完整响应原样核。
+    consumer_face = {k: body.pop(k) for k in ("permission", "data_source", "schema_version")}
+    assert consumer_face == {
+        "permission": "公开（匿名可用）",
+        "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+        "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0",
+    }
+    hits = FORBIDDEN.findall(json.dumps(body, ensure_ascii=False))
     assert not hits, f"公开面禁词命中: {set(hits)}"
     assert "100%" not in r.text
     # 只读方法面：写方法 405（中间件对非 _AUTH_EXEMPT？——路径在 _AUTH_EXEMPT 内直放至路由，FastAPI 返 405）

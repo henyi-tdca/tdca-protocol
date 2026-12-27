@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict
 
 from db import get_session, get_sessionmaker  # noqa: E402
 from db import models as M  # noqa: E402
-from api_v1 import _nca_append, _nca_watermark, _require_session_user, _utc  # noqa: E402
+from api_v1 import _consumer_face_m1, _nca_append, _nca_watermark, _require_session_user, _utc  # noqa: E402
 from ops_auth_gate import require_write_privilege  # noqa: E402  AUTHFOUR-001/D-1
 
 router = APIRouter(prefix="/api/v1/formal", tags=["formal"])
@@ -133,7 +133,7 @@ def conclusion_catalog(request: Request):
         "items": out,
         "total": len(out),
         "note": "形式化清单（匿名面；只列结论文字、数据性质与对外版适用范围，"
-                "不含内部编号、内部适用范围与存证指针；不构成对外发布）"})
+                "不含内部编号、内部适用范围与存证指针；不构成对外发布）"}) | _consumer_face_m1()
 
 
 class ConclusionPatch(BaseModel):
