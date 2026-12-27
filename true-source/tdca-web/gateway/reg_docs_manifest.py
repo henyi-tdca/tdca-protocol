@@ -172,6 +172,12 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     # 授权件模板中文人读版入册（件在 docs/regulations/ 逐字节未动·sha256_16 实算；
     # 105→106·制度族 100→101）。
     ('TDCA-TEMPLATE-AUTH-001-授权件模板（中文人读版V1.0-FROZEN·四要件与固定格式八字段）.md', 'D1744BF81009599D'),
+    # PUBSHELF-001（2026-12-28，依 TDCA-HANDOFF-EXEC-L1SI270-PUBSHELF-001 三件规范净面上站令）：
+    # 三件已签批生效规范对外净面版入册（净面六规则＋三比正则自检全 0；件在 docs/regulations/，
+    # sha256_16 按净面 LF 原字节实算；REG_DOCS 106→109·制度族 101→104·⛔ 改既有项）。
+    ('刊例与成本管理规范.md', '122D98B3AC0D209B'),
+    ('官方收费目录.md', '26FF40FDFFF203BF'),
+    ('节点类型细化.md', 'DB4DAD30A102E0CD'),
 )
 
 # ── NOTICEFAM-001（L1SI242，依 TDCA-RULING-L1SI242-NOTICEFAM-001·GSEQ-9943
@@ -328,6 +334,10 @@ REG_DOC_STATUS: tuple[tuple[str, str, str], ...] = (
     ('正空间准入方案（机读版·V1.0·已生效）.yaml', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
     ('合规规则包规则索引（compliance-core·v0.3.0）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
     ('TDCA-TEMPLATE-AUTH-001-授权件模板（中文人读版V1.0-FROZEN·四要件与固定格式八字段）.md', 'UNMARKED', '无在册依据（映射无该件/对位不上、按名短路未命中）'),
+    # PUBSHELF-001：三件净面版生效态＝V1.0-FROZEN（签批生效；依据文字不嵌内部件号，免入公开 API）
+    ('刊例与成本管理规范.md', 'V1.0-FROZEN', '已签批生效（V1.0-FROZEN）'),
+    ('官方收费目录.md', 'V1.0-FROZEN', '已签批生效（V1.0-FROZEN）'),
+    ('节点类型细化.md', 'V1.0-FROZEN', '已签批生效（V1.0-FROZEN）'),
 )
 
 # ---------------------------------------------------------------------
