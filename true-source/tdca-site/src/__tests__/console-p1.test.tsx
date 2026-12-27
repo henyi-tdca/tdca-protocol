@@ -4,7 +4,7 @@
 // 约束矩阵: 批 1 开工令（人类通道控制台骨架：权属栏 / 判定历史 / AI 意图导航 / 活动产物分页）
 // =============================================================================
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { MePage } from '@/pages/MeConsole'
 import { AuthProvider } from '@/lib/auth-context'
@@ -407,5 +407,86 @@ describe('用户控制台 P1（me.tsx 扩充面）', () => {
     const el = screen.getByTestId('me-acct-created')
     expect(el.textContent).toContain('无法解析')
     expect(el.textContent).not.toContain('2026-10-10')   // 未伪造 +08 值
+  })
+})
+
+describe('HUMANWRITE-010 D-2：/me 人类签署待办计数 C1（红签零变）', () => {
+  afterEach(() => { cleanup() })
+  const hsRoutes = (todosImpl: () => Promise<any>) => vi.fn(async (url: string) => {
+    if (String(url).includes('/api/v1/me/dashboard')) {
+      return { ok: true, status: 200, json: async () => envelope({ ...ME_PAYLOAD, pending_count: 2, my_pending_sign: [
+        { request_id: 'AR-1', agent_id: 'AG-1', request_type: 'cluster_admit', urgency: null, reason: 'r1', ts: '2026-10-09T00:00:00Z' },
+        { request_id: 'AR-2', agent_id: 'AG-1', request_type: 'cluster_admit', urgency: null, reason: 'r2', ts: '2026-10-09T00:00:01Z' },
+      ] }) } as Response
+    }
+    if (String(url).includes('/api/v1/human-sign/todos')) return todosImpl()
+    return { ok: false, status: 404, json: async () => ({ detail: 'not found' }) } as Response
+  })
+
+  it('正常取 todos.count 显示「签署待办 N 件 · 去签署 →」跳 /human-sign，红签计数与跳转不变', async () => {
+    vi.stubGlobal('fetch', hsRoutes(async () => ({ ok: true, status: 200, json: async () => ({ outcome: 'ok', todos: [{}, {}, {}], count: 3 }) })))
+    render(<MemoryRouter><AuthProvider><MePage /></AuthProvider></MemoryRouter>)
+    const card = await screen.findByTestId('me-human-sign-todo')
+    expect(card.textContent).toContain('签署待办 3 件 · 去签署')
+    expect(screen.getByTestId('me-human-sign-entry').getAttribute('href')).toBe('/human-sign')
+    const redCard = screen.getByTestId('me-pending-card')
+    expect(redCard.textContent).toContain('2 件')
+    expect(within(redCard).getByRole('link', { name: /去签批/ }).getAttribute('href')).toBe('/attestation/dynamic')
+  })
+
+  it('加载中不闪 0（pending 期间无计数文本），resolve 后才显示真实 N', async () => {
+    let release!: (v: any) => void
+    const pending = new Promise((r) => { release = r })
+    vi.stubGlobal('fetch', hsRoutes(() => pending))
+    render(<MemoryRouter><AuthProvider><MePage /></AuthProvider></MemoryRouter>)
+    await waitFor(() => expect(screen.getByTestId('me-human-sign-entry')).toBeTruthy())
+    expect(screen.queryByTestId('me-human-sign-todo')).toBeNull()
+    expect(screen.getByTestId('me-human-sign-entry').textContent).not.toContain('0 件')
+    release({ ok: true, status: 200, json: async () => ({ outcome: 'ok', todos: [{}], count: 1 }) })
+    await waitFor(() => expect(screen.getByTestId('me-human-sign-todo').textContent).toContain('签署待办 1 件'))
+  })
+
+  it('todos 接口 HTTP 失败或网络异常均降级只显入口卡（无计数、无报错横幅）', async () => {
+    vi.stubGlobal('fetch', hsRoutes(async () => ({ ok: false, status: 500, json: async () => ({ detail: 'boom' }) })))
+    render(<MemoryRouter><AuthProvider><MePage /></AuthProvider></MemoryRouter>)
+    await waitFor(() => expect(screen.getByTestId('me-human-sign-entry')).toBeTruthy())
+    await waitFor(() => expect(screen.getByTestId('me-pending-card').textContent).toContain('2 件'))
+    expect(screen.getByTestId('me-human-sign-entry').textContent).not.toContain('签署待办')
+    expect(screen.getByTestId('me-human-sign-entry').getAttribute('href')).toBe('/human-sign')
+    cleanup()
+    vi.stubGlobal('fetch', hsRoutes(async () => { throw new Error('network down') }))
+    render(<MemoryRouter><AuthProvider><MePage /></AuthProvider></MemoryRouter>)
+    await waitFor(() => expect(screen.getByTestId('me-human-sign-entry')).toBeTruthy())
+    await waitFor(() => expect(screen.getByTestId('me-pending-card').textContent).toContain('2 件'))
+    expect(screen.queryByTestId('me-human-sign-todo')).toBeNull()
+  })
+
+  it('切号后清旧 state：不沿用上一账号计数，只显示新账号计数', async () => {
+    const fetchA = vi.fn(async (url: string) => {
+      if (String(url).includes('/api/v1/me/dashboard')) return { ok: true, status: 200, json: async () => envelope({ ...ME_PAYLOAD, session: { ...ME_PAYLOAD.session, username: 'userA' } }) } as Response
+      if (String(url).includes('/api/v1/human-sign/todos')) return { ok: true, status: 200, json: async () => ({ outcome: 'ok', count: 7 }) } as Response
+      return { ok: false, status: 404, json: async () => ({}) } as Response
+    })
+    vi.stubGlobal('fetch', fetchA)
+    const first = render(<MemoryRouter><AuthProvider><MePage /></AuthProvider></MemoryRouter>)
+    await waitFor(() => expect(screen.getByTestId('me-human-sign-todo').textContent).toContain('7 件'))
+    first.unmount()
+    cleanup()
+
+    let releaseB!: (v: any) => void
+    const pendingB = new Promise((r) => { releaseB = r })
+    sessionStorage.setItem('tdca_session_token', 'TOKEN-USER-B')
+    const fetchB = vi.fn(async (url: string) => {
+      if (String(url).includes('/api/v1/me/dashboard')) return { ok: true, status: 200, json: async () => envelope({ ...ME_PAYLOAD, session: { ...ME_PAYLOAD.session, username: 'userB' } }) } as Response
+      if (String(url).includes('/api/v1/human-sign/todos')) return pendingB
+      return { ok: false, status: 404, json: async () => ({}) } as Response
+    })
+    vi.stubGlobal('fetch', fetchB)
+    render(<MemoryRouter><AuthProvider><MePage /></AuthProvider></MemoryRouter>)
+    await waitFor(() => expect(screen.getByTestId('me-human-sign-entry')).toBeTruthy())
+    expect(screen.queryByTestId('me-human-sign-todo')).toBeNull()
+    expect(screen.getByTestId('me-human-sign-entry').textContent).not.toContain('7')
+    releaseB({ ok: true, status: 200, json: async () => ({ outcome: 'ok', count: 1 }) })
+    await waitFor(() => expect(screen.getByTestId('me-human-sign-todo').textContent).toContain('签署待办 1 件'))
   })
 })
