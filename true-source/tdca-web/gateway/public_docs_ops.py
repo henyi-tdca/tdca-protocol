@@ -1493,8 +1493,12 @@ _DOC_REPO_COMMITS = {
     ('regulation', '正空间准入方案（机读版·V1.0·已生效）.yaml'): '6d47be127b13690550ab0f925db4958cb758418b',
     ('regulation', '合规规则包规则索引（compliance-core·v0.3.0）.md'): 'f03ba91e824bc52bce61e0f04c432e3a38f37001',
     ('regulation', 'TDCA-TEMPLATE-AUTH-001-授权件模板（中文人读版V1.0-FROZEN·四要件与固定格式八字段）.md'): '1915e71ac1486124a4a688277dcd81f75af3e958',
+    # PUBSHELF-001：三件净面版入站提交（独立首提交落盘 docs/regulations，git log -1 可核）
+    ('regulation', '刊例与成本管理规范.md'): '99725e3cf8373ba1e8a4641d221be95fbebc296f',
+    ('regulation', '官方收费目录.md'): '99725e3cf8373ba1e8a4641d221be95fbebc296f',
+    ('regulation', '节点类型细化.md'): '99725e3cf8373ba1e8a4641d221be95fbebc296f',
 }
-assert len(_DOC_REPO_COMMITS) == 139
+assert len(_DOC_REPO_COMMITS) == 142  # PUBSHELF-001：139→142（regulation 101→104）
 assert all(re.fullmatch(r"[0-9a-f]{40}", _c) for _c in _DOC_REPO_COMMITS.values())
 
 
