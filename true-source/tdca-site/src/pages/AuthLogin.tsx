@@ -14,6 +14,22 @@ import { api, setSessionToken } from '@/lib/client'
 
 const DEFAULT_TOKEN = 'TDCA-CRT-demo-2026' // 与 gateway B-4 默认 TDCA_GATEWAY_TOKEN 一致
 
+/**
+ * 账号密码登录后的本地回跳目标解析（BrowserRouter 路径口径，禁哈希拼接与外部跳转）。
+ * - 仅允许站内单斜杠开头路径；兼容历史 #/ 或 /#/ 前缀输入并剥为路径。
+ * - 拒绝协议相对地址（//外站）、反斜杠与回跳 /auth 自身（防登录循环），不合规回落 '/'。
+ */
+export function resolveAccountLoginTarget(from: unknown): string {
+  if (typeof from !== 'string' || !from.trim()) return '/'
+  let raw = from.trim()
+  if (raw.startsWith('/#/')) raw = raw.slice(2)
+  else if (raw.startsWith('#/')) raw = raw.slice(1)
+  if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes(String.fromCharCode(92))) return '/'
+  const pathOnly = raw.split(/[?#]/)[0]
+  if (pathOnly === '/auth' || pathOnly.startsWith('/auth/')) return '/'
+  return raw
+}
+
 /** F-2 统一 DID 认证入口：M3 账号密码登录（真实会话）+ 既有 DID 模拟态登录（保留） */
 export function AuthPage() {
   const { login } = useAuth()
@@ -42,7 +58,7 @@ export function AuthPage() {
       setSessionToken(res.data.token)
       login(did, res.data.token) // 登录态上下文联动（受保护路由放行）
       // 整页重载：已挂载页面只在 mount 时取数，SPA 回跳不触发 refetch → 登录后整载保证各页数据新鲜
-      const target = from && from.startsWith('/') ? `/#${from}` : '/'
+      const target = resolveAccountLoginTarget(from)
       window.location.assign(target)
     } else {
       setLoginMsg(res.status === 401 ? '用户名或密码错误' : `登录失败（${res.status ?? res.reason}）`)

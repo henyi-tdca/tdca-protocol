@@ -28,7 +28,7 @@ from pydantic import BaseModel, ConfigDict
 
 from db import get_session, get_sessionmaker  # noqa: E402
 from db import models as M  # noqa: E402
-from api_v1 import _nca_append, _nca_watermark, _require_session_user, _utc  # noqa: E402
+from api_v1 import _consumer_face_m1, _nca_append, _nca_watermark, _require_session_user, _utc  # noqa: E402
 from authorization_ops import _public_space_hits  # noqa: E402  负空间词面复用（⛔ 不另造判据）
 
 router = APIRouter(prefix="/api/v1/market-admin", tags=["market-admin"])
@@ -268,7 +268,7 @@ def listing_list_public():
                            "note": "公开面六字段（权属信息／资产类型／授权信息／授权状态／"
                                    "合约条件（摘要＋哈希）／获取方式）；合约只出摘要＋"
                                    "sha256、不出全文；不公开四条照守"},
-                          nature="real")
+                          nature="real") | _consumer_face_m1()
 
 
 @router.get("/public/listings/{listing_id}")

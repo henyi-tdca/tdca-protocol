@@ -34,6 +34,17 @@ client = TestClient(app)
 _PW = "P5-pass-2026"
 
 
+@pytest.fixture(autouse=True)
+def _isolate_register_rate_bucket():
+    """REDFIX-001 类1 测试隔离：全量套件共享进程内注册限流桶（默认 _REGISTER_MAX=5/IP/时），
+    前序用例打满桶会致本模块注册 429（原夹具未断言注册码）继而登录 401。
+    仅在本测试模块逐用例前后清理内存限流桶；不改生产限流阈值、不改鉴权与任何断言。"""
+    import api_v1
+    api_v1._register_hits.clear()
+    yield
+    api_v1._register_hits.clear()
+
+
 def _auth(uname, role=None):
     client.post("/api/v1/auth/register", json={
         "username": uname, "password": _PW,

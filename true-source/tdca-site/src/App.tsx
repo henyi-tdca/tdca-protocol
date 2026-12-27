@@ -51,6 +51,7 @@ const MarketSimPage = lazy(() => import('./pages/MarketSimPage').then((m) => ({ 
 // L1SI218-SITEDEP-RETRY 裁令甲步二：C-3 验收记录页移植（tdca-site 现行壳；令面真缺唯一页）
 const AcceptancePage = lazy(() => import('./pages/AcceptancePage').then((m) => ({ default: m.AcceptancePage })))
 const DelegationPubPage = lazy(() => import('./pages/DelegationPubPage').then((m) => ({ default: m.DelegationPubPage })))
+const HumanSignPage = lazy(() => import('./pages/HumanSignPage').then((m) => ({ default: m.HumanSignPage })))
 // L1SI218-OPSACCEPT-001-001 验收记录私域面（运维栏目：noindex·⛔sitemap·须登录或O-1）
 const OpsAcceptanceRecordsPage = lazy(() => import('./pages/OpsAcceptanceRecordsPage').then((m) => ({ default: m.OpsAcceptanceRecordsPage })))
 // 三别名（令面路径 → 现行路由，React 路由跳转，nginx/机面不动）
@@ -263,6 +264,7 @@ export default function App() {
         {/* L1SI218-SITEDEP-RETRY 裁令甲步二：/acceptance 公开路由（保住公开查询面，页内未登录给登录提示） */}
         <Route path="/acceptance" element={<AcceptancePage />} />
         <Route path="/delegation" element={<DelegationPubPage />} />
+        <Route path="/human-sign" element={<RequireAuth><HumanSignPage /></RequireAuth>} />
         <Route path="/ops/acceptance-records" element={<RequireAuth><OpsAcceptanceRecordsPage /></RequireAuth>} />
         {/* 三别名（令面路径 → 现行路由跳转；制度件不改、导航不动、机面不动） */}
         <Route path="/node-net" element={<Navigate to="/nodes" replace />} />

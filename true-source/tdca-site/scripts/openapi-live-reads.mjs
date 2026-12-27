@@ -44,7 +44,7 @@ export async function readPublicGetSamples(spec, base = 'https://tdca.com.cn') {
 
   const entries = []
   for (const [path, methods] of Object.entries(spec.paths)) {
-    if (methods.get && !path.startsWith('/api/v1/delegation/')) entries.push({ template: path })
+    if (methods.get && !path.startsWith('/api/v1/delegation/') && !path.startsWith('/api/v1/human-sign/')) entries.push({ template: path })
   }
   if (entries.length !== 34) throw new Error(`公共 GET 应恰 34 项，实得 ${entries.length}`)
   await pool(entries.filter(x => !x.template.includes('{')), async entry => {

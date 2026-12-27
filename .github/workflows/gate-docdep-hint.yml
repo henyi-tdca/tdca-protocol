@@ -26,6 +26,12 @@ jobs:
             BASE="${{ github.event.before }}"
             HEAD="${{ github.event.after }}"
           fi
+          # REDFIX-001 类4：新建分支首推 before 为全零对象，git diff 直报 bad object 128；
+          # 全零时改取与 origin/main 的 merge-base，使提示器按本分支相对 main 的变更正常执行（脚本仍恒 exit 0）
+          if printf '%s' "$BASE" | grep -Eq '^0+$'; then
+            git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+            BASE="$(git merge-base "$HEAD" origin/main)"
+          fi
           git diff --name-only --diff-filter=ACMR "$BASE" "$HEAD" > /tmp/changed.txt
           echo "changed files: $(wc -l < /tmp/changed.txt)"
           python3 tools/ci_doc_dep_fields.py $(cat /tmp/changed.txt | tr '\n' ' ')

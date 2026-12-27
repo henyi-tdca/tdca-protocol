@@ -5,8 +5,11 @@
 // =============================================================================
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import App from '@/App'
+import { AuthProvider } from '@/lib/auth-context'
+import { RequireAuth } from '@/components/RequireAuth'
+import { resolveAccountLoginTarget } from '@/pages/AuthLogin'
 
 vi.mock('cytoscape', () => {
   const fakeNode = () => ({ position: () => ({ x: 10, y: 10 }), id: () => 'n' })
@@ -102,5 +105,42 @@ describe('F-2 /auth 鉴权', () => {
     expect(screen.getByTestId('agents-cluster')).toBeInTheDocument()
     expect(screen.getByText(/权限：登录 DID(?! \+ HUF)/)).toBeInTheDocument()
     r3.unmount()
+  })
+})
+
+function FromStateProbe() {
+  const loc = useLocation()
+  const st = loc.state as { from?: string } | null
+  return <div data-testid="auth-from-probe">{st?.from ?? 'NO_FROM'}</div>
+}
+
+describe('登录回跳来源路径修复（受护页 → /auth → 原受护页）', () => {
+  it('resolveAccountLoginTarget 只回站内 BrowserRouter 路径并拦截外跳与登录循环', () => {
+    expect(resolveAccountLoginTarget('/human-sign')).toBe('/human-sign')
+    expect(resolveAccountLoginTarget('/me?tab=asset')).toBe('/me?tab=asset')
+    expect(resolveAccountLoginTarget('#/human-sign')).toBe('/human-sign')
+    expect(resolveAccountLoginTarget('/#/human-sign')).toBe('/human-sign')
+    expect(resolveAccountLoginTarget('//evil.example.com/phish')).toBe('/')
+    expect(resolveAccountLoginTarget('https://evil.example.com/')).toBe('/')
+    expect(resolveAccountLoginTarget('/auth')).toBe('/')
+    expect(resolveAccountLoginTarget('/auth?x=1')).toBe('/')
+    expect(resolveAccountLoginTarget('')).toBe('/')
+    expect(resolveAccountLoginTarget(undefined)).toBe('/')
+  })
+
+  it('RequireAuth 匿名跳 /auth 携带原受护路径（含 query），不再裸跳丢来源', () => {
+    localStorage.clear()
+    sessionStorage.clear()
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/human-sign?from=card']}>
+          <Routes>
+            <Route path="/human-sign" element={<RequireAuth><div>私域页</div></RequireAuth>} />
+            <Route path="/auth" element={<FromStateProbe />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    )
+    expect(screen.getByTestId('auth-from-probe')).toHaveTextContent('/human-sign?from=card')
   })
 })

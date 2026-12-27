@@ -22,6 +22,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from error_codes import with_code
+from api_v1 import _consumer_face_m1  # noqa: E402
 from public_docs_ops import (
     _RATE_LIMIT_PER_MIN,
     _REGULATION_DOCS_SRC,
@@ -330,6 +331,7 @@ def list_rules(request: Request):
         ],
         "rules": [_rule_with_links(r, pack["source"]) for r in pack["rules"]],
     })
+    body.update(_consumer_face_m1())
     return body
 
 

@@ -4,9 +4,13 @@
 # TDCA 制度水印
 # FC-ID: TDCA-FC-OPS-001 | 目标函数: 构建产物归属核验（TREE-ISOLATE-001 块C-2）
 # 约束矩阵: FRONTEND-ROLLBACK-001 口径四条#2——以内容特征判树别，⛔ 以壳 title/目录名判
-# 判据（两树互斥实测：新 dist nav-more=1/home-portal=0；旧 bundle nav-more=0/home-portal=1）：
-#   tdca-site      树：产物含 testid 'nav-more'（页内 MORE_GROUPS 导航）
-#   tdca-frontend  树：产物含 'home-portal'（旧壳落地页 testid）且无 'nav-more'
+# 判据（REDFIX-001 类2 判据过时修订，保三态与退出码不变；两树互斥实测）：
+#   现行 tdca-site 树：产物含 testid 'cchk-rules-table' 且不含 'login-wall'
+#   旧 tdca-frontend 树：产物含 'login-wall'（旧壳登录墙 testid）且不含 'cchk-rules-table'
+#   旧判据失效事实：nav-more／MORE_GROUPS 在两树当前 src 均已为 0；home-portal 在两树各 1 处
+#   （true-source/tdca-site/src/pages/Home.tsx 与 archive/frontend-legacy/tdca-frontend/src/pages/home.tsx）。
+#   在册依据：TDCA-HANDOFF-EXEC-L1SI235-TREE-ISOLATE-001（内容特征须两树互斥判树别）＋
+#   TDCA-HANDOFF-EXEC-L1SI269-REDFIX-001 §二.2「判据过时 ⟹ 改判据并引在册依据」。
 # 注意：「工具货架」等词面两树均有（频道页入口），⛔ 作判据（初版误用已自纠）
 # 停手线：两特征同现/同无（不可稳定区分）⟹ 判 unknown 退出 1，改文件清单哈希比对，⛔ 硬套
 # 用法: check-artifact-attribution.py <dist目录>
@@ -17,8 +21,8 @@ import re
 import sys
 from pathlib import Path
 
-FEAT_SITE = "nav-more"      # tdca-site 页内导航 testid（旧树产物无）
-FEAT_LEGACY = "home-portal"  # 旧壳落地页 testid（tdca-site 产物无）
+FEAT_SITE = "cchk-rules-table"  # 现行 tdca-site 公开页规则表 testid（旧树源码与产物均无）
+FEAT_LEGACY = "login-wall"       # 旧壳登录墙 testid（现行 tdca-site 源码与产物均无）
 
 
 def main() -> int:

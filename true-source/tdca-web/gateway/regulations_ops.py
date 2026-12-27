@@ -20,7 +20,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
 
-from api_v1 import _nca_watermark, _require_session_user  # noqa: E402
+from api_v1 import _consumer_face_m1, _nca_watermark, _require_session_user  # noqa: E402
 # 与 P4 模板区同源一致：版本/生效读取复用 toolshelf_ops 之 helper（⛔ 不另起口径）
 from toolshelf_ops import (  # noqa: E402
     _EFFECTIVE_NOTE, _TEMPLATE_DIR, _TEMPLATE_FILES,
@@ -150,7 +150,7 @@ def regulations_index(request: Request):
             "missing_basis": _missing,
             "source": "reg_docs_manifest.REG_DOC_STATUS（STATUSFIELDS-001 唯一源）",
         },
-        "note": note})
+        "note": note}) | _consumer_face_m1()
 
 
 @router.get("/spec/{key}")

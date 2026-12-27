@@ -404,7 +404,7 @@ def library_list(family: str, request: Request):
                      f"（class:regulation·{len(items)}·NOTICEFAM-001 五件另编 notice 族）−源层共享表 "
                      f"REG_LIST_EXCLUDED 明列非制度件（现 {len(_REG_LIST_EXCLUDED)} 件）＝{len(items)}；"
                      f"正文经 /regulation/{{slug}} 读取"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     if family == "notice":
         # NOTICEFAM-001（GSEQ-9943）：notice 族匿名只读面——五件非制度件（签批记录／
         # 相遇公开说明 中·英·机读／NSFL 协作通知）源层分类另编；文件仍在 docs/regulations/、
@@ -417,7 +417,7 @@ def library_list(family: str, request: Request):
              "items": items,
              "note": "notice 族匿名只读面（NOTICEFAM-001·GSEQ-9943）：件目派生自 "
                      "REG_DOCS 源层分类（class:notice·5）＝5；正文经 /notice/{slug} 读取"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     if family == "ext-rules":
         # EXTRULESFAM-001（L1SI257，2026-12-16，依 TDCA-HANDOFF-EXEC-L1SI257-EXTRULESFAM-001 段B）：
         # ext-rules 族匿名件目——派生自 /api/public/docs/ext-rules 同一白名单
@@ -432,7 +432,7 @@ def library_list(family: str, request: Request):
              "note": "ext-rules 族匿名只读面（EXTRULESFAM-001 段B）：件目派生自 "
                      "/api/public/docs/ext-rules 在册公开清单（同一白名单·12）；"
                      "正文经 /ext-rules/{slug} 读取"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     if family == "adapt":
         # ADAPTLIST-001（L1SI257，2026-12-17，依 TDCA-HANDOFF-EXEC-L1SI257-ADAPTLIST-001 段A）：
         # adapt 文件态族匿名件目——派生自 /api/public/docs/adapt 同一白名单
@@ -448,7 +448,7 @@ def library_list(family: str, request: Request):
                      "/api/public/docs/adapt 在册公开清单（同一白名单·18）；"
                      "文件态族·无退役行·?include_retired=1 与默认同；"
                      "正文经 /adapt/{slug} 读取"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     _session_or_open(request, family)
     _check_family(family)
     try:
@@ -462,7 +462,7 @@ def library_list(family: str, request: Request):
          "items": [{"slug": r.slug, "title": r.title, "synced_at": r.synced_at,
                     "has_content": bool(r.body_chars and r.body_chars > 0)} for r in rows],
          "note": "status 过滤（OPS-003 A-2）：默认仅 active；?include_retired=1 方含退役行"},
-        nature="real")
+        nature="real") | _consumer_face_m1()
 
 
 @router.get("/{family}/{slug}")
@@ -486,7 +486,7 @@ def library_detail(family: str, slug: str, request: Request):
             {"family": "regulation", "slug": slug, "title": slug, "body_md": body_md,
              "source_path": f"docs/regulations/{_REG_DISPLAY.get(slug, slug)}", "synced_at": None,
              "note": "本站为内部阅读面；⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     if family == "notice":
         # NOTICEFAM-001（GSEQ-9943）：旧 slug（带扩展名）→ 新 slug 301（同 regulation 先例；
         # IDXURL-001：.md/.yaml 两形态皆 301，落点＝读出面派生显示 slug）
@@ -501,7 +501,7 @@ def library_detail(family: str, slug: str, request: Request):
              "source_path": f"docs/regulations/{fname}", "synced_at": None,
              "note": "notice 族（NOTICEFAM-001）；本站为内部阅读面；"
                      "⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     if family == "adapt":
         # ADAPTLIST-001 段B（2026-12-19，补段A之漏：段A（L1SI257，2026-12-17）只并了件目端点，
         # 单件直读分支缺如——实测 /api/v1/library/adapt/{slug} 18/18 404（DOC_NOT_FOUND，
@@ -526,7 +526,7 @@ def library_detail(family: str, slug: str, request: Request):
              "source_path": f"docs/adapt/{fname}", "synced_at": None,
              "note": "adapt 族（ADAPTLIST-001 段B）；本站为内部阅读面；"
                      "⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     if family == "ext-rules":
         # EXTRULESFAM-001（L1SI257，2026-12-16，依 TDCA-HANDOFF-EXEC-L1SI257-EXTRULESFAM-001 段B）：
         # 单件正文直读容器件——显示 slug→白名单文件名映射与读径同源取自 public_docs_ops
@@ -549,7 +549,7 @@ def library_detail(family: str, slug: str, request: Request):
              "source_path": f"docs/ext-rules/{fname}", "synced_at": None,
              "note": "ext-rules 族（EXTRULESFAM-001 段B）；本站为内部阅读面；"
                      "⛔ 不复制正文另存、⛔ 不改一字；权威源以在册仓库为准"},
-            nature="real")
+            nature="real") | _consumer_face_m1()
     _session_or_open(request, family)
     _check_family(family)
     try:
@@ -581,7 +581,7 @@ def library_detail(family: str, slug: str, request: Request):
         {"family": family, "slug": row.slug, "title": row.title, "body_md": row.body_md,
          "source_path": row.source_path, "synced_at": row.synced_at,
          "note": note},
-        nature=row.data_nature if row.data_nature in ("real", "simulated") else "real")
+        nature=row.data_nature if row.data_nature in ("real", "simulated") else "real") | _consumer_face_m1()
 
 
 # ANON-READ-001 写方法守卫：制度族匿名只读，写方法一律 403（fail-closed）；

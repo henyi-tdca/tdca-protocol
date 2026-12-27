@@ -99,7 +99,7 @@
         "description": "匿名只读；证据索引与指纹，不含原始材料。",
         "responses": {
           "200": {
-            "description": "匿名只读"
+            "description": "已认证请求成功"
           }
         }
       }

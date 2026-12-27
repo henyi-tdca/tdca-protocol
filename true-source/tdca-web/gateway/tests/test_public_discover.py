@@ -14,6 +14,12 @@ from app import app
 
 client = TestClient(app)
 
+CONSUMER_FACE_M1 = {
+    "permission": "公开（匿名可用）",
+    "data_source": "TDCA-STD-L1SI212-CONSUMER-FACE-001",
+    "schema_version": "TDCA-API-SHAPE-STANDARD-001/V1.0",
+}
+
 _FORBIDDEN_PATTERNS = [
     "127.0.0.1", "0.0.0.0", "localhost", "172.", "192.168.", "10.0.",
     "TDCA-CRT", "TDCA-SES", "password", "token", "secret",
@@ -33,14 +39,16 @@ def test_health_anonymous_200_minimal_face():
 
 def test_health_no_internal_leak():
     r = client.get("/api/v1/health")
-    text = r.text
+    body = r.json()
+    assert {k: body.pop(k) for k in CONSUMER_FACE_M1} == CONSUMER_FACE_M1
+    text = str(body)
     for pat in _FORBIDDEN_PATTERNS:
         assert pat not in text, f"健康端点泄漏内部面: {pat}"
 
 
 def test_health_top_level_keys_exact():
     r = client.get("/api/v1/health")
-    assert set(r.json().keys()) == {"status", "time", "version", "deps"}
+    assert set(r.json().keys()) == {"status", "time", "version", "deps", *CONSUMER_FACE_M1}
 
 
 def test_health_read_only():
