@@ -11,7 +11,7 @@
 // =============================================================================
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { api } from '@/lib/client'
+import { api, sessionToken } from '@/lib/client'
 import { useApiGet } from '@/lib/useApi'
 import { PageShell } from '@/components/PageShell'
 import { IDENTITY_DISCLAIMER } from '@/components/IdentityMark'
@@ -681,6 +681,32 @@ function MeAnchorCard({ anchor }: { anchor: NonNullable<MeData['user_anchor']> }
 
 /** M5 个人后台：谁的数据谁可见（须登录；未登录自动引导） */
 export function MePage() {  const { status, data } = useApiGet<MeData>('/api/v1/me/dashboard')
+  // HUMANWRITE-010 D-2（C1）：/me 人类签署入口卡显签署待办计数（只取 human-sign/todos 的 count；红签 pending_count 零变）
+  // state 三态：loading（含未就绪与切号清空后）／ok(count)／fail（降级只显入口卡，不显 0、不报错）
+  const [hsTodo, setHsTodo] = useState<{ status: 'loading' } | { status: 'ok'; count: number } | { status: 'fail' }>({ status: 'loading' })
+  const hsUsername = status === 'ok' && data ? data.session.username : null
+  useEffect(() => {
+    let cancelled = false
+    setHsTodo({ status: 'loading' })
+    if (!hsUsername) return () => { cancelled = true }
+    const ses = sessionToken()
+    const headers: Record<string, string> = {}
+    if (ses) headers.Authorization = ses
+    fetch('/api/v1/human-sign/todos', { headers })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('todos http ' + res.status)
+        return (await res.json()) as { count?: unknown }
+      })
+      .then((j) => {
+        if (cancelled) return
+        if (j && typeof j.count === 'number' && Number.isFinite(j.count)) setHsTodo({ status: 'ok', count: j.count })
+        else setHsTodo({ status: 'fail' })
+      })
+      .catch(() => {
+        if (!cancelled) setHsTodo({ status: 'fail' })
+      })
+    return () => { cancelled = true }
+  }, [hsUsername])
   // 活动产物分页（批 1 P1）：dashboard 摘要之外经 /me/nca 追加分页明细，单一口径（按 nca_id 去重保险）
   const [ncaMore, setNcaMore] = useState<NonNullable<MeData['my_nca']>>([])
   const [ncaPage, setNcaPage] = useState(1)
@@ -780,6 +806,9 @@ export function MePage() {  const { status, data } = useApiGet<MeData>('/api/v1/
                     className="rounded-md border border-gray-200 bg-white p-3 text-sm hover:border-emerald-400">
                 <div className="font-medium text-gray-800">人类签署</div>
                 <div className="mt-0.5 text-[11px] text-gray-500">本人签署回执与附件（受护私域，须登录）</div>
+                {hsTodo.status === 'ok' && (
+                  <div data-testid="me-human-sign-todo" className="mt-1 text-xs font-medium text-emerald-700">签署待办 {hsTodo.count} 件 · 去签署 →</div>
+                )}
               </Link>
               <div data-testid="me-zone-4" className="rounded-md border border-dashed border-gray-300 bg-gray-50 p-3 text-sm">
                 <div className="font-medium text-gray-500">守门区（区 4）</div>

@@ -363,7 +363,19 @@ export function HumanSignPage() {
           <div className="rounded border p-3 text-sm">
             <p className="font-medium">对象与当前内容</p>
             <p className="mt-1">题名：{receipt.fields.title}；被签对象：{receipt.fields.object_text}；意见：{receipt.opinion_label}；备注：{receipt.fields.note || '无'}；期限：{receipt.fields.deadline || '未填'}</p>
-            {receipt.attachments.length > 0 && <ul className="mt-2 space-y-1">{receipt.attachments.map((a) => <li key={a.attachment_id}><button type="button" onClick={() => void downloadAttachment(a)} className="text-primary underline">取回 {a.filename}（{a.size_bytes} 字节）</button> · sha256 {a.sha256}</li>)}</ul>}
+            {receipt.attachments.length > 0 && (
+              <ul className="mt-2 space-y-1">
+                {receipt.attachments.map((a) => (
+                  <li key={a.attachment_id}>
+                    <button type="button" onClick={() => void downloadAttachment(a)} className="text-primary underline">取回 {a.filename}（{a.size_bytes} 字节）</button>
+                    {receipt.state === 'revoked' && (
+                      <span data-testid="human-sign-void-badge" className="ml-2 rounded bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700">已作废留档</span>
+                    )}
+                    <span> · sha256 {a.sha256}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
