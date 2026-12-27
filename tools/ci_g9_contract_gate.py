@@ -72,6 +72,7 @@ _SOURCE_SPEC = ("TDCA-SPEC-API-CONTRACT-001＋TDCA-AMEND-PARITY-GATE-001(GSEQ-78
                 "＋TDCA-AMEND-3(GSEQ-7898)＋批2A(TDCA-AMEND-L1SI208-API-CONTRACT-002 §五)"
                 "＋TDCA-AMEND-4(批2C)＋REDFIX-002五行对齐(STATUSFIELDS-001/B1NARROW-001-AMEND-2/GATE400-001)")
 _SOURCE_SPEC_B4 = _SOURCE_SPEC + "＋TDCA-AMEND-L1SI264-API-CONTRACT-006(B-①,L1SI264)"
+_SOURCE_SPEC_D2 = _SOURCE_SPEC + "＋HUMANWRITE-006(D-2,L1SI269)"
 _SNAPSHOT_SHA16 = "129E0616F75CBEFD"
 _SYNCED_AT = "2026-11-11T02:45+08"       # 批1 八条
 _SYNCED_AT_B2 = "2026-11-11+08"          # 批2 新增 13 条（2026-11-11 实测日）
@@ -196,6 +197,37 @@ REGISTRY = [
     dict(ep="/api/v1/authorization/query", expect_anon_401=True,
          note="匿名 401 实测确认（登录态私域面，只认匿名→私域→401）",
          source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B2C),
+    # ── HUMANWRITE-006 D-2：human-sign 十端点匿名 401 类登记（五 GET＋五 POST 真实方法，method 字段区分同路径）──
+    dict(ep="/api/v1/human-sign/templates", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：签署模板列表（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/todos", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：本人待签清单（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执列表（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts/HW-0000000000000000", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：单条回执查询实例（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/attachments/AT-0000000000000000", method="GET", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：附件下载实例（GET）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/attachments", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：附件上传（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执建单（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts/HW-0000000000000000/confirm", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执确认签署实例（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts/HW-0000000000000000/amend", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执修改实例（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
+    dict(ep="/api/v1/human-sign/receipts/HW-0000000000000000/withdraw", method="POST", expect_anon_401=True,
+         note="HUMANWRITE-006 D-2：回执 24h 窗撕回实例（POST）匿名须 401，真实方法探测",
+         source_spec=_SOURCE_SPEC_D2, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
 ]
 
 # 未契约化清单候选宇宙：批 2A 十五端点登记（TDCA-AMEND-L1SI208-API-CONTRACT-002 §五，
@@ -347,9 +379,9 @@ def fetch(path):
         return json.loads(raw.decode("utf-8", "replace"))
 
 
-def probe_status(path):
-    """匿名 GET 只探状态码（取键名比对之外的清单探测用，⛔解析内容）。"""
-    req = urllib.request.Request(BASE + quote(path, safe="/?=&"), headers={"User-Agent": "tdca-g9/1"})
+def probe_status(path, method="GET"):
+    """匿名只探状态码（默认 GET，与旧行为一致；method 可选指定真实 HTTP 方法，⛔解析内容）。"""
+    req = urllib.request.Request(BASE + quote(path, safe="/?=&"), method=method, headers={"User-Agent": "tdca-g9/1"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status
@@ -481,11 +513,14 @@ def main():
     rows, diffs = [], 0
     for spec in REGISTRY:
         if spec.get("expect_anon_401"):
-            # 匿名 401 条目：只探状态码，401→预期（不计 DIFF），非 401→DIFF
-            code = probe_status(spec["ep"])
+            # 匿名 401 条目：只探状态码，401→预期（ANON401(预期)，不计 DIFF），非 401→DIFF
+            code = probe_status(spec["ep"], method=spec.get("method", "GET"))
             if code == 401:
-                rows.append(dict(ep=spec["ep"], state="ANON401(预期)",
-                                 note=spec.get("note", "匿名→私域面→401")))
+                row401 = dict(ep=spec["ep"], state="ANON401(预期)",
+                              note=spec.get("note", "匿名→私域面→401"))
+                if "method" in spec:
+                    row401["method"] = spec["method"]
+                rows.append(row401)
             else:
                 diffs += 1
                 rows.append(dict(ep=spec["ep"], state="DIFF",
@@ -534,6 +569,8 @@ def main():
             line = "  %-46s %s" % (r["ep"], r["state"])
             if r.get("extra_keys"):
                 line += "  多出键=%s" % ",".join(r["extra_keys"])
+            if r.get("method"):
+                line += "  method=%s" % r["method"]
             if r.get("note"):
                 line += "  (%s)" % r["note"]
             print(line)
