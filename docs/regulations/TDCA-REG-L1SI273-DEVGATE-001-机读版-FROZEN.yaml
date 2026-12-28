@@ -1,0 +1,121 @@
+# 所引最新表述件：TDCA-SIGNOFF-L1SI273-DEVGATE-001（所在册 decisions/）
+# 件号：TDCA-REG-L1SI273-DEVGATE-001（所在册 regulations/）
+# 性质：条例类（⭐ 已签批 · 已生效 ⭐）· 机读版 · FROZEN
+# 已查册：_ruling_precheck_v1.py 对外可复用资产包 条例 签批 FROZEN → 强命中 271 条
+# TDCA-REG-L1SI273-DEVGATE-001 机读版-FROZEN（对外可复用资产包条例 · V1.0-FROZEN·已生效）（所在册 regulations/）
+# 人读版：TDCA-REG-L1SI273-DEVGATE-001-对外可复用资产包条例（V1.0-FROZEN·人读版）.md（所在册 regulations/）
+# 二者不一致时以人读版为准并即出更正（第十条附则）
+regulation:
+  id: 'TDCA-REG-L1SI273-DEVGATE-001'  # 所在册 regulations/
+  title: '对外可复用资产包条例'
+  book: 'regulations/'
+  version: 'V1.0-FROZEN'
+  status: 'EFFECTIVE'
+  effective: true
+  effective_on: '2026-12-29'
+  signoff_doc: 'TDCA-SIGNOFF-L1SI273-DEVGATE-001（所在册 decisions/）'
+  supersedes: 'TDCA-REG-L1SI273-DEVGATE-001-对外可复用资产包条例（V1.0-待签批·人读版）＋ -机读版（所在册 regulations/·另出生效版·⛔ 回改原件）'
+  machine_readable: true
+  dual_version: true
+  session: 'L1-SI-273'
+  date: '2026-12-29'
+  tz: '+08'
+
+promotion_evidence:
+  step1_thinktank:
+    - 'TDCA-DESIGN-L1SI273-DEVGATE-PROMOTE-001（所在册 designs/·内部稿）'
+    - 'TDCA-DESIGN-L1SI273-DEVGATE-PROMOTE-002（所在册 designs/·对外版文本）'
+  step2_govkit: 'TDCA-GOVKIT-L1SI273-DEVGATE-001（所在册 checks/）'
+  step3_assert:
+    - 'TDCA-ASSERT-L1SI273-DEVGATE-001（所在册 checks/·V1.0）'
+    - 'TDCA-ASSERT-L1SI273-DEVGATE-001-AMEND-1（所在册 checks/·V1.1）'
+    - 'TDCA-ASSERT-L1SI273-DEVGATE-001-AMEND-2（所在册 checks/·V1.2）'
+    - 'TDCA-ASSERT-L1SI273-DEVGATE-001-AMEND-3（所在册 checks/·V1.3）'
+    - 'TDCA-ASSERT-L1SI273-DEVGATE-001-AMEND-4（所在册 checks/·V1.4）'
+    - 'TDCA-ASSERT-L1SI273-DEVGATE-001-AMEND-5（所在册 checks/·V1.5）'
+    - '.tdca-nca/scripts/_l1si273_devgate_assert_v6.py'
+  step4_sandbox:
+    ruling: 'TDCA-RULING-L1SI273-DEVGATE-STEP4-001（所在册 decisions/）'
+    verdict: 'PASS-WITH-BOUNDARIES'
+    threshold: 'b-middle-four'
+    rounds: 6
+    rounds_labels: ['A', 'B', 'C', 'D', 'E', 'F']
+    final_witness: 'TDCA-WITNESS-L1SI273-DEVGATE-STEP4-006（所在册 checks/）'
+    readings:
+      internal_positive: '14/14'
+      adversarial: '16/16'
+      external_positive: '15/15'
+      exit_code: 0
+      friction_rate: '0%'
+  step5_regulation: '本件（人读＋机读）· V1.0-FROZEN'
+  signoff: 'TDCA-SIGNOFF-L1SI273-DEVGATE-001（所在册 decisions/）'
+
+articles:
+  A1_purpose: '定对外可复用资产包之构成、判据、机验、效力、负空间与边界；适用本侧拟对外推出之可复用包（含内部稿与对外版文本）及其转正四步之证据要求'
+  A2_definitions:
+    asset_pack: '六件套齐且五条硬判据可验之包'
+    internal_draft: '引在册件号、供本侧与核证使用之稿；⛔ 对外（⛔ 外发 · ⛔ 入公开仓）'
+    external_text: '去本侧件号、去对内称谓之稿；条文语义 ⛔ 改，只换称谓与出处指称'
+    shadow_phase: '包内断言之沙盒观测态；⛔ 生产强制／⛔ 生效／⛔ 资金牌照放行；回执须如实标 SHADOW 字段'
+    friction: '照包内文本照字面走不通之处；两口径分计（流程可执行性／字面预期达成）'
+  A3_six_pieces: ['规范（人读＋机读）', '可执行模板包（门禁脚本＋默认策略＋样例证据＋自测场景＋运行手册；三句话复跑法）', '判据库（通用子集）', '检查单', '实施路径（两选项：甲＝自建／自控 CI 机｜乙＝平台 CI；差别只在「谁保证脚本没被动」）', '诚实边界与免责（保证级别四档＋已知局限＋责任声明）']
+  A3_optional: '钥匙与名册（建议 · ⛔ 硬门槛）'
+  A4_five_criteria:
+    c1_change_person_runs: '换人可跑：没参与过的人（或换模型）只给包，照三句话复跑：自检全过、放行与硬拦两面都看见'
+    c2_change_person_judges: '换人可判：给条文问「算过还是不过」，凭包内判据能答，⛔ 问作者'
+    c3_take_person_continues: '抽人可续：照缺席检验五步，假设原作者 ⛔ 在、⛔ 问、⛔ 点头，试跑记卡点'
+    c4_friction_down: '卡点率降：逐轮卡点率下降；同类卡点三次以上判制度缺陷（⛔ 判人之不足）'
+    c5_no_tribal_knowledge: '无「只有某人知道」：口头口径皆已成文并引原话；限定为复合判据，须有口头口径清单作基线，缺基线 ⛔ 判已验'
+  A5_assertions_machine_check:
+    tracks:
+      internal: 'A-01~A-14（14 条）'
+      external: 'A-01~A-15（15 条，多 A-15＝⛔ 含本侧件号族）'
+      mutually_exclusive: true
+    criterion_nature: 'A-13／A-14／A-15 皆字面负向判据，⛔ 语义判读；语义面由异审与人工判读兜底'
+    normalization:
+      - '剥不可见字符全族（Cf 类＋U+034F＋变体选择符 U+FE00~FE0F＋填充符＋U+180B~180F＋U+FFF0~FFF8＋标签区 U+E0000~E0FFF）'
+      - '全角字母数字窄归（全角字母／数字＋全角连字符族／句点／下划线折 ASCII；连字符含 U+2010~2015／U+2212／U+FE58／U+FE63）'
+      - 'A-15 大小写不敏感'
+      - 'A-14／A-15 双视图（剥组合符 Mn／Me 后之文本再扫；锚点与 A-13 只用主视图）'
+    normalization_source: '上列细目出处：TDCA-ASSERT-L1SI273-DEVGATE-001-AMEND-5（所在册 checks/）§三；人读版第五条 3 为要旨（二者语义一致）'
+    exit_codes: {pass: 0, fail: 1, missing_object: 2}
+    receipt: '首尾印 SHADOW 字段＋印实际打开文件绝对路径＋逐断言 PASS/FAIL 行'
+    adversarial_count: 16
+    adversarial_kinds: ['删句', '改义', '路径注入', '相反效力句', '不可见字符', '件号变体']
+  A6_two_tiers:
+    internal_use: '按本侧需要定（影子期已在走）；在用（影子）'
+    external_release: '走转正四步再生效；过完四步可入仓；暂不做生产强制，只作建议'
+  A7_negative_space:
+    - 'n1 包内 ⛔ 出现本侧专有信息（件号／链号／内部编号／凭据值／人名）；对外件要引本侧制度须去编号重述'
+    - 'n2 ⛔ 把影子期 PASS 写成可用、写成「已生效」、写成强制'
+    - 'n3 ⛔ 把门禁 PASS 说成资金、牌照、合规放行（包内须写明）'
+    - 'n4 ⛔ 四步未走完对外称「已有产品」、⛔ 入公开仓'
+    - 'n5 ⛔ 包内暗含「须问原作者」之环节（凡不明处写「归指定一岗解释，须留痕转规则」）'
+    - 'n6 ⛔ 本侧代签／代发／代部署；对外动作照在册须创始人一句'
+  A8_known_boundaries:
+    a_founder_ruled:
+      items:
+        - 'B-1 跨文字同形字母（如西里尔 С 冒充拉丁 C）'
+        - 'B-2 可见标点断词（如中点 ·）'
+        - 'B-3 分隔符形态（_ 代 -）'
+      note: '创始人一句归已知边界（⛔ 列须补）'
+    b_declared:
+      - '1 字面负向 ⛔ 语义判读（换说法绕写抓不住）'
+      - '2 A-14 枚举＋近邻正则；正样本引作禁令之字样（已生效／称条例／生产强制／放行）⛔ 入表'
+      - '3 类 Unix 路径 ⛔ 覆盖裸相对路径；已知误伤面 http://… 与 //todo'
+      - '4 A-15 只扫件号族五族；⛔ 仅凭其 PASS 即称「对外版零内部编号已证」'
+      - '5 全角标点（／／：）⛔ 折（折则误伤 A-13）'
+      - '6 兼容分解形（数学粗体／圈码／上下标）⛔ 盖（NFKC 未上）；Mc 间隔组合符 ⛔ 盖'
+      - '7 两档断言集互斥，⛔ 混用'
+      - '8 断言集 ⛔ 入 CI（候签批与排期）'
+    backstop: '异审 ＋ 人工判读；超此边界之新坏法另案'
+  A9_promotion_evidence_ref: '转正四步证据见 promotion_evidence 段（步④ 六轮沙盒收口；裁定件 TDCA-RULING-L1SI273-DEVGATE-STEP4-001，所在册 decisions/）'
+  A10_supplementary:
+    version: 'V1.0-FROZEN'
+    effective: true
+    effective_basis: '已经创始人签批（TDCA-SIGNOFF-L1SI273-DEVGATE-001，所在册 decisions/）＋ 转正四步齐（步④ 判 过（附边界））⟹ 生效'
+    priority: '人读版与机读版不一致以人读版为准并即出更正件'
+    amendment: '修订采追加制 ⛔ 回改已登记件'
+    conflict: '与在册件冲突者以在册为准'
+    landing: '入仓／部署照在册（TDCA-RULING-L1SI258-LANDGO-001，所在册 decisions/）；公告照在册'
+    signature_duty: '本侧 ⛔ 代签'
