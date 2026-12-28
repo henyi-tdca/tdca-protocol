@@ -178,6 +178,7 @@ REG_DOCS: tuple[tuple[str, str], ...] = (
     ('刊例与成本管理规范.md', '122D98B3AC0D209B'),
     ('官方收费目录.md', '26FF40FDFFF203BF'),
     ('节点类型细化.md', 'DB4DAD30A102E0CD'),
+    ('对外可复用资产包条例（V1.0·已生效）.md', '56B6C4FBB5148BE3'),  # 依据 DEVGATE-SITEGO-001（净名入站放行）
 )
 
 # ── NOTICEFAM-001（L1SI242，依 TDCA-RULING-L1SI242-NOTICEFAM-001·GSEQ-9943
@@ -338,6 +339,7 @@ REG_DOC_STATUS: tuple[tuple[str, str, str], ...] = (
     ('刊例与成本管理规范.md', 'V1.0-FROZEN', '已签批生效（V1.0-FROZEN）'),
     ('官方收费目录.md', 'V1.0-FROZEN', '已签批生效（V1.0-FROZEN）'),
     ('节点类型细化.md', 'V1.0-FROZEN', '已签批生效（V1.0-FROZEN）'),
+    ('对外可复用资产包条例（V1.0·已生效）.md', 'V1.0-FROZEN', '已签批生效（V1.0-FROZEN）'),
 )
 
 # ---------------------------------------------------------------------

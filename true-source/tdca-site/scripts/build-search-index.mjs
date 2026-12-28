@@ -693,8 +693,8 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
 // AUTHTMPL-PUB-001（L1SI264，2026-12-22）：授权件模板中文人读版入制度族（100→101）后随行校准：total 1317→1318（+1），其余段不变。
 // HUMANWRITE：/human-sign 人类签署入栏目索引，total 1319→1320（+1），其余段不变。
 // PUBSHELF-001（2026-12-28）：三件规范净面版入制度族（101→104）后随行校准：total 1320→1323（+3），其余段不变。
-if (entries.length !== 1323) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1323（fail-closed）`)
+if (entries.length !== 1324) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1324（fail-closed）`)
   process.exit(1)
 }
 
