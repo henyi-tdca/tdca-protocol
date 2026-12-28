@@ -1497,8 +1497,9 @@ _DOC_REPO_COMMITS = {
     ('regulation', '刊例与成本管理规范.md'): '99725e3cf8373ba1e8a4641d221be95fbebc296f',
     ('regulation', '官方收费目录.md'): '99725e3cf8373ba1e8a4641d221be95fbebc296f',
     ('regulation', '节点类型细化.md'): '99725e3cf8373ba1e8a4641d221be95fbebc296f',
+    ('regulation', '对外可复用资产包条例（V1.0·已生效）.md'): '4256bd5d242973dda7ea81de3d1008becfafe1c3',  # DEVGATE-SITEGO-001 净名入站首提交
 }
-assert len(_DOC_REPO_COMMITS) == 142  # PUBSHELF-001：139→142（regulation 101→104）
+assert len(_DOC_REPO_COMMITS) == 143  # PUBSHELF-001：139→142；DEVGATE-SITEGO-001：142→143
 assert all(re.fullmatch(r"[0-9a-f]{40}", _c) for _c in _DOC_REPO_COMMITS.values())
 
 

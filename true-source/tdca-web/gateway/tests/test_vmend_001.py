@@ -23,7 +23,7 @@ def test_three_family_entries_carry_repo_commit(tmp_path, monkeypatch):
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(f"版本: **V1.0-TEST**\n{family}/{name}\n".encode("utf-8"))
     monkeypatch.setenv("TDCA_PUBLIC_DOCS_DIR", str(d))
-    expected_counts = {"whitepapers": 3, "papers": 35, "regulation": 104}
+    expected_counts = {"whitepapers": 3, "papers": 35, "regulation": 105}
     v_numerator = 0
     v_denominator = 0
     try:
@@ -45,7 +45,7 @@ def test_three_family_entries_carry_repo_commit(tmp_path, monkeypatch):
                 v_denominator += 1
     finally:
         public_docs_ops._hits.clear()
-    assert (v_numerator, v_denominator) == (142, 142)
+    assert (v_numerator, v_denominator) == (143, 143)
 
 
 def test_vmend_does_not_add_public_mapping_route():

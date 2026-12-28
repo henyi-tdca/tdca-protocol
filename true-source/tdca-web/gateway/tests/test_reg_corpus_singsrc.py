@@ -37,7 +37,7 @@ def test_reg_corpus_single_source_three_faces_same_set():
     all_src = {f for f, _ in REG_DOCS}
     assert man.isdisjoint(man_n), f"两族交非空：{sorted(man & man_n)}"
     assert man | man_n == all_src, "两族并集≠REG_DOCS（分类须穷举源，⛔ 造件/丢件）"
-    assert len(REG_DOCS) == len(REGULATION_DOCS) + len(NOTICE_DOCS) == 109
+    assert len(REG_DOCS) == len(REGULATION_DOCS) + len(NOTICE_DOCS) == 110
 
 
 def test_reg_corpus_two_faces_count_diff_zero():
@@ -53,7 +53,7 @@ def test_reg_corpus_two_faces_count_diff_zero():
             a = sum(1 for k in wl if k.endswith(ext))
             b = sum(1 for n in public_docs_ops._PUBLIC_DOCS[pub_key] if n.endswith(ext))
             assert a == b, f"{fam} {ext} 分档差非 0：库 {a}／公开 {b}"
-    assert len(REGULATION_DOCS) == 104 and len(NOTICE_DOCS) == 5
+    assert len(REGULATION_DOCS) == 105 and len(NOTICE_DOCS) == 5
 
 
 def test_reg_corpus_sha_belongs_to_source():
