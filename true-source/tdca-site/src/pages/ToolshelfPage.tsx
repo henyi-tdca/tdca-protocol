@@ -58,6 +58,8 @@ interface PublicTool {
   sha256_16?: string
   sha256?: string
   license?: string
+  /** 仅本卡无对应手册时置 true 略去 DRAFT 手册指路（缺省不置，既有卡行为不变） */
+  omitManual?: boolean
 }
 const PUBLIC_TOOLS: PublicTool[] = [
   {
@@ -241,6 +243,22 @@ const PUBLIC_TOOLS: PublicTool[] = [
     sha256: '600d83e19c50da0c3e58bb84bfb0b4154311ea4f80bad230e6e5744082ed8520',
     license: '随仓公开区（各件头部标注为准）',
   },
+  // 2026-12-29：对外可复用资产包补页面下载入口（zip 与 downloads-index 已在架）
+  {
+    name: '对外可复用资产包',
+    use: '用于提供对外可复用资产包下载（门禁脚本与判据）；不用于替代制度条文本身。',
+    nature: 'real',
+    status: 'ok',
+    getLabel: '下载',
+    getHref: '/downloads/tdca-reusable-asset-pack-v1.0.zip',
+    date: '包上架 2026-12-29',
+    tid: 'tool-card-reusable-asset-pack',
+    deps: '自检脚本 run_gate.py（包内附样例与 MANIFEST）',
+    pkg: 'tdca-reusable-asset-pack-v1.0.zip（20,992 B）',
+    sha256_16: 'afa5ccb6198a1cbe',
+    sha256: 'afa5ccb6198a1cbe694b54ec0d988931c3b133160473933f594128d0fb64551b',
+    omitManual: true,
+  },
 ]
 const TOOL_STATUS: Record<ToolStatus, { label: string; badge: string }> = {
   ok: { label: '可用', badge: 'bg-emerald-600 text-white' },
@@ -293,8 +311,8 @@ function PublicToolCards() {
                   <div><dt className="inline text-gray-400">依赖：</dt><dd className="inline">{t.deps}</dd></div>
                   <div><dt className="inline text-gray-400">下载：</dt><dd className="inline">{t.pkg}</dd></div>
                   <div><dt className="inline text-gray-400">sha256：</dt><dd className="inline" title={t.sha256}>{t.sha256_16}（前 16 位）</dd></div>
-                  <div><dt className="inline text-gray-400">许可：</dt><dd className="inline">{t.license}</dd></div>
-                  <div><dt className="inline text-gray-400">手册：</dt><dd className="inline"><Link to="/official-assets" className="text-blue-700 underline hover:bg-blue-50">使用手册（草案·未生效·DRAFT）</Link></dd></div>
+                  {t.license && (<div><dt className="inline text-gray-400">许可：</dt><dd className="inline">{t.license}</dd></div>)}
+                  {!t.omitManual && (<div><dt className="inline text-gray-400">手册：</dt><dd className="inline"><Link to="/official-assets" className="text-blue-700 underline hover:bg-blue-50">使用手册（草案·未生效·DRAFT）</Link></dd></div>)}
                 </dl>
               )}
               <p className="mt-2 text-[11px] text-gray-400">{t.date}</p>
