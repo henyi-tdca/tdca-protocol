@@ -56,7 +56,7 @@ def test_alias_paper_to_papers(monkeypatch):
     assert r.status_code == 200
     body = r.json()
     assert body["family"] == "papers"
-    assert body["count"] == 35
+    assert body["count"] == 38
 
 
 def test_regulations_variant_404_rolled_back():
