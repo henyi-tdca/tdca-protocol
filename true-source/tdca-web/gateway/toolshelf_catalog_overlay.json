@@ -27,6 +27,7 @@
     "物联计量网关": {"clean_name": "物联计量网关", "category": "metric", "purpose": "用于接入设备数据流并计量；不用于设备控制指令下发。"},
     "审计锚离线复算器": {"clean_name": "审计锚离线复算器", "category": "audit", "purpose": "用于第三方独立离线复算批锚与日锚并比对接口发布值；不用于在线决策。"},
     "本地门禁一键跑法器": {"clean_name": "本地门禁一键跑法器", "category": "other", "purpose": "用于把工程测试在本地一键跑起并留痕（结果 JSON＋文本两态）；不用于替代 CI 强制门禁。"},
-    "数据新鲜度门": {"clean_name": "数据新鲜度门", "category": "metric", "purpose": "用于动态状态通道新鲜度判定与冻结决策（快照缺失／断流／超 SLA 即降级并标注 unverified）；不用于静态制度推理。"}
+    "数据新鲜度门": {"clean_name": "数据新鲜度门", "category": "metric", "purpose": "用于动态状态通道新鲜度判定与冻结决策（快照缺失／断流／超 SLA 即降级并标注 unverified）；不用于静态制度推理。"},
+    "对外可复用资产包": {"clean_name": "对外可复用资产包", "category": "other", "purpose": "用于提供对外可复用资产包下载（门禁脚本与判据）；不用于替代制度条文本身。"}
   }
 }
