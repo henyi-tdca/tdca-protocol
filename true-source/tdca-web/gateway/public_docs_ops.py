@@ -175,6 +175,10 @@ _PUBLIC_DOCS = {
     "evidence/E5_external_anchor_vb.md",
     "evidence/E6_model_independence.md",
     "evidence/EVIDENCE-INDEX.md",
+    # 三篇工作论文净名入站（V1.0，2026-12-29）：papers 白名单 35→38（令面交办入站）
+    "TDCA跨主体多智能体可信协作-理论与工程实现-V1.0.md",
+    "场景效用、错配类型与专家准入定价-V1.0.md",
+    "TDCA跨主体专家协作的经济学命题与工程边界-V1.0.md",
     ),
     # L1SI170-COPLIB-001/002/005：cop-library 族 56 件（只 md·白名单制·⛔整目录）
     # 首批 31 件（COPLIB-001，01/02/03 系 A2 新版）＋ 批 2 之 25 件（COPLIB-005 判定表未标「不放」者）
@@ -1498,8 +1502,11 @@ _DOC_REPO_COMMITS = {
     ('regulation', '官方收费目录.md'): '99725e3cf8373ba1e8a4641d221be95fbebc296f',
     ('regulation', '节点类型细化.md'): '99725e3cf8373ba1e8a4641d221be95fbebc296f',
     ('regulation', '对外可复用资产包条例（V1.0·已生效）.md'): '4256bd5d242973dda7ea81de3d1008becfafe1c3',  # DEVGATE-SITEGO-001 净名入站首提交
+    ('papers', 'TDCA跨主体多智能体可信协作-理论与工程实现-V1.0.md'): '50f9d3e3131a02394c0a7c8a5f050b1b24a04c12',  # 三篇工作论文入站首提交（净名 V1.0）
+    ('papers', '场景效用、错配类型与专家准入定价-V1.0.md'): '50f9d3e3131a02394c0a7c8a5f050b1b24a04c12',  # 三篇工作论文入站首提交（净名 V1.0）
+    ('papers', 'TDCA跨主体专家协作的经济学命题与工程边界-V1.0.md'): '50f9d3e3131a02394c0a7c8a5f050b1b24a04c12',  # 三篇工作论文入站首提交（净名 V1.0）
 }
-assert len(_DOC_REPO_COMMITS) == 143  # PUBSHELF-001：139→142；DEVGATE-SITEGO-001：142→143
+assert len(_DOC_REPO_COMMITS) == 146  # PUBSHELF-001：139→142；DEVGATE-SITEGO-001：142→143；papers 三件：143→146
 assert all(re.fullmatch(r"[0-9a-f]{40}", _c) for _c in _DOC_REPO_COMMITS.values())
 
 

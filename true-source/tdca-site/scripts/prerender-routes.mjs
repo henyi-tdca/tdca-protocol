@@ -404,13 +404,14 @@ const listedTotal = itemManifest.length + itemErrors.filter((e) => e.includes('�
 // CCHKPACK-PUBLISH-001（L1SI262，2026-12-20）：规则包规则索引公开净面版入制度族（99→100）后随行校准：142→143。
 // AUTHTMPL-PUB-001（L1SI264，2026-12-22）：授权件模板中文人读版入制度族（100→101）后随行校准：143→144。
 // PUBSHELF-001（2026-12-28）：三件规范净面版入制度族（101→104）后随行校准：144→147。
-if (itemTotal !== 148) itemErrors.push(`注入件数 ${itemTotal} ≠ 148（四族现册）——不齐即构建失败`)
+// 2026-12-29：三篇工作论文入论文族白名单（35→38）后随行校准：148→151（四族现册）。
+if (itemTotal !== 151) itemErrors.push(`注入件数 ${itemTotal} ≠ 151（四族现册）——不齐即构建失败`)
 if (itemErrors.length) { rmSync(stageRoot, { recursive: true, force: true }); console.error('件级注入失败（fail-closed，半套不入 dist）：\n' + itemErrors.join('\n')); process.exit(1) }
 // 全功：暂存并入 dist（族壳页不动，件级为新增子目录）
 cpSync(join(stageRoot, 'docs'), join(dist, 'docs'), { recursive: true })
 rmSync(stageRoot, { recursive: true, force: true })
 const itemBytes = itemManifest.reduce((s, m) => s + m.bytes, 0)
-console.log(`件级注入完成：${itemTotal}/148 件；全量增量 ${itemBytes} B（${(itemBytes / 1024).toFixed(0)} KB，含壳重复计）；最大单页 ${Math.max(...itemManifest.map((m) => m.bytes))} B`)
+console.log(`件级注入完成：${itemTotal}/151 件；全量增量 ${itemBytes} B（${(itemBytes / 1024).toFixed(0)} KB，含壳重复计）；最大单页 ${Math.max(...itemManifest.map((m) => m.bytes))} B`)
 // 清单同落一份（含件级明细，对账输入）
 writeFileSync(join(dist, 'prerender-routes-manifest.json'), JSON.stringify({
   generated_at: new Date().toISOString(),
