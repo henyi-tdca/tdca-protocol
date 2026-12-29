@@ -625,6 +625,8 @@ _TERMS_SENSITIVE = re.compile(
     r"\bT-\d{3}\b|TDCA-[A-Z0-9]+(?:-[A-Z0-9]+)*|\bNC-\d+\b|\bID\d+\b|\bFC-[A-Z0-9]+\b"
     r"|\bP-\d{2,4}\b|\b(?:S|A)-\d{1,3}\b")
 _TERMS_DESENS_MARK = "〔内部编号〕"
+# SOURCE3-001 术语来源词典名（去编号）：DB 术语注册表实读行统一取自该词典；演示回退非该表直读，留空。
+_TERMS_SOURCE_NAME = "术语中央注册表"
 
 
 def _terms_desensitize(text: str) -> str:
@@ -652,7 +654,7 @@ def _terms_anon_visible(definition: str) -> bool:
 def knowledge_terms(q: Optional[str] = None, request: Request = None):
     """A-6: 术语检索（terms_registry 表实读；空表回退演示子集，G-1）。
 
-    L1SI175-A1-1 匿名分流：匿名返回只出 term＋脱敏 def（五类内部编号占位，
+    L1SI175-A1-1 匿名分流：匿名返回出 term＋脱敏 def＋来源字段 source（无内部编号，
     ⛔ 不含 id）；登录面保持全量（含 id）——脱敏只改返回层，不改源数据。
     L1SI175-A1-AMEND-1（案 b，只拦匿名）：匿名 q 命中五类编号正则即 400；
     控制字符清理、长度 1~40；脱敏后空壳条不返回。登录面 q 规则不动。"""
@@ -674,20 +676,21 @@ def knowledge_terms(q: Optional[str] = None, request: Request = None):
     if rows:
         nature = _nature_of([r.data_provenance for r in rows])
         if authed:
-            items = [{"term": r.term, "id": r.term_id, "def": r.definition} for r in rows]
+            items = [{"term": r.term, "id": r.term_id, "def": r.definition, "source": _TERMS_SOURCE_NAME} for r in rows]
             note = "术语注册表 DB 实读（G-1；权威版本以注册表登记为准）"
         else:
             # AMEND-1 附加①：空壳条（脱敏去占位后为空）不出现在匿名结果
             # A1-003：term 字段同样过脱敏（线上实测 term 含 ID 类 3 处漏网）；
             # 登录面仍原文（S-2：只改匿名返回层）
-            items = [{"term": _terms_desensitize(r.term), "def": _terms_desensitize(r.definition)}
+            items = [{"term": _terms_desensitize(r.term), "def": _terms_desensitize(r.definition),
+                      "source": _TERMS_SOURCE_NAME}
                      for r in rows if _terms_anon_visible(r.definition)]
             note = "术语注册表 DB 实读（匿名面：词名与释义已脱敏内部编号；登录可见全量）"
     else:
         if authed:
-            items, nature, note = list(_TERMS), "simulated", "G-1 术语子集（完整权威见注册表 V1.1；本端点演示）"
+            items, nature, note = [dict(t, source="") for t in _TERMS], "simulated", "G-1 术语子集（完整权威见注册表 V1.1；本端点演示）"
         else:
-            items = [{"term": _terms_desensitize(t["term"]), "def": _terms_desensitize(t["def"])}
+            items = [{"term": _terms_desensitize(t["term"]), "def": _terms_desensitize(t["def"]), "source": ""}
                      for t in _TERMS if _terms_anon_visible(t["def"])]
             nature = "simulated"
             note = "G-1 术语子集（匿名面：词名与释义已脱敏内部编号；登录可见全量）"
