@@ -69,7 +69,7 @@ def test_anonymous_desensitized_no_id(_seed):
     items = r.json()["data"]["terms"]
     by_term = {i["term"]: i for i in items}
     # basis: D2 L1SI175-A1·L0
-    assert set(by_term["甲词"].keys()) == {"term", "def"}   # ⛔ 匿名不含 id
+    assert set(by_term["甲词"].keys()) == {"term", "def", "source"}   # ⛔ 匿名不含 id（来源字段为词典名，无编号）
     for bad in _SENSITIVE:
         # basis: D2 L1SI175-A1·L0
         assert bad not in by_term["甲词"]["def"], f"脱敏漏网 {bad}"
@@ -189,7 +189,7 @@ def test_amend1_anon_full_list_no_id_no_shell(_seed, _seed_shell):
     # basis: D2 L1SI175-A1·L0
     assert "空壳词" not in terms                   # 空壳条不返回
     # basis: D2 L1SI175-A1·L0
-    assert all(set(i.keys()) == {"term", "def"} for i in body["terms"])
+    assert all(set(i.keys()) == {"term", "def", "source"} for i in body["terms"])
     # 登录面仍见空壳条（设计如此：源数据不动，仅匿名面剔除）
     r2 = client.get("/api/v1/knowledge/terms", headers=_auth())
     # basis: D2 L1SI175-A1·L0

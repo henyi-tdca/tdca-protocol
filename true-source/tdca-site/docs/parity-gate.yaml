@@ -155,7 +155,7 @@ criteria:
     pass_rule: "已登记端点全 EQUAL 且零 DIFF"
     uncovered_list: "每次运行输出《未契约化端点清单》（可匿名取得而未登记之端点）；单列，不计入 VERDICT"
     uncovered_clearance: "清单挂技术债台账；每批须清 ≥3 个或书面说明不清理由；⛔ 无限期增长"
-    note: "批 1（2026-11-11 实测补登）：library/whitepaper·paper·terms·cop-library 条目字段=(has_content, slug, synced_at, title)；knowledge/terms 条目字段=(def, term)；/api/v1/library/kg 匿名 401 未覆盖，不登记不判"
+    note: "批 1（2026-11-11 实测补登）：library/whitepaper·paper·terms·cop-library 条目字段=(has_content, slug, synced_at, title)；knowledge/terms 条目字段=(def, source, term)；/api/v1/library/kg 匿名 401 未覆盖，不登记不判"
 
 shrink:
   audit_table: "docs/shrink-audit.md"

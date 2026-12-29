@@ -333,6 +333,7 @@ export type get_api_v1_announcements_list_Response = {
   "title"?: string;
   "body"?: string;
   "published_at"?: string;
+  "target"?: string;
   [key: string]: unknown;
 }>;
   "items"?: Array<{
@@ -340,6 +341,7 @@ export type get_api_v1_announcements_list_Response = {
   "title"?: string;
   "body"?: string;
   "published_at"?: string;
+  "target"?: string;
   [key: string]: unknown;
 }>;
   "total"?: number;
@@ -815,11 +817,13 @@ export type get_api_v1_knowledge_terms_Response = {
   "terms"?: Array<{
   "term"?: string;
   "def"?: string;
+  "source"?: string;
   [key: string]: unknown;
 }>;
   "items"?: Array<{
   "term"?: string;
   "def"?: string;
+  "source"?: string;
   [key: string]: unknown;
 }>;
   "total"?: number;

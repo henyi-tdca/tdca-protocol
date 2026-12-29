@@ -26,6 +26,36 @@ from ops_auth_gate import require_write_privilege  # noqa: E402  AUTHFOUR-001/D-
 
 router = APIRouter(prefix="/api/v1/announcements", tags=["announcements"])
 
+# SOURCE3-001：公告所指面 target（站内路径）。按精确题名映射到已核公开页；对应不上留空 ''。
+# 只加返回字段，不改 title/body/published_at/announcement_id，不改表结构与发布逻辑；映射值零内部编号。
+_TARGET_BY_TITLE = {
+    "TDCA 站点更新公告 · 三篇工作论文上架": "/docs/papers",
+    "站点建设进展 · 论文族四篇入站": "/docs/papers",
+    "【已上线】论文区新增四篇 · 篇内链接已修通": "/docs/papers",
+    "TDCA 站点更新公告 ·「对外可复用资产包」已上架工具货架": "/toolshelf",
+    "TDCA 站点更新公告 ·《对外可复用资产包条例》已生效并上架": "/docs/regulation",
+    "TDCA 站点更新公告 · 安全线四件规范件与《正空间准入方案》已生效、可查阅": "/docs/regulation",
+    "TDCA 站点更新公告 · 《智能体定义条例》追加件已公开可查": "/docs/regulation",
+    "公告：制度栏目新增《人机协作工作条例》": "/docs/regulation",
+    "公告：制度正文开放阅读": "/docs/regulation",
+    "人类签署功能上线：站内填表、上传附件、逐项确认，提交后凭回执号查询": "/human-sign",
+    "智能体代办页的期限说明已写清：起止留空即不限期": "/delegation",
+    "门户上线：智能体代办入口——读你的条件卡，给一句条文判读": "/delegation",
+    "TDCA 站点更新公告 · 总览页新增制度基线运行态观测": "/overview",
+    "TDCA 站点建设进展公告 · 合规检查规则与检查结果口径查询面已上线": "/cchk",
+    "TDCA 站点更正公告 · 合规规则包 compliance-core v0.3.0 索引摘要值更新": "/cchk",
+    "TDCA 站点更新公告 · 合规规则包 compliance-core v0.3.0 规则清单已上线": "/cchk",
+    "新专栏上线：闭环结算": "/closed-loop-settlement",
+    "商学院教学演练上线：三条场景从识别到改稿": "/academy/drill",
+    "知识图谱第一版已上线知识库栏目": "/library",
+    "TDCA Knowledge Graph v1 is now live in the Knowledge Base": "/library",
+    "知识库对外可读 · 站内开放": "/library",
+    "登记查询页已上线": "/registrations",
+    "Registration Lookup Is Live": "/registrations",
+    "多智能体可信协作网络运维白皮书（建设版）现已在站公开": "/docs/whitepapers",
+}
+
+
 
 @router.get("/list")
 def announcements_list():
@@ -35,14 +65,14 @@ def announcements_list():
                 .order_by(M.Announcement.published_at.desc()).all())
     nature = _nature_of([r.data_provenance for r in rows]) if rows else "simulated"
     # API-SHAPE F-3 兼容期：新增 data.items/data.total 统一形态，旧键 count/announcements 保留 ≥1 版
+    out_items = [{"announcement_id": r.announcement_id, "title": r.title,
+                  "body": r.body, "published_at": r.published_at,
+                  "target": _TARGET_BY_TITLE.get(r.title, "")}
+                 for r in rows]
     return _nca_watermark({
         "count": len(rows),
-        "announcements": [{"announcement_id": r.announcement_id, "title": r.title,
-                           "body": r.body, "published_at": r.published_at}
-                          for r in rows],
-        "items": [{"announcement_id": r.announcement_id, "title": r.title,
-                   "body": r.body, "published_at": r.published_at}
-                  for r in rows],
+        "announcements": out_items,
+        "items": out_items,
         "total": len(rows),
         "note": "公告栏（对外公告区）——公告内容须经创始人明示后由运营发布；"
                 "空栏为常态，不预置内容"},
