@@ -66,12 +66,12 @@ def test_regulations_variant_404_rolled_back():
 
 
 def test_laws_family_200_lawface001():
-    # LAWFACE-001-AMEND-1：laws 已立族（库面已放·同件同字节），200·3 件
+    # LAWFACE-001-AMEND-1：laws 已立族（库面已放·同件同字节），200·3 件；人工智能法（草案）入站后 200·4 件
     r = _client().get("/api/public/docs/laws")
     assert r.status_code == 200
     body = r.json()
     assert body["family"] == "laws"
-    assert body["count"] == 3
+    assert body["count"] == 4
     assert body["source"].startswith("docs/laws")
 
 
