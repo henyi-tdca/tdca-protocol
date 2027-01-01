@@ -1258,8 +1258,6 @@ _DISPLAY_NAME = {
     # （键＝在册件名；值取净名·⛔件号/内部编号入显示名——照 WPPUB-002 口径）
     "TDCA-STD-CCHK-001-合规检查规范（对外净面版·V1.0-FROZEN）.md":
         "合规检查规范（V1.0-FROZEN·已签批生效）.md",
-    "中华人民共和国人工智能法（草案）全文.md":
-        "中华人民共和国人工智能法（草案）〔法律草案（一审公开征求意见稿）〕.md",
 }
 assert all(n in _PUBLIC_SET for n in _DISPLAY_NAME), "显示名映射键必须是在册件名"
 
