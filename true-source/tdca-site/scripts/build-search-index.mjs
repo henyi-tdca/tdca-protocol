@@ -682,7 +682,7 @@ for (const f of FAMILY_ORDER) counts[f] = entries.filter((e) => e.family === f).
 // 随行校准：total 1311→1315（+4），四新段不变。
 // AUTHTMPL-PUB-001（L1SI264，2026-12-22）：中文人读版入册（105→106·制度族 100→101）后随行校准：
 // total 1317→1318（+1），四新段不变。
-const EXPECTED_NEW_SEG_COUNTS = { 法律原文: 3, 适用说明: 5, 接入适配: 18, 外部规则: 12 }
+const EXPECTED_NEW_SEG_COUNTS = { 法律原文: 4, 适用说明: 5, 接入适配: 18, 外部规则: 12 }
 for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
   if (counts[label] !== n) {
     console.error(`✗ SEARCHFIX-002 应入数不符：${label} 实 ${counts[label]} ≠ 应 ${n}（fail-closed）`)
@@ -694,8 +694,9 @@ for (const [label, n] of Object.entries(EXPECTED_NEW_SEG_COUNTS)) {
 // HUMANWRITE：/human-sign 人类签署入栏目索引，total 1319→1320（+1），其余段不变。
 // PUBSHELF-001（2026-12-28）：三件规范净面版入制度族（101→104）后随行校准：total 1320→1323（+3），其余段不变。
 // 2026-12-29：三篇工作论文入论文族白名单（35→38）后随行校准：total 1324→1327（+3），其余段不变。
-if (entries.length !== 1327) {
-  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1327（fail-closed）`)
+// 2027-01-02：人工智能法（草案）原文入法律原文族白名单（3→4）后随行校准：total 1327→1328（+1），其余段不变。
+if (entries.length !== 1328) {
+  console.error(`✗ SEARCHFIX-002 total 不符：实 ${entries.length} ≠ 应 1328（fail-closed）`)
   process.exit(1)
 }
 
