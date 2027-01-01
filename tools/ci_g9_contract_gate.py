@@ -78,6 +78,10 @@ _SYNCED_AT = "2026-11-11T02:45+08"       # 批1 八条
 _SYNCED_AT_B2 = "2026-11-11+08"          # 批2 新增 13 条（2026-11-11 实测日）
 _SYNCED_AT_B2C = "2026-11-11+08"         # 批2C AMEND-4 四条（2026-11-11 实测日）
 _SYNCED_AT_B4 = "2026-12-21+08"          # 批4 AMEND-006（B-①）登记日
+# AMEND-007 同批对齐（2027-01-02）：仅用于本次两处 fields 变更条目，不改其他端点快照标注。
+# _SNAPSHOT_SHA16_C7 = sha256(_SNAPSHOT_SHA16 ascii + AMEND-007 文件原始字节) 前 16 位大写；链式绑定前快照与新追加更正件。
+_SNAPSHOT_SHA16_C7 = "193516C461CA463D"
+_SYNCED_AT_C7 = "2027-01-02+08"
 REGISTRY = [
     dict(ep="/api/site/docs", top=("count", "data_source", "documents", "family", "permission", "principle", "schema_version", "source"),
          container="documents", nested=False,
@@ -91,12 +95,13 @@ REGISTRY = [
          source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at="2026-12-27+08"),
     dict(ep="/api/v1/announcements/list?limit=1", top=("data", "data_nature", "nca_watermark", "ts"),
          container="announcements", nested=True,
-         fields=("announcement_id", "body", "published_at", "title"),
+         fields=("announcement_id", "body", "published_at", "target", "title"),
          siblings=("items", "announcements"),
          note="B-①（AMEND-006）具名登记：顶层三键 permission/data_source/schema_version 为"
               "白名单覆盖之合法附加（⛔并入 required_top）；items/announcements 双键并存；"
-              "limit 现不截断（返回全量）为已知口径（AMEND-005 引述，⛔列缺陷⛔改线上）",
-         source_spec=_SOURCE_SPEC_B4, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT_B4),
+              "limit 现不截断（返回全量）为已知口径（AMEND-005 引述，⛔列缺陷⛔改线上）。"
+              "target／source 系 SOURCE3-001 追加字段（2026-12-29 上线）·本件依 TDCA-AMEND-L1SI276-API-CONTRACT-007（所在册 amendments/）对齐",
+         source_spec=_SOURCE_SPEC_B4, source_snapshot_sha256_16=_SNAPSHOT_SHA16_C7, synced_at=_SYNCED_AT_C7),
     dict(ep="/api/v1/library/whitepaper", top=("data", "data_nature", "nca_watermark", "ts"),
          container="items", nested=True,
          fields=("has_content", "slug", "synced_at", "title"),
@@ -115,8 +120,9 @@ REGISTRY = [
          source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT),
     dict(ep="/api/v1/knowledge/terms?limit=1", top=("data", "data_nature", "nca_watermark", "ts"),
          container="terms", nested=True,
-         fields=("def", "term"),
-         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16, synced_at=_SYNCED_AT),
+         fields=("def", "source", "term"),
+         note="target／source 系 SOURCE3-001 追加字段（2026-12-29 上线）·本件依 TDCA-AMEND-L1SI276-API-CONTRACT-007（所在册 amendments/）对齐",
+         source_spec=_SOURCE_SPEC, source_snapshot_sha256_16=_SNAPSHOT_SHA16_C7, synced_at=_SYNCED_AT_C7),
     # 未契约化：/api/v1/library/kg 匿名 401（GSEQ 批1 读数，须登录，不登记不判）
     # ── 令 §三 六端（2026-11-11 匿名实测，逐字相符；容器名四异逐端写，⛔抽象列表键）──
     dict(ep="/api/v1/library/families", top=("data", "data_nature", "nca_watermark", "ts"),
